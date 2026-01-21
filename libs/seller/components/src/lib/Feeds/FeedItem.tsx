@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../Assets';
 import moment from 'moment';
-import { getClaimType, getPaymentMode, toTitleCase } from '../Home/helpers';
+import { getPaymentMode, toTitleCase } from '../Home/helpers';
 import { OrderStatus, OrderVariants } from '../Home/types/enum';
 import {
   ClaimAddInfo,
@@ -31,9 +31,11 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import {
+  getCurrencySign,
+  getFormattedAmount,
+  titleTruncate,
+} from '@zonofi/common';
 
 interface PaymentFeedItemProps {
   item: Event;
@@ -50,7 +52,6 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
   const { theme } = currentTheme;
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const dispatch = useDispatch();
-  const connectedPOD = useGetConnectedPOD();
   const loggedInUserType = useGetLoggedInUserType();
 
   const isOrderReadyToCheckout =
@@ -227,21 +228,14 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
               <View>
                 <Text style={[styles.nameText, { color: theme.text.primary }]}>
                   {titleTruncate(
-                    ` ${
-                      connectedPOD.pod === 'pharmConnect'
-                        ? 'Return # '
-                        : 'Claim #'
-                    }${
+                    ` ${'Return # '}${
                       addInfo?.returnOrderNumber ?? ''
                     } - ${getReturnStatusText(addInfo?.status ?? '')}`,
                     45
                   )}
                 </Text>
               </View>
-              {getTag(
-                theme,
-                connectedPOD.pod === 'pharmConnect' ? 'Return' : 'Claim'
-              )}
+              {getTag(theme, 'Return')}
             </View>
           </View>
         </View>
@@ -501,9 +495,7 @@ const getSettlementFeed = (
         <View>
           {addInfo?.settlementAmount && (
             <Text style={[styles.amountText, { color: theme.text.primary }]}>
-              <Text style={styles.rupeeSymStyle}>
-                {i18nService.getCurrencySymbol()}
-              </Text>
+              <Text style={styles.rupeeSymStyle}>{getCurrencySign()}</Text>
               {addInfo?.settlementAmount}
             </Text>
           )}

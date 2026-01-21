@@ -344,8 +344,8 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             {cancelUpload
               ? 'Cancelling...'
               : customDownload
-              ? Strings.UPLOAD_PDF_FORMAT
-              : Strings.UPLOAD_FORMAT_LIMIT}
+                ? Strings.UPLOAD_PDF_FORMAT
+                : Strings.UPLOAD_FORMAT_LIMIT}
           </Text>
         </View>
       </View>

@@ -6,14 +6,13 @@ import {
   MultiSelect,
   GetString,
   ZoSelect,
+  CountryCodeSelector,
 } from '@zonofi/zo-components';
 import { SalesManData } from '../hooks/useSalesManagementTabs';
 import { isEmpty } from 'lodash';
 import { Toast } from '@zonofi/seller-design-system';
 import { SHARED_SVGS, Avatar } from '@zonofi/shared';
-
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import Clipboard from '@react-native-clipboard/clipboard';
 
 interface DetailsProps {
   salesManData?: SalesManData;
@@ -40,6 +39,7 @@ export const Details = (props: DetailsProps) => {
     setToastMsg,
     setSelectedCfa,
     setUserMobile,
+    userCountryCode,
     setEditDivision,
     setUserEmail,
     setSelectedDivision,
@@ -51,15 +51,20 @@ export const Details = (props: DetailsProps) => {
     updateUserPhnEmail,
     updateUserTypeRoleAndName,
     updateCfaOrDivision,
+    setUserCountryCode,
   } = useDetails({ salesManData });
   const inputLabelStyle = {
     fontWeight: '500',
   };
 
   const handleCopy = async (text: string) => {
-    Clipboard.setString(text);
+    try {
+      await navigator.clipboard.writeText(text);
+      console.log('Copied to clipboard:', text);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
   };
-  const countryCode = '+91 ';
 
   return (
     <>
@@ -112,25 +117,6 @@ export const Details = (props: DetailsProps) => {
               fontStyle="semibold"
             />
 
-            {!editPhnEmail && (
-              <span
-                style={{
-                  width: 'auto',
-                  // textAlignVertical: 'center',
-                  textAlign: 'center',
-                  paddingTop: 0,
-                  marginTop: -6,
-                  paddingLeft: 0,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
-                {`${
-                  countryCode?.startsWith('0')
-                    ? `+${countryCode.slice(1)}`
-                    : countryCode
-                }`}
-              </span>
-            )}
             {!editPhnEmail ? (
               <span>
                 <span
@@ -141,10 +127,10 @@ export const Details = (props: DetailsProps) => {
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 >
-                  {userMobile}
+                  +{salesManData.mobile}
                 </span>
                 <button
-                  onClick={() => handleCopy(userMobile)}
+                  onClick={() => handleCopy(salesManData.mobile)}
                   style={{
                     height: 16,
                     width: 20,
@@ -181,6 +167,15 @@ export const Details = (props: DetailsProps) => {
                   }}
                   onBlur={() => {}}
                   textFeildStyleProps={{ minWidth: '400px' }}
+                  startAdornment={
+                    <CountryCodeSelector
+                      initial={userCountryCode}
+                      onChange={(code) => {
+                        setUserCountryCode(code);
+                        setUserMobile('');
+                      }}
+                    />
+                  }
                 />
               </div>
             )}

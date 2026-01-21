@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  useGetIsUserPermitted,
   useReactTableCell,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  useGetIsUserPermitted,
   ListInputItemOptions,
   SiftScreenEnum,
   clearAppliedFilter,
@@ -23,16 +23,12 @@ import {
   useAppSelector,
   useGetAllCampaignsMutation,
   useLazyGetCampaignFiltersQuery,
-  useCreateCampaignMutation,
   usePublishCampaignMutation,
   getEpochRangeWithScreen,
   EpochScreenType,
-  updateEpochTimeWithScreen,
-  updateCalendarInputItem,
   CampaignActionType,
   useGetRevenueReportMutation,
   useGetCampaignReportMutation,
-  useLazyGetWabaUsersListQuery,
   getAllConnectedWabaAccounts,
   useLazyGetConnectedUsersDataApiQuery,
   ScreenNameEnums,
@@ -40,25 +36,27 @@ import {
   getActiveTourTooltipIndex,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
-  updateShowChecklistCompletionModal,
   updateActiveTourTooltipIndex,
   useDeleteCampaignMutation,
   getUserPermissions,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+  CampaignItem,
+  StringInputItemOptions,
+  useCreateCampaignMutation,
 } from '@zonofi/seller-rtk-store';
-import { debounce, isEmpty } from 'lodash';
+import { debounce } from 'lodash';
 import moment from 'moment';
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [campaignName, setCampaignName] = useState('');
+  const [campaignDescription, setCampaignDescription] = useState('');
   const {
     userViewPreference,
     updatePreferences,
@@ -68,9 +66,12 @@ export const useCampaingScreen = () => {
   } = useUserViewPreferenceUtils(ScreenNameEnums.CAMPAIGN_LIST);
   const userPermissions = useAppSelector(getUserPermissions);
 
+  const [params] = useSearchParams();
+
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
   );
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
   const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
   const [publishNow, setPublishNow] = useState(false);
@@ -78,6 +79,11 @@ export const useCampaingScreen = () => {
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
     useGetCampaignReportMutation();
+
+  const botName =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.botName];
+
   const { calendarInputItem } = appliedFilters;
   const selectedDateFilters = calendarInputItem
     ? Object.values(calendarInputItem).reduce(
@@ -135,6 +141,9 @@ export const useCampaingScreen = () => {
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
+  const [selectedDraftCampaign, setSelectedDraftCampaign] =
+    useState<CampaignItem>();
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -198,6 +207,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
+      setPublishNow((prev) => true);
       setSuccessModal(true);
     }
   }, [publishCampaignResponse]);
@@ -290,7 +300,7 @@ export const useCampaingScreen = () => {
               varient: 'delete',
             });
           },
-          icon: SHARED_SVGS.DeleteNewIcon,
+          icon: SHARED_SVGS.DeleteIconNew,
         },
       ],
       optionsForNotPublished: [
@@ -346,7 +356,7 @@ export const useCampaingScreen = () => {
               varient: 'delete',
             });
           },
-          icon: SHARED_SVGS.DeleteNewIcon,
+          icon: SHARED_SVGS.DeleteIconNew,
         },
       ],
     };
@@ -355,12 +365,12 @@ export const useCampaingScreen = () => {
   const getColor = (status: string) => {
     if (status === 'Not Published') {
       return {
-        bgColor: '#fdf3ec',
-        fontColor: '#F08943',
+        bgColor: '#dfe0e0',
+        fontColor: '#000',
       };
     }
 
-    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+    return { bgColor: '#CCEFE0', fontColor: '#135439' };
   };
 
   const getAllCampaignList = () => {
@@ -369,8 +379,9 @@ export const useCampaingScreen = () => {
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
     const imagePreview = appliedSiftFilters?.imagePreview;
-    const type = appliedSiftFilters?.type;
-
+    const selectedBot = appliedSiftFilters?.botTypeList;
+    const audienceType = appliedSiftFilters?.audienceType;
+    const adSource = appliedSiftFilters?.adSource;
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
@@ -379,7 +390,10 @@ export const useCampaingScreen = () => {
         ...(imagePreview
           ? { imagePreview }
           : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
-        ...(type ? { type } : {}),
+        ...(audienceType ? { audienceType } : {}),
+        ...(adSource ? { adSource: adSource?.[0] } : {}),
+        ...(selectedBot ? { bot: selectedBot } : {}),
+        ...(botName && !_.isEmpty(botName) ? { botSearchKey: botName } : {}),
       },
       params: {
         pageNo: pageNo,
@@ -392,6 +406,20 @@ export const useCampaingScreen = () => {
 
         ...(customerId ? { customerId } : {}),
       },
+    });
+  };
+
+  const createJourneyCampaign = () => {
+    const formData = new FormData();
+    formData.append('name', campaignName);
+    formData.append('description', campaignDescription);
+    //@ts-ignore
+    formData.append('sendNow', false);
+    formData.append('imagePreview', 'CUSTOM');
+    createCampaign({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: formData,
     });
   };
 
@@ -473,11 +501,24 @@ export const useCampaingScreen = () => {
     JSON.stringify(appliedSiftFilters),
     userViewPreference,
     getUserViewPreferenceResponse,
+    appliedFilters?.stringInputItem,
   ]);
 
-  //   useEffect(() => {
-  //     setPageNo(1);
-  //   }, [appliedSiftFilters]);
+  useEffect(() => {
+    if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
+      const campaignId = createCampaignResponse?.data?.id;
+      setOpenCreateCampaign(true);
+      navigate(`/admin/campaigns?journeyId=${campaignId}&step=Templates`);
+    }
+  }, [createCampaignResponse]);
+
+  useEffect(() => {
+    const step = params?.get('step');
+    const journeyId = params?.get('journeyId');
+    if (step && journeyId) {
+      setOpenCreateCampaign(true);
+    }
+  }, []);
 
   useEffect(() => {
     getPreferences();
@@ -528,11 +569,10 @@ export const useCampaingScreen = () => {
           overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
             ?.customer ||
           overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.agent
-            ? (overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+            ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
                 ?.customer?.value +
-                overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
-                  ?.agent?.value) /
-              100
+              overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+                ?.agent?.value
             : 0,
       },
       {
@@ -559,11 +599,10 @@ export const useCampaingScreen = () => {
     isDataEmpty: _.isUndefined(campaignReportDayWiseResponse?.data?.data),
     data: campaignReportDayWiseResponse?.data?.data?.map((x) => {
       const totalRevenue =
-        ((x?.orderSources?.agent?.value ?? 0) +
-          (x?.orderSources?.customer?.value ?? 0) +
-          (x?.orderSources?.sales?.value ?? 0) +
-          (x?.orderSources?.campaign?.value ?? 0)) /
-        100;
+        (x?.orderSources?.agent?.value ?? 0) +
+        (x?.orderSources?.customer?.value ?? 0) +
+        (x?.orderSources?.sales?.value ?? 0) +
+        (x?.orderSources?.campaign?.value ?? 0);
       return {
         date: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
         fieldTeam: x?.orderSources?.sales?.value
@@ -571,9 +610,8 @@ export const useCampaingScreen = () => {
           : 0,
         selfService:
           x?.orderSources?.agent?.value || x?.orderSources?.customer?.value
-            ? ((x?.orderSources?.agent?.value ?? 0) +
-                (x?.orderSources?.customer?.value ?? 0)) /
-              100
+            ? (x?.orderSources?.agent?.value ?? 0) +
+              (x?.orderSources?.customer?.value ?? 0)
             : 0,
         campaign: x?.orderSources?.campaign?.value
           ? x?.orderSources?.campaign?.value
@@ -614,5 +652,12 @@ export const useCampaingScreen = () => {
     setWarningModal,
     setViewCampaignGraph,
     viewCampaignGraph,
+    selectedDraftCampaign,
+    setSelectedDraftCampaign,
+    campaignName,
+    setCampaignName,
+    campaignDescription,
+    setCampaignDescription,
+    createJourneyCampaign,
   };
 };

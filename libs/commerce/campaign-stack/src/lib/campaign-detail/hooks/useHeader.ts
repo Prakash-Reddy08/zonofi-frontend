@@ -1,14 +1,19 @@
 import { SHARED_SVGS } from '@zonofi/shared';
-import { CampaignActionType, finService } from '@zonofi/seller-rtk-store';
+import {
+  CampaignDetails,
+  finService,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-rtk-store';
 import { useState } from 'react';
 import {
   PublishStatus,
   useAppSelector,
   getUserData,
   getWorkspaceId,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
-import { useLocation } from 'react-router-dom';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 
 interface HeaderProps {
@@ -18,10 +23,12 @@ interface HeaderProps {
   onEdit: () => void;
   onDelete: () => void;
   isAllowDelete: boolean;
+  data?: CampaignDetails;
 }
 
 export const useHeader = (props: HeaderProps) => {
-  const { onPublish, isPublished, onEdit, onDelete, isAllowDelete } = props;
+  const { onPublish, isPublished, onEdit, onDelete, isAllowDelete, data } =
+    props;
   const [openAction, setOpenAction] = useState(false);
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
@@ -37,6 +44,10 @@ export const useHeader = (props: HeaderProps) => {
   const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+  const [searchParams] = useSearchParams();
+  const journeyId = searchParams.get('journeyId');
 
   const getBaseUrl = () => {
     return getConfigValue('BUYER_APP');
@@ -75,7 +86,14 @@ export const useHeader = (props: HeaderProps) => {
       {
         text: 'Modify',
         onClick: () => {
-          onEdit();
+          if (journeyId) {
+            const path = `https://botbuilder${
+              getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+            }.zotok.ai/typebots/${data?.botDetails?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${data?.campaignName}&journeyId=${journeyId}&details=true`;
+            window.location.href = path;
+          } else {
+            onEdit();
+          }
         },
         icon: SHARED_SVGS.EditIcon,
       },
@@ -85,7 +103,7 @@ export const useHeader = (props: HeaderProps) => {
           finService.trackEvent('campaign-publish', {
             user_id: userData?.id,
             email: userData?.email,
-            name: userData?.firstName + ' ' + userData?.lastName,
+            name: userData?.firstName + '' + userData?.lastName,
             sellerWorkspaceId: workspaceId,
           });
           onPublish();

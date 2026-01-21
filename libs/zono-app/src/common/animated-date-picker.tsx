@@ -94,7 +94,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
           activeOpacity={0.7}
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            dateValue ? globalStyles.pV13 : globalStyles.pV16,
+            globalStyles.pV13,
             globalStyles.pH12,
             globalStyles.borderRd8,
             globalStyles.borderWidth1,
@@ -143,7 +143,6 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
         onDismiss={onDismissSingle}
         date={date}
         onConfirm={onConfirmSingle}
-        saveLabel="apply"
       />
     </>
   );

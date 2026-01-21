@@ -1,9 +1,6 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
-import svgr from 'vite-plugin-svgr';
+import { createViteConfig } from '../../tools/vite/vite.common';
 
 export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
@@ -11,7 +8,7 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   srcDir: 'public',
   filename: 'sw.js',
   injectManifest: {
-    swSrc: 'apps/seller-hub-app/public/sw.js',
+    swSrc: 'sw.js',
     globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   },
@@ -50,47 +47,61 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: true,
+    enabled: false,
     type: 'module',
   },
+  disable: process.env.NODE_ENV === 'development',
 };
 
-export default defineConfig({
+const config = createViteConfig({
+  root: __dirname,
+  appName: 'seller-hub',
   base: '/seller/',
   server: {
     host: '0.0.0.0',
     port: 4200,
+    strictPort: true,
     fs: {
       allow: [
         path.resolve(__dirname, '../../libs'),
         path.resolve(__dirname, '../../node_modules'),
       ],
     },
+    watch: {
+      usePolling: true, // Sometimes needed for network access
+    },
   },
   plugins: [
-    react(),
-    svgr({
-      svgrOptions: { exportType: 'named' },
-      include: ['**/svg-kit/src/icons/**/*.svg'],
-    }),
-    nxViteTsPaths(),
     VitePWA({
       ...manifestForPlugIn,
     }),
   ],
-  resolve: {
-    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
-  },
-  define: {
-    'import.meta.vitest': undefined,
-    'process.env': JSON.stringify(
-      Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
-      )
-    ),
-    __DEV__: process.env.NODE_ENV !== 'production',
+  svgrPlugin: {
+    svgrOptions: {
+      exportType: 'named',
+    },
+    include: ['**/svg-kit/src/icons/**/*.svg'],
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
   },
+  build: {
+    outDir: path.resolve(__dirname, '../../dist/apps/seller-hub-app/seller'),
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            // extract package name dynamically from path
+            const parts = id.split('node_modules/')[1].split('/');
+            const pkgName = parts[0].startsWith('@')
+              ? parts.slice(0, 2).join('/')
+              : parts[0];
+            return `vendor-${pkgName.replace('@', '').replace('/', '-')}`;
+          }
+        },
+      },
+    },
+  },
 });
+
+export default config;

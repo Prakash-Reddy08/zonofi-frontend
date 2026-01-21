@@ -7,10 +7,11 @@ import {
   PriceListState,
   getNewCustomerData,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { DrawerWrapperNew, GetString } from '@zonofi/zo-components';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './search-select-segments-drawer.scss';
+import { Input, InputAdornment } from '@mui/material';
 
 interface SearchSelectSegmentDrawerProps {
   drawerOpen: boolean;
@@ -39,6 +40,46 @@ export const SarchSelectSegmentDrawer: React.FC<
 }) => {
   const [searchAcive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [filteredFolders, setFilteredFolders] = useState<FolderItem[] | null>(
+    null
+  );
+
+  const filterFolderTree = (
+    nodes: FolderItem[],
+    term: string
+  ): FolderItem[] => {
+    const lower = term.toLowerCase();
+    return nodes
+      .map((node) => {
+        const folderMatches = node.name.toLowerCase().includes(lower);
+        const matchedGroups = node.customerGroups.filter((g) =>
+          g.name.toLowerCase().includes(lower)
+        );
+        const childMatches = filterFolderTree(node.subFolders, term);
+
+        if (folderMatches) {
+          return node;
+        }
+
+        if (matchedGroups.length || childMatches.length) {
+          return {
+            ...node,
+            customerGroups: matchedGroups,
+            subFolders: childMatches,
+          };
+        }
+        return null;
+      })
+      .filter((n): n is FolderItem => n !== null);
+  };
+
+  useEffect(() => {
+    if (searchText.trim()) {
+      setFilteredFolders(filterFolderTree(segmentData?.data ?? [], searchText));
+    } else {
+      setFilteredFolders(null);
+    }
+  }, [searchText]);
 
   return (
     <DrawerWrapperNew
@@ -70,19 +111,56 @@ export const SarchSelectSegmentDrawer: React.FC<
             }}
           >
             {searchAcive ? (
-              <div className="customers-segments-routes-search-input-container">
-                <img
-                  src={SHARED_SVGS.searchIcon}
-                  style={{ height: 20, width: 20, cursor: 'pointer' }}
-                />
-                <input
-                  type="text"
-                  className="search-input"
-                  placeholder={'Search by name'}
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                />
-              </div>
+              <Input
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  flex: 1,
+                  margin: '13px 16px',
+                  width: 'auto',
+                  border: '1px solid #D9D9D9',
+                  borderRadius: 6,
+                }}
+                className="primary-font-regular"
+                disableUnderline={true}
+                value={searchText}
+                onChange={(e) => {
+                  setSearchText(e.target.value);
+                }}
+                sx={{ color: '#rgb(36, 43, 53)' }}
+                placeholder="Search"
+                startAdornment={
+                  <InputAdornment
+                    position="end"
+                    style={{ marginRight: 10, cursor: 'pointer' }}
+                  >
+                    <img
+                      src={SHARED_SVGS.SearchIconNew}
+                      style={{ width: 22, height: 22 }}
+                    />
+                  </InputAdornment>
+                }
+                endAdornment={
+                  searchText?.trim()?.length > 0 ? (
+                    <InputAdornment
+                      onClick={() => {
+                        setSearchText('');
+                      }}
+                      position="end"
+                      style={{ marginRight: 10, cursor: 'pointer' }}
+                    >
+                      <CustomSvg
+                        svg={SHARED_SVGS.CrossIconComponent}
+                        colors={{
+                          fill: '#DD360C',
+                        }}
+                        height={14}
+                        width={14}
+                      />
+                    </InputAdornment>
+                  ) : null
+                }
+              />
             ) : (
               <img
                 src={SHARED_SVGS.searchIcon}
@@ -92,24 +170,27 @@ export const SarchSelectSegmentDrawer: React.FC<
                 }}
               />
             )}
-          </div>
-
-          <div
-            className="create-campaign-drawer-header-coin-close-btn"
-            style={{ ...globalStyles.mR14 }}
-          >
-            <img
-              src={SHARED_SVGS.CrossIcon}
-              onClick={() => onClose()}
-              style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-            />
+            <div
+              className="create-campaign-drawer-header-coin-close-btn"
+              style={{ ...globalStyles.mR14 }}
+            >
+              <img
+                src={SHARED_SVGS.CrossIcon}
+                onClick={() => onClose()}
+                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+              />
+            </div>
           </div>
         </div>
 
         <div className="drawer-divider" />
         <div className="drawer-body">
           <SegmentGroup
-            folders={segmentData?.data}
+            folders={
+              filteredFolders && filteredFolders?.length > 0
+                ? filteredFolders
+                : segmentData?.data
+            }
             selectedChannelIds={priceListData?.segmentIds}
             toggleChecked={(id, select) => {
               if (priceListData?.segmentIds?.includes(id)) {

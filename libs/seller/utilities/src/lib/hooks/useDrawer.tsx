@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   colors,
   ThemeContext,
@@ -22,7 +22,7 @@ import {
   SelectChangeEvent,
   TextField,
 } from '@mui/material';
-import { isNaN } from 'lodash';
+import { isNaN, isString } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -36,7 +36,13 @@ import {
   DrawerInput,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
-import { emailValidate } from '@zonofi/common';
+import {
+  emailValidate,
+  getCurrencySign,
+  getPhoneMaxLength,
+  splitPhoneNumber,
+} from '@zonofi/common';
+import { CountryCodeSelector } from '@zonofi/zo-components';
 import { i18nService } from '@zonofi/i18n';
 
 enum ErrorTypes {
@@ -128,6 +134,44 @@ export const useDrawer = ({
     id: '',
   });
   const [dropDownFocus, setDropDownFocus] = useState(false);
+  const phoneCountryCodesRef = useRef<Record<string, string>>({});
+  const hasInitializedRef = useRef(false);
+  const isInternalChangeRef = useRef<Record<string, boolean>>({});
+
+  useEffect(() => {
+    hasInitializedRef.current = false;
+  }, [formDetails.id]); // or [isOpen] or [recordId]
+
+  useEffect(() => {
+    if (hasInitializedRef.current) return;
+
+    const newCodes: Record<string, string> = {};
+
+    Object.keys(drawerConfig).forEach((key) => {
+      const tabKey = key as DrawerKey;
+      const tabDetails = drawerConfig[tabKey];
+
+      tabDetails?.sections?.forEach((section) => {
+        section?.blocks?.forEach((block) => {
+          block?.inputs?.forEach((input) => {
+            if (
+              input?.prefixType === 'mobile' &&
+              !isInternalChangeRef.current[input?.name]
+            ) {
+              const phoneData = splitPhoneNumber(
+                formDetails[input?.name] || ''
+              );
+              newCodes[input.name] =
+                phoneData.dialCode ?? i18nService.getCurrentDialCode();
+            }
+          });
+        });
+      });
+    });
+
+    phoneCountryCodesRef.current = newCodes;
+    hasInitializedRef.current = true;
+  }, [drawerConfig, formDetails]);
 
   const onDelete = (val: string, drawerName: string) => {
     const filteredList = selectedOptions
@@ -227,16 +271,57 @@ export const useDrawer = ({
     };
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      let prefix: string = '';
+      let prefix: string | JSX.Element = drawerInput?.prefixValue ?? '';
+
+      const handleCountryCodeChange = (code: string) => {
+        phoneCountryCodesRef.current[drawerInput?.name] = code;
+        const syntheticEvent = {
+          target: {
+            value: '',
+            name: drawerInput?.name,
+          },
+        } as React.ChangeEvent<HTMLInputElement>;
+
+        onChange(syntheticEvent, drawerInput?.name);
+      };
+
       if (drawerInput?.prefixType === 'mobile') {
-        prefix = '+91';
+        // Get current country code from ref or parse from formDetails
+        let currentCountryCode =
+          phoneCountryCodesRef.current[drawerInput?.name];
+        if (
+          !isInternalChangeRef.current[drawerInput?.name] &&
+          !hasInitializedRef.current
+        ) {
+          const phoneData = splitPhoneNumber(
+            formDetails[drawerInput?.name] || ''
+          );
+          currentCountryCode = phoneData.dialCode || '';
+          if (currentCountryCode) {
+            phoneCountryCodesRef.current[drawerInput?.name] =
+              currentCountryCode;
+          }
+        }
+
+        prefix = (
+          <CountryCodeSelector
+            initial={currentCountryCode}
+            onChange={handleCountryCodeChange}
+          />
+        );
       }
+
       if (drawerInput?.prefixType === 'currency') {
-        prefix = i18nService.getCurrencySymbol();
+        prefix = getCurrencySign();
       }
+
       const startAdornment = prefix ? (
         <InputAdornment position="start">
-          <span style={{ fontSize: '13px' }}>{prefix}</span>
+          {isString(prefix) ? (
+            <span style={{ fontSize: '13px' }}>{prefix}</span>
+          ) : (
+            prefix
+          )}
         </InputAdornment>
       ) : null;
 
@@ -247,7 +332,7 @@ export const useDrawer = ({
               variant="outlined"
               inputProps={{
                 style: { fontSize: 13 },
-                maxLength: drawerInput?.prefixType === 'mobile' ? 10 : 100,
+                maxLength: drawerInput?.maxLength ?? 100,
               }}
               InputLabelProps={{ style: { fontSize: 13 } }}
               InputProps={{
@@ -260,8 +345,27 @@ export const useDrawer = ({
               key={index}
               placeholder={drawerInput?.placeholder || ''}
               required={drawerInput?.required}
-              onChange={(e) => onChange(e, drawerInput?.name)}
-              value={formDetails[drawerInput?.name]}
+              onChange={(e) => {
+                if (drawerInput?.prefixType === 'mobile') {
+                  isInternalChangeRef.current[drawerInput?.name] = true;
+                  const inputValue = e.target.value;
+
+                  if (inputValue.length <= getPhoneMaxLength())
+                    onChange(
+                      { ...e, target: { ...e.target, value: inputValue } },
+                      drawerInput?.name
+                    );
+                } else {
+                  onChange(e, drawerInput?.name);
+                }
+              }}
+              value={
+                drawerInput?.prefixType === 'mobile' &&
+                !isInternalChangeRef.current[drawerInput?.name] &&
+                !hasInitializedRef.current
+                  ? splitPhoneNumber(formDetails[drawerInput?.name]).phone
+                  : formDetails[drawerInput?.name]
+              }
               disabled={
                 (disabledInputs && disabledInputs[drawerInput?.name]) ||
                 (drawerInput?.label === 'Customer Code' && formDetails?.id)
@@ -280,6 +384,12 @@ export const useDrawer = ({
                     : 'Invalid'
                   : null
               }
+              onBlur={(e) => {
+                // For mobile inputs, ensure full phone is sent on blur
+                if (drawerInput?.prefixType === 'mobile') {
+                  isInternalChangeRef.current[drawerInput?.name] = false;
+                }
+              }}
             />
           );
         case 'dropdownInput':
@@ -373,16 +483,6 @@ export const useDrawer = ({
                       )}
                     </MenuItem>
                   ))}
-                {/* {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
-                  <MenuItem
-                    key={'new'}
-                    value={'new'}
-                    onClick={() => refreshIcon[drawerInput?.name]?.onClick()}
-                    sx={{ fontSize: 13, margin: 0 }}
-                  >
-                    + Add New {drawerInput?.label}
-                  </MenuItem>
-                ) : null} */}
               </Select>
               {errorInput === drawerInput?.name ? (
                 <FormHelperText>Required field</FormHelperText>
@@ -1059,9 +1159,9 @@ export const useDrawer = ({
               inputType === 'textInput' || inputType === 'datePicker'
                 ? formDetails[inputName]
                 : inputType === 'dropdownInput' ||
-                  inputType === 'checkboxDropdownInput'
-                ? formDetails[inputName]?.value
-                : 'valid';
+                    inputType === 'checkboxDropdownInput'
+                  ? formDetails[inputName]?.value
+                  : 'valid';
             console.log('enteredValue: ', enteredValue);
             if (
               input?.required &&
@@ -1074,7 +1174,8 @@ export const useDrawer = ({
                 invalidate('invalid_value', inputName, inputLabel);
               } else if (
                 inputValueType === 'mobileNumber' &&
-                (isNaN(Number(enteredValue)) || enteredValue?.length !== 10)
+                (isNaN(Number(enteredValue)) ||
+                  enteredValue?.length < getPhoneMaxLength())
               ) {
                 invalidate('invalid_value', inputName, inputLabel);
               } else if (

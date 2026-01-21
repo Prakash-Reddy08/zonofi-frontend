@@ -15,9 +15,15 @@ export interface ChatHeaderProps {
 }
 
 // AVATAR
-export type AvatarSizes = 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
+export type AvatarSizes =
+  | 'small'
+  | 'medium'
+  | 'large'
+  | 'mini'
+  | 'x_mini'
+  | '2x_mini';
 
-export type AvatarVariant = 'user' | 'bot' | 'whatsapp' | 'locked';
+export type AvatarVariant = 'user' | 'bot' | 'whatsapp' | 'locked' | 'group';
 
 export interface AvatarProps {
   id: string;
@@ -27,6 +33,8 @@ export interface AvatarProps {
   emojiId?: string;
   imgUrl?: string;
   className?: string;
+  isChannel?: boolean;
+  isSquare?: boolean;
 }
 
 // UNREAD COUNT BUBBLE
@@ -160,4 +168,10 @@ export interface ChannelUpdateMessageProps {
 
 export interface MessageReactionProps {
   reactions: ReactionList[];
+}
+
+export interface MessageModeIterface {
+  key: MessageInputModes;
+  icon: JSX.Element;
+  title: string;
 }

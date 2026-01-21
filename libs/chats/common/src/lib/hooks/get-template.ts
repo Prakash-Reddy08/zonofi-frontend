@@ -6,7 +6,6 @@ import {
   NoIntentTemplate,
   messageTemplateSchema,
   MsgTemplate,
-  templateParams,
   TemplateKeys,
   getTextTemplate,
   getInteractiveTemplateWithButtons,
@@ -19,9 +18,10 @@ import {
   MessageEnvelope,
   TemplateButtons,
   getContactTemplate,
+  contactTemplateSchema,
 } from '@zonofi/common';
 import { isEmpty } from 'lodash';
-import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
+import { TemplateTypeButtonsMap } from '../constants';
 import {
   TemplateButtonKeys,
   TemplateButtonsMapType,
@@ -50,7 +50,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { extractMessageProperties } from '../functions/message-extractor';
-import { contactTemplateSchema } from '@zonofi/common/schema/message/contact-message-schema';
 
 const determineMessageType = (
   formId: string | undefined,
@@ -148,22 +147,6 @@ const processTemplate = (
         isProcessed: true,
       };
     }
-
-    // Handle template params
-    if (
-      templateParams.safeParse(Object.values(template)?.[0]?.params).success
-    ) {
-      const currentTemplate = Object.entries(template)?.[0] || {};
-      const name = templateName ?? (currentTemplate[0] as TemplateKeys);
-      const params = currentTemplate[1]?.params || [];
-      const components = TemplateComponentsMap?.[name] || [];
-
-      return {
-        template: { [name]: { params, components } },
-        currentTemplateName: name,
-        isProcessed: true,
-      };
-    }
   }
 
   return { isProcessed: false };
@@ -240,7 +223,7 @@ export const useGetTemplateFromData = (
     if (!(templateName in ButtonsTypeMap)) return [];
 
     const tmpName = templateName as TemplateKeys;
-    const buttons = ButtonsTypeMap[tmpName]
+    const buttons: TemplateButtons[] = ButtonsTypeMap[tmpName]
       .map(
         (x: TemplateButtonKeys) =>
           TemplateButtonsMap(
@@ -250,12 +233,12 @@ export const useGetTemplateFromData = (
             getCampaignStatus(tmpName, statusMap)?.text
           )[x]
       )
-      .map((item: any) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
+      .map((item) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
 
     return buttons.filter(
-      ({ permissions, condition }: any) =>
+      ({ permissions, condition }) =>
         condition &&
-        (permissions.some((item: any) => userPermissions.includes(item)) ||
+        (permissions.some((item) => userPermissions.includes(item)) ||
           permissions.length === 0)
     );
   };

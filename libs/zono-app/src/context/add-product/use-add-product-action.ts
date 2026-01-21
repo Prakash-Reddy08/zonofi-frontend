@@ -1,5 +1,5 @@
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { UploadToS3 } from '@zonofi/common';
+import { UploadToS3, toMinorCurrency } from '@zonofi/common';
 import {
   CreateProductRequest,
   dispatch,
@@ -29,7 +29,6 @@ import { getFilePathWithExt, getValidateProductPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Strings } from '../../locales';
-import { i18nService } from '@zonofi/i18n';
 
 const defaultProductVariant: ProductVariants = {
   name: '',
@@ -306,6 +305,7 @@ export const useAddProductAction = () => {
             // @ts-ignore
             navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
               screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+              params: { isHideAddToCartOrOrder: true },
             });
           }
         }
@@ -393,19 +393,15 @@ export const useAddProductAction = () => {
     }
 
     defaultProductVariant.sku = product.sku;
-    defaultProductVariant.price = i18nService.convertToMajorCurrency(
-      Number(product.price) ?? 0
-    );
+    defaultProductVariant.price = toMinorCurrency(Number(product.price) ?? 0);
 
     defaultProductVariant.name = product.title;
     defaultProductVariant.shortName = product.title;
     defaultProductVariant.shortDescription = product.description;
-    defaultProductVariant.MRP = i18nService.convertToMajorCurrency(
-      Number(product.price || 0)
-    );
+    defaultProductVariant.MRP = toMinorCurrency(Number(product.price || 0));
     defaultProductVariant.PTR = product.ptr
-      ? i18nService.convertToMajorCurrency(Number(product.ptr))
-      : i18nService.convertToMajorCurrency(Number(product.price || 0));
+      ? Number(product.ptr)
+      : toMinorCurrency(Number(product.price || 0));
     defaultProductVariant.minOrderQty = product.minOrderQty
       ? Number(product.minOrderQty)
       : 1;

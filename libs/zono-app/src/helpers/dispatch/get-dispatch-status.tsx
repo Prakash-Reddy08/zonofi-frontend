@@ -1,4 +1,4 @@
-import { DispatchStatus } from '@zonofi/common';
+import { DispatchStatus } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../locales';
 import { colors } from '../../styles';
 

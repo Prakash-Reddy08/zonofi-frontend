@@ -1,9 +1,16 @@
-import React, { useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import './campaign-screen.scss';
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+} from '@mui/material';
 import {
   AppliedSiftFilterView,
   CustomHeader,
   CustomDateDropdown,
+  AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -20,22 +27,25 @@ import {
   VideoThumbnail,
   WarningModal,
   Tooltip,
+  CustomPopUp,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
-import { CreateCampaign } from '@zonofi/commerce-campaign-stack';
+import {
+  CreateCampaign,
+  DayWiseReport,
+  RevenueBreakdown,
+} from '@zonofi/commerce-campaign-stack';
 import moment from 'moment';
 import {
   GetStatus,
   GetString,
   KebabMenu,
   ZoButton,
+  ZoInputText,
+  ZoInputTextArea,
 } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
-import {
-  DayWiseReport,
-  RevenueBreakdown,
-} from '@zonofi/commerce-campaign-stack';
 import {
   PublishStatus,
   SiftScreenEnum,
@@ -45,15 +55,22 @@ import {
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 import Popup from 'reactjs-popup';
 import { SVGS } from '@zonofi/commerce-design-system';
+
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const [isHovered, setIsHovered] = useState(false);
+  const [popup, setPopup] = useState(false);
+  const createCampaignMenuRef = useRef<any>(null);
+  const [isJourneyCampaignModalOpen, setIsJourneyCampaignModalOpen] =
+    useState(false);
 
   const {
     columns,
@@ -85,7 +102,29 @@ export const CampaignScreen: React.FC<{}> = () => {
     warningModal,
     viewCampaignGraph,
     setViewCampaignGraph,
+    setSelectedDraftCampaign,
+    selectedDraftCampaign,
+    campaignName,
+    setCampaignName,
+    campaignDescription,
+    setCampaignDescription,
+    createJourneyCampaign,
   } = useCampaingScreen();
+
+  const getStatusTag = (status: boolean) => {
+    if (!status) {
+      return (
+        <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
+          <span className="seller-font-size-small">Inactive</span>
+        </div>
+      );
+    }
+    return (
+      <div className="message-bots-list-status-tag message-bots-list-status-tag-active">
+        <span className="seller-font-size-small">Active</span>
+      </div>
+    );
+  };
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item, index) => {
@@ -93,17 +132,34 @@ export const CampaignScreen: React.FC<{}> = () => {
         (x) => x?.type === 'HEADER'
       )?.format;
 
-      console.log(item?.createdDate, 'return the createDate');
+      console.log(item?.startDate, item?.endDate, 'return the createDate');
       return {
         name: (
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              navigate(`/admin/campaign/details/${item.id}`);
-              if (isTourActive && activeTourTooltipIndex === 1) {
-                dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                );
+              if (
+                _.isNull(item?.audienceType) &&
+                !item?.isCTWAEnabled &&
+                _.isNull(item?.eventTriggers)
+              ) {
+                setSelectedDraftCampaign(item);
+                setOpenCreateCampaign(true);
+              } else {
+                setSelectedDraftCampaign(undefined);
+                if (_.isNull(item?.template)) {
+                  navigate(
+                    `/admin/campaign/details/${item.id}?journeyId=${item.id}`
+                  );
+                } else {
+                  navigate(`/admin/campaign/details/${item.id}`);
+                }
+
+                if (isTourActive && activeTourTooltipIndex === 1) {
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  );
+                }
               }
             }}
           >
@@ -120,7 +176,15 @@ export const CampaignScreen: React.FC<{}> = () => {
                   item?.assets[0]?.source &&
                   (item?.imagePreview === 'LIST' || format === 'IMAGE')
                     ? item?.assets[0]?.source
-                    : SHARED_SVGS.CampaignDefaultImg
+                    : !_.isNull(item?.eventTriggers)
+                      ? SHARED_SVGS.EventSquareIcon
+                      : !_.isNull(item?.adSource)
+                        ? SHARED_SVGS.AdSourceSquareIcon
+                        : item?.audienceType === 'static'
+                          ? SHARED_SVGS.StandardSquareIcon
+                          : item?.audienceType === 'dynamic'
+                            ? SHARED_SVGS.SegmentSquareIcon
+                            : SHARED_SVGS.CampaignDefaultImg
                 }
                 width={'52px'}
                 height={'52px'}
@@ -131,7 +195,11 @@ export const CampaignScreen: React.FC<{}> = () => {
             <div className="campaign-screen-container-product-desc">
               <div className="campaign-ctwa-container">
                 <TexWithTruncate
-                  title={item.name}
+                  title={
+                    item.name
+                      ? item.name.charAt(0).toUpperCase() + item.name.slice(1)
+                      : ''
+                  }
                   truncateValue={28}
                   // color={'#32A7E8'}
                   color={'#000'}
@@ -164,13 +232,13 @@ export const CampaignScreen: React.FC<{}> = () => {
                         Scheduled From - To
                       </span>
                       <span className="campaign-schedule-container-details-date primary-font-regular">
-                        {moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A'
-                        )}
+                        {moment(item?.startDate)
+                          .tz('Asia/Kolkata')
+                          .format('DD MMM, hh:mm A')}
                         -{' '}
-                        {moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A'
-                        )}
+                        {moment(item?.endDate)
+                          .tz('Asia/Kolkata')
+                          .format('DD MMM, hh:mm A')}
                       </span>
                     </div>
                   </Popup>
@@ -273,15 +341,40 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: item?.isCTWAEnabled
-          ? 'CTWA'
-          : item?.audienceType === 'static'
-          ? 'Standard'
-          : item?.audienceType === 'dynamic'
-          ? 'Segments'
-          : '',
-
-        target: item?.customersCount || '-',
+        type: !_.isNull(item?.eventTriggers)
+          ? 'Event'
+          : !_.isNull(item?.adSource)
+            ? `${item?.adSource}`
+            : item?.audienceType === 'static'
+              ? 'Standard'
+              : item?.audienceType === 'dynamic'
+                ? 'Segments'
+                : '',
+        assignedBot: (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: 4,
+            }}
+          >
+            <TexWithTruncate
+              title={item?.botDetails?.name || '-'}
+              truncateValue={16}
+              color={'#000'}
+              textWithHover={false}
+              fontSize={14}
+              fontStyle="regular"
+            />
+            {item?.botDetails?.name &&
+              !_.isEmpty(item?.botDetails?.name) &&
+              getStatusTag(item?.botDetails?.isEnabled ?? false)}
+          </div>
+        ),
+        target:
+          item?.isCTWAEnabled || !_.isNull(item?.adSource)
+            ? '-'
+            : item?.customersCount || '-',
         sent: item?.metric.sent || '-',
         impressions: item?.metric?.impressions || '-',
         engaged: item?.metric?.engaged || '-',
@@ -307,6 +400,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                         ? { fontColor: '#DD360C' }
                         : {}),
                       onClick: () => option.onClick(item.id, item?.name),
+                      className:
+                        option.text === 'Delete'
+                          ? 'custom-kabab-option delete-item'
+                          : 'custom-kabab-option',
+                      nativeID: 'generic-table-cell-text',
                     }))
                   : kebabMenuOptions(
                       item?.customersCount ? item?.customersCount : 0
@@ -316,6 +414,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                         ? { fontColor: '#DD360C' }
                         : {}),
                       onClick: () => option.onClick(item.id, item?.name),
+                      className:
+                        option.text === 'Delete'
+                          ? 'custom-kabab-option delete-item'
+                          : 'custom-kabab-option',
+                      nativeID: 'generic-table-cell-text',
                     }))
               }
               CamId={item?.id}
@@ -327,6 +430,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 vertical: 'top',
                 horizontal: 'right',
               }}
+              styles={{ marginTop: 5 }}
             />{' '}
           </div>
         ),
@@ -336,24 +440,108 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   const CreateCampaignModule = () => {
     return (
-      <div
-        className="campaign-screen-container-create"
-        onClick={() => setOpenCreateCampaign(true)}
-      >
-        <img
-          alt="add-circle"
-          src={SHARED_SVGS.AddCircle}
-          width="20px"
-          height="20px"
-          style={{ marginTop: '2px' }}
-        />
-        <GetString
-          text="Create Campaign"
-          fontSize="16px"
-          fontColor="#33A7E8"
-          fontStyle="semibold"
-        />
-      </div>
+      <CustomPopUp
+        popupRef={createCampaignMenuRef}
+        event="click"
+        // position={['bottom left', 'bottom right']}
+        arrow={false}
+        open={popup}
+        onOpen={() => setPopup(true)}
+        onClose={() => setPopup(false)}
+        position={['bottom right', 'top right']}
+        contentStyles={{
+          padding: 0,
+          marginLeft: 4,
+          marginTop: 4,
+          border: 'none',
+          backgroundColor: 'transparent',
+          zIndex: 100000,
+          transform: 'translateY(0px) !important',
+          boxShadow: '0px 0px 12px 0px #00000040',
+        }}
+        border={{
+          borderWidth: 1,
+          borderColor: '#D9D9D9',
+          borderRadius: 8,
+          borderStyle: 'solid',
+        }}
+        borderRadius={8}
+        padding={0}
+        containerStyles={{ overflow: 'hidden' }}
+        icon={
+          <div className="campaign-create-trigger">
+            <div className="campaign-screen-container-create">
+              <SHARED_SVGS.AddCircleUnfilled
+                color="#33a7e8"
+                width={18}
+                height={18}
+              />
+              <GetString
+                text="Create Campaign"
+                fontSize="16px"
+                fontColor="#33A7E8"
+                fontStyle="semibold"
+              />
+              <img
+                src={SHARED_SVGS.ArrowDownBlue}
+                alt=""
+                style={{
+                  transition: 'transform 0.3s ease',
+                  transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
+                }}
+              />
+            </div>
+          </div>
+        }
+        content={
+          <div className="campaign-create-dropdown-menu">
+            <div
+              className="campaign-create-dropdown-item"
+              onClick={() => {
+                createCampaignMenuRef?.current?.close?.();
+                setPopup(false);
+                setOpenCreateCampaign(true);
+              }}
+            >
+              <img
+                className="campaign-create-dropdown-item-icon"
+                src={SHARED_SVGS.CampaignLogoBlackIcon}
+                alt=""
+                style={{ width: '16px', height: '16px' }}
+              />
+              <GetString
+                text="General Campaign"
+                fontSize="14px"
+                fontColor="#000"
+                fontStyle="regular"
+              />
+            </div>
+            <div
+              className="campaign-create-dropdown-item"
+              onClick={() => {
+                createCampaignMenuRef?.current?.close?.();
+                setPopup(false);
+                setCampaignName('');
+                setCampaignDescription('');
+                setIsJourneyCampaignModalOpen(true);
+              }}
+            >
+              <img
+                className="campaign-create-dropdown-item-icon"
+                src={SHARED_SVGS.LibraryIcon}
+                alt=""
+                style={{ width: '16px', height: '16px' }}
+              />
+              <GetString
+                text="Journey Designer"
+                fontSize="14px"
+                fontColor="#000"
+                fontStyle="regular"
+              />
+            </div>
+          </div>
+        }
+      />
     );
   };
 
@@ -412,8 +600,9 @@ export const CampaignScreen: React.FC<{}> = () => {
                 right={[
                   'search',
                   'filter',
-                  'text',
                   'calendar',
+                  'refresh',
+                  'text',
                   'break',
                   'other',
                   'break',
@@ -423,6 +612,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                   <div
                     className="view-campaign-graph-container"
                     onClick={() => setViewCampaignGraph(!viewCampaignGraph)}
+                    onMouseEnter={() => setIsHovered(true)}
+                    onMouseLeave={() => setIsHovered(false)}
                   >
                     <Tooltip
                       title={viewCampaignGraph ? 'Hide Graph' : 'Show Graph'}
@@ -431,17 +622,31 @@ export const CampaignScreen: React.FC<{}> = () => {
                       <img
                         src={
                           viewCampaignGraph
-                            ? SHARED_SVGS?.CampaignGraphHide
-                            : SHARED_SVGS?.CampaignGraphView
+                            ? isHovered
+                              ? SHARED_SVGS?.CampaignGraphHideHoverIcon
+                              : SHARED_SVGS?.CampaignGraphHideIcon
+                            : isHovered
+                              ? SHARED_SVGS?.CampaignGraphShowHoverIcon
+                              : SHARED_SVGS?.CampaignGraphShowIcon
                         }
                         alt="CampaignGraphView"
+                        style={{
+                          cursor: 'pointer',
+                          width: '34px',
+                          height: '34px',
+                          borderRadius: 4,
+                        }}
                       />
                     </Tooltip>
                   </div>
                 }
+                refreshOnClickEvent={() => {
+                  return getAllCampaignList();
+                }}
                 headingStyle={{
                   fontFamily: 'Segoe-UI-SemiBold',
-                  marginLeft: 12,
+                  marginLeft: 0,
+                  color: '#000',
                 }}
                 heading={{ text: 'Campaigns', fontSize: 16 }}
                 pagination={{
@@ -485,8 +690,16 @@ export const CampaignScreen: React.FC<{}> = () => {
                   open: openCalender,
                   setOpen: setOpenCalender,
                 }}
-                // Please Use Sift Filter
-                filter={{}}
+                filter={{
+                  // stringInputItemOptions: [StringInputItemOptions.botName],
+                  listInputItemOptions: [
+                    ListInputItemOptions.botTypeList,
+                    ListInputItemOptions.campaignStatus,
+                    ListInputItemOptions.imagePreview,
+                    ListInputItemOptions.audienceType,
+                    ListInputItemOptions.adSource,
+                  ],
+                }}
                 SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
                 extraJSXElements={
                   isUserPermittedToCreateCampaign
@@ -501,6 +714,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               <AppliedSiftFilterView
                 epochScreenType={EpochScreenType.CAMPAIGN_LIST}
               />
+              <AppliedSmartFilterView />
               <div className="campaign-screen-container-view-table-wrapper">
                 {campaignListResponse?.isUninitialized ||
                 campaignListResponse.isLoading ? (
@@ -572,6 +786,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         ) : (
           <CreateCampaign
             onClose={() => {
+              setSelectedDraftCampaign(undefined);
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
@@ -581,9 +796,89 @@ export const CampaignScreen: React.FC<{}> = () => {
             setSuccessModal={setSuccessModal}
             successModal={successModal}
             setPublishNow={setPublishNow}
+            selectedDraftCampaign={selectedDraftCampaign}
           />
         )}
       </div>
+
+      <Dialog
+        open={isJourneyCampaignModalOpen}
+        onClose={() => setIsJourneyCampaignModalOpen(false)}
+        PaperProps={{
+          className: 'journey-campaign-dialog-paper',
+        }}
+      >
+        <DialogTitle className="journey-campaign-dialog-title">
+          <GetString
+            text="Create Journey Campaign"
+            fontSize="16px"
+            fontColor="#000"
+            fontStyle="semibold"
+          />
+        </DialogTitle>
+        <DialogContent className="journey-campaign-dialog-content">
+          <div className="journey-campaign-form">
+            <div className="journey-campaign-form-field">
+              <ZoInputText
+                name="journeyCampaignName"
+                title="Campaign Name"
+                required={true}
+                value={campaignName}
+                placeholder="Enter campaign name"
+                maxLength={60}
+                endAdornment={
+                  <span className="journey-campaign-char-count">
+                    {campaignName?.length ?? 0}/60
+                  </span>
+                }
+                inputFieldProps={{
+                  value: campaignName,
+                  onChange: (e) => setCampaignName(e?.target?.value ?? ''),
+                }}
+                onBlur={() => {}}
+              />
+            </div>
+
+            <div className="journey-campaign-form-field">
+              <ZoInputTextArea
+                title="Description"
+                required={true}
+                value={campaignDescription}
+                placeholder="Enter description"
+                minRows={5}
+                hideResize={true}
+                charLimit={300}
+                constraintIndicator={`Min 50 • ${campaignDescription?.length ?? 0}/300`}
+                inputTextAreaStyle={{
+                  resize: 'none',
+                }}
+                onChange={(e) => setCampaignDescription(e?.target?.value ?? '')}
+              />
+            </div>
+          </div>
+        </DialogContent>
+        <DialogActions className="journey-campaign-dialog-actions">
+          <ZoButton
+            variant="secondary"
+            label="Cancel"
+            className="journey-campaign-cancel-btn"
+            onClick={() => setIsJourneyCampaignModalOpen(false)}
+          />
+          <ZoButton
+            variant="primary"
+            label="Create Campaign"
+            className="journey-campaign-create-btn"
+            disabled={
+              _.isEmpty(campaignName?.trim()) ||
+              _.isEmpty(campaignDescription?.trim())
+            }
+            onClick={() => {
+              createJourneyCampaign();
+              setIsJourneyCampaignModalOpen(false);
+            }}
+          />
+        </DialogActions>
+      </Dialog>
 
       {/* <SuccessModal
         open={successModal}

@@ -50,9 +50,7 @@ export const CollectPaymentModal = React.forwardRef(
         // Generate unique filename using timestamp, index, and random number
         const filename = item.filename
           ? String(item.filename)
-          : `${Date.now()}_${index}_${Math.floor(
-              Math.random() * 1000
-            )}.${extension}`;
+          : `${Date.now()}_${index}_${Math.floor(Math.random() * 1000)}.${extension}`;
 
         return {
           id: Math.ceil(Math.random() * 1000),

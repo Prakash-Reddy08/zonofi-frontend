@@ -23,7 +23,14 @@ import {
   ThemeContext,
   ALL_ROUTES,
 } from '@zonofi/shared';
-import React, { Dispatch, SetStateAction, useContext, useState } from 'react';
+import React, {
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+} from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -38,6 +45,8 @@ import { useNavigate } from 'react-router-dom';
 import './order-list.scss';
 import { Avatar, Text } from 'react-native-paper';
 import { ZoAvatar, ZoCustomerDetails } from '@zonofi/zo-components';
+import { Tooltip } from '@mui/material';
+
 export interface OrdersListProps {
   data: OrderData[];
   setSortBy: (value: string) => void;
@@ -200,7 +209,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             ) : item.isSpecial ? (
               <img alt="special" src={SVGS.Special} />
             ) : null,
-
+          textOverflowLimit: 50,
           isHyperLink: true,
           navigate: () =>
             handleNavigate(
@@ -263,39 +272,167 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           />
         ),
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
-        customerName: (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              minWidth: '170px',
-            }}
-          >
-            <ZoAvatar
-              title={item?.customerFirmName || item?.customerName || '-'}
-              shape="round"
-            />
+        // customerName: (
+        //   <div
+        //     style={{
+        //       display: 'flex',
+        //       alignItems: 'center',
+        //       gap: '8px',
+        //       minWidth: '170px',
+        //     }}
+        //   >
+        //     <ZoAvatar
+        //       title={item?.customerFirmName || item?.customerName || '-'}
+        //       shape="round"
+        //     />
+        //     <div
+        //       style={{
+        //         display: 'flex',
+        //         flexDirection: 'column',
+        //         gap: '0px',
+        //         fontFamily: 'Segoe-UI-VF',
+        //       }}
+        //     >
+        //       <div className="companyname" style={{ fontSize: '14px' }}>
+        //         {item?.customerFirmName || item?.customerName || '-'}
+        //       </div>
+        //       <div
+        //         className="customerName"
+        //         style={{ fontSize: '12px', color: '#8c8c8c' }}
+        //       >
+        //         {item?.customerName || '-'}
+        //       </div>
+        //     </div>
+        //   </div>
+        // ),
+
+        customerName: (() => {
+          const firmNameRef = useRef<HTMLDivElement | null>(null);
+          const customerNameRef = useRef<HTMLDivElement | null>(null);
+          const [isFirmNameEllipsed, setIsFirmNameEllipsed] = useState(false);
+          const [isCustomerNameEllipsed, setIsCustomerNameEllipsed] =
+            useState(false);
+
+          const companyName =
+            item?.customerFirmName || item?.customerName || '-';
+          const contactName = item?.customerName || '-';
+
+          useEffect(() => {
+            if (firmNameRef.current) {
+              setIsFirmNameEllipsed(
+                firmNameRef.current.scrollWidth >
+                  firmNameRef.current.clientWidth
+              );
+            }
+            if (customerNameRef.current) {
+              setIsCustomerNameEllipsed(
+                customerNameRef.current.scrollWidth >
+                  customerNameRef.current.clientWidth
+              );
+            }
+          }, [companyName, contactName]);
+
+          return (
             <div
               style={{
                 display: 'flex',
-                flexDirection: 'column',
-                gap: '0px',
-                fontFamily: 'Segoe-UI-VF',
+                alignItems: 'center',
+                gap: '8px',
+                minWidth: '180px',
               }}
             >
-              <div className="companyname" style={{ fontSize: '14px' }}>
-                {item?.customerFirmName || item?.customerName || '-'}
-              </div>
+              <ZoAvatar title={companyName} shape="round" />
               <div
-                className="customerName"
-                style={{ fontSize: '12px', color: '#8c8c8c' }}
+                style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}
               >
-                {item?.customerName || '-'}
+                {/* --- Company / Firm Name --- */}
+                {isFirmNameEllipsed ? (
+                  <Tooltip
+                    title={companyName}
+                    componentsProps={{
+                      tooltip: {
+                        sx: { fontSize: '12px', padding: '5px 10px' },
+                      },
+                    }}
+                  >
+                    <div
+                      ref={firmNameRef}
+                      style={{
+                        fontSize: 14,
+                        fontFamily: 'Segoe-UI-VF',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        maxWidth: 150,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {companyName}
+                    </div>
+                  </Tooltip>
+                ) : (
+                  <div
+                    ref={firmNameRef}
+                    style={{
+                      fontSize: 14,
+                      fontFamily: 'Segoe-UI-VF',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: 150,
+                    }}
+                  >
+                    {companyName}
+                  </div>
+                )}
+
+                {/* --- Customer / Contact Name --- */}
+                {isCustomerNameEllipsed ? (
+                  <Tooltip
+                    title={contactName}
+                    componentsProps={{
+                      tooltip: {
+                        sx: { fontSize: '12px', padding: '5px 10px' },
+                      },
+                    }}
+                  >
+                    <div
+                      ref={customerNameRef}
+                      style={{
+                        fontSize: 12,
+                        color: '#8C8C8C',
+                        fontFamily: 'Segoe-UI-VF',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        maxWidth: 150,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {contactName}
+                    </div>
+                  </Tooltip>
+                ) : (
+                  <div
+                    ref={customerNameRef}
+                    style={{
+                      fontSize: 12,
+                      color: '#8C8C8C',
+                      fontFamily: 'Segoe-UI-VF',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: 150,
+                    }}
+                  >
+                    {contactName}
+                  </div>
+                )}
               </div>
             </div>
-          </div>
-        ),
+          );
+        })(),
+
         // {
         //   companyName: item?.customerFirmName || item?.customerName || '-',
         //   profilePic: '',
@@ -317,20 +454,47 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       case BulkImportStatus.CONFIRMED:
       case BulkImportStatus.PROCESSING:
       case BulkImportStatus.SENT_TO_QUEUE:
-      case BulkImportStatus.EXTRACTED:
       case BulkImportStatus.TRANSFORMED:
         return (
           <View
             style={{
               backgroundColor: '#5100C61A',
               borderRadius: 4,
-              padding: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
             }}
           >
             <Text
-              style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
+              style={{
+                color: '#5100C6',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
             >
               {status}
+            </Text>
+          </View>
+        );
+      case BulkImportStatus.EXTRACTED:
+        return (
+          <View
+            style={{
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
+            }}
+          >
+            <Text
+              style={{
+                color: '#5100C6',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
+            >
+              Extracted
             </Text>
           </View>
         );
@@ -340,13 +504,19 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             style={{
               backgroundColor: '#C936311A',
               borderRadius: 4,
-              padding: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
             }}
           >
             <Text
-              style={{ color: '#C93631', fontSize: 10, fontWeight: 'bold' }}
+              style={{
+                color: '#C93631',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
             >
-              FAILED
+              Failed
             </Text>
           </View>
         );
@@ -354,15 +524,21 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         return (
           <View
             style={{
-              backgroundColor: '#4F9E521A',
+              backgroundColor: 'rgb(204, 239, 224)',
               borderRadius: 4,
-              padding: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
             }}
           >
             <Text
-              style={{ color: '#4F9E52', fontSize: 10, fontWeight: 'bold' }}
+              style={{
+                color: 'rgb(19, 84, 57)',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
             >
-              SUCCESSFUL
+              Successful
             </Text>
           </View>
         );
@@ -372,13 +548,19 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             style={{
               backgroundColor: '#FFF3DC',
               borderRadius: 4,
-              padding: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
             }}
           >
             <Text
-              style={{ color: '#B27800', fontSize: 10, fontWeight: 'bold' }}
+              style={{
+                color: '#B27800',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
             >
-              SKIPPED
+              Skipped
             </Text>
           </View>
         );

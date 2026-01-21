@@ -4,23 +4,16 @@ import {
   useLazyGetSupportUserQuery,
   useUpdateSupportUserMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  Button,
-  InputField,
-  Strings,
-  Theme,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
-import React, { useContext, useRef, useState } from 'react';
+import { Button, Theme, ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useRef } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
 import {
   emailValidate,
   getConfigValue,
+  getPhoneMaxLength,
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/common';
-import { Prev } from 'react-bootstrap/esm/PageItem';
 import { ZoInputText } from '@zonofi/zo-components';
 
 interface CreateUser {
@@ -136,7 +129,7 @@ export const AddUserAction: React.FC<Props> = ({
   const onCreateUser = () => {
     const body = {
       firstName: userDetails?.fullName,
-      mobile: `091${userDetails?.mobileNumber}`,
+      mobile: userDetails?.mobileNumber,
       email: userDetails?.emailAdress,
       role: 'support',
       ...(openAddSupportUserModal?.text === 'Edit' && { id: supportUserId }),
@@ -176,7 +169,7 @@ export const AddUserAction: React.FC<Props> = ({
       setUserDetails((prev) => ({
         ...prev,
         fullName: fetchSupportUserResponse?.data?.firstName,
-        mobileNumber: fetchSupportUserResponse?.data?.mobile.slice(-10),
+        mobileNumber: fetchSupportUserResponse?.data?.mobile,
         emailAdress: fetchSupportUserResponse?.data?.email,
       }));
       setOpenSupportUserModal({
@@ -196,11 +189,10 @@ export const AddUserAction: React.FC<Props> = ({
       label: 'Mobile Number',
       key: 'mobileNumber',
       validationRules: [valueRequired, mobileNumberValidate],
-      prefix: Strings.MOBILE_PREFIX,
       prefixStyles: {
         paddingTop: 10,
       },
-      maxLength: 10,
+      maxLength: getPhoneMaxLength(),
     },
     {
       label: 'Email',
@@ -263,24 +255,16 @@ export const AddUserAction: React.FC<Props> = ({
         {inputList.map((inputProps) => (
           <ZoInputText
             title={inputProps?.label}
+            value={userDetails?.[inputProps?.key]}
+            inputVariant={
+              inputProps?.key === 'mobileNumber' ? 'phone' : 'default'
+            }
             inputFieldProps={{
               name: 'Name',
-              value: userDetails?.[inputProps?.key],
-              onChange: (e) => {
-                if (
-                  inputProps?.key === 'mobileNumber' &&
-                  e?.target?.value.length > 10
-                ) {
-                  return;
-                }
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  [inputProps.key]: e?.target?.value,
-                }));
-              },
               style: {
                 width: '100%',
               },
+              maxLength: inputProps.maxLength,
             }}
             customZoInputContainerStyle={{
               marginBottom: 3,
@@ -288,7 +272,12 @@ export const AddUserAction: React.FC<Props> = ({
             placeholder={`Place Enter ${inputProps?.label}`}
             required={true}
             name={''}
-            onBlur={() => {}}
+            onBlur={(value) => {
+              setUserDetails((prevState) => ({
+                ...prevState,
+                [inputProps.key]: value,
+              }));
+            }}
           />
         ))}
         <Button

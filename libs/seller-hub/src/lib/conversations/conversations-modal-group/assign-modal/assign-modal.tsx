@@ -76,12 +76,12 @@ export const AssignModal: React.FC<AssignModalProps> = ({
       teamMemberData.map(({ id, name, mobile, userType, teamMemberRole }) => ({
         title: name,
         icon: <Avatar id={id} title={name} />,
-        description: `+${mobile.slice(1, 3)} ${mobile.slice(3)} • ${
+        description: `+${mobile} • ${
           userType === null
             ? 'Team Owner'
             : userType === 'M'
-            ? 'Member'
-            : userType
+              ? 'Member'
+              : userType
         } • ${teamMemberRole?.[0]?.title}`,
         onPress: () => {
           onUpdateAssignee({ conversationId, teamMemberId: id });

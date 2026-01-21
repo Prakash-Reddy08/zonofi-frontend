@@ -6,16 +6,12 @@ import {
   BottomModal,
   DateRangeSelector,
   CommonButton,
-  CustomerCard,
-  SpinnerLoader,
   getTextFromRange,
-  EmptyStateView,
   useActiveCustomersList,
   useExcludeCustomers,
   useUrlDateRange,
-  CustomerSkeleton,
+  CustomersList,
 } from '@zonofi/seller-hub';
-import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
@@ -23,12 +19,15 @@ import {
   getSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 
 const DEFAULT_PAGE_SIZE = 20;
-export const ActiveCustomersScreen: React.FC = () => {
+export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
+  sendLedger = false,
+}) => {
+  console.log('sendLedger : ', sendLedger);
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
 
   const {
@@ -44,6 +43,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     fetchActiveCustomers,
     setDateRangeSelection,
     isLoading,
+    isEndOfList,
   } = useActiveCustomersList();
 
   const {
@@ -58,6 +58,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     refetchCustomers: () =>
       fetchActiveCustomers({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
+    sendLedger,
   });
 
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
@@ -70,7 +71,9 @@ export const ActiveCustomersScreen: React.FC = () => {
           title:
             excludedCustomerIds?.length > 0
               ? `${excludedCustomerIds.length} Selected`
-              : 'Active Customers',
+              : sendLedger
+                ? 'Send Ledger'
+                : 'Active Customers',
           ...(selectedActiveCustomers?.length > 0 && {
             leftIcon: {
               icon: <BackArrow color="#ffffff" />,
@@ -93,49 +96,26 @@ export const ActiveCustomersScreen: React.FC = () => {
         }}
         screenProps={{ onScroll }}
       >
-        {isLoading ? (
-          <CustomerSkeleton />
-        ) : (
-          <View
-            className={`active-customers-content 
-            ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
-          >
-            {isEmpty(activeCustomer) && (
-              <EmptyStateView
-                imageSrc={SVGS.NoCustomer}
-                message="No Active Customers Found"
-              />
-            )}
-            {activeCustomer.map((customer, index) => (
-              <CustomerCard
-                key={customer.inviteId}
-                customer={customer}
-                onCheckboxToggle={onCustomerCheckBox}
-                onCustomerSelect={onCustomerItemPress}
-                isFirst={index === 0}
-                isLast={index === activeCustomer.length - 1}
-                selectionMode="multiple"
-                titleKey="customerName"
-                fallbackKeys={['companyName']}
-              />
-            ))}
-          </View>
-        )}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
-
-        {excludedCustomerIds?.length > 0 && (
-          <View className="active-customers-button-view">
-            <CommonButton
-              text="Exclude Customer"
-              onPress={onExcludedCustomerPress}
-              spinnerStyle="active-customers-button-view-spinner"
-              loading={isExcludeLoading}
-              spinnerColor={'white'}
-            />
-          </View>
-        )}
+        <CustomersList
+          customerData={activeCustomer}
+          lastItemRef={lastItemRef}
+          onCheckboxToggle={onCustomerCheckBox}
+          onCustomerSelect={onCustomerItemPress}
+          selectionMode={sendLedger ? 'null' : 'multiple'}
+          isEndOfList={isEndOfList}
+        />
       </BaseLayout>
+      {excludedCustomerIds?.length > 0 && (
+        <View className="active-customers-button-view">
+          <CommonButton
+            text="Exclude Customer"
+            onPress={onExcludedCustomerPress}
+            spinnerStyle="active-customers-button-view-spinner"
+            loading={isExcludeLoading}
+            spinnerColor={'white'}
+          />
+        </View>
+      )}
 
       <BottomModal
         isVisible={showCalender}

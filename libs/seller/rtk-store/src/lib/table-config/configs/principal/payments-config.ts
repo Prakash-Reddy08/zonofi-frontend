@@ -13,7 +13,8 @@ export const principalPaymentsConfig: Record<
 > = {
   paymentId: {
     name: 'Payment Id',
-    field: 'textWithImage',
+    field: 'checkboxText',
+    isCheckboxField: true,
     isHyperlink: true,
     headerExtra: {
       type: 'info',
@@ -42,7 +43,7 @@ export const principalPaymentsConfig: Record<
   },
   customerName: {
     name: 'Customer Name',
-    field: 'avatarNameStatus',
+    isComponent: true,
   },
   // typeOfPayment: {
   //   name: 'Type Of Payment',

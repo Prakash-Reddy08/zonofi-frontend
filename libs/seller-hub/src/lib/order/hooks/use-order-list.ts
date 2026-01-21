@@ -1,94 +1,95 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import moment from 'moment';
 import {
   useListOrdersMutation,
   OrderDataResponse,
   useAppSelector,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   dispatch,
   updateOrderStatus,
   useOrdersFiltersMutation,
-  OrderSearchParameter,
-  useLazyGetCustomerListSearchQuery,
-  useLazyGetTeamSearchQuery,
-  useGetProductsMutation,
-  updateSearchKey,
-  getSearchKey,
   getAppliedFilters,
   FilterRoute,
   ListFilterKey,
+  getAppState,
+  APP_TYPE,
+  getSearchParameter,
+  getShowSearchWindow,
+  getSearchKey,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
-import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
+import {
+  FIELD_OPS_ROUTES,
+  SELLER_WEBAPP_ROUTES,
+  SortDirection,
+} from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
-import { SVGS } from '../../assets';
-import { searchCriterias } from '../constants';
-import { useSearchListApi } from '../../hooks';
-import { isEmpty } from 'lodash';
+import { PNGS, SVGS } from '../../assets';
+import { searchCriterias, statusMap } from '../constants';
 import { shallowEqual } from 'react-redux';
-import { getOrderStatusText } from '../../helper';
+import { getOrderStatusText, getTextFromRange } from '../../helper';
+import { ChipFilterSection } from '../../types';
+import { debounce } from 'lodash';
 
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { customerId: customerIdFromParam } = useParams();
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const appState = useAppSelector(getAppState);
   const searchKey = useAppSelector(getSearchKey);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const searchParameter = useAppSelector(getSearchParameter);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Order),
     shallowEqual
   );
+  const showSearchWindow = useAppSelector(getShowSearchWindow);
 
-  const [getCustomerSearchApi, customerSearchApiResponse] =
-    useLazyGetCustomerListSearchQuery();
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
-  const [fetchOrderSearchApi, orderSearchApiResponse] = useListOrdersMutation();
   const [fetchOrdersFilter, ordersFilterResponse] = useOrdersFiltersMutation();
-  const [getTeamMemberSearchApi, teamMemberSearchApiResponse] =
-    useLazyGetTeamSearchQuery();
-  const [fetchProductSearchApi, productSearchApiResponse] =
-    useGetProductsMutation();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
-  const [searchFilterKey, setSearchFilterKey] = useState('');
-  const [showFilter, setShowFilter] = useState(false);
-  const [filterPage, setFilterPage] = useState<string>();
   const [showSearch, setShowSearch] = useState(false);
-  const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
-  const [selectedCriteria, setSelectedCriteria] = useState(
-    searchCriterias?.[0]?.id
-  );
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
-  const [searchParameter, setSearchParameter] = useState<OrderSearchParameter>({
-    parameterId: '',
-    value: '',
-    updateSearchValue: '',
-  });
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>('');
+
+  const debouncedFunction = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearchValue(value);
+      }, 500),
+    []
+  );
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
-
-  const statusMap: Record<string, string[]> = {
-    submitted: ['SubmittedByCustomer'],
-    draft: ['AddingItems'],
-    accepted: ['Approved'],
-    orders: [],
-  };
-
-  const { fetchSearchListApi } = useSearchListApi({
-    fetchOrderSearchApi,
-    fetchCustomerSearchApi: getCustomerSearchApi,
-    fetchTeamMemberSearchApi: getTeamMemberSearchApi,
-    fetchProductSearchApi,
-  });
-
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
     if (
-      pathname !== SELLER_WEBAPP_ROUTES.ORDERS_LIST &&
+      ![
+        SELLER_WEBAPP_ROUTES.ORDERS_LIST,
+        FIELD_OPS_ROUTES.ORDERS_LIST,
+        FIELD_OPS_ROUTES.CUSTOMER_PROFILE_ORDER,
+      ].includes(pathname) &&
       status !== statusMap[lastPath as string]?.[0]
     ) {
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+      const baseRouteToNavigateTo =
+        appState === APP_TYPE.FIELDS_OPS
+          ? FIELD_OPS_ROUTES
+          : SELLER_WEBAPP_ROUTES;
+      const fullRouteToNavigateTo = customerIdFromParam
+        ? undefined
+        : baseRouteToNavigateTo.ORDERS_LIST;
+      fullRouteToNavigateTo && navigate(fullRouteToNavigateTo);
     }
   };
 
@@ -99,94 +100,58 @@ export const useOrderList = () => {
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
-    navigate(
-      `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`
+    dispatch(
+      updateExtraDetails({
+        customerName:
+          order?.customerName?.length > 0
+            ? order?.customerName
+            : order?.customerFirmName,
+        customerId: order?.customerId,
+      })
     );
+    const baseRouteToNavigate =
+      appState === APP_TYPE.FIELDS_OPS
+        ? FIELD_OPS_ROUTES
+        : SELLER_WEBAPP_ROUTES;
+    const routeToNavigate = customerIdFromParam
+      ? `${order.poFile.id}?orderId=${order?.id}`
+      : `${baseRouteToNavigate.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`;
+    navigate(routeToNavigate);
   };
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {
     submitted: {
-      image: SVGS.NoAcceptOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No Orders Found',
     },
     draft: {
-      image: SVGS.NoDraftOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No Draft Orders Found',
     },
     accepted: {
-      image: SVGS.NoFulfillOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No orders to fulfil',
     },
     orders: {
-      image: SVGS.NoFulfillOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No orders found',
     },
-  };
-  const onSearchCancel = () => {
-    setSearchParameter({ parameterId: '', value: '' });
-  };
-
-  const updateSearchParameter = (
-    parameterId: string,
-    value: string,
-    updateSearchValue?: string | string[]
-  ) => {
-    setSearchParameter({ parameterId, value, updateSearchValue });
-    dispatch(updateSearchKey(value));
+    order: {
+      image: PNGS.NoOrdersFound,
+      message: 'No orders found',
+    },
   };
 
   const memoizedOrderData = useMemo(() => {
     return ordersApiResponse?.data?.order ?? [];
   }, [ordersApiResponse?.data?.order]);
 
-  const searchResult = useMemo(() => {
-    if (!searchParameter?.parameterId || !searchParameter?.value) {
-      return [];
-    }
-
-    switch (searchParameter.parameterId) {
-      case 'customerId':
-        return customerSearchApiResponse?.data?.customers ?? [];
-      case 'userId':
-        return teamMemberSearchApiResponse?.data?.data ?? [];
-      case 'searchKeyword':
-        return orderSearchApiResponse?.data?.order ?? [];
-      case 'productVariantIds':
-        return productSearchApiResponse?.data?.products ?? [];
-      default:
-        return [];
-    }
-  }, [
-    searchParameter?.parameterId,
-    searchParameter?.value,
-    customerSearchApiResponse,
-    teamMemberSearchApiResponse,
-    orderSearchApiResponse,
-    productSearchApiResponse,
-  ]);
-
-  const isSearchListApiLoading = useMemo(() => {
-    return (
-      customerSearchApiResponse?.isLoading ||
-      teamMemberSearchApiResponse?.isLoading ||
-      productSearchApiResponse?.isLoading
-    );
-  }, [
-    customerSearchApiResponse,
-    teamMemberSearchApiResponse,
-    productSearchApiResponse,
-  ]);
-
   const isOrdersApiLoading = useMemo(() => {
     return ordersApiResponse?.isLoading || ordersFilterResponse?.isLoading;
   }, [ordersApiResponse, ordersFilterResponse]);
 
-  const isOrderSearchApiLoading = useMemo(() => {
-    return orderSearchApiResponse?.isLoading;
-  }, [orderSearchApiResponse]);
-
   const statusFilter = useMemo(() => {
-    const status = statusMap[lastPath as string];
+    const status = statusMap[lastPath as string] || [];
     if (status.length !== 0) return status;
     return appliedStatus.length > 0 ? appliedStatus : [];
   }, [appliedStatus, lastPath]);
@@ -209,21 +174,45 @@ export const useOrderList = () => {
     return filters;
   }, [lastPath, ordersFilterResponse?.data?.status, appliedStatus]);
 
+  const chips: ChipFilterSection[] = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
+
   const cfaIds = appliedFilters.listFilter?.[ListFilterKey.Cfa] || [];
   const tagIds =
     appliedFilters.listFilter?.[ListFilterKey.OrderTags]?.map(Number) || [];
 
   const fetchOrders = useCallback(
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
-      const { parameterId, updateSearchValue } = searchParameter;
+      const { parameterId, updateSearchValue = '' } = searchParameter!;
       fetchOrdersApi({
-        params: { workspaceId: sellerWorkspaceId },
+        params: {
+          workspaceId: sellerWorkspaceId,
+          customerId: customerId ?? undefined,
+          searchKey: searchKey ?? undefined,
+          startDate: appliedDateRange?.startDate?.toString() ?? undefined,
+          endDate: appliedDateRange?.endDate.toString() ?? undefined,
+        },
         body: {
           workspaceId: sellerWorkspaceId,
           customerId:
             parameterId === 'customerId' && updateSearchValue
               ? (updateSearchValue as string)
-              : '',
+              : customerId
+                ? customerId
+                : (customerIdFromParam ?? ''),
           skip: pageNo,
           sortBy: appliedFilters?.sortOptions?.field ?? 'orderPlacedAt',
           sortDirection:
@@ -257,7 +246,13 @@ export const useOrderList = () => {
         },
       });
     },
-    [appliedDateRange, statusFilter]
+    [
+      appliedDateRange,
+      statusFilter,
+      searchParameter,
+      customerId,
+      customerIdFromParam,
+    ]
   );
 
   const {
@@ -266,6 +261,7 @@ export const useOrderList = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<OrderDataResponse>({
     fetchDataApiCall: fetchOrders,
     apiResponseData: memoizedOrderData,
@@ -276,22 +272,26 @@ export const useOrderList = () => {
       appliedDateRange?.endDate.toString(),
       statusFilter,
       searchParameter?.updateSearchValue,
+      debouncedSearchValue,
       appliedFilters,
     ],
     isError: ordersApiResponse.isError,
+    paginationMeta: {
+      startRecord: ordersApiResponse?.data?.startRecord || 0,
+      endRecord: ordersApiResponse?.data?.endRecord || 0,
+      totalCount: ordersApiResponse?.data?.totalRecords || 0,
+    },
   });
-
-  const titleMap: Record<string, string> = {
-    submitted: 'Orders to Accept',
-    draft: 'Active Carts',
-    accepted: 'Fulfil Orders',
-    orders: 'Orders Dashboard',
-  };
 
   useEffect(() => {
     fetchOrdersFilter({
       workspaceId: sellerWorkspaceId,
-      customerId: '',
+      ...(customerIdFromParam && {
+        filterModel: {
+          customerIds: [customerIdFromParam],
+        },
+      }),
+      customerId: customerIdFromParam ?? '',
       startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
       endDate: moment(appliedDateRange?.endDate)
         .add(1, 'days')
@@ -302,27 +302,12 @@ export const useOrderList = () => {
     JSON.stringify(appliedDateRange?.startDate),
     JSON.stringify(appliedDateRange?.endDate),
     lastPath,
+    customerIdFromParam,
   ]);
 
   useEffect(() => {
-    if (
-      searchParameter &&
-      !isEmpty(searchParameter.parameterId) &&
-      !isEmpty(searchParameter.value)
-    ) {
-      fetchSearchListApi({
-        paramId: searchParameter.parameterId,
-        value: searchKey,
-        appliedDateRange: appliedDateRange,
-      });
-    }
+    debouncedFunction(searchKey);
   }, [searchKey]);
-
-  useEffect(() => {
-    if (searchResult && searchKey?.length > 0) {
-      setShowSearchWindow(true);
-    }
-  }, [searchResult, searchKey]);
 
   return {
     ordersData,
@@ -331,34 +316,20 @@ export const useOrderList = () => {
     isPageLoading,
     lastPath,
     onOrderItemPress,
-    titleMap,
     emptyStateMap,
     statusFilters,
     updateStatusFilter,
     onScroll,
-    onSearchCancel,
-    updateSearchParameter,
     searchCriterias,
-    selectedCriteria,
-    setSelectedCriteria,
-    fetchSearchListApi,
-    searchResult,
     searchParameter,
     showSearchWindow,
-    setShowSearchWindow,
-    showFilter,
-    setShowFilter,
     showSearch,
     setShowSearch,
-    searchFilterKey,
-    setSearchFilterKey,
-    isSearchListApiLoading,
     isOrdersApiLoading,
-    isOrderSearchApiLoading,
     isLoading:
       pageNo === 1 &&
       (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),
-    filterPage,
-    setFilterPage,
+    isEndOfList,
+    chips,
   };
 };

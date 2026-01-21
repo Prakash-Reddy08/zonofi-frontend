@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ActionIntention,
   DiscountType,
+  OtherAdditionState,
   POLineData,
   SelectedLine,
   useCartSummaryMutation,
@@ -27,6 +28,18 @@ export const useCart = () => {
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
+  const [orderNotes, setOrderNotes] = useState<Record<string, any>>(
+    {} as Record<string, any>
+  );
+
+  const [otherDetails, setOtherDetails] = useState<OtherAdditionState>({
+    poNumber: '',
+    permanentAddress: '',
+    location: '',
+    paymentEnable: false,
+    termCondition: '',
+    includePaymentLink: false,
+  });
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
 
@@ -119,7 +132,8 @@ export const useCart = () => {
     qty: number,
     sellerWorkspaceId: string,
     customerId: string,
-    actionIntention?: ActionIntention
+    actionIntention?: ActionIntention,
+    priceListId?: string
   ) => {
     if (qty === selectedLine?.quantity) {
       return;
@@ -143,6 +157,7 @@ export const useCart = () => {
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
+        ...(priceListId ? { priceListId } : {}),
       },
       ...(actionIntention ? { actionIntention } : {}),
     });
@@ -184,6 +199,7 @@ export const useCart = () => {
   ) => {
     editOrder({
       workspaceId: sellerWorkspaceId,
+      actionIntention: ActionIntention.REPLACE,
       body: {
         customerId: customerId,
         lines: [
@@ -255,6 +271,7 @@ export const useCart = () => {
     } else {
       editOrder({
         workspaceId: sellerWorkspaceId,
+        actionIntention: ActionIntention.LINE_LEVEL_DISCOUNT,
         body: {
           customerId: customerId,
           lines: [
@@ -310,6 +327,23 @@ export const useCart = () => {
         });
         return lines?.sort((a, b) => a?.sequence - b?.sequence);
       });
+      setOtherDetails({
+        poNumber: cartAPIResponse?.data?.files[0]?.number,
+        permanentAddress: cartAPIResponse?.data?.shippingAddress?.streetLine1,
+        location: cartAPIResponse?.data?.shippingAddress?.latitude
+          ? `${parseFloat(
+              cartAPIResponse?.data?.shippingAddress?.latitude
+            )}, ${parseFloat(
+              cartAPIResponse?.data?.shippingAddress?.longitude
+            )}`
+          : '',
+        paymentEnable: cartAPIResponse?.data?.includePaymentLink,
+
+        termCondition: cartAPIResponse?.data?.deliveryTerms,
+        includePaymentLink: cartAPIResponse?.data?.includePaymentLink,
+      });
+
+      setOrderNotes(cartAPIResponse?.data?.notes as Record<string, any>);
     }
   }, [cartAPIResponse]);
 
@@ -331,5 +365,9 @@ export const useCart = () => {
     addToCartAPI,
     addToCartAPIResponse,
     onChangePrice,
+    setOtherDetails,
+    otherDetails,
+    setOrderNotes,
+    orderNotes,
   };
 };

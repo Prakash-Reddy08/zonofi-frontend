@@ -1,0 +1,54 @@
+.turnover-customers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  overflow: hidden;
+  flex: 1;
+
+  &-table-card {
+    background: #ffffff;
+    border: 1px solid #e6e8ee;
+    border-radius: 12px;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-table-header {
+    padding: 0px 16px;
+    border-bottom: 1px solid #eef1f6;
+  }
+
+  &-table-wrapper {
+    flex: 1;
+    display: flex;
+    overflow: auto;
+  }
+
+  &-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &-name-cell-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &-action-link {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-color: #32a7e8;
+    }
+  }
+}

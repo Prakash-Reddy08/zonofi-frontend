@@ -95,10 +95,7 @@ export const SalesTeamContainer: React.FC = () => {
               </span>
               <div className="sales-team-container-list-right-below">
                 <span className="sales-team-container-list-right-below-mobile primary-font-regular">
-                  {`+91 ${eachSales?.mobile
-                    .replace(/^0/, '')
-                    .slice(2)
-                    .replace(/(\d{5})(\d{5})/, '$1 $2')}`}
+                  {`+${eachSales?.mobile}`}
                 </span>
                 <span className="sales-team-container-list-right-below-code primary-font-regular">
                   • Code:{eachSales?.employeeCode}
@@ -131,7 +128,7 @@ export const SalesTeamContainer: React.FC = () => {
           </span>
         ),
         beatPlan:
-          eachSales?.beatPlanning ?? 0 > 0 ? (
+          (eachSales?.beatPlanning ?? 0 > 0) ? (
             <span className="sales-team-beat-plan primary-font-semibold">
               {eachSales?.beatPlanning ?? '-'}
             </span>
@@ -207,16 +204,17 @@ export const SalesTeamContainer: React.FC = () => {
           <KebabMenu
             options={[
               {
-                icon: SHARED_SVGS.EditIcon,
+                icon: SHARED_SVGS.EditIconNew,
                 text: 'Edit',
                 onClick: () => {
                   setAddSalesTeamDetails((prev) => ({
                     ...prev,
                     name: eachSales?.name ?? '',
-                    mobile: eachSales?.mobile.slice(3) ?? '',
+                    mobile: eachSales?.mobile ?? '',
                     email: eachSales?.email ?? '',
                     code: eachSales?.employeeCode ?? '',
                     role: eachSales?.roletitle ?? '',
+                    type: 'Sales',
                   }));
                   setOpenMemberDrawer({
                     open: true,
@@ -224,7 +222,8 @@ export const SalesTeamContainer: React.FC = () => {
                   });
                 },
                 fontColor: 'black',
-                className: 'kebab-menu-each-option',
+                className: 'custom-kabab-option',
+                nativeID: 'generic-table-cell-text',
               },
               {
                 icon: eachSales?.isActive
@@ -238,9 +237,13 @@ export const SalesTeamContainer: React.FC = () => {
                   );
                 },
                 fontColor: eachSales?.isActive ? '#DD360C' : '#07bc0c',
+                className: eachSales?.isActive
+                  ? 'custom-kabab-option deactivate-item'
+                  : 'custom-kabab-option activate-item',
+                nativeID: 'generic-table-cell-text',
               },
               {
-                icon: SHARED_SVGS.DeleteIcon,
+                icon: SHARED_SVGS.DeleteIconNew,
                 text: 'Delete',
                 onClick: () => {
                   setWarningModal({
@@ -259,6 +262,8 @@ export const SalesTeamContainer: React.FC = () => {
                   });
                 },
                 fontColor: '#DD360C',
+                className: 'custom-kabab-option delete-item',
+                nativeID: 'generic-table-cell-text',
               },
             ]}
             anchorOrigin={{
@@ -269,6 +274,7 @@ export const SalesTeamContainer: React.FC = () => {
               vertical: 'top',
               horizontal: 'right',
             }}
+            styles={{ marginTop: 5 }}
           />
         ),
       };
@@ -444,6 +450,7 @@ export const SalesTeamContainer: React.FC = () => {
             email: '',
             code: '',
             role: '',
+            type: '',
           }));
         }}
       />

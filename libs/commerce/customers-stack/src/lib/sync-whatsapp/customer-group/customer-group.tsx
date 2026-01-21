@@ -177,28 +177,22 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                 >
                   <GetString
                     text={
-                      options
-                        ?.find(
-                          (item) =>
-                            item?.inviteId ===
-                              nameMatch?.find((x) => x?.id === id)?.inviteId ||
-                            ''
-                        )
-                        ?.name?.replace('091', '+91 ') ?? ''
+                      options?.find(
+                        (item) =>
+                          item?.inviteId ===
+                            nameMatch?.find((x) => x?.id === id)?.inviteId || ''
+                      )?.name ?? ''
                     }
                     fontSize="10px"
                     fontColor="#8C8C8C"
                   />
                   <GetString
                     text={
-                      options
-                        ?.find(
-                          (item) =>
-                            item?.inviteId ===
-                              nameMatch?.find((x) => x?.id === id)?.inviteId ||
-                            ''
-                        )
-                        ?.phone?.replace('091', '+91 ') ?? ''
+                      options?.find(
+                        (item) =>
+                          item?.inviteId ===
+                            nameMatch?.find((x) => x?.id === id)?.inviteId || ''
+                      )?.phone ?? ''
                     }
                     fontSize="10px"
                     fontColor="#8C8C8C"
@@ -341,18 +335,12 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                     }}
                   >
                     <GetString
-                      text={
-                        item?.name?.includes('091')
-                          ? item?.name?.replace('091', '+91 ')
-                          : item?.name
-                      }
+                      text={item?.name}
                       fontStyle="semibold"
                       fontSize="14px"
                     />
                     <GetString
-                      text={
-                        item?.phone ? item?.phone?.replace('091', '+91 ') : '-'
-                      }
+                      text={item?.phone ? item?.phone : '-'}
                       fontSize="12px"
                     />
                   </div>
@@ -408,8 +396,8 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
               item?.exists
                 ? SVGS.CheckboxDisabled
                 : selectedIds?.includes(item?.id)
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
             }
             width={item?.exists ? '20px' : '15px'}
             height={item?.exists ? '20px' : '15px'}
@@ -428,6 +416,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                     ]);
               }
             }}
+            alt=""
           />
         ),
       },
@@ -491,7 +480,7 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
           </div>
         </div>
       ),
-      mobileNumber: item?.phone ? item?.phone?.replace('091', '+91 ') : '-',
+      mobileNumber: item?.phone ? item?.phone : '-',
       groupStatus: getGroupStatus(
         item?.exists,
         typeof item?.name_match !== 'boolean',

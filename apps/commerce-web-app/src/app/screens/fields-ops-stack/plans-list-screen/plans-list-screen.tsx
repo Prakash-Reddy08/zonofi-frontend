@@ -27,7 +27,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { BeatPlanHeaderTools } from '@zonofi/beat-plans-stack';
 import { Button } from '@mui/material';
-import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import { titleTruncate } from '@zonofi/common';
 import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
 import './plans-list-screen.scss';
@@ -134,7 +134,8 @@ export const PlanListScreen: React.FC = () => {
             cursor: 'pointer',
           }}
         >
-          <Avatar cfa size={32} title={item?.employeeName ?? 'N/A'} />
+          {/* <Avatar cfa size={32} title={item?.employeeName ?? 'N/A'} /> */}
+          <ZoAvatar title={item?.employeeName ?? 'N/A'} />
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -201,17 +202,22 @@ export const PlanListScreen: React.FC = () => {
         <KebabMenu
           options={[
             {
-              icon: SHARED_SVGS.EditIcon,
+              icon: SHARED_SVGS.EditIconNew,
               text: 'Edit',
+              size: 20,
+              className: 'custom-kabab-option',
+              nativeID: 'generic-table-cell-text',
               onClick: () => {
                 navigateToBeatPlanDetails(item?.id);
               },
               fontColor: 'black',
             },
             {
-              icon: SHARED_SVGS?.TrashIcon,
-              size: 16,
+              icon: SHARED_SVGS?.DeleteIconNew,
+              size: 20,
               text: 'Delete',
+              className: 'delete-kebab-option',
+              nativeID: 'generic-table-cell-text',
               onClick: () => {
                 setWarningModal({
                   open: true,
@@ -253,7 +259,7 @@ export const PlanListScreen: React.FC = () => {
       <div className="beat-plan-screen">
         <CustomHeader
           left={['other']}
-          right={['search', 'break', 'pagination', 'break', 'customComponent']}
+          right={['search', 'break', 'customComponent', 'break', 'pagination']}
           pagination={{
             startRecord: startRecord,
             endRecord: endRecord,

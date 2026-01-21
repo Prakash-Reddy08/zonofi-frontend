@@ -26,7 +26,7 @@ const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
   };
 
   return (
-    <View className="invoice-form-container-input-dispatch-note-form-container-main">
+    <div className="invoice-form-container-input-dispatch-note-form-container-main">
       <div className="invoice-form-container-input-dispatch-note-form-container-main-switch">
         <Switcher
           checked={showTermsOfDelivery}
@@ -45,7 +45,7 @@ const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
         })}
       </div>
       {showTermsOfDelivery && (
-        <View className="invoice-form-container-input-dispatch-note-form-container-main-input">
+        <div className="invoice-form-container-input-dispatch-note-form-container-main-input">
           {' '}
           {getString({
             text: 'Enter terms of delivery for the customer',
@@ -61,9 +61,9 @@ const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
             }}
             placeholder="Enter here..."
           />{' '}
-        </View>
+        </div>
       )}
-    </View>
+    </div>
   );
 };
 

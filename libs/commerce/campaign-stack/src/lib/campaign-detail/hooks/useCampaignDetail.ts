@@ -20,7 +20,7 @@ import {
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export interface PublishCampaignPayload {
@@ -29,6 +29,11 @@ export interface PublishCampaignPayload {
   varient?: string;
   customerGroupIds?: string[];
   segmentIds?: string[];
+}
+export interface DetailsDrawerData {
+  openCustomersDrawer?: boolean;
+  openCustomerUploadDrawer?: boolean;
+  openProductsDrawer?: boolean;
 }
 
 export const useCampaignDetail = ({
@@ -43,6 +48,8 @@ export const useCampaignDetail = ({
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
+  const [searchParams] = useSearchParams();
+  const journeyId = searchParams.get('journeyId');
   const isTourActive = useAppSelector(getIsTourActive);
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const [getCampaign, getCampaignDetailsResponse] =
@@ -63,6 +70,15 @@ export const useCampaignDetail = ({
   const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
     []
   );
+
+  const [detailsDrawerData, setDetailsDrawerData] = useState<DetailsDrawerData>(
+    {
+      openCustomersDrawer: false,
+      openCustomerUploadDrawer: false,
+      openProductsDrawer: false,
+    }
+  );
+
   const navigate = useNavigate();
   const [successModal, setSuccessModal] = useState(false);
   const [selectedVarient, setSelectedVarient] = useState('');
@@ -93,7 +109,9 @@ export const useCampaignDetail = ({
       tabName: 'Customers Stats',
       tabIcon: SHARED_SVGS.dynamicSegment,
     },
-    ...(campaignDetails?.data?.isCTWAEnabled
+    ...(campaignDetails?.data?.isCTWAEnabled ||
+    !_.isNull(campaignDetails?.data?.adSource) ||
+    !_.isNull(campaignDetails?.data?.eventTriggers)
       ? []
       : [
           {
@@ -101,10 +119,14 @@ export const useCampaignDetail = ({
             tabIcon: SHARED_SVGS.CustomersIcon,
           },
         ]),
-    {
-      tabName: 'Products',
-      tabIcon: SHARED_SVGS.ProductIcon,
-    },
+    ...(!journeyId
+      ? [
+          {
+            tabName: 'Products',
+            tabIcon: SHARED_SVGS.ProductIcon,
+          },
+        ]
+      : []),
   ];
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
@@ -221,5 +243,7 @@ export const useCampaignDetail = ({
     deleteCampaignItem,
     openAudienceDrawer,
     setOpenAudienceDrawer,
+    detailsDrawerData,
+    setDetailsDrawerData,
   };
 };

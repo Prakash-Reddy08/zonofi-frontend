@@ -11,18 +11,18 @@ import {
   useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import {
-  MappingStatusTag,
-  TextPair,
-  confirmModalDataCustomer,
-} from '@zonofi/seller-erp-stack';
+import { TextPair, confirmModalDataCustomer } from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import { getTaskTag } from './getTaskStatus';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
+import { startCase } from 'lodash';
+import { getData as getParsedData } from '../utils/utils';
 
 export const useErpCartInboundView = (
   onContinue,
@@ -45,6 +45,13 @@ export const useErpCartInboundView = (
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
+
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+  // CSV export using export-to-csv
+  const headers: any = {};
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -178,8 +185,8 @@ export const useErpCartInboundView = (
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
             ? 'Morning'
             : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
-            ? 'Evening'
-            : item?.tag
+              ? 'Evening'
+              : item?.tag
           : '-',
         taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
@@ -365,8 +372,8 @@ export const useErpCartInboundView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getOrdersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -374,7 +381,7 @@ export const useErpCartInboundView = (
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -390,6 +397,7 @@ export const useErpCartInboundView = (
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -406,6 +414,93 @@ export const useErpCartInboundView = (
       );
     }
   }, [updateRecordAPIResponse]);
+
+  useEffect(() => {
+    if (getOrdersPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getOrdersPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getOrdersPreviewAPIResponse]);
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+            ? fileDataResponse?.data?.records
+            : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
+
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr =
+          getParsedData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = startCase(key);
+            }
+          });
+
+          return val;
+        });
+
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
+
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
+      }
+    }
+  }, [fileDataResponse]);
 
   console.log('editedRecords: ', editedRecords);
 
@@ -428,5 +523,10 @@ export const useErpCartInboundView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
+    tabs,
+    selectedTab,
+    setSelectedTab,
+    getUploadedFileData,
   };
 };

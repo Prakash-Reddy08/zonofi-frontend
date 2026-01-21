@@ -171,9 +171,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 onChange={() => onChange('productView', 'LIST')}
                 style={{
                   padding: '0px',
-                  color: `${
-                    campaignData.productView !== 'LIST' ? '#758195' : '#32A7E8'
-                  }`,
+                  color: `${campaignData.productView !== 'LIST' ? '#758195' : '#32A7E8'}`,
                 }}
               />
               <div className="campaign-form-radio-text">
@@ -200,11 +198,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 onChange={() => onChange('productView', 'GALLERY')}
                 style={{
                   padding: '0px',
-                  color: `${
-                    campaignData.productView !== 'GALLERY'
-                      ? '#758195'
-                      : '#32A7E8'
-                  }`,
+                  color: `${campaignData.productView !== 'GALLERY' ? '#758195' : '#32A7E8'}`,
                 }}
               />
               <div className="campaign-form-radio-text">
@@ -269,9 +263,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               onChange={() => onChange('campaignType', 'ORDER')}
               style={{
                 padding: '0px',
-                color: `${
-                  campaignData.campaignType !== 'ORDER' ? '#758195' : '#32A7E8'
-                }`,
+                color: `${campaignData.campaignType !== 'ORDER' ? '#758195' : '#32A7E8'}`,
               }}
             />
             <div className="campaign-form-radio-text">
@@ -299,11 +291,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               }}
               style={{
                 padding: '0px',
-                color: `${
-                  campaignData.campaignType !== 'ENQUIRY'
-                    ? '#758195'
-                    : '#32A7E8'
-                }`,
+                color: `${campaignData.campaignType !== 'ENQUIRY' ? '#758195' : '#32A7E8'}`,
               }}
             />
             <div className="campaign-form-radio-text">

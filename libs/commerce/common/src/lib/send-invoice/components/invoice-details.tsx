@@ -19,7 +19,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
             Invoice Amount
           </span>
           <span className="invoice-details-body-item-text invoice-amount">
-            {getFormattedAmount(invoice?.invoiceAmount) || '-'}
+            {getFormattedAmount(invoice?.invoiceAmount, true) || '-'}
           </span>
         </div>
         <div className="invoice-details-body-item">
@@ -27,7 +27,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
             Received Amount
           </span>
           <span className="invoice-details-body-item-text received-amount">
-            {getFormattedAmount(invoice?.receivedAmount) || '-'}
+            {getFormattedAmount(invoice?.receivedAmount, true) || '-'}
           </span>
         </div>
         <div className="invoice-details-body-item">
@@ -35,7 +35,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
             Balance Amount
           </span>
           <span className="invoice-details-body-item-text balance-amount">
-            {getFormattedAmount(invoice?.balanceAmount) || '-'}
+            {getFormattedAmount(invoice?.balanceAmount, true) || '-'}
           </span>
         </div>
         <div className="invoice-details-body-item">
@@ -57,7 +57,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
           <span className="invoice-details-body-item-text attachments">
             {invoice?.docs ? (
               <a
-                href={invoice?.docs[0]}
+                href={invoice?.docs}
                 target="_blank"
                 className="primary-font-regular"
               >

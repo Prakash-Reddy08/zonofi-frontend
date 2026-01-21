@@ -42,9 +42,7 @@ export const OrderActivityItem: React.FC<OrderActivityProps> = ({
           },
         ]}
       >
-        {`${moment(orderPlacedAt).format('Do MMM, hh:mm A')} • ${
-          Strings.ORDER_PLACED
-        }`}
+        {`${moment(orderPlacedAt).format('Do MMM, hh:mm A')} • ${Strings.ORDER_PLACED}`}
       </Text>
       <View style={[globalStyles.flexRow, globalStyles.flexWrap]}>
         <TouchableOpacity onPress={onNavigateToOrderDetails}>

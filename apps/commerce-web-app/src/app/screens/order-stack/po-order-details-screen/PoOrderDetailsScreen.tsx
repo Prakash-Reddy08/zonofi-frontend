@@ -50,8 +50,10 @@ import {
   getSelectedPrincipalAccount,
   useCancelOrderMutation,
   useUpdatePoFileMutation,
+  useGetIsUserPermitted,
   SchemaFields,
   OrderDataLine,
+  OtherAdditionState,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -72,7 +74,6 @@ import {
   ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   Linking,
   View,
@@ -87,7 +88,11 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import { getConfigValue, getFormattedAmount } from '@zonofi/common';
+import {
+  getConfigValue,
+  getFormattedAmount,
+  toMinorCurrency,
+} from '@zonofi/common';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -144,6 +149,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
   const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
+  const [otherDetails, setOtherDetails] = useState<OtherAdditionState>({
+    poNumber: '',
+    permanentAddress: '',
+    location: '',
+    paymentEnable: false,
+    termCondition: '',
+    includePaymentLink: false,
+  });
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -467,6 +480,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                     {
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                       color: '#5281B0',
+                      textAlign: 'center',
                     },
                   ]}
                 >
@@ -596,6 +610,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
     sortDirection,
   ]);
 
+  const updateDetails = (key: string, value: string) => {
+    setOtherDetails((prev) => {
+      return {
+        ...prev,
+        [key]: value,
+      };
+    });
+  };
+
   const handleNavigate = (id: number) => {
     if (loggedInUserType === 'distributor') {
       navigate(
@@ -603,7 +626,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
           id,
           selectedPrincipalName
         ),
-        { state: location.state }
+        {
+          state: location.state,
+        }
       );
     } else if (loggedInUserType === 'principal') {
       navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
@@ -649,6 +674,19 @@ export const PoOrderDetailsScreen: React.FC = () => {
         orderStatus: response?.data?.orderState,
         poFileId: response?.data?.pofileId,
         poNumber: response?.data?.poNumber,
+      });
+      setOtherDetails({
+        poNumber: response?.data?.poNumber,
+        permanentAddress: response?.data?.shippingAddress?.streetLine1,
+        location: response?.data?.shippingAddress?.latitude
+          ? `${parseFloat(
+              response?.data?.shippingAddress?.latitude
+            )}, ${parseFloat(response?.data?.shippingAddress?.longitude)}`
+          : '',
+        paymentEnable: (response?.data?.includePaymentLink as unknown) === 1,
+
+        termCondition: response?.data?.deliveryTerms,
+        includePaymentLink: response?.data?.includePaymentLink,
       });
     }
   }, [response, appliedFilters]);
@@ -776,7 +814,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (updatedLineData?.price) {
       lines = {
         ...lines,
-        ...{ unitPrice: updatedLineData?.price },
+        ...{
+          unitPrice: toMinorCurrency(updatedLineData?.price),
+        },
       };
     }
     if (oldLineData) {
@@ -827,13 +867,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   const onAddNewProduct = (selectedProduct: EditLineData) => {
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: [
         {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
-          unitPrice: selectedProduct?.unitPrice * 100,
+          unitPrice: selectedProduct?.unitPrice,
           operator: 'add',
         },
       ],
@@ -850,12 +890,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
       return {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
-        unitPrice: line?.unitPrice * 100,
+        unitPrice: line?.pts,
         operator: 'add',
       };
     });
 
-    let body: any = {
+    const body: any = {
       customerId: response?.data?.customerId,
       lines: lines,
       orderId: orderId,
@@ -1369,7 +1409,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             unitPrice: line?.unitPrice,
             orderId: line?.orderId,
             customerId: response?.data?.customerId,
-          } as UpdatedLine)
+          }) as UpdatedLine
       ) ?? ([] as UpdatedLine[])
     );
   }, [response?.data?.lines, response?.data?.customerId]);
@@ -1606,6 +1646,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
           <OrderNoteDisplay
             orderNoteData={response?.data?.notes as Record<string, any>}
             status={getStatus(response?.data?.orderState)}
+            orderState={response?.data?.orderState}
+            otherAdditionalState={otherDetails}
+            updateAdditionalSetting={updateDetails}
             lines={orderNoteUpdatedLines}
             shippingAddress={response?.data?.shippingAddress}
             customerId={response?.data?.customerId}
@@ -1732,7 +1775,7 @@ const styles = StyleSheet.create({
     width: '48%',
     marginRight: '1%',
     paddingVertical: '1%',
-    border: '1px solid #5281B0',
+    // border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
   },

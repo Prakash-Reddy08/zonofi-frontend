@@ -14,6 +14,7 @@ interface AddSalesMemberDetailsProps {
     open: boolean;
     drawer: 'New' | 'Edit';
   };
+  digitMaxCount: number;
 }
 
 export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
@@ -21,6 +22,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
   updateSalesTeamDetails,
   teamMemberDataValidation,
   openMemberDrawer,
+  digitMaxCount,
 }) => {
   return (
     <div className="add-sales-member-details-container">
@@ -52,7 +54,6 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         }}
         inputFieldProps={{
           name: 'Full Name',
-          value: addSalesTeamDetails?.name,
           onChange: (e) => updateSalesTeamDetails('name', e.target.value),
           type: 'text',
           style: { padding: '8px 0px' },
@@ -62,10 +63,9 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
 
       <ZoInputText
         title="Mobile Number"
-        startAdornment={
-          <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
-        }
+        inputVariant="phone"
         required={true}
+        value={addSalesTeamDetails.mobile}
         showIcon={teamMemberDataValidation['mobile'].error}
         error={teamMemberDataValidation['mobile'].error}
         helperText={
@@ -73,7 +73,6 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
             ? teamMemberDataValidation['mobile']?.message
             : ''
         }
-        value={addSalesTeamDetails?.mobile}
         helperTextProps={{
           style: {
             color: 'red',
@@ -81,25 +80,8 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         }}
         placeholder="Enter Mobile Number"
         disabled={false}
-        inputFieldProps={{
-          name: 'mobile',
-          style: { padding: '8px 0px' },
-          onChange: (e: { target: { value: string } }) => {
-            const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-            if (value.length <= 10) {
-              // Allow only up to 10 digits
-              updateSalesTeamDetails('mobile', value);
-            }
-          },
-          maxLength: 10,
-        }}
-        endAdornment={
-          <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-            {addSalesTeamDetails.mobile?.length || 0}/10
-          </span>
-        }
         name="mobile2"
-        onBlur={() => {}}
+        onBlur={(value) => updateSalesTeamDetails('mobile', value)}
       />
 
       <ZoInputText

@@ -88,7 +88,8 @@ interface ThreadFilterCustomer {
   languageCode: string;
 }
 export interface SearchCustomerItem {
-  channelSubType: null;
+  channelSubType: null | string;
+  channelType: null | string;
   id: string;
   phone: string;
   customerId: string;
@@ -102,9 +103,11 @@ export interface SearchCustomerItem {
 }
 
 export interface CustomerThreadItem {
-  channel_channelSubType: null;
+  channel_channelSubType: string | null;
   inviteId: string;
   phone: string;
+  channelSubType: null | string;
+  channelType: null | string;
   channelId: string | null;
   channelName: string | null;
   createdAt: string;
@@ -246,7 +249,7 @@ export interface ThreadFiltersRequest {
   workspaceId: string;
   body: {
     filter: {
-      channelType: string;
+      channelType: string | string[];
       status?: Record<string, string[]>;
     };
   };
@@ -278,6 +281,7 @@ export interface ThreadFilterResponse {
   issueStatus?: string[];
   transactionType?: string[];
   customers?: ThreadFilterCustomer[];
+  channelType: any[];
   customerStatus?: Record<string, number>;
   whatsapp?: Record<string, number>;
   type?: Record<string, number>;
@@ -348,7 +352,7 @@ export interface ThreadsListBody {
 }
 
 export interface ThreadsFilterRequest {
-  channelType: string;
+  channelType: string[] | string;
   teamMemberIds?: string[];
   divisionIds?: string[];
   cfaIds?: string[];
@@ -362,6 +366,7 @@ export interface ThreadsFilterRequest {
   customerStatus?: string[];
   whatsapp?: string[];
 }
+
 export interface ThreadStatusFilterRequest {
   Campaign?: string[];
   Order?: string[];
@@ -385,6 +390,9 @@ export interface ThreadListChannel {
   visitedAt?: string;
   tags?: ThreadListTags[];
   optedOut?: boolean;
+  channelSubType?: string;
+  channelType?: string;
+  conversationTags?: string[];
 }
 
 export type ThreadTagTypes =
@@ -419,6 +427,7 @@ export interface ThreadsFitlers {
 
   teamMember: string[];
   customer: string[];
+  channelType: string[];
   cfaList: string[];
   divisionList: string[];
   issueThreadTransaction: string[];
@@ -453,6 +462,7 @@ export const threadsFiltersInitialState = {
   teamMember: [],
   cfaList: [],
   divisionList: [],
+  channelType: [],
   customer: [],
   customerSegment: [],
   customerLifeCycle: [],
@@ -497,3 +507,83 @@ export interface ThreadLastVisitResponseData {
   userId: string;
   updatedAt: string;
 }
+
+export enum GroupSubTypeEnum {
+  SINGLE_THREAD = 'THS',
+  GROUP_THREAD = 'THG',
+  ISSUE_THREAD = 'THT',
+  ZO_AI = 'ZoAI',
+  WHATSAPP = 'WA',
+
+  //WAHA SUBTYPES
+  MKTG = 'MKTG',
+  CUST = 'CUST',
+  INT = 'INT',
+  NONB = 'NONB',
+
+  CAPI = 'CAPI',
+  BRODCAST = 'BROD',
+}
+
+export enum GroupTypeEnum {
+  CUSTOMER = 'C',
+  TEAM = 'T',
+  THREAD = 'TH',
+  APP = 'A',
+  FOLDER = 'F',
+  WAHA = 'WAHA',
+  WAGR = 'WAGR',
+}
+
+export interface CreateGroupRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    workspaceId: string;
+    id?: string;
+    customerId?: string;
+    channelName?: string;
+    channelType?: GroupTypeEnum;
+    channelSubType?: GroupSubTypeEnum;
+    description?: string;
+    forceUpdate?: boolean;
+    groupMembers?: {
+      members?: {
+        mobile?: string;
+        role: string;
+        displayName: string;
+        teamMemberId?: string;
+        customerId?: string;
+      }[];
+    };
+  };
+}
+
+export interface CreateGroupResponse {}
+
+export interface UpdateGroupMembersRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    channelId: string;
+    workspaceId: string;
+    groupMembers?: {
+      inviteDetailsUpdate?: any;
+      updateMembers?: {
+        teamMemberId?: string;
+        customerId?: string;
+        mobile?: string;
+        role?: string;
+        displayName?: string;
+        id?: string;
+      }[];
+      deleteMembers?: {
+        id: string;
+      }[];
+    };
+  };
+}
+
+export interface UpdateGroupMembersResponse {}

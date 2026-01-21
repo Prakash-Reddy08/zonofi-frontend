@@ -40,11 +40,16 @@ import {
   getUserData,
   getWorkspaceId,
   OutstandingCustomersResponse,
+  updateEditCustomersContact,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Modal as RNModal } from '@zonofi/shared';
-import { CustomerSegmentDrawer, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  CustomerSegmentDrawer,
+  SearchSelectCustomersDrawer,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -97,6 +102,8 @@ interface CustomerListProps {
   setBulkInvite?: React.Dispatch<React.SetStateAction<boolean>>;
   setAssignSegments?: React.Dispatch<React.SetStateAction<boolean>>;
   setRemoveSegments?: React.Dispatch<React.SetStateAction<boolean>>;
+  removeCustomers?: boolean;
+  setRemoveCustomers?: React.Dispatch<React.SetStateAction<boolean>>;
   assignSegments?: boolean;
   removeSegments?: boolean;
   refreshCustomerScreen?: () => void;
@@ -105,6 +112,7 @@ interface CustomerListProps {
   selectedRows: CustomerData[];
   setSelectedRows: React.Dispatch<React.SetStateAction<CustomerData[]>>;
   customerOutstandingResponse?: OutstandingCustomersResponse[];
+  setCustomerContact?: (val: boolean) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -130,6 +138,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setAssignSegments,
   setRemoveSegments,
   assignSegments,
+  setRemoveCustomers,
+  removeCustomers,
   removeSegments,
   refreshCustomerScreen,
   setSelectedAction,
@@ -137,6 +147,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   selectedRows,
   setSelectedRows,
   customerOutstandingResponse,
+  setCustomerContact,
 }) => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const userData = useAppSelector(getUserData);
@@ -153,6 +164,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
+  console.log(editGroupModal, 'return the editGroupModal');
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
   const [segmentDrawerType, setSegmentDrawerType] = useState<
     null | 'remove' | 'assign'
@@ -177,9 +189,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     }
 
     const profilePic = item.profilePic || '';
-    const mobile = item.mobile
-      ? `+91 ${item?.mobile?.slice(3)}`
-      : `+91 ${item?.phone?.slice(3)}`;
+    const mobile = item.mobile ? `+${item?.mobile}` : `+${item?.phone}`;
     const name = `${item.companyName || ''}`;
 
     return (
@@ -429,22 +439,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     return customersList.map((item: CustomerData, index: number) => {
       const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
-      // const segmentsChips: ChipsListItem[] =
-      //   item.customer_segment?.map((segment) => {
-      //     return {
-      //       backgroundColor: '#F5F5F5',
-      //       color: '#000',
-      //       text: segment.channelName,
-      //     };
-      //   }) || [];
-      // const routeChips: ChipsListItem[] =
-      //   item.routes?.map((segment) => {
-      //     return {
-      //       backgroundColor: '#F5F5F5',
-      //       color: '#000',
-      //       text: segment.channelName,
-      //     };
-      //   }) || [];
+
       const segmentsChips: ChipsListItem[] =
         item?.customer_segment && item?.customer_segment.length > 0
           ? item.customer_segment.map((segment) => ({
@@ -500,8 +495,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 uri: !notInvited
                   ? SVGS.CheckBoxGrey
                   : isChecked
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck,
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
               }}
               style={[
                 {
@@ -511,7 +506,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               ]}
             />
           </TouchableOpacity>
-        ) : assignSegments || removeSegments ? (
+        ) : assignSegments || removeSegments || removeCustomers ? (
           <div
             onClick={() => {
               if (isChecked) {
@@ -546,26 +541,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerSelection: {
           slNumber: item?.id,
           title: (
-            // <AvatarNameStatus
-            //   companyName={
-            //     !_.isUndefined(item?.companyName) &&
-            //     !_.isEmpty(item?.companyName) &&
-            //     !_.isNull(item?.companyName)
-            //       ? item?.companyName
-            //       : renderAddFirmName(item?.id)
-            //   }
-            //   profilePic={item.profilePic}
-            //   status={item.status}
-            //   showStatus={false}
-            //   name={item?.name}
-            //   onClick={() => {
-            //     setSelectedId && setSelectedId(item?.id);
-            //     setIsCustomerDetailsDrawerOpen &&
-            //       setIsCustomerDetailsDrawerOpen(true);
-            //   }}
-            //   textOverflowLimit={40}
-            // />
-
             <ZoCustomerDetails
               customer={{
                 id: item?.id,
@@ -576,11 +551,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     ? item?.companyName
                     : renderAddFirmName(item?.id, item?.distributorCode),
                 customerName: item?.name || 'N/A',
-                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
+                mobileNumber: item?.phone || '+XXXXX XXXXX',
                 address: item?.address || 'Address not available',
-                invitationNotSent: item?.status === 'N' ?? false,
-                invitationSent: item?.status === 'P' ?? false,
-                newEntry: item?.status === 'M' ?? false,
+                invitationNotSent: item?.status === 'N',
+                invitationSent: item?.status === 'P',
+                newEntry: item?.status === 'M',
                 isLocked: item?.isActive === 0,
               }}
               index={index}
@@ -598,73 +573,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 );
               }}
             />
-
-            // <ZoCustomerDetails />
           ),
-          // image: bulkInvite ? (
-          //   <TouchableOpacity
-          //     onPress={() => {
-          //       if (notInvited) {
-          //         if (isChecked) {
-          //           setSelectedRows(
-          //             selectedRows?.filter((x) => x?.id !== item?.id)
-          //           );
-          //         } else {
-          //           setSelectedRows([...selectedRows, item]);
-          //         }
-          //       }
-          //     }}
-          //     style={{
-          //       paddingRight: 20,
-          //       paddingLeft: 5,
-          //     }}
-          //     disabled={!notInvited}
-          //   >
-          //     <Image
-          //       source={{
-          //         uri: !notInvited
-          //           ? SVGS.CheckBoxGrey
-          //           : isChecked
-          //           ? SVGS.Checked
-          //           : SVGS.DefaultCheck,
-          //       }}
-          //       style={[
-          //         {
-          //           height: 15,
-          //           width: 15,
-          //         },
-          //       ]}
-          //     />
-          //   </TouchableOpacity>
-          // ) : assignSegments || removeSegments ? (
-          //   <div
-          //     onClick={() => {
-          //       if (isChecked) {
-          //         setSelectedRows(
-          //           selectedRows?.filter((x) => x?.id !== item?.id)
-          //         );
-          //       } else {
-          //         setSelectedRows((prev) => [...prev, item]);
-          //       }
-          //     }}
-          //     style={{
-          //       paddingRight: 20,
-          //       paddingLeft: 5,
-          //     }}
-          //   >
-          //     <Image
-          //       source={{
-          //         uri: isChecked ? SVGS.Checked : SVGS.DefaultCheck,
-          //       }}
-          //       style={[
-          //         {
-          //           height: 15,
-          //           width: 15,
-          //         },
-          //       ]}
-          //     />
-          //   </div>
-          // ) : null,
         },
         customerName: {
           companyName: item?.companyName ? item.companyName : item.name,
@@ -688,7 +597,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         status: {
           isActive: item.isActive,
         },
-        // customerCode: (<div style={{width:'100px',overflow:"hidden", textOverflow:'ellipsis'}}>{item?.distributorCode}</div>),
         customerCode: (
           <div
             className="customercode_data"
@@ -740,7 +648,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
-        // priceList: <div>-</div>,
         mobileNumber: item?.phone,
         numberOfDivisions: item?.divisionCount,
         dlNumber: item.dlNumber,
@@ -812,6 +719,21 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           fetchCustomerStatus: fetchCustomerStatus,
           inviteViaEmail: inviteViaEmail,
           setEditGroupModal: (val: any) => setEditGroupModal(val),
+          updateCustomer: () => {
+            dispatch(
+              updateEditCustomersContact({
+                id: item?.inviteId,
+                displayName: item?.companyName ?? '',
+                email: item?.email ?? '',
+                profileName: item?.companyName,
+
+                new: false,
+                mobile: item?.mobile,
+              })
+            );
+
+            setCustomerContact && setCustomerContact(true);
+          },
           setData: (val: any) => setData(val),
           shareLinkHandler: () => {
             shareInvite({
@@ -912,8 +834,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           title: isLedgerFlow
             ? 'Go to Ledger'
             : isCfaReturnsToManualOrUploadReturnFlow
-            ? 'Place Return'
-            : 'Place Order',
+              ? 'Place Return'
+              : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -1111,18 +1033,17 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       selectedRows?.length === customersList?.length
         ? SVGS.Checked
         : selectedRows?.length > 0
-        ? SVGS.Neutral
-        : SVGS.DefaultCheck,
+          ? SVGS.Neutral
+          : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedRows?.length > 0) {
         setSelectedRows([]);
       } else {
-        console.log('invite', bulkInvite, assignSegments);
         if (bulkInvite) {
           setSelectedRows(
             customersList?.filter((x) => x?.status === 'N') || []
           );
-        } else if (assignSegments || removeSegments) {
+        } else if (assignSegments || removeSegments || removeCustomers) {
           setSelectedRows(customersList || []);
         }
       }
@@ -1136,7 +1057,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     setSortDirection,
     SVGS.sortbyIcon,
     () => {},
-    bulkInvite || assignSegments || removeSegments ? checkboxData : undefined
+    bulkInvite || assignSegments || removeSegments || removeCustomers
+      ? checkboxData
+      : undefined
   );
 
   const inviteAll = (type: string) => {

@@ -13,36 +13,30 @@ import {
 import {
   ALL_ROUTES,
   globalStyles,
-  SearchableDropdown,
   SHARED_SVGS,
+  ToastNew,
   useOuterClick,
 } from '@zonofi/shared';
+
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { useMessageBotsDefaultSettings } from './hooks/use-message-bots-default-settings';
 import {
   SortableContext,
   sortableKeyboardCoordinates,
-  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import {
-  ComparisonOperators,
   DefaultBotOperatorEnum,
-  DefaultBotSettingsOptionInfo,
   dispatch,
   FrequencyWeekDay,
   FrequencyWeekDays,
-  getWorkspaceId,
   RateUnit,
-  TriggerOnWeekDay,
+  updateActionToastDataVisibility,
   updateSearchActive,
   updateSearchKey,
-  useAppSelector,
-  useLazyListSurveyFormsQuery,
   WeekDayTriggerOn,
 } from '@zonofi/seller-rtk-store';
-import { CSS } from '@dnd-kit/utilities';
 import {
   closestCenter,
   DndContext,
@@ -57,13 +51,14 @@ import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
 import { Radio } from '@mui/material';
 import { SurveyFormList } from './survey-form-list';
-import { debounce } from 'lodash';
 import { BotDraggableMenuItem } from '../bot-draggable-menu-item';
+import { IOSSwitch } from '../Ios-swtich';
 
 export const MessageBotsDefaultSetting: React.FC = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const botId = params.get('id');
+
   const isPlatFormBot = params.get('isPlatFormBot') === 'true';
   const {
     settingsOptions,
@@ -120,7 +115,13 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     removeSupportMenuSurveyFormItem,
     setSelectIntent,
     selectedIntent,
+    botCode,
+    setBotCode,
     intentOptions,
+    agentSettings,
+    setAgentSettings,
+    isValidIntent,
+    actionToastData,
   } = useMessageBotsDefaultSettings({ isPlatFormBot });
 
   const sensors = useSensors(
@@ -130,6 +131,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     })
   );
   const [messageIsOpen, setMessageIsOpen] = React.useState(false);
+
   const messageDropDownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.message-bot-welcome-menu')) return;
     setMessageIsOpen(false);
@@ -142,7 +144,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div
             className="message-bots-default-setting-header-title"
             onClick={() => {
-              navigate(ALL_ROUTES.AI_AGENT_WORKFLOWS.path);
+              navigate(
+                `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatFormBot ? 0 : 1}`
+              );
             }}
           >
             <img src={SHARED_SVGS.LeftArrowIcon} />
@@ -153,7 +157,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div className="message-bots-default-setting-header-btns">
             <ZoButton
               onClick={() => {
-                navigate(ALL_ROUTES.AI_AGENT_WORKFLOWS.path);
+                navigate(
+                  `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatFormBot ? 0 : 1}`
+                );
               }}
               label={'Cancel'}
               variant="secondary"
@@ -194,7 +200,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     Bot Intent
                   </div>
                   <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
-                    Choose a message intent type.
+                    Choose a message intent type
                   </div>
                 </div>
                 <div className="message-bots-welcome-setting-body-menu-item-inputs">
@@ -249,8 +255,60 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     )}
                   </div>
                 </div>
+                <div className="message-bot-welcome-setting-top-container-language-top-container">
+                  <div className="primary-font-semibold seller-font-size-medium">
+                    Bot Code
+                  </div>
+                  <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
+                    Enter bot code
+                  </div>
+                </div>
+                <div className="message-bots-welcome-setting-body-menu-item-inputs">
+                  <div
+                    className="message-bot-welcome-menu"
+                    ref={messageDropDownRef}
+                  >
+                    <ZoInputText
+                      name="menu-option-title"
+                      onBlur={() => {}}
+                      inputFieldProps={{
+                        name: 'Name',
+                        value: botCode,
+                        onChange: (e) => {
+                          setBotCode(e?.target.value);
+                        },
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
             </MessageBotSettingContainer>
+            {isValidIntent && (
+              <MessageBotSettingContainer
+                title="Agent Settings"
+                description=""
+                showSwitchButton={false}
+                switchButtonCurrentState={agentSettings}
+                onToggleSwitchButton={(val) => setAgentSettings(val)}
+                showLogicalConditionDropdown={false}
+              >
+                <div
+                  className="agent-settings-container"
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span
+                    className="primary-font-regular"
+                    style={{ fontSize: '14px' }}
+                  >
+                    Enable B2C Order agent
+                  </span>
+                  <IOSSwitch
+                    checked={agentSettings}
+                    onChange={(e) => setAgentSettings?.(e.target.checked)}
+                  />
+                </div>
+              </MessageBotSettingContainer>
+            )}
             {isPlatFormBot && botId !== 'sales-welcome' ? null : botId !==
               'sales-welcome' ? (
               <>
@@ -305,6 +363,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     />
                   </div>
                 </MessageBotSettingContainer>
+
                 <MessageBotSettingContainer
                   title="Audience"
                   description="Target selected audience"
@@ -462,10 +521,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         {selectedCustomers.length > 0 ? (
                           <div className="message-bots-default-setting-body-audience-tags">
                             {selectedCustomers.map((item, index) => {
-                              // remove first 3 digits from phoneNumber and replace it with +91
                               let phoneNumber = item?.phoneNumber;
                               if (phoneNumber) {
-                                phoneNumber = '+91-' + phoneNumber.slice(3);
+                                phoneNumber = '+' + phoneNumber;
                               }
 
                               return (
@@ -477,8 +535,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                     customer={{
                                       id: item?.id,
                                       companyName: item?.name,
-                                      customerName: phoneNumber || 'N/A',
-                                      mobileNumber: item?.distributorCode || '',
+                                      customerName: item?.distributorCode || '',
+                                      mobileNumber: phoneNumber || 'N/A',
                                       address: '',
                                       invitationNotSent: false,
                                       invitationSent: false,
@@ -1278,6 +1336,14 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             }}
           />
         </DrawerWrapperNew>
+      )}
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
       )}
 
       {addedAudienceToastState.displayToast && (

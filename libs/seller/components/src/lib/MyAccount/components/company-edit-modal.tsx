@@ -11,8 +11,8 @@ import {
 import './company-edit-modal.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ErrorMessage } from '../ErrroMessage';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { CircularProgress } from '@mui/material';
+
 interface CompanyEditModalProps {
   firmDetails: FirmDetails_;
   setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails_>>;
@@ -215,7 +215,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                           </div>
                         ) : (
                           <div>
-                            <img src={SVGS.Approval} alt="" />
+                            <img src={SHARED_SVGS.Verified} alt="" />
                           </div>
                         )}
                       </div>
@@ -271,19 +271,15 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
             title="Mobile"
             value={firmDetails?.mobile}
             disabled={isDisabled}
-            onBlur={() => {}}
-            startAdornment={<div className="primary-font-regular">+91</div>}
-            inputFieldProps={{
-              maxLength: 10,
-              onChange: (e) => {
-                const newValue = e.target.value;
-                setFirmDetails({
-                  ...firmDetails,
-                  mobile: newValue,
-                });
-                setIsSaveActive(true);
-              },
+            onBlur={(newValue) => {
+              setFirmDetails({
+                ...firmDetails,
+                mobile: newValue,
+              });
+              setIsSaveActive(true);
             }}
+            inputVariant="phone"
+            inputFieldProps={{ maxLength: 15 }}
           />
 
           <ZoDatePicker

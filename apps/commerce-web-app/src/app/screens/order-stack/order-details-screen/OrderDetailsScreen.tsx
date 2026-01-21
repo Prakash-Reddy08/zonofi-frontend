@@ -57,6 +57,7 @@ import {
   useUpdateQtyOrRemapOrderMutation,
   useCancelOrderMutation,
   useUpdatePoFileMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -91,9 +92,7 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { getFormattedAmount } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import { getFormattedAmount, toMinorCurrency } from '@zonofi/common';
 
 interface HandleDiscountPayload {
   discount: number;
@@ -234,7 +233,7 @@ export const OrderDetailsScreen: React.FC = () => {
       lines = {
         ...lines,
         ...{
-          unitPrice: i18nService.convertToMinorCurrency(updatedLineData?.price),
+          unitPrice: toMinorCurrency(updatedLineData?.price),
         },
       };
     }
@@ -291,7 +290,7 @@ export const OrderDetailsScreen: React.FC = () => {
         {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
-          unitPrice: Number((selectedProduct?.unitPrice * 100)?.toFixed(2)),
+          unitPrice: selectedProduct?.unitPrice,
           operator: 'add',
         },
       ],
@@ -308,7 +307,7 @@ export const OrderDetailsScreen: React.FC = () => {
       return {
         quantity: line?.minOrderQty,
         productVariantId: line?.productVariantId,
-        unitPrice: line?.unitPrice * 100,
+        unitPrice: line?.pts,
         operator: 'add',
       };
     });
@@ -1069,6 +1068,7 @@ export const OrderDetailsScreen: React.FC = () => {
                     {
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                       color: '#5281B0',
+                      textAlign: 'center',
                     },
                   ]}
                 >
@@ -1713,7 +1713,7 @@ const styles = StyleSheet.create({
     width: '48%',
     marginRight: '1%',
     paddingVertical: '1%',
-    border: '1px solid #5281B0',
+    // border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
   },

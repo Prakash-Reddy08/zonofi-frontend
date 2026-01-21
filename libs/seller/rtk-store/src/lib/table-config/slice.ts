@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { mappingReportConfig } from './configs/mapping-report-config';
 import { wabaUserReportConfig } from './configs/waba-user-config';
 
@@ -127,10 +127,11 @@ import { CustomFieldsDrawerTableConfig } from './configs/custom-fields-drawer-ta
 import { DynamicSegmentsReportConfig } from './configs/reports/dynamic-segments-report-config';
 import { CustomerSegmentsReportConfig } from './configs/reports/customer-segments-report-config';
 import { salesLeaderboardClockInReportConfig } from './configs/reports/sales-report-clock-in-config';
+import { turnoverInvoiceDetailsConfig } from './configs/cfa/turnover-invoice-details-config';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
-interface TableConfig {
+export interface TableConfig {
   config: Record<TableKey, Record<any, ColumnConfig>> | undefined;
 }
 
@@ -272,6 +273,7 @@ export const initialTableConfigState: TableConfig = {
     agentAudienceConfig: agentAudienceConfig,
     agentKnowledgeConfig: agentKnowledgeConfig,
     salesTeamClockInReportConfig: salesLeaderboardClockInReportConfig,
+    turnoverInvoiceDetailsConfig: turnoverInvoiceDetailsConfig,
   },
 };
 

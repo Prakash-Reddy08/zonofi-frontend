@@ -1,36 +1,29 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
+  CategoryTreeItem,
   FilterRoute,
-  dispatch,
   ProductCardVariant,
   ProductVariant,
-  updateSelectedProducts,
-  useAppSelector,
-  getCatalogConfig,
-  CatalogueView,
-  clearExtraDetails,
 } from '@zonofi/zono-money-store';
-import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from '../product-card/product-card';
 import { isEmpty } from 'lodash';
 import {
   EmptyStateView,
+  EndListView,
   FilterModal,
   ListSkeleton,
   SpinnerLoader,
 } from '../../components';
 import { SVGS } from '../../assets';
 import './product-list.scss';
-import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
-import { useNavigate } from 'react-router-dom';
-import { SELLER_WEBAPP_SHARE_ROUTES } from '../../constants';
+import { ProductFilters } from '../product-filters';
+import { ChipFilterSection } from '../../types';
+import { useScroll } from '../../hooks';
 
 interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
   onScroll: () => void;
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
-  pageNo: number;
-  isPageLoading: boolean;
   total: number;
   searchKey: string;
   isLoading: boolean;
@@ -38,14 +31,19 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   showFilter: boolean;
   filterIndex?: number;
   setFilterIndex?: (val: number) => void;
+  isEndOfList?: boolean;
+  segments?: ChipFilterSection[];
+  categories?: CategoryTreeItem;
+  updateSelectedCategories?: React.Dispatch<
+    React.SetStateAction<CategoryTreeItem[]>
+  >;
+  updateSelectedSegments?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const ProductList: React.FC<ProductListProps> = ({
   data,
   onScroll,
   lastItemRef,
-  pageNo,
-  isPageLoading,
   total,
   searchKey,
   variant,
@@ -53,112 +51,78 @@ export const ProductList: React.FC<ProductListProps> = ({
   setShowFilter,
   showFilter,
   selectedProducts,
+  isEndOfList,
+  segments: segmentFilters = [] as ChipFilterSection[],
+  categories: categoryTree = {} as CategoryTreeItem,
+  updateSelectedCategories: setSelectedCategories = () => {},
+  updateSelectedSegments: setSelectedSegment = () => {},
   ...props
 }) => {
-  const navigate = useNavigate();
-  const catalogueConfig = useAppSelector(getCatalogConfig);
-
-  const showImage = useMemo(
-    () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig]
-  );
-
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
   return (
     <>
-      <View className="product-list">
+      <div
+        className="product-list"
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onScroll={onScroll}
+      >
+        <ProductFilters
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
+        />
         {isLoading ? (
           <ListSkeleton />
         ) : (
           <>
             {searchKey?.length > 0 && total > 0 && (
-              <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
+              <span className="product-list-total-text font-semibold">{`${total} Products Found`}</span>
             )}
-            <View className="product-card-container" onScroll={onScroll}>
-              {isEmpty(data) && (
+            <div className="product-card-container">
+              {isEmpty(data) ? (
                 <EmptyStateView
                   imageSrc={SVGS.NoProductIcon}
                   message="No Products found"
                 />
-              )}
-              {!isEmpty(data) && variant === ProductCardVariant.EDIT_PRICE && (
-                <View className="product-card-container-header">
-                  <Text className="product-card-container-header-text-v1 font-semibold">
-                    {'Products'}
-                  </Text>
-                  <Text className="product-card-container-header-text-v1 price-text-gap font-semibold">
-                    {'Price'}
-                  </Text>
-                </View>
-              )}
+              ) : (
+                <>
+                  {!isEmpty(data) &&
+                    variant === ProductCardVariant.EDIT_PRICE && (
+                      <div className="product-card-container-header">
+                        <span className="product-card-container-header-text-v1 font-semibold">
+                          {'Products'}
+                        </span>
+                        <span className="product-card-container-header-text-v1 price-text-gap font-semibold">
+                          {'Price'}
+                        </span>
+                      </div>
+                    )}
 
-              {data?.map((product) => {
-                return (
-                  <ProductCard
-                    key={product.id}
-                    variant={variant}
-                    product={product}
-                    selectedProducts={selectedProducts}
-                    {...props}
-                  />
-                );
-              })}
-              <View ref={lastItemRef} />
-              {isPageLoading && <SpinnerLoader />}
-            </View>
-            {selectedProducts && selectedProducts?.size > 0 && (
-              <View
-                className="view-selected-items"
-                onPress={() => {
-                  dispatch(
-                    updateSelectedProducts(
-                      data?.filter((i) => selectedProducts?.has(i?.id)) || []
-                    )
-                  );
-                  dispatch(clearExtraDetails());
-                  navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS);
-                }}
-              >
-                {showImage && (
-                  <View className="view-selected-items-icons">
-                    {data
-                      ?.filter((i) => selectedProducts?.has(i?.id))
-                      ?.slice(0, 3)
-                      ?.map((i, idx) => (
-                        <View
-                          className="view-selected-items-icons-icon"
-                          key={i?.productVariantId}
-                          style={{
-                            marginLeft: idx === 0 ? 0 : '-16px',
-                            zIndex: idx,
-                          }}
-                        >
-                          <img
-                            src={i?.assets?.[0]?.redirectUrl}
-                            alt="selected-icon"
-                          />
-                        </View>
-                      ))}
-                  </View>
-                )}
-                <View className="view-selected-items-container">
-                  <Text className="view-selected-items-container-text font-semibold">
-                    Share Selected
-                  </Text>
-                  <Text className="view-selected-items-container-sub-text font-semibold">{`${
-                    selectedProducts?.size
-                  } item${selectedProducts?.size > 1 ? 's' : ''}`}</Text>
-                </View>
-                <View className="view-selected-items-arrow">
-                  <RightArrow
-                    color="#ffffff"
-                    className="view-selected-items-arrow-icon"
-                  />
-                </View>
-              </View>
-            )}
+                  {data?.map((product) => {
+                    return (
+                      <ProductCard
+                        key={product.id}
+                        variant={variant}
+                        product={product}
+                        selectedProducts={selectedProducts}
+                        {...props}
+                      />
+                    );
+                  })}
+                  <div ref={lastItemRef} />
+                  {!isEndOfList && <SpinnerLoader />}
+                  {isEndOfList && <EndListView />}
+                </>
+              )}
+            </div>
           </>
         )}
-      </View>
+      </div>
       <FilterModal
         route={FilterRoute.Product}
         onClose={() => setShowFilter(false)}

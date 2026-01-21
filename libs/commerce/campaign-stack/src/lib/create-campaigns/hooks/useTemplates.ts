@@ -7,17 +7,29 @@ import {
   CampaignMessage,
   getSearchKey,
   useGetCampaignCustomTemplatesMutation,
+  useLazyListMessageBotsQuery,
   updateSearchActive,
   updateSearchKey,
   dispatch,
   CampaignActionType,
 } from '@zonofi/seller-rtk-store';
+
+export interface BotLibraryList {
+  id: string;
+  header: string;
+  tag: string[];
+  clone: boolean;
+  icon: string;
+  description: string;
+}
+
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 import _ from 'lodash';
 export const useTemplates = (actionType: CampaignActionType) => {
   const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
     useGetCampaignCustomTemplatesMutation();
+  const [listBotsAPI, listBotsAPIResponse] = useLazyListMessageBotsQuery();
 
   const searchText = useAppSelector(getSearchKey);
 
@@ -35,9 +47,13 @@ export const useTemplates = (actionType: CampaignActionType) => {
 
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
+
+  const getTemplates = () => {
+    getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
+  };
   React.useEffect(() => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
-      getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
+      getTemplates();
     }
   }, []);
   const templates = [
@@ -46,6 +62,16 @@ export const useTemplates = (actionType: CampaignActionType) => {
     SelectedTemplate.CAROUSEL,
     SelectedTemplate.CUSTOM,
   ];
+
+  useEffect(() => {
+    listBotsAPI({
+      sellerWorkspaceId: workspaceId,
+      includeAdditionalSettings: true,
+      includeAnalytics: true,
+      isPlatForm: true,
+      isTemplate: true,
+    });
+  }, []);
 
   const getCampaignTemplateResponse = (
     templateType: SelectedTemplate,
@@ -60,8 +86,8 @@ export const useTemplates = (actionType: CampaignActionType) => {
       templateType === SelectedTemplate.CUSTOM
         ? approvedCampaigns?.filter((x) => x?.isCustomized)
         : templateType === SelectedTemplate.ALL
-        ? approvedCampaigns
-        : approvedCampaigns?.filter((x) => !x?.isCustomized);
+          ? approvedCampaigns
+          : approvedCampaigns?.filter((x) => !x?.isCustomized);
 
     const data =
       dataToUse?.map((campaign) => {
@@ -100,9 +126,9 @@ export const useTemplates = (actionType: CampaignActionType) => {
         const productView = campaign?.isCustomized
           ? 'CUSTOM'
           : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-            campaign?.name?.includes('carousel')
-          ? 'GALLERY'
-          : 'LIST';
+              campaign?.name?.includes('carousel')
+            ? 'GALLERY'
+            : 'LIST';
         const productList =
           carouselBody?.cards?.map((x) => {
             const imgUrl =
@@ -173,7 +199,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
 
     let filteredData = data;
 
-    if (!_.isEmpty(selectedLanguage)) {
+    if (!_.isEmpty(selectedLanguage) && selectedLanguage !== 'all') {
       filteredData = filteredData?.filter(
         (x) => x?.laguage === selectedLanguage
       );
@@ -215,6 +241,21 @@ export const useTemplates = (actionType: CampaignActionType) => {
     );
   };
 
+  const botLibraryData = {
+    botLibraryList: listBotsAPIResponse?.data?.data?.map((eachBot) => {
+      return {
+        id: eachBot?.id,
+        icon: eachBot?.icon ?? '',
+        header: eachBot?.name ?? '',
+        description: eachBot?.description ?? '',
+        tag: eachBot?.tags ?? [],
+        clone: eachBot?.isClosed,
+      };
+    }),
+    isLoading: listBotsAPIResponse?.isLoading,
+    isError: listBotsAPIResponse?.isError,
+  };
+
   return {
     templateData,
     selectedTemplate_: selectedTemplate,
@@ -229,5 +270,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
     selectedLanguage,
     setSelectedLanguage,
     handleKeyEnter,
+    getTemplates,
+    botLibraryData,
   };
 };

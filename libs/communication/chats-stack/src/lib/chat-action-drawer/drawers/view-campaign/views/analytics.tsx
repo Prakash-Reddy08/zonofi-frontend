@@ -2,7 +2,6 @@ import {
   CampaignDetails,
   CampaignMessage,
   Product,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
@@ -23,7 +22,7 @@ import {
   processText,
 } from '../../create-campaigns/mobile-preview';
 import '../chat-action-view-campaign-drawer.scss';
-import { getFileNameFromUrl } from '@zonofi/common';
+import { getFileNameFromUrl, toMajorCurrency } from '@zonofi/common';
 
 interface AnalyticsProps {
   data: {
@@ -189,9 +188,9 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       const imgUrl =
         campaign?.components?.find((y) => y?.type === 'HEADER')?.example
@@ -347,15 +346,15 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
                 ? data?.data?.productView === 'LIST'
                   ? '#8C3CFF'
                   : data?.data?.productView === 'CUSTOM'
-                  ? '#d9d9d9'
-                  : '#D99100'
+                    ? '#d9d9d9'
+                    : '#D99100'
                 : '-',
               color: data?.data?.productView
                 ? data?.data?.productView === 'LIST'
                   ? '#fff'
                   : data?.data?.productView === 'CUSTOM'
-                  ? '#000'
-                  : '#fff'
+                    ? '#000'
+                    : '#fff'
                 : '#fff',
             }}
           >
@@ -363,8 +362,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
               ? data?.data?.productView === 'LIST'
                 ? 'One Frame'
                 : data?.data?.productView === 'CUSTOM'
-                ? 'Custom'
-                : 'Carousel'
+                  ? 'Custom'
+                  : 'Carousel'
               : '-'}
           </div>
         </div>
@@ -452,7 +451,10 @@ const MobilePreview = ({
           <div>
             {processProductText(
               {
-                messages: [product?.name, Number(product?.price)?.toString()],
+                messages: [
+                  product?.name,
+                  toMajorCurrency(product?.price)?.toString(),
+                ],
                 productDescription: templateProduct?.productDescription ?? '',
               },
               theme

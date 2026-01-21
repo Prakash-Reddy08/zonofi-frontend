@@ -3,10 +3,9 @@ import {
   dispatch,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
 import { Step } from 'react-joyride';
-import { updateTourProgress } from '../../firebase-controller';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const TourTooltipData = (

@@ -1,5 +1,10 @@
+import { getConfigValue } from '@zonofi/common';
 import {
+  dispatch,
+  getWorkspace,
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAppSelector,
   useUpdateChatWidgetSettingsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -10,11 +15,14 @@ import { ColorResult } from 'react-color';
 interface ChatWidgetSettings {
   branding: {
     primaryColor: string;
-    homeScreenLogo: string;
-    launcherLogo: string;
+    homeScreenLogo?: string;
+    launcherLogo?: string;
     headerBackground: string;
   };
-  welcomeMessage: string;
+  botName: {
+    isEnabled: boolean;
+    name: string;
+  };
   launcher: {
     position: string;
     sideSpacing: number;
@@ -29,17 +37,16 @@ interface ChatWidgetSettings {
 const chatWidgetSettingsInitialState: ChatWidgetSettings = {
   branding: {
     primaryColor: '#589981',
-    homeScreenLogo:
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-    launcherLogo:
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
     headerBackground: '#F5F1EB',
   },
-  welcomeMessage: 'Hi, How can I help you today?',
   launcher: {
     position: 'right',
     sideSpacing: 20,
     bottomSpacing: 20,
+  },
+  botName: {
+    isEnabled: false,
+    name: 'ZoAI • AI Agent',
   },
   launchMessage: {
     enabled: false,
@@ -49,22 +56,54 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
 
 export const useBotSettings = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const settingsUrl = `https://d3tuosqbpd8tx8.cloudfront.net/${workspaceId}/chat-widget/settings.json`;
+  const workspace = useAppSelector(getWorkspace);
+  const settingsUrl = `${getConfigValue(
+    'CLOUDFRONT_URL'
+  )}${workspaceId}/chat-widget/settings.json`;
   const [chatWidgetSettings, setChatWidgetSettings] =
     useState<ChatWidgetSettings>(chatWidgetSettingsInitialState);
   const [settingsJson, setSettingsJson] = useState<ChatWidgetSettings | null>(
     null
   );
+  const [copied, setCopied] = useState<boolean>(false);
   const [primaryColorPickerOpen, setPrimaryColorPickerOpen] =
     useState<boolean>(false);
   const [headerBackgroundPickerOpen, setHeaderBackgroundPickerOpen] =
     useState<boolean>(false);
+  const [zoToastObj, setZoToastObj] = useState<{
+    displayToast: boolean;
+    toastMessage: string;
+  }>({
+    displayToast: false,
+    toastMessage: '',
+  });
   const headerBackgroundRef = useRef<HTMLDivElement | null>(null);
   const homeScreenLogoRef = useRef<HTMLInputElement | null>(null);
   const launcherLogoRef = useRef<HTMLInputElement | null>(null);
   const primaryColorRef = useRef<HTMLDivElement | null>(null);
   const [updateChatWidgetSettingsReq, updateChatWidgetSettingsRes] =
     useUpdateChatWidgetSettingsMutation();
+  const chatWidgetDomain = getConfigValue('CHAT_WIDGET_URL');
+  const qa_tail = getConfigValue('APP_ENV') === 'QA' ? '&env=qa' : '';
+  const chatWidgetUrl = useMemo(() => {
+    return `${chatWidgetDomain}/assets/launcher.js?workspaceId=${workspaceId}`;
+  }, [chatWidgetDomain, workspaceId, qa_tail]);
+  const widgetScript = useMemo(() => {
+    return `<script id="zotok-chat-widget-launcher" src='${chatWidgetUrl}'></script>`;
+  }, [chatWidgetUrl]);
+
+  const colors = [
+    '#FF4500',
+    '#2196F3',
+    '#00BFA5',
+    '#3F51B5',
+    '#E53935',
+    '#7E57C2',
+    '#37474F',
+    '#1DAB62',
+    '#9C27B0',
+    '#EC407A',
+  ];
 
   const positions = [
     { label: 'Right', value: 'right' },
@@ -79,6 +118,19 @@ export const useBotSettings = () => {
     setPrimaryColorPickerOpen(false);
   };
 
+  const copyTheScript = async () => {
+    try {
+      await navigator.clipboard.writeText(widgetScript);
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    } catch (error) {
+      console.error('Error copying text:', error);
+      alert('Failed to copy link. Please try manually copying it.');
+    }
+  };
+
   const fetchSettings = useCallback(async () => {
     if (!workspaceId) return;
     try {
@@ -87,12 +139,32 @@ export const useBotSettings = () => {
         throw new Error(`Failed to fetch settings: ${res.status}`);
       }
       const data = await res.json();
-      setSettingsJson(data);
-      setChatWidgetSettings(data);
+      setSettingsJson((prev) => ({ ...prev, ...data }));
+      setChatWidgetSettings((prev) => ({ ...prev, ...data }));
     } catch (err) {
       console.error('Error fetching settings:', err);
     }
   }, [settingsUrl, workspaceId]);
+
+  const deleteHomeScreenLogo = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      branding: {
+        ...prev?.branding,
+        homeScreenLogo: undefined,
+      },
+    }));
+  };
+
+  const deleteLauncherLogo = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      branding: {
+        ...prev?.branding,
+        launcherLogo: undefined,
+      },
+    }));
+  };
 
   const handleHomeScreenLogoUpload = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -144,7 +216,10 @@ export const useBotSettings = () => {
       params: {
         sellerWorkspaceId: workspaceId,
       },
-      body: chatWidgetSettings,
+      body: {
+        ...chatWidgetSettings,
+        welcomeMessage: '',
+      },
     });
   };
 
@@ -152,7 +227,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
-        ...prev.branding,
+        ...prev?.branding,
         headerBackground: color.hex,
       },
     }));
@@ -162,8 +237,28 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
-        ...prev.branding,
+        ...prev?.branding,
         homeScreenLogo: base64,
+      },
+    }));
+  };
+
+  const updateIsCustomBotName = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      botName: {
+        ...prev?.botName,
+        isEnabled: !prev?.botName?.isEnabled,
+      },
+    }));
+  };
+
+  const updateBotName = (name: string) => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      botName: {
+        ...prev?.botName,
+        name: name,
       },
     }));
   };
@@ -172,7 +267,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launcher: {
-        ...prev.launcher,
+        ...prev?.launcher,
         bottomSpacing: spacing,
       },
     }));
@@ -182,7 +277,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
-        ...prev.branding,
+        ...prev?.branding,
         launcherLogo: base64,
       },
     }));
@@ -192,7 +287,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launcher: {
-        ...prev.launcher,
+        ...prev?.launcher,
         position: position,
       },
     }));
@@ -202,7 +297,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launcher: {
-        ...prev.launcher,
+        ...prev?.launcher,
         sideSpacing: spacing,
       },
     }));
@@ -212,7 +307,7 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launchMessage: {
-        ...prev.launchMessage,
+        ...prev?.launchMessage,
         content: content,
       },
     }));
@@ -222,26 +317,29 @@ export const useBotSettings = () => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       launchMessage: {
-        ...prev.launchMessage,
-        enabled: !prev.launchMessage.enabled,
+        ...prev?.launchMessage,
+        enabled: !prev?.launchMessage?.enabled,
       },
     }));
   };
 
-  const updatePrimaryColor = (color: ColorResult) => {
+  const updatePrimaryColor = (color: string) => {
     setChatWidgetSettings((prev) => ({
       ...prev,
       branding: {
-        ...prev.branding,
-        primaryColor: color.hex,
+        ...prev?.branding,
+        primaryColor: color,
       },
     }));
   };
 
-  const updateWelcomeMessage = (welcomeMessage: string) => {
+  const updatePrimaryColorPalette = (color: ColorResult) => {
     setChatWidgetSettings((prev) => ({
       ...prev,
-      welcomeMessage: welcomeMessage,
+      branding: {
+        ...prev?.branding,
+        primaryColor: color.hex,
+      },
     }));
   };
 
@@ -252,8 +350,32 @@ export const useBotSettings = () => {
   }, [workspaceId, settingsUrl]);
 
   useEffect(() => {
+    let timer;
+    if (zoToastObj.displayToast) {
+      timer = setTimeout(() => {
+        setZoToastObj({ toastMessage: '', displayToast: false });
+      }, 3000);
+    }
+    return () => clearTimeout(timer);
+  }, [zoToastObj.displayToast]);
+
+  useEffect(() => {
     if (updateChatWidgetSettingsRes?.isSuccess && settingsJson) {
       setSettingsJson(chatWidgetSettings);
+      setZoToastObj({
+        displayToast: true,
+        toastMessage: 'Chat widget settings updated successfully.',
+      });
+    } else if (updateChatWidgetSettingsRes?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          type: MultiToastType.ERROR,
+          title: 'Error',
+          description:
+            'Failed to update chat widget settings. Please try again.',
+        })
+      );
     }
   }, [updateChatWidgetSettingsRes]);
 
@@ -261,6 +383,12 @@ export const useBotSettings = () => {
     chatWidgetSettings,
     closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
+    colors,
+    companyName: workspace?.spaceName || '',
+    copied,
+    copyTheScript,
+    deleteHomeScreenLogo,
+    deleteLauncherLogo,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
@@ -277,14 +405,18 @@ export const useBotSettings = () => {
     primaryColorPickerOpen,
     primaryColorRef,
     settingsJson,
+    updateBotName,
     updateChatWidgetSettings,
     updateHeaderBackground,
+    updateIsCustomBotName,
     updateLauncherBottomSpacing,
     updateLancherPosition,
     updateLauncherSideSpacing,
     updateLaunchMessageContent,
     updateLanuchMessageEnabled,
     updatePrimaryColor,
-    updateWelcomeMessage,
+    updatePrimaryColorPalette,
+    widgetScript,
+    zoToastObj,
   };
 };

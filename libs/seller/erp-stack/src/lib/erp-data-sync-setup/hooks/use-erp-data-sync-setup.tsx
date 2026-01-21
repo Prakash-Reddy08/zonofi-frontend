@@ -45,7 +45,7 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
   }[] = [
     {
       id: 'other',
-      icon: Z_PNGS.ERP6,
+      icon: Z_PNGS.ERPCustom,
       disable: false,
     },
     {
@@ -143,6 +143,11 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
       icon: Z_SVGS.OrdersIcon,
     },
     { id: 'trial balance', title: 'Trial Balance', icon: Z_SVGS.OrdersIcon },
+    {
+      id: 'dispatch',
+      title: 'Dispatch Notes',
+      icon: Z_SVGS.OrdersIcon,
+    },
   ];
 
   const openFileSelector = (selectedMaster?: string) => {
@@ -157,6 +162,7 @@ export const useERPDataSyncSetup = (goToList: () => void) => {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       'application/vnd.ms-excel',
       'text/csv',
+      'application/json',
     ];
     if (selectedErp === 'other') {
       fileTypesAllowed = {

@@ -259,12 +259,14 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                     alignSelf: 'flex-start',
                     marginLeft: 5,
                   }}
-                  textStyle={{
-                    ...globalStyles.font12,
-                    textAlign: 'center',
-                    ...theme.fontConfig.semiBold,
-                    color: colors.white.color,
-                  }}
+                  textStyle={[
+                    {
+                      textAlign: 'center',
+                      fontSize: 12,
+                      color: colors.white.color,
+                    },
+                    theme.fontConfig.semiBold,
+                  ]}
                 />
               </>
             )}

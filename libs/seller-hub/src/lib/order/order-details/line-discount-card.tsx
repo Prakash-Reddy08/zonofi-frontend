@@ -2,6 +2,7 @@ import React from 'react';
 import './order-details.scss';
 import { View, Text, TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 interface LineDiscountCardProps {
   discount: number;
@@ -21,26 +22,25 @@ export const LineDiscountCard: React.FC<LineDiscountCardProps> = ({
   const discountAmount = linePrice - discountedLinePrice;
 
   return (
-    <View className="order-details-discount">
+    <span className="order-details-discount">
       <img src={SVGS.DiscountIcon} />
-      <Text className="order-details-discount-v1-text font-medium">
+      <span className="order-details-discount-v1-text font-medium">
         {isPercent
           ? `${discount}% Offer Applied`
-          : `₹${Number(discount)} Offer Applied`}
+          : `${getFormattedAmount(Number(discount))} Offer Applied`}
         {isPercent && (
-          <Text className="order-details-discount-v2-text font-medium">{` worth ₹${discountAmount}`}</Text>
+          <Text className="order-details-discount-v2-text font-medium">{` worth ${getFormattedAmount(
+            discountAmount
+          )}`}</Text>
         )}
-      </Text>
+      </span>
       {onRemove && (
-        <TouchableOpacity
-          className="order-details-discount-remove-view"
-          onPress={onRemove}
-        >
+        <span className="order-details-discount-remove-view" onClick={onRemove}>
           <Text className="order-details-discount-remove-text font-medium">
             {'Remove'}
           </Text>
-        </TouchableOpacity>
+        </span>
       )}
-    </View>
+    </span>
   );
 };

@@ -102,6 +102,7 @@ export const useErpDataSyncList = () => {
           </span>
         );
       case ListErpUploadsStatus.PREPARING:
+      case ListErpUploadsStatus.WAITING:
         return (
           <span
             style={{
@@ -112,7 +113,7 @@ export const useErpDataSyncList = () => {
             }}
             className="primary-font-semibold seller-font-size-small"
           >
-            PREPARING
+            {status}
           </span>
         );
       case ListErpUploadsStatus.CONFIRMED:
@@ -281,10 +282,10 @@ export const useErpDataSyncList = () => {
                     }?${params?.toString()}`
                   )
                 : isActive
-                ? navigate(
-                    `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
-                  )
-                : null;
+                  ? navigate(
+                      `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
+                    )
+                  : null;
             }}
           >
             <span

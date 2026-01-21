@@ -1,5 +1,5 @@
 import { WABACatalogueDetails } from '@zonofi/seller-rtk-store';
-import { TexWithTruncate } from '@zonofi/shared';
+import { SHARED_SVGS, TexWithTruncate, globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import React, { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -7,9 +7,11 @@ import { useSearchParams } from 'react-router-dom';
 export const WabaTemplatesDetailsInformation: React.FC<any> = ({
   wabaTemplateList,
   catalogueDetails,
+  setOpenWabaDetailsDrawer,
 }: {
   wabaTemplateList: any;
   catalogueDetails: WABACatalogueDetails;
+  setOpenWabaDetailsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const [searchParams] = useSearchParams();
   const isCoexistence = searchParams.get('isCoexistence');
@@ -104,7 +106,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
         </div>
         <div className="waba-templates-info-desc">
           <GetString
-            text="Sevice Provider"
+            text="Service Provider"
             fontSize="14px"
             fontColor="#8C8C8C"
           />
@@ -129,8 +131,23 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
             }
           />
         </div>
+        <div
+          className="waba-templates-info-desc"
+          style={{ ...globalStyles.flexRowAlCenter, gap: 8, cursor: 'pointer' }}
+          onClick={() => {
+            setOpenWabaDetailsDrawer(true);
+          }}
+        >
+          <GetString
+            text="Other details"
+            fontSize="14px"
+            fontColor="#32A7E8"
+            fontStyle="semibold"
+          />
+          <img src={SHARED_SVGS.ArrowRightBlue} />
+        </div>
       </div>
-      {isCoexistence === 'false' && (
+      {/* {isCoexistence === 'false' && (
         <div className="waba-catalogue-info">
           <div className="waba-catalogue-info-desc">
             <GetString
@@ -208,7 +225,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
             <GetString text={''} fontSize="16px" />
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 };

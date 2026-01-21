@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import {
   ArithmeticOperatorInputOptions,
   BooleanInputItem,
@@ -134,6 +134,7 @@ const initialState: FiltersState = {
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
     [SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS]: undefined,
+    [SiftScreenEnum.SEARCH_SELECT_PRODCUTS]: undefined,
     [SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS]: undefined,
     [SiftScreenEnum.INVOICE_REPORTS]: undefined,
     [SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT]: undefined,
@@ -142,6 +143,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
     [SiftScreenEnum.BEAT_PLANS_SCREEN]: undefined,
     [SiftScreenEnum.CAMPAIGN_ATTEMPTS]: undefined,
+    [SiftScreenEnum.PRICE_LIST_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
     [SiftScreenEnum.SALES_CLOCKIN_REPORT]: undefined,
@@ -151,10 +153,18 @@ const initialState: FiltersState = {
     [SiftScreenEnum.PRODUCTS_SCREEN]: undefined,
     [SiftScreenEnum.DYNAMIC_SEGMENT_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
+    [SiftScreenEnum.PRINCIPAL_ORDER_SCREEN]: undefined,
+    [SiftScreenEnum.PRINCIPAL_INVOICE_SCREEN]: undefined,
     [SiftScreenEnum.PAYMENTS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_SCREEN]: undefined,
     [SiftScreenEnum.GROUPS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_DETAILS_SCREEN]: undefined,
+    [SiftScreenEnum.TURNOVER_CUSTOMERS]: undefined,
+    [SiftScreenEnum.TURNOVER_SCHEMES]: undefined,
+    [SiftScreenEnum.TURNOVER_SCHEME_DETAILS]: undefined,
+    [SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS]: undefined,
+    [SiftScreenEnum.CUSTOEMER_CONTACT_SELECTION]: undefined,
+    [SiftScreenEnum.TURNOVER_PENDING_INVOICES]: undefined,
     [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
       taskStatus: [
         {
@@ -185,6 +195,7 @@ const initialState: FiltersState = {
       Dispatch: [],
       Whatsapp: [],
     },
+    channelType: [],
     routes: [],
     customerSegment: [],
     teamMember: [],
@@ -428,7 +439,7 @@ export const filtersSlice = createSlice({
         undefined;
 
       const setSelectedToFalse = (obj: any) => {
-        for (let key in obj) {
+        for (const key in obj) {
           if (typeof obj[key] === 'object' && obj[key] !== null) {
             setSelectedToFalse(obj[key]);
           } else if (key === 'selected' && obj[key] === true) {
@@ -629,7 +640,10 @@ export const filtersSlice = createSlice({
       if (state.filters.arithmeticOperatorInputItem) {
         state.filters.arithmeticOperatorInputItem[
           key as ArithmeticOperatorInputOptions
-        ] = { operator, value };
+        ] = {
+          operator,
+          value,
+        };
       }
     },
     updateEpochTimeWithScreen(
@@ -868,6 +882,34 @@ export const getAppliedFiltersByScreen = (
   return createSelector(getFiltersSliceState, (state) =>
     screen ? state?.sift[SiftScreenEnum.APPLIED_FILTERS][screen] : {}
   );
+};
+
+export const getValidAppliedFiltersByScreen = (
+  screen: SiftScreenEnum | undefined
+) => {
+  return createSelector(getFiltersSliceState, (state) => {
+    const currentScreenFilters = screen ? state?.sift?.[screen] : {};
+    const currentScreenKeys =
+      currentScreenFilters && !_.isEmpty(currentScreenFilters)
+        ? Object.keys(currentScreenFilters)
+        : [];
+    const shiftScreenAppliedFilters =
+      screen && state?.sift && state?.sift?.[SiftScreenEnum.APPLIED_FILTERS]
+        ? state?.sift?.[SiftScreenEnum.APPLIED_FILTERS]?.[screen]
+        : {};
+
+    let validAppliedFilters = {};
+    !_.isEmpty(shiftScreenAppliedFilters) &&
+      Object.keys(shiftScreenAppliedFilters)?.forEach((key) => {
+        if (currentScreenKeys?.includes(key)) {
+          validAppliedFilters = {
+            ...validAppliedFilters,
+            [key]: shiftScreenAppliedFilters[key],
+          };
+        }
+      });
+    return validAppliedFilters;
+  });
 };
 
 export const getAppliedThreadsFilter = createSelector(

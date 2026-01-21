@@ -12,7 +12,6 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useRef } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
-import Popup from 'reactjs-popup';
 import {
   emailValidate,
   getConfigValue,
@@ -180,7 +179,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({
     const body: any = {
       firstName: userDetails?.fullName,
       lastName: '',
-      mobile: `091${userDetails?.mobile}`,
+      mobile: `${userDetails?.mobile}`,
       email: userDetails?.email,
       workspaceDetails: {
         companyName: userDetails?.companyName,
@@ -292,7 +291,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({
       { header: 'Login URL', text: appUrl },
       {
         header: 'Mobile Number (Login Id)',
-        text: createPrincipalRes?.data?.mobile?.slice(3) ?? '',
+        text: createPrincipalRes?.data?.mobile ?? '',
       },
       {
         header: 'Email Address (Login Id)',

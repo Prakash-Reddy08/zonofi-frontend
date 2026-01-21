@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, TouchableOpacity, Linking } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { Avatar, Divider, Text } from '../../common';
@@ -25,7 +24,6 @@ export const CustomerHeaderComponent: React.FC<
   CustomerHeaderComponentInterface
 > = ({ isShowLoader }) => {
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
   const { channel } = useChannelDetails();
 
   const { customerInfo, channelName } = channel || {};
@@ -37,8 +35,8 @@ export const CustomerHeaderComponent: React.FC<
     if (!customerInfo?.telephone) return '';
     try {
       const cleanedPhone = customerInfo.telephone.replace(/\D/g, '');
-      const phoneDigits = cleanedPhone.slice(-10);
-      return phoneDigits.length === 10 ? `+91 ${phoneDigits}` : '';
+      const phoneDigits = cleanedPhone;
+      return phoneDigits;
     } catch {
       return '';
     }
@@ -92,7 +90,6 @@ export const CustomerHeaderComponent: React.FC<
           isIos() ? globalStyles.pT6 : globalStyles.pT12,
           globalStyles.pB16,
           {
-            marginTop: isIos() ? 0 : insets.top,
             backgroundColor: colors['lightTheme'].grayishblue,
           },
         ]}
@@ -131,7 +128,7 @@ export const CustomerHeaderComponent: React.FC<
             ]}
             hitSlop={globalStyles.hitSlopStyle}
           >
-            <SVGS.PhoneBlack />
+            <SVGS.PhoneDial width={16} height={16} />
           </TouchableOpacity>
         </View>
       </View>

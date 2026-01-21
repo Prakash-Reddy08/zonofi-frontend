@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import '../price-list.scss';
 import Icon from 'react-native-easy-icon';
 import {
@@ -34,18 +28,15 @@ import {
   updateSearchKey,
   useAppSelector,
   useProductPriceListMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
-import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { Skeleton } from '@mui/material';
-import { margin } from '@mui/system';
 
 interface EditColumnData {
   sNo: number;
@@ -122,7 +113,7 @@ export const EditPriceList = () => {
     }
   }, [searchKey, tableData]);
 
-  const priceListId = useLocation().state.id;
+  const priceListId = useLocation().state?.id;
   const totalProducts = location?.state?.totalProducts || 20;
 
   useEffect(() => {
@@ -155,12 +146,10 @@ export const EditPriceList = () => {
         name: details.name,
         code: details.code,
         startDate: details?.startDate
-          ? moment(details?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
-            )
+          ? moment(new Date(details?.startDate)).format('YYYY-MM-DD')
           : '-',
         endDate: details?.endDate
-          ? moment(details?.endDate, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD')
+          ? moment(new Date(details?.endDate)).format('YYYY-MM-DD')
           : '-',
       });
       setCfaNames(allCfalNames);

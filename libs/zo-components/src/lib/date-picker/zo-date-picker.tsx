@@ -40,6 +40,8 @@ interface DatePickerProps {
   /** Array of allowed dates (parseable by dayjs) - only these dates are enable for selection */
   allowedDates?: string[];
   inputSx?: any;
+  /** Hide label when value is selected or picker is open */
+  hideLabelWhenValueOrOpen?: boolean;
 }
 
 export const ZoDatePicker: React.FC<DatePickerProps> = ({
@@ -61,6 +63,7 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
   width,
   allowedDates = [],
   inputSx,
+  hideLabelWhenValueOrOpen = false,
 }) => {
   const [open, setOpen] = useState(false);
 
@@ -78,12 +81,15 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
     return !allowedSet.has(val);
   };
 
+  // Check if value is empty (null, undefined, or empty string)
+  const hasValue = value !== null && value !== undefined && value !== '';
+
   const inputFeildStyleContainer = {
     fontSize: '14px',
-    color: `${value ? '#091E42' : '#8f8f8f'}`,
+    color: `${hasValue ? '#091E42' : '#8f8f8f'}`,
     caretColor: 'transparent',
     cursor: 'pointer',
-    zIndex: 9999,
+    zIndex: 99,
     ...inputFieldProps,
   };
   const handleClearDate = () => {
@@ -190,8 +196,8 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
               error
                 ? 'datepicker_title__error'
                 : open
-                ? 'datepicker_title__active'
-                : ''
+                  ? 'datepicker_title__active'
+                  : ''
             }`}
             style={{ color: open ? '#32a7e8' : '#000000' }}
           >
@@ -201,7 +207,7 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
         )}
 
         <DatePicker
-          label={label}
+          label={hideLabelWhenValueOrOpen && (hasValue || open) ? '' : label}
           format="DD-MM-YYYY"
           disabled={disabled}
           disablePast={disablePast}
@@ -217,8 +223,8 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
                 borderColor: open
                   ? '#32a7e8'
                   : disabled
-                  ? '#f0f0f0'
-                  : '#dcdcdc',
+                    ? '#f0f0f0'
+                    : '#dcdcdc',
                 borderWidth: '1px',
                 borderRadius: '6px',
                 backgroundColor: '#fff',
@@ -245,8 +251,15 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
               InputLabelProps: {
                 className: 'primary-font-regular',
                 style: {
-                  color: `${value || open ? '#091E42' : '#BFC0C2'}`,
-                  ...(value || open ? {} : { marginTop: -10 }),
+                  color: `${hasValue || open ? '#091E42' : '#BFC0C2'}`,
+                  ...(hideLabelWhenValueOrOpen
+                    ? {
+                        display: !hasValue && !open ? 'block' : 'none',
+                        marginTop: -10,
+                      }
+                    : {
+                        marginTop: hasValue || open ? 0 : -10,
+                      }),
                 },
               },
               inputProps: {
@@ -264,12 +277,12 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
               },
               InputProps: {
                 startAdornment: startAdornment && (
-                  <div style={{ zIndex: 99999, display: 'flex' }}>
+                  <div style={{ zIndex: 99, display: 'flex' }}>
                     {startAdornment}
                   </div>
                 ),
                 endAdornment: endAdornment && (
-                  <div style={{ zIndex: 99999, display: 'flex' }}>
+                  <div style={{ zIndex: 99, display: 'flex' }}>
                     {endAdornment}
                   </div>
                 ),

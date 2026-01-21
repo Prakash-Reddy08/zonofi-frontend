@@ -44,7 +44,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
-import { useJsonToCsv } from 'react-json-csv';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { Pressable } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
@@ -61,7 +61,7 @@ export const BulkImports: React.FC = () => {
     useLazyGetuploadedFileDataQuery();
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const { saveAsCsv } = useJsonToCsv();
+  // CSV export using export-to-csv
 
   const [editableData, setEditableData] = useState<BulkImport[]>([]);
 
@@ -177,10 +177,9 @@ export const BulkImports: React.FC = () => {
             upcCode: i?.upcCode ?? '',
             hsnCode: i?.hsnCode ?? '',
             headDivisionCode: '',
-            divisionCode:
-              `"${i?.divisionCFACodes
-                ?.map((i) => i?.divisionCode)
-                ?.join(',')}"` ?? '',
+            divisionCode: `"${i?.divisionCFACodes
+              ?.map((i) => i?.divisionCode)
+              ?.join(',')}"`,
             manufacturingDate: i?.manufacturingDate
               ? moment(i?.manufacturingDate).format('DD-MM-YYYY')
               : '',
@@ -210,9 +209,7 @@ export const BulkImports: React.FC = () => {
             grossWeight: i?.grossWeight ?? '',
             netWeight: i?.grossWeight ?? '',
             volume: i?.volume ?? '',
-            cfa:
-              `"${i?.divisionCFACodes?.map((i) => i?.cfaCode)?.join(',')}"` ??
-              '',
+            cfa: `"${i?.divisionCFACodes?.map((i) => i?.cfaCode)?.join(',')}"`,
           };
         });
       case 'CUSTOMER_MASTER':
@@ -221,7 +218,7 @@ export const BulkImports: React.FC = () => {
             firmName: i?.companyName ?? '',
             customerName: i?.name ?? '',
             customerCode: i?.distributorCode ?? '',
-            mobileNumber: i?.phone ? i?.phone.slice(3) : '',
+            mobileNumber: i?.phone ? i?.phone : '',
             email: i?.email ?? '',
             gstNumber: i?.gstin ?? '',
             cstNumber: i?.CSTNumber ?? '',
@@ -229,11 +226,10 @@ export const BulkImports: React.FC = () => {
             licenseExpiryDate: i?.dlExpiry ?? '',
             grossCreditLimit: i?.grossCreditLimit ?? '',
             creditLimitPeriod: i?.creditLimitPeriod ?? '',
-            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"` ?? '',
-            division:
-              `"${i?.cfa?.[0]?.divisionCodes
-                ?.map((i) => i?.code)
-                .join(',')}"` ?? '',
+            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
+            division: `"${i?.cfa?.[0]?.divisionCodes
+              ?.map((i) => i?.code)
+              .join(',')}"`,
             addressLine1: i?.address1 ?? '',
             addressLine2: i?.address2 ?? '',
             pinCode: i?.postalCode ?? '',
@@ -313,8 +309,8 @@ export const BulkImports: React.FC = () => {
         let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
           ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
           : fileDataResponse?.data?.records
-          ? fileDataResponse?.data?.records
-          : [];
+            ? fileDataResponse?.data?.records
+            : [];
         if (fileDataResponse?.data?.records?.[0]?.customerDetails) {
           data = fileDataResponse?.data?.records?.map((i) => {
             const newObj = {
@@ -364,13 +360,19 @@ export const BulkImports: React.FC = () => {
           return val;
         });
 
-        const csvReport = {
-          data: csvArray ?? [],
-          fields: headers,
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
           filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-        };
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
 
-        saveAsCsv({ ...csvReport });
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
       }
     }
   }, [fileDataResponse]);

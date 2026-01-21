@@ -15,13 +15,13 @@ import {
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import './ProductDetails.scss';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import { Spinner } from '@zonofi/seller-design-system';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductDetailsProps {
@@ -114,7 +114,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     () =>
       getForSpecificCustomer
         ? getCustomerProductResponse.data?.products?.[0].productVariants?.[0]
-        : data?.products?.[0]?.productVariants?.[0] ?? null,
+        : (data?.products?.[0]?.productVariants?.[0] ?? null),
     [
       getForSpecificCustomer,
       getCustomerProductResponse.data?.products,
@@ -171,6 +171,15 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     boxQuantity: productDetails?.caseSize?.toString() || '-',
     categories: productDetails?.categories || [],
     facets: productDetails?.facets || [],
+    // headerDivsion: productDetails.division?.[0]?.headDivision,
+    // divisions: productDetails?.division?.[0]?.divisionCode
+    headerDivsion: productDetails.division?.[0]?.headDivision
+      ? {
+          value: productDetails.division?.[0]?.headDivision.code || '',
+          label: productDetails.division?.[0]?.headDivision.name || '',
+        }
+      : null,
+    divisions: productDetails?.division?.[0]?.name || '',
     // isFreeProduct: productDetails.isFreeProduct || false
   };
 
@@ -276,7 +285,9 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           className="tab-content"
           style={{
             background:
-              activeTab === 'details' || activeTab === 'cfas'
+              activeTab === 'details' ||
+              activeTab === 'images' ||
+              activeTab === 'cfas'
                 ? '#ECF0F5'
                 : '#fff',
           }}

@@ -20,15 +20,16 @@ import {
   updateListInputItemWithSearch,
   TreeInput,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import './applied-smart-filter-view.scss';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
+import dayjs from 'dayjs';
 
 interface DropDown {
   id: string;
@@ -48,10 +49,11 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   extraJSXElements,
 }) => {
   const filterInputs = useAppSelector(getAppliedFilters);
-  console.log('filterInputs', filterInputs);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
+  const [isFilterChanged, setIsFilterChanged] = useState(false);
+
   const getSelectedListItemFilters = () => {
     let hasSelectedValues = false;
     loopOuter: for (const key in filterInputs.listInputItem) {
@@ -84,7 +86,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   };
 
   const handleItemsCancellation = (key: string, value: string) => {
-    if (value === 'Applied Date') {
+    if (value === 'Applied Date' || key === 'invoiceDateRange') {
       dispatch(
         updateCalendarInputItem({
           value: '',
@@ -200,12 +202,31 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   };
 
   const RenderStringFilter = (key: string, value: string) => {
+    // Handle invoiceDateRange filter specially
+    const isInvoiceDateRange = key === 'invoiceDateRange';
+    let displayLabel = key;
+    let displayValue = value;
+
+    if (isInvoiceDateRange && value) {
+      displayLabel = 'Invoice date';
+      try {
+        const dateRange = JSON.parse(value);
+        if (dateRange.startDate && dateRange.endDate) {
+          const startDate = dayjs(dateRange.startDate).format('DD-MM-YYYY');
+          const endDate = dayjs(dateRange.endDate).format('DD-MM-YYYY');
+          displayValue = `${startDate} - ${endDate}`;
+        }
+      } catch (e) {
+        // If parsing fails, keep original value
+      }
+    }
+
     return (
       <Popup
         trigger={
           key ? (
             <View style={styles.filterContainer}>
-              {value === 'Applied Date' ? (
+              {value === 'Applied Date' || isInvoiceDateRange ? (
                 <View style={{ paddingHorizontal: 4 }}>
                   <Icon
                     name="calendar"
@@ -241,7 +262,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   { color: theme.text.primary, ...theme.fontConfig.regular },
                 ]}
               >
-                {key}
+                {displayLabel}
               </Text>
               <div>
                 <TouchableOpacity
@@ -289,7 +310,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                 { color: theme.text.primary, ...theme.fontConfig.regular },
               ]}
             >
-              {value}
+              {isInvoiceDateRange ? displayValue : value}
             </Text>
             <div>
               <TouchableOpacity
@@ -383,7 +404,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         style={[
                           styles.filterContainer,
                           {
+                            gap: 4,
                             padding: 4,
+                            margin: 0,
                           },
                         ]}
                       >
@@ -393,7 +416,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             {
                               backgroundColor: theme.enableEdit
                                 ? colors.white.color
-                                : '#6BBE4D',
+                                : '#164B68',
                             },
                           ]}
                         >
@@ -413,17 +436,17 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           style={[
                             styles.regularText,
                             {
-                              color: theme.text.primary,
+                              color: '#000',
                               ...theme.fontConfig.regular,
                               minWidth: 78,
-                              marginLeft: 4,
-                              marginRight: 0,
+                              fontSize: 14,
+                              fontWeight: '400',
                             },
                           ]}
                         >
                           {key}
                         </Text>
-                        <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
+                        {/* <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
                           <Icon
                             type="font-awesome"
                             name={
@@ -434,8 +457,29 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
                             size={18}
                           />
-                        </View>
-                        <div>
+                        </View> */}
+                        <div style={{ paddingTop: 1, marginInline: 2 }}>
+                          {dropDown?.id === key && dropDown.isOpen ? (
+                            <SHARED_SVGS.SelectArrowUpComp
+                              width={20}
+                              height={20}
+                              style={{
+                                fill: theme.enableEdit ? '#cfcdcc' : '#9295A5',
+                                transition: 'transform 0.2s ease',
+                              }}
+                            />
+                          ) : (
+                            <SHARED_SVGS.SelectArrowDownComp
+                              width={20}
+                              height={20}
+                              style={{
+                                fill: theme.enableEdit ? '#cfcdcc' : '#9295A5',
+                                transition: 'transform 0.2s ease',
+                              }}
+                            />
+                          )}
+                        </div>
+                        {/* <div>
                           <TouchableOpacity
                             style={[
                               styles.circle,
@@ -457,6 +501,25 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                               color={colors.grey.secondary}
                             />
                           </TouchableOpacity>
+                        </div> */}
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            marginRight: 4,
+                          }}
+                          onClick={() => handleItemCancellation(key)}
+                        >
+                          <SHARED_SVGS.CloseIconNewComp
+                            width={16}
+                            height={16}
+                            style={{
+                              fill: colors.grey.tertiary,
+                              transition: 'all 0.2s ease',
+                            }}
+                          />
                         </div>
                       </View>
                     )
@@ -479,7 +542,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     inputItem
                       .filter((x) => x.selected)
                       .map((item, index) => (
-                        <div className="applyfilter_hover">
+                        // inputItem?.map((item, index) => (
+                        <div className="applyfilter_hover" key={index}>
                           <View
                             style={[
                               styles.filterContainer,
@@ -487,22 +551,37 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                 // backgroundColor: theme.enableEdit
                                 //   ? theme.secondary
                                 //   : theme.primary,
-                                paddingHorizontal: 0,
                                 width: '100%',
                                 borderWidth: 0,
                                 borderBottomWidth: 0,
                                 borderRadius: 0,
                                 margin: 0,
                                 padding: 0,
+                                paddingHorizontal: 16,
                                 justifyContent: 'flex-start',
                                 alignItems: 'center',
                               },
                             ]}
                             key={index}
                           >
-                            <Checkbox
+                            {/* <Checkbox
+                              // checked={item.selected}
+                              onChange={(e) => {
+                                const updatedValue = inputItem.map((opt) =>
+                                  opt.id === item.id
+                                    ? { ...opt, selected: e.target.checked }
+                                    : { ...opt }
+                                );
+                                dispatch(
+                                  updateListInputItem({
+                                    value: updatedValue,
+                                    key: key,
+                                  })
+                                );
+                                setIsFilterChanged(true);
+                              }}
                               sx={{
-                                color: '#ccc', // Unchecked state color
+                                color: '#999', // Unchecked state color
                                 padding: '2px',
                                 borderRadius: 0,
                                 margin: '0 4px',
@@ -520,7 +599,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                   backgroundColor: 'rgba(107, 190, 77, 0.1)', // Hover effect for checkbox
                                 },
                               }}
-                            />
+                            /> */}
                             <Text
                               style={[
                                 styles.regularText,
@@ -558,15 +637,18 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           </View>
                         </div>
                       ))}
-                  <div style={{ textAlign: 'center', margin: '4px 8px 0' }}>
+                  {/* <div style={{ textAlign: 'center', margin: '4px 8px 0' }}>
                     <Button
                       variant="contained"
                       color="primary"
+                      disabled={!isFilterChanged}
                       sx={{
-                        width: '100%', // Full width button
+                        width: '100%',
                         padding: '4px 0px',
                         borderRadius: '4px',
-                        backgroundColor: 'rgb(52, 167, 232)', // Use theme primary color
+                        backgroundColor: isFilterChanged
+                          ? 'rgb(52, 167, 232)'
+                          : 'rgba(52, 167, 232, 0.5)',
                         minWidth: 'inherit',
                         textTransform: 'inherit',
                         fontSize: '14px',
@@ -574,23 +656,24 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         boxShadow: 'none',
                         margin: 'auto',
                         '&:hover': {
-                          backgroundColor:
-                            'rgb(52, 167, 232)' || 'rgb(52, 167, 232)', // Hover color
+                          backgroundColor: isFilterChanged
+                            ? 'rgb(52, 167, 232)'
+                            : 'rgba(52, 167, 232, 0.5)',
                           boxShadow: 'none',
                         },
                       }}
                       onClick={() => {
-                        // Your apply filters logic here
                         console.log('Apply Filters clicked');
                         // Example: Close the popup and apply filters
                         setDropdown({ id: key, isOpen: false });
                         // You might also want to dispatch an action to apply the filters
                         // dispatch(applyFiltersAction());
+                        setIsFilterChanged(false);
                       }}
                     >
                       Apply Filter
                     </Button>
-                  </div>
+                  </div> */}
                 </Popup>
               )
             );
@@ -604,9 +687,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
 
   const getSelectedStringInputFilters = () => {
     let hasSelectedValues = false;
-    loopOuter: for (const key in filterInputs.stringInputItem) {
+    loopOuter: for (const key in filterInputs?.stringInputItem) {
       const filter =
-        filterInputs.stringInputItem?.[key as keyof StringInputItem] || [];
+        filterInputs?.stringInputItem?.[key as keyof StringInputItem] || [];
       for (const item of filter) {
         if (item.trim().length > 0) {
           hasSelectedValues = true;
@@ -666,53 +749,46 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     return hasSelectedValues;
   };
 
-  const canDisplayView = () => {
+  const canDisplayView = useMemo(() => {
     let appliedListInputItems = false;
     let appliedStringInputItems = false;
     let appliedCalendarInputItems = false;
     let appliedTreeInputItems = false;
     let appliedListInputItemsWithSearch = false;
-    Object.keys(filterInputs).forEach((input) => {
-      if (
-        filterInputs.listInputItem &&
-        isListInputItem(filterInputs[input as never])
-      ) {
+
+    Object.keys(filterInputs || {}).forEach((input) => {
+      const item = filterInputs[input as never];
+
+      if (filterInputs.listInputItem && isListInputItem(item)) {
         appliedListInputItems = getSelectedListItemFilters();
       }
-      if (
-        filterInputs.listInputItemWithSearch &&
-        isListInputItem(filterInputs[input as never])
-      ) {
+
+      if (filterInputs.listInputItemWithSearch && isListInputItem(item)) {
         appliedListInputItemsWithSearch =
           getSelectedListItemWithSearchFilters();
       }
-      if (
-        filterInputs.listInputItem &&
-        isStringInputItem(filterInputs[input as never])
-      ) {
+
+      if (filterInputs.listInputItem && isStringInputItem(item)) {
         appliedStringInputItems = getSelectedStringInputFilters();
       }
-      if (
-        filterInputs.listInputItem &&
-        isTreeInputItem(filterInputs[input as never])
-      ) {
+
+      if (filterInputs.listInputItem && isTreeInputItem(item)) {
         appliedTreeInputItems = getSelectedTreeInputFilters();
       }
-      if (
-        filterInputs.calendarInputItem &&
-        isCalendarInputItem(filterInputs[input as never])
-      ) {
+
+      if (filterInputs.calendarInputItem && isCalendarInputItem(item)) {
         appliedCalendarInputItems = getSelectedCalendarInputFilters();
       }
     });
+
     const showFilters =
       appliedListInputItems ||
-      appliedStringInputItems ||
+      getSelectedStringInputFilters() ||
       appliedCalendarInputItems ||
       appliedTreeInputItems ||
       appliedListInputItemsWithSearch;
     return showFilters;
-  };
+  }, [filterInputs]);
 
   const FilterOptions = (
     filterInputs:
@@ -730,7 +806,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     return null;
   };
 
-  return canDisplayView() ? (
+  console.log('canDisplayView', canDisplayView);
+
+  return canDisplayView ? (
     <>
       <View
         style={{
@@ -764,7 +842,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         >
           <span
             style={{
-              ...theme.fontConfig.bold,
+              ...theme.fontConfig.regular,
               fontSize: 14,
               whiteSpace: 'nowrap',
             }}
@@ -795,9 +873,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           >
             <Text
               style={{
-                color: theme.enableEdit ? colors.white.color : '#6BBE4D',
+                color: theme.enableEdit ? colors.white.color : '#DD360C',
                 fontSize: 14,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               Clear All Filters

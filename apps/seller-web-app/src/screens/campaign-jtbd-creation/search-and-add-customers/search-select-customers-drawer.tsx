@@ -93,7 +93,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             >
               <GetString text={item.companyName || 'NA'} fontColor="#000" />
               <GetString
-                text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''}`}
+                text={`${item.name} | ${item.phone ? item.phone : ''}`}
                 fontColor="#8C8C8C"
                 fontSize="12px"
               />
@@ -106,10 +106,10 @@ export const SearchSelectCustomersDrawer: React.FC<
               assignedCustomerIds?.includes(item.id)
                 ? SHARED_SVGS.ChechBoxGreySVG
                 : item?.isActive === 0
-                ? SHARED_SVGS.NeutralGrey
-                : campaignData?.customersIds?.includes(item.id)
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
+                  ? SHARED_SVGS.NeutralGrey
+                  : campaignData?.customersIds?.includes(item.id)
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.UncheckedBox
             }
             width={'15px'}
             height={'15px'}
@@ -137,6 +137,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                     ]);
               }
             }}
+            alt=""
           />
         ),
       },

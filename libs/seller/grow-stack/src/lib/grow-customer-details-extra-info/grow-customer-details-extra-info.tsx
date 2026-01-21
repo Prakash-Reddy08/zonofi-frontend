@@ -8,11 +8,12 @@ import { GrowCustomerLedgers } from './tabs/grow-customer-ledgers-tab/grow-custo
 import { GrowCustomerInfoTab } from './tabs/grow-customer-info-tab/grow-customer-info-tab';
 import { GrowCustomerNotes } from './tabs/grow-customer-notes-tab/grow-customer-notes-tab';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
-import { ReactComponent as Orders } from './icons/Order.svg';
-import { ReactComponent as Invoice } from './icons/invoice.svg';
-import { ReactComponent as Ledger } from './icons/Ledger.svg';
-import { ReactComponent as Info } from './icons/Info.svg';
-import { ReactComponent as Notes } from './icons/notepad.svg';
+import Orders from './icons/Order.svg?component';
+import Invoice from './icons/invoice.svg?component';
+import Ledger from './icons/Ledger.svg?component';
+import Info from './icons/Info.svg?component';
+import Notes from './icons/notepad.svg?component';
+import { GrowCustomerContacts } from '@zonofi/seller-design-system';
 
 export const GrowCustomerDetailsExtraInfo: React.FC<{
   customerData: CustomerSearchResponse;
@@ -35,37 +36,70 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
 
   return (
     <div className="grow-customer-details-container grow-customer-details-extra-info">
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs value={value} onChange={handleChange}>
+      <Box sx={{ borderBottom: 1, borderColor: '#D9D9D9' }}>
+        <Tabs
+          value={value}
+          onChange={handleChange}
+          sx={{
+            borderBottom: 0,
+            padding: 0,
+            '& .MuiTab-root': {
+              // fontWeight: 400,
+              '&:hover': {
+                backgroundColor: '#ebf6fd',
+              },
+            },
+            '& .MuiTab-root.Mui-selected': {
+              color: '#32a7e8',
+              fontWeight: 600,
+            },
+            '& .MuiTabs-indicator': {
+              backgroundColor: '#32a7e8',
+              height: '3px',
+            },
+          }}
+        >
           <Tab
-            icon={<Info width={25} height={25} />}
+            icon={<Info width={20} height={20} />}
             iconPosition="start"
             label="Extra Information"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
           <Tab
-            icon={<Orders width={25} height={25} />}
+            icon={<Info width={20} height={20} />}
+            iconPosition="start"
+            label="Contact"
+            className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
+          />
+          <Tab
+            icon={<Orders width={20} height={20} />}
             iconPosition="start"
             label="Orders"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
           <Tab
-            icon={<Invoice width={25} height={25} />}
+            icon={<Invoice width={20} height={20} />}
             iconPosition="start"
             label="Invoices"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
           <Tab
-            icon={<Ledger width={25} height={25} />}
+            icon={<Ledger width={20} height={20} />}
             iconPosition="start"
             label="Ledger"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
           <Tab
-            icon={<Notes width={25} height={25} />}
+            icon={<Notes width={20} height={20} />}
             iconPosition="start"
             label="Internal Notes"
             className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
           />
         </Tabs>
       </Box>
@@ -78,10 +112,11 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
           isLoadingSave={isLoadingSave}
         />
       )}
-      {value === 1 && <GrowCustomerOrders />}
-      {value === 2 && <GrowCustomerInvoices />}
-      {value === 3 && <GrowCustomerLedgers />}
-      {value === 4 && <GrowCustomerNotes />}
+      {value === 1 && <GrowCustomerContacts />}
+      {value === 2 && <GrowCustomerOrders />}
+      {value === 3 && <GrowCustomerInvoices />}
+      {value === 4 && <GrowCustomerLedgers />}
+      {value === 5 && <GrowCustomerNotes />}
     </div>
   );
 };

@@ -2,7 +2,7 @@
 // Imports for trackEvent
 import { getUserData } from '../auth';
 import { userApi } from '../auth/api';
-import { getWorkspace } from '../workspace';
+import { getWorkspace } from '../workspace/slice.ts';
 
 class FinService {
   constructor() {
@@ -51,7 +51,7 @@ class FinService {
             const error =
               'Fin SDK not found after multiple attempts. Make sure it is loaded.';
             console.error(error);
-            reject(new Error(error));
+            resolve(false);
           }
         };
 

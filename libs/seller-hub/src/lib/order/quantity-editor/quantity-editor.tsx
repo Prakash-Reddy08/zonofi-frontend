@@ -2,12 +2,15 @@ import React from 'react';
 import './quantity-editor.scss';
 import { isUndefined } from 'lodash';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
-import { View, Text, TouchableOpacity } from '../../common';
-import { SVGS } from '../../assets';
+import { TouchableOpacity } from '../../common';
+import { ReactComponent as AddIcon } from '@zonofi/svg-icons/add-plus-icon.svg';
+import { ReactComponent as MinusIcon } from '@zonofi/svg-icons/minus-icon.svg';
+import { OrderProduct } from '@zonofi/zono-money-store';
+import { UomSelector } from './uom-selector';
 
 interface QuantityEditorCardProps {
   quantity: number;
-  price?: string;
+  price?: number;
   onQuantityChange?: (value: number) => void;
   onInputBlur?: () => void;
   onMinusPress?: () => void;
@@ -15,7 +18,9 @@ interface QuantityEditorCardProps {
   onRemovePress?: () => void;
   disable?: boolean;
   showRemoveLine?: boolean;
-  hideQuantity?: boolean;
+  isUnmapped?: boolean;
+  openUomModal?: () => void;
+  product: OrderProduct;
 }
 
 export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
@@ -25,56 +30,62 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   onInputBlur,
   onMinusPress,
   onPlusPress,
-  onRemovePress,
   disable,
-  showRemoveLine = true,
-  hideQuantity = false,
+  openUomModal,
+  isUnmapped = false,
+  product,
 }) => {
   return (
-    <View>
-      <View className="quantity-editor-container">
-        {!hideQuantity && (
-          <View className="quantity-editor-controls">
+    <div className="quantity-editor-card">
+      {!isUndefined(price) && (
+        <span className="quantity-editor-container-text font-medium">
+          {getFormattedAmount(price)}
+        </span>
+      )}
+      <div className="quantity-editor-container">
+        <div
+          className={`quantity-editor-controls ${isUnmapped ? 'unmapped' : ''}`}
+        >
+          <div
+            className={`quantity-editor-amount-edit ${isUnmapped ? 'unmapped' : ''}`}
+          >
             <TouchableOpacity
-              className="quantity-editor-minus"
+              className=""
               onPress={onMinusPress}
-              disabled={disable}
+              disabled={disable || isUnmapped}
             >
-              <img src={SVGS.MinusIcon} />
+              <MinusIcon
+                style={{ color: isUnmapped ? '#8C8C8C' : '#FFFFFF' }}
+              />
             </TouchableOpacity>
 
             <input
               type="text"
-              className="quantity-editor-input font-semibold"
-              value={quantity?.toString()}
+              className={`quantity-editor-input font-semibold ${isUnmapped ? 'unmapped' : ''}`}
+              value={isUnmapped ? '0' : quantity?.toString()}
               onChange={(e) => onQuantityChange?.(Number(e.target.value))}
               onBlur={onInputBlur}
               inputMode="numeric"
+              disabled={isUnmapped}
             />
 
             <TouchableOpacity
-              className="quantity-editor-plus"
+              className=""
               onPress={onPlusPress}
+              disabled={isUnmapped}
             >
-              <img src={SVGS.PlusIcon} />
+              <AddIcon style={{ color: isUnmapped ? '#8C8C8C' : '#FFFFFF' }} />
             </TouchableOpacity>
-          </View>
-        )}
-
-        {showRemoveLine && (
-          <TouchableOpacity
-            className="quantity-editor-remove"
-            onPress={onRemovePress}
-          >
-            <img src={SVGS.DeleteIcon} />
-          </TouchableOpacity>
-        )}
-      </View>
-      {!isUndefined(price) && (
-        <Text className="quantity-editor-container-text font-medium">
-          {`Total: ${getFormattedAmount((quantity ?? 1) * Number(price))}`}
-        </Text>
-      )}
-    </View>
+          </div>
+          {!isUnmapped && (
+            <UomSelector
+              openUomModal={openUomModal}
+              quantity={quantity}
+              product={product}
+            />
+          )}
+        </div>
+      </div>
+    </div>
   );
 };

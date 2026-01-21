@@ -1,8 +1,8 @@
-import { MessageEnvelope } from '@zonofi/simulator-common';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common';
 import { usePubNub } from 'pubnub-react';
 
 interface Props {
-  envelope: MessageEnvelope;
+  envelope: WidgetMessageEnvelope;
   onCloseEdit?: () => void;
 }
 

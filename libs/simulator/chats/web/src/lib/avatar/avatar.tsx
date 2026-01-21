@@ -21,7 +21,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   const display = getEmojiFromUnicode(emojiId) || getNameInitials(title || id);
   return (
     <div
-      className={`pn-avatar pn-avatar__${size} ${variant}-avatar ${className} primary-font-regular`}
+      className={`pn-avatar pn-avatar__${size} ${variant}-avatar ${className} tertiary-font-regular`}
       style={
         ['user', 'locked'].includes(variant) ? { backgroundColor: bgColor } : {}
       }

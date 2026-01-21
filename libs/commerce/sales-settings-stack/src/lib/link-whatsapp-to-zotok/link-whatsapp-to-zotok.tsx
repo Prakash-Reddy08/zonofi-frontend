@@ -143,28 +143,10 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                               placeholder="Enter Number"
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
-                              startAdornment={
-                                <span className="primary-font-regular">
-                                  {'+91 '}
-                                </span>
-                              }
-                              endAdornment={
-                                <span
-                                  className="whatsapp-connect__input-mobile-field primary-font-regular"
-                                  style={{
-                                    fontWeight: '400',
-                                    fontSize: '12px',
-                                    lineHeight: '16px',
-                                    color: '#8c8c8c',
-                                  }}
-                                >
-                                  {mobileNumber?.length}/10
-                                </span>
-                              }
-                              // error={error.state}
+                              inputVariant="phone"
                               disabled={inputDisabled}
                               inputFieldProps={{
-                                maxLength: 10,
+                                maxLength: 15,
                                 value: mobileNumber,
                                 type: 'string',
                                 onChange: (e: {
@@ -174,7 +156,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                                     /\D/g,
                                     ''
                                   ); // Remove non-numeric characters
-                                  value.length <= 10 && setMobileNumber(value);
+                                  value.length <= 15 && setMobileNumber(value);
                                 },
                               }}
                             />

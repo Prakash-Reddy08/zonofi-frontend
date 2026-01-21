@@ -27,6 +27,17 @@ export enum PaymentModeMappingEnum {
   CN = 'Credit Note',
 }
 
+export enum PaymentStatusCode {
+  PAID = 'P',
+  SENT = 'SNT',
+  FAILED = 'F',
+  CREATED = 'C',
+  CONFIRMED = 'CNF',
+  Cancelled = 'N',
+  Settled = 'SS',
+  Settlment_Initiated = 'SSI',
+}
+
 export interface CreatePaymentResponse {
   paymentLink: string;
   orderToken: string;
@@ -294,6 +305,17 @@ export interface OfflinePaymentDetails {
 interface PaymentFile {
   fileName: string;
   url: string;
+}
+
+export interface SelectedPaymentsList {
+  paymentId: string;
+  paymentDate: string;
+  amount: number;
+  paymentType: string;
+  invoiceRefCode?: string;
+  paymentRefCode: string;
+  status: string;
+  inviteId: string;
 }
 
 export interface PaymentInvoiceMap {
@@ -1471,6 +1493,7 @@ export interface CreatePaymentTransactionRequest {
   isConfirmed?: boolean;
   instrumentNumber?: string;
   doctype: string;
+  channelId?: string;
   narration?: string;
   invoices?: {
     docNumber: string;
@@ -1532,6 +1555,7 @@ export interface PaymentFilterResponse {
   paymentMode: string[];
   statusCode: number;
   responseStatus: string;
+  inviteIds: { id: string; name: string }[];
 }
 
 export interface ConfirmPaymentTransactionRequest {

@@ -1,17 +1,12 @@
 import {
   CampaignDetails,
   CampaignMessage,
-  WhatsappTemplateData,
   CampaignDataProps,
   Product,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  CampaignMobilePreview,
-  processProductText,
-  processText,
-} from '../../create-campaigns/views';
+import { processProductText, processText } from '../../create-campaigns/views';
 import dayjs from 'dayjs';
 import _ from 'lodash';
 import {
@@ -23,6 +18,7 @@ import {
 } from '@zonofi/shared';
 import { CampaignFunnel } from './campaign-funnel';
 import { getFileNameFromUrl, titleTruncate } from '@zonofi/common';
+import { useSearchParams } from 'react-router-dom';
 
 interface AnalyticsProps {
   data: {
@@ -73,6 +69,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({
 }) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
+  const [searchParams] = useSearchParams();
+  const journeyId = searchParams.get('journeyId');
   const ProgressBar: React.FC<{ percentage: string; bgColor: string }> = ({
     percentage,
     bgColor,
@@ -200,9 +198,9 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       setCampaignData({
         campaignName: data_?.campaignName ?? '',
@@ -247,7 +245,10 @@ export const Analytics: React.FC<AnalyticsProps> = ({
 
   return (
     <div className="campaign-analytics-card-wrapper">
-      <div className="campaign-analytics-card">
+      <div
+        className="campaign-analytics-card"
+        style={{ ...(journeyId ? { flex: 1, marginRight: 0 } : {}) }}
+      >
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
           <div className="campaign-analytics-card-header-customers-count">
@@ -266,60 +267,81 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 funnel?.MESSAGE_SENT?.number ??
                 funnel?.MESSAGE_DELIVERED?.number ??
                 0,
+              id: 'SENT,MESSAGE_SENT',
             },
-            { name: 'Impressions', value: funnel?.MESSAGE_SEEN?.number ?? 0 },
-            { name: 'Engaged', value: funnel?.engaged?.number ?? 0 },
-            { name: 'Ordered', value: funnel?.orderedCount?.number ?? 0 },
-            { name: 'Error', value: funnel?.error?.number ?? 0 },
+            {
+              name: 'Impressions',
+              value: funnel?.MESSAGE_SEEN?.number ?? 0,
+              id: 'IMPRESSIONS,MESSAGE_SEEN',
+            },
+            {
+              name: 'Engaged',
+              value: funnel?.engaged?.number ?? 0,
+              id: 'ENGAGED,ENGAGED',
+            },
+            {
+              name: 'Ordered',
+              value: funnel?.orderedCount?.number ?? 0,
+              id: 'ORDERED,ORDERED',
+            },
+            {
+              name: 'Error',
+              value: funnel?.error?.number ?? 0,
+              id: 'ERROR,ERROR',
+            },
           ]}
           navigateToCampaignCustomers={(status: string) => {
-            // setSelectedTab && setSelectedTab('Customers Stats');
-            // setSelectedStatusFilter && setSelectedStatusFilter(status);
+            setSelectedTab && setSelectedTab('Customers Stats');
+            setSelectedStatusFilter && setSelectedStatusFilter(status);
+            ['MESSAGE_SENT', 'MESSAGE_SEEN', 'ENGAGED'];
           }}
           isDataLoading={data?.isLoading}
         />
       </div>
-      <div
-        className="analytics-mobile-preview"
-        style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
-      >
-        <div className="analytics-mobile-preview-header">
-          <div className="analytics-mobile-preview-header-title primary-font-semibold">
-            Template Preview
-          </div>
-          <div
-            className="analytics-mobile-preview-header-chip primary-font-regular"
-            style={{
-              backgroundColor: campaignData.productView
+
+      {!journeyId && (
+        <div
+          className="analytics-mobile-preview"
+          style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
+        >
+          <div className="analytics-mobile-preview-header">
+            <div className="analytics-mobile-preview-header-title primary-font-semibold">
+              Template Preview
+            </div>
+            <div
+              className="analytics-mobile-preview-header-chip primary-font-regular"
+              style={{
+                backgroundColor: campaignData.productView
+                  ? campaignData.productView === 'LIST'
+                    ? '#8C3CFF'
+                    : campaignData.productView === 'CUSTOM'
+                      ? '#d9d9d9'
+                      : '#D99100'
+                  : '-',
+                color: campaignData.productView
+                  ? campaignData.productView === 'LIST'
+                    ? '#fff'
+                    : campaignData.productView === 'CUSTOM'
+                      ? '#000'
+                      : '#fff'
+                  : '#fff',
+              }}
+            >
+              {campaignData.productView
                 ? campaignData.productView === 'LIST'
-                  ? '#8C3CFF'
+                  ? 'One Frame'
                   : campaignData.productView === 'CUSTOM'
-                  ? '#d9d9d9'
-                  : '#D99100'
-                : '-',
-              color: campaignData.productView
-                ? campaignData.productView === 'LIST'
-                  ? '#fff'
-                  : campaignData.productView === 'CUSTOM'
-                  ? '#000'
-                  : '#fff'
-                : '#fff',
-            }}
-          >
-            {campaignData.productView
-              ? campaignData.productView === 'LIST'
-                ? 'One Frame'
-                : campaignData.productView === 'CUSTOM'
-                ? 'Custom'
-                : 'Carousel'
-              : '-'}
+                    ? 'Custom'
+                    : 'Carousel'
+                : '-'}
+            </div>
           </div>
+          <MobilePreview
+            campaignData={campaignData}
+            productsData={productsData}
+          />
         </div>
-        <MobilePreview
-          campaignData={campaignData}
-          productsData={productsData}
-        />
-      </div>
+      )}
     </div>
   );
 };
@@ -402,7 +424,7 @@ const MobilePreview = ({
               {
                 messages: [
                   titleTruncate(product?.name, 28),
-                  Number(product?.price)?.toString(),
+                  (Number(product?.price) / 100)?.toString(),
                 ],
                 productDescription: templateProduct?.productDescription ?? '',
               },
@@ -515,7 +537,8 @@ const MobilePreview = ({
         <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
       </div>
     </div>
-  ) : campaignData.productView === 'CUSTOM' ? (
+  ) : campaignData.productView === 'CUSTOM' &&
+    !campaignData.template?.components?.some((x) => x?.type === 'CAROUSEL') ? (
     <div className="campaign-mobile-preview-msg-template">
       {campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ? (
         campaignData.imageUri && !_.isEmpty(campaignData.imageUri) ? (

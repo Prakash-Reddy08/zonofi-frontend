@@ -38,6 +38,18 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
 
+      - name: Free disk space on runner
+        run: |
+          echo "Disk before cleanup:"
+          df -h
+
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+
+          echo "Disk after cleanup:"
+          df -h
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:
@@ -45,29 +57,14 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
           aws-region: ap-south-1
 
-      # - name: Map environment to correct value
-      #   id: map_environment
-      #   run: |
-      #     if [ "${{ github.event.inputs.env }}" == "dev" ]; then
-      #       echo "::set-output name=mapped::pharma.dev"
-      #     elif [ "${{ github.event.inputs.env }}" == "qa" ]; then
-      #       echo "::set-output name=mapped::pharma.qa"
-      #     elif [ "${{ github.event.inputs.env }}" == "uat" ]; then
-      #       echo "::set-output name=mapped::pharma.uat"
-      #     elif [ "${{ github.event.inputs.env }}" == "prod" ]; then
-      #       echo "::set-output name=mapped::pharma.prod"
-      #     else
-      #       echo "::set-output name=mapped::pharma.qa"
-      #     fi
-
       - name: Use Node.js
         uses: actions/setup-node@v2
         with:
-          node-version: '23.5.0'
+          node-version: '24.8.0'
 
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
+        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
 
       - name: Cache dependencies
         uses: actions/cache@v4
@@ -96,26 +93,11 @@ jobs:
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
-      - name: Publish PharmConnect DEV
-        if: github.event.inputs.env == 'dev' && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          yarn publish-super-admin-web-app-pharma:dev
-      - name: Publish PharmConnect QA
-        if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          yarn publish-super-admin-web-app-pharma:qa
-      - name: Publish PharmConnect UAT
-        if: github.event.inputs.env == 'uat' && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          yarn publish-super-admin-web-app-pharma:uat
-      - name: Publish PharmConnect PROD
-        if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          yarn publish-super-admin-web-app-pharma:prod
       - name: Publish Zono Digital QA
         if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'zono-digital'
         run: |
           yarn publish-super-admin-web-app-${{ github.event.inputs.pod  }}:qa
+
       - name: Publish Zono Digital PROD
         if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'zono-digital'
         run: |

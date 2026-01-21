@@ -155,6 +155,8 @@ export const PriceListUpload: React.FC = () => {
     setIsSearchFocused,
     isSearchFocused,
     createPriceList,
+    handleScroll,
+    isCriteriaListLoading,
   } = usePriceListHook();
 
   const getPage = () => {
@@ -165,6 +167,8 @@ export const PriceListUpload: React.FC = () => {
             priceListData={priceListData}
             onChange={onChange}
             createPriceList={createPriceList}
+            handleScroll={handleScroll}
+            isCriteriaListLoading={isCriteriaListLoading}
           />
         );
       case 2:
@@ -221,6 +225,7 @@ export const PriceListUpload: React.FC = () => {
             handleInputChange={handleInputChange}
             setIsSearchFocused={setIsSearchFocused}
             isSearchFocused={isSearchFocused}
+            isUpdated={isUpdated}
           />
         );
       case 3:

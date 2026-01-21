@@ -375,6 +375,7 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.INVOICES_LIST,

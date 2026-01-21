@@ -56,6 +56,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   setHeaderMedia: (media: any) => void;
   handleHeaderFormatChange: (value: HeaderComponent['format']) => void;
   setToastMsg: (toastMsg: ToastMsgTemplateForm) => void;
+  activeTab: number;
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -78,6 +79,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   setHeaderMedia,
   handleHeaderFormatChange,
   setToastMsg,
+  activeTab,
 }) => {
   const [headerValue, setHeaderValue] = useState(
     foundComponentHeader && 'text' in foundComponentHeader
@@ -88,8 +90,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
 
   //   for updating header format
   const [selectedHeaderFormat, setSelectedHeaderFormat] = useState<
-    HeaderComponent['format'] | 'None'
-  >(foundComponentHeader?.format || 'None');
+    HeaderComponent['format'] | 'None' | 'IMAGE'
+  >(activeTab === 1 ? 'IMAGE' : foundComponentHeader?.format || 'None');
 
   const [variableAnchorEl, setVariableAnchorEl] = useState<any>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -137,6 +139,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
     return matches;
   };
 
+  console.log('selectedHeaderFormat', selectedHeaderFormat);
+
   const onSuccess = (files: FileUploadOutput) => {
     console.log('Called onSuccess with files : ', files);
     setUploadedFile(files);
@@ -147,8 +151,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
     selectedHeaderFormat === 'IMAGE'
       ? 'image/jpeg,image/png'
       : selectedHeaderFormat === 'VIDEO'
-      ? 'video/mp4,video/quicktime' // For VIDEO
-      : '*/*';
+        ? 'video/mp4,video/quicktime' // For VIDEO
+        : '*/*';
 
   //   get signed file url for uploading to s3 when publishing
   const handleHeaderMediaUpload = async (
@@ -185,7 +189,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
           })
         );
         console.log('*files[0] : ', files[0]);
-        if (files[0] && (files[0]?.file?.size as number) / (1024 * 1024) <= 5) {
+        if (
+          files[0] &&
+          (files[0]?.file?.size as number) / (1024 * 1024) <= 15
+        ) {
           console.log(
             'Uploaded File Size : ',
             (files[0]?.file?.size as number) / (1024 * 1024)
@@ -261,7 +268,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
         ? foundComponentHeader?.text
         : '')
     ) {
-      handleTextChange(ComponentTypeEnum.HEADER, headerValue);
+      // handleTextChange(ComponentTypeEnum.HEADER, headerValue);
     }
   }, [headerValue]);
 
@@ -272,7 +279,9 @@ export const HeaderComponentWithMarkdown: React.FC<{
   };
 
   useEffect(() => {
-    setSelectedHeaderFormat(foundComponentHeader?.format || 'None');
+    setSelectedHeaderFormat(
+      activeTab === 1 ? 'IMAGE' : foundComponentHeader?.format || 'None'
+    );
   }, [foundComponentHeader]);
 
   // render part :
@@ -282,12 +291,12 @@ export const HeaderComponentWithMarkdown: React.FC<{
       'foundComponentHeader example value : ',
       foundComponentHeader?.example?.header_handle?.[0]
     );
-    setHeaderValue(
-      (foundComponentHeader &&
-        'text' in foundComponentHeader &&
-        foundComponentHeader?.text) ||
-        ''
-    );
+    // setHeaderValue(
+    //   (foundComponentHeader &&
+    //     'text' in foundComponentHeader &&
+    //     foundComponentHeader?.text) ||
+    //     ''
+    // );
   }, [selectedHeaderFormat, foundComponentHeader]);
 
   return (
@@ -297,11 +306,6 @@ export const HeaderComponentWithMarkdown: React.FC<{
         flexDirection: 'column',
         gap: '24px',
         alignItems: 'flex-start',
-        background: 'white',
-        padding: '16px',
-        boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
-        borderRadius: '8px',
-        boxSizing: 'border-box',
         width: '100%',
       }}
     >
@@ -339,7 +343,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
         </div>
         <RowRadioButtonsGroup
           onFormatChange={handleFormatChange}
-          selectedHeaderFormat={selectedHeaderFormat || 'None'}
+          selectedHeaderFormat={
+            activeTab === 1 ? 'IMAGE' : selectedHeaderFormat || 'None'
+          }
+          isCarousel={activeTab === 1}
         />
         {selectedHeaderFormat !== 'None' &&
           foundComponentHeader?.format !== 'LOCATION' &&
@@ -364,7 +371,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
                   inputFieldProps={{
                     onChange: (e) => {
                       setHeaderValue(e.target.value);
-                      handleTextChange(ComponentTypeEnum.HEADER, headerValue);
+                      handleTextChange(
+                        ComponentTypeEnum.HEADER,
+                        e.target.value
+                      );
                     },
                   }}
                   customZoInputContainerStyle={{
@@ -463,8 +473,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           {selectedHeaderFormat === 'VIDEO'
                             ? 'Drop Video here or'
                             : selectedHeaderFormat === 'IMAGE'
-                            ? 'Drop Image here or'
-                            : 'Drop File here or'}{' '}
+                              ? 'Drop Image here or'
+                              : 'Drop File here or'}{' '}
                           <span
                             className="primary-font-semibold"
                             style={{ color: '#32A7E8', cursor: 'pointer' }}
@@ -557,8 +567,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                       {selectedHeaderFormat === 'VIDEO'
                         ? 'MP4,3gp Upto 16MB'
                         : selectedHeaderFormat === 'IMAGE'
-                        ? 'JPG,PNG Upto 5MB'
-                        : 'PDF, XLSX, CSV Upto 100MB'}
+                          ? 'JPG,PNG Upto 5MB'
+                          : 'PDF, XLSX, CSV Upto 100MB'}
                     </span>
                   )}
                 </div>

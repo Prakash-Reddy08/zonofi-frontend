@@ -5,22 +5,26 @@
     "sourceMap": true,
     "declaration": false,
     "strict": false,
+    "alwaysStrict": false,
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "importHelpers": true,
-    "target": "es2015",
+    "target": "es2022",
     "module": "esnext",
-    "lib": ["es2017", "dom"],
+    "lib": ["es2022", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
+    "incremental": true,
     "noUnusedLocals": false,
     "noImplicitReturns": false,
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
+      "@zonofi/auth": ["libs/auth/web/src/index.ts"],
+      "@zonofi/auth-core": ["libs/auth/core/src/index.ts"],
       "@zonofi/bank-details-stack": [
         "libs/seller/bank-details-stack/src/index.ts"
       ],
@@ -88,7 +92,6 @@
       "@zonofi/comms-channels-stack": [
         "libs/communication/channels-stack/src/index.ts"
       ],
-      "@zonofi/comms-helpers": ["libs/communication/helpers/src/index.ts"],
       "@zonofi/comms-threads-stack": [
         "libs/communication/threads-stack/src/index.ts"
       ],
@@ -103,31 +106,25 @@
       ],
       "@zonofi/gandalf-components": ["libs/gandalf/components/src/index.ts"],
       "@zonofi/gandalf-utilities": ["libs/gandalf/utilities/src/index.ts"],
+      "@zonofi/graph-ql-store": ["libs/seller/graph-ql-store/src/index.ts"],
       "@zonofi/grow-stack": ["libs/seller/grow-stack/src/index.ts"],
       "@zonofi/i18n": ["libs/i18n/src/index.ts"],
+      "@zonofi/mobile-web-common": ["libs/mobile-web-common/src/index.ts"],
       "@zonofi/sales-team-stack": [
         "libs/commerce/sales-team-stack/src/index.ts"
       ],
       "@zonofi/seller-agent-stack": ["libs/seller/agent-stack/src/index.ts"],
-      "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
       "@zonofi/seller-design-system": [
         "libs/seller/design-system/src/index.ts"
       ],
       "@zonofi/seller-erp-stack": ["libs/seller/erp-stack/src/index.ts"],
       "@zonofi/seller-hub": ["libs/seller-hub/src/index.ts"],
+      "@zonofi/seller-hub/*": ["libs/seller-hub/src/lib/*"],
       "@zonofi/seller-jtbd-stack": ["libs/seller/jtbd-stack/src/index.ts"],
       "@zonofi/seller-jtbd-stack/*": ["libs/seller/jtbd-stack/src/lib/*"],
-      "@zonofi/seller-onboarding-stack": [
-        "libs/seller/onboarding-stack/src/index.ts"
-      ],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
-      "@zonofi/seller-rtk-store/*": ["libs/seller/rtk-store/src/lib/*"],
-      "@zonofi/seller-sign-up-stack": [
-        "libs/seller/sign-up-stack/src/index.ts"
-      ],
       "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"],
-      "@zonofi/seller-tour-stack/*": ["libs/seller/tour-stack/src/lib/*"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/shared/*": ["libs/shared/src/lib/*"],
@@ -151,7 +148,7 @@
       "@zonofi/super-admin-components": [
         "libs/super-admin/components/src/index.ts"
       ],
-      "@zonofi/support": ["libs/support/src/index.ts"],
+      "@zonofi/support-components": ["libs/support/src/index.ts"],
       "@zonofi/svg-icons/*": ["libs/svg-kit/src/icons/*"],
       "@zonofi/svg-kit/*": ["libs/svg-kit/src/assets/*"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
@@ -160,6 +157,9 @@
       "@zonofi/zo-components/*": ["libs/zo-components/src/lib/*"],
       "@zonofi/zo-types": ["libs/zo-types/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
+      "@zonofi/zono-money-catalog-tool-stack": [
+        "libs/zono-money/catalog-tool-stack/src/index.ts"
+      ],
       "@zonofi/zono-money-design-system": [
         "libs/zono-money/design-system/src/index.ts"
       ],
@@ -169,9 +169,21 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
-      "groups-stack": ["commerce/src/index.ts"]
+      "commerce/Module": ["apps/commerce-web-app/src/remote-entry.ts"],
+      "comms/Module": ["apps/comms-web-app/src/remote-entry.ts"],
+      "super_admin/Module": ["apps/super-admin-web-app/src/remote-entry.ts"],
+      "support/Module": ["apps/support-web-app/src/remote-entry.ts"]
     }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": [
+    "node_modules",
+    "tmp",
+    "dist",
+    "build",
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/*.e2e.ts",
+    "coverage",
+    ".nx/cache"
+  ]
 }

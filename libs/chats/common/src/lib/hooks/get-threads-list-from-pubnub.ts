@@ -2,7 +2,7 @@ import { ChannelDetails, getUserId, store } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { useCallback } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
-import Pubnub from 'pubnub';
+import { AppContext } from 'pubnub';
 import { formatChannelMetaData } from '../functions';
 
 const BATCH_SIZE = 100;
@@ -24,8 +24,10 @@ export const useGetThreadsListFromPubnub = () => {
         type === ChannelCustomType.All
           ? `channel.custom.type LIKE "*thread"`
           : type === ChannelCustomType.Zoai
-          ? `channel.custom.title == "zo.ai"`
-          : `channel.custom.type == "${type}"`;
+            ? `channel.custom.title == "zo.ai"`
+            : type === ChannelCustomType.GroupThread
+              ? `channel.custom.type == "${type}" && channel.custom.cSubType != "CUST" && channel.custom.cSubType != "NONB"`
+              : `channel.custom.type == "${type}"`;
       const channelIdFilter =
         channelIds && channelIds?.length > 0
           ? channelIds.map((x) => `channel.id == "${x}"`).join(' || ')
@@ -43,9 +45,9 @@ export const useGetThreadsListFromPubnub = () => {
       type,
       channelIds = [],
     }: FetchChannelDataFromPubnubPayload): Promise<{
-      data: Pubnub.ChannelMembershipObject<
-        Pubnub.ObjectCustom,
-        Pubnub.ObjectCustom
+      data: AppContext.MembershipsObject<
+        AppContext.CustomData,
+        AppContext.CustomData
       >[];
       nextPage: string | undefined;
     } | null> => {
@@ -53,9 +55,9 @@ export const useGetThreadsListFromPubnub = () => {
 
       const filter = getFilter(type, channelIds);
 
-      const response: Pubnub.ManageMembershipsResponse<
-        Pubnub.ObjectCustom,
-        Pubnub.ObjectCustom
+      const response: AppContext.GetMembershipsResponse<
+        AppContext.CustomData,
+        AppContext.CustomData
       > = await pubnub.objects.getMemberships({
         uuid,
         include: {
@@ -81,15 +83,14 @@ export const useGetThreadsListFromPubnub = () => {
 
   const processChannelMetaData = useCallback(
     (
-      item: Pubnub.ChannelMembershipObject<
-        Pubnub.ObjectCustom,
-        Pubnub.ObjectCustom
+      item: AppContext.MembershipsObject<
+        AppContext.CustomData,
+        AppContext.CustomData
       >
     ): Partial<ChannelDetails> | undefined => {
       const channel =
-        item.channel as Pubnub.ChannelMetadataObject<Pubnub.ObjectCustom> & {
-          status?: string;
-        };
+        item.channel as AppContext.ChannelMetadataObject<AppContext.CustomData>;
+
       const sellerId = item?.custom?.['sid'] as string;
       const lastTimeToken =
         (item?.custom?.['last_message_time_token'] as string) || '0';

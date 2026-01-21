@@ -1,0 +1,61 @@
+.route-list-card {
+  display: flex;
+  background-color: var(--white);
+  padding: 12px;
+  box-sizing: border-box;
+  align-items: center;
+  border-radius: 12px;
+  gap: 8px;
+  transition: all 0.5s ease;
+  width: 100%;
+
+  &-content {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    width: 100%;
+    align-items: center;
+  }
+
+  .route-selection {
+    display: flex;
+    align-items: center;
+  }
+
+  .route-details {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+
+    &-card {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+    }
+
+    &-name {
+      font-size: 13px;
+      color: var(--black);
+      max-width: 180px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    &-phone {
+      font-size: 12px;
+      color: var(--gray-600);
+      display: flex;
+      gap: 2px;
+      align-items: normal;
+    }
+  }
+
+  .divider-view {
+    width: 70vw;
+    align-self: flex-end;
+    margin-top: 12px;
+  }
+}

@@ -127,7 +127,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
         (productDetails?.itemInCart?.quantity ? (
           <button className="product-details-footer-quantity-input">
             <img
-              src={SVGS.MinusPrimaryCyan}
+              src={SVGS.MinusIconWhite}
               onClick={() =>
                 onDecrement(
                   {
@@ -164,7 +164,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
               />
             )}
             <img
-              src={SVGS.PlusPrimaryCyan}
+              src={SVGS.PlusIconWhite}
               onClick={() =>
                 onIncrement(
                   {

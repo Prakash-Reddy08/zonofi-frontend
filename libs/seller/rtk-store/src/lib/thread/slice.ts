@@ -1,15 +1,15 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 
-export interface threadState {
+export interface ThreadState {
   allSelectedMemberItem: string[];
   leaveType: string;
   modalNumber: number;
   showRoutes: boolean;
 }
 
-export const initialThreadState: threadState = {
+export const initialThreadState: ThreadState = {
   allSelectedMemberItem: [],
   leaveType: '',
   modalNumber: 0,
@@ -64,7 +64,7 @@ export const {
   updateShowRoutes,
 } = threadSlice.actions;
 
-const getsellerActionState = (rootState: RootState): threadState =>
+const getsellerActionState = (rootState: RootState): ThreadState =>
   rootState[SELLER_ACTION_FEATURE_KEY];
 
 export const getAllSelectedMemberItems = createSelector(

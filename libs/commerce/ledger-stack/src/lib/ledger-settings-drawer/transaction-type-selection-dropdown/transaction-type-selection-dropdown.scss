@@ -1,0 +1,66 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.transaction-type-selection-dropdown {
+  @include flexGap(row, 0px);
+
+  &-trigger {
+    @include flexGap(row, 8px);
+    padding: 8px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    justify-content: space-between;
+    flex: 1;
+    cursor: pointer;
+
+    &.disabled {
+      background-color: #f0f0f0;
+      cursor: not-allowed;
+    }
+
+    .dropdown-trigger-left {
+      @include flexGap(row, 8px);
+      align-items: center;
+
+      .dropdown-trigger-text {
+        @include flexGap(row, 8px);
+        align-items: center;
+        font-size: 14px;
+        line-height: 20px;
+        color: #262626;
+
+        &.nocode {
+          color: #8c8c8c;
+        }
+      }
+    }
+  }
+}
+
+.transaction-type-menu-item {
+  @include flexGap(row, 8px);
+  padding: 8px 0px;
+  width: 100%;
+  box-sizing: border-box;
+
+  &-content {
+    @include flexGap(column, 0px);
+    text-wrap: wrap;
+    flex: 1;
+
+    &-heading {
+      font-size: 14px;
+      line-height: 20px;
+      color: #000000;
+    }
+
+    &-description {
+      font-size: 12px;
+      line-height: 16px;
+      color: #595959;
+    }
+  }
+}

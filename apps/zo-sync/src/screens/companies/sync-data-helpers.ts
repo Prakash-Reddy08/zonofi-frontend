@@ -4,6 +4,7 @@ import {
   TallyAPIProductsCustomers,
   TallyAPIVouchers,
   TallyVouchersProductsCustomersAPI,
+  TallyTrialBalanceAPIWrapper,
 } from '@zonofi/sync-components';
 import { toast } from 'react-toastify';
 import moment from 'moment-timezone';
@@ -216,16 +217,55 @@ export const uploadErpFile = async (
   await erpFileUploadAPI({
     params: {
       syncType: getSyncType(SyncType.AUTOMATIC),
-      erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-      companyCode: companyCode || pref?.userData?.code,
+      erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
+      companyCode: pref?.userData?.code || companyCode,
     },
-    workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+    workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
     body: formData,
   })
     ?.unwrap()
     ?.then(async (res) => {
       console.log('ERP file upload response:', res);
       toast.success(successMessage);
+
+      // @ts-ignore
+      const latestPref = await window.electron.getPreferences();
+      await updateAlterIds(
+        latestPref?.userData?.workspaceId || '',
+        latestPref?.settings?.companyNamePrev || '',
+        latestPref?.settings?.companyGuidPrev || ''
+      );
+    });
+};
+
+export const uploadTrialBalance = async (
+  xmlData: string,
+  pref: Preferences,
+  erpFileUploadAPI: any,
+  erpSystemCode: string,
+  companyCode: string,
+  sellerWorkspaceId: string
+): Promise<void> => {
+  if (!xmlData) {
+    console.log('No trial balance data to upload');
+    return;
+  }
+
+  const formData = createFormData(xmlData);
+
+  await erpFileUploadAPI({
+    params: {
+      syncType: getSyncType(SyncType.AUTOMATIC),
+      erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
+      companyCode: pref?.userData?.code || companyCode,
+    },
+    workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
+    body: formData,
+  })
+    ?.unwrap()
+    ?.then(async (res) => {
+      console.log('Trial balance upload response:', res);
+      toast.success('Successfully synced Trial Balance');
 
       // @ts-ignore
       const latestPref = await window.electron.getPreferences();
@@ -255,10 +295,10 @@ export const createVoucherUploadCallback = (
     await erpFileUploadAPI({
       params: {
         syncType: getSyncType(SyncType.AUTOMATIC),
-        erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-        companyCode: companyCode || pref?.userData?.code,
+        erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
+        companyCode: pref?.userData?.code || companyCode,
       },
-      workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
       body: formData,
     })
       ?.unwrap()
@@ -333,24 +373,31 @@ export const handleProductsAndCustomers = async (
   companyCode: string,
   sellerWorkspaceId: string
 ): Promise<void> => {
-  const { combinedXmlDataProductsCustomers, validDataMap } =
-    await TallyAPIProductsCustomers({
-      workspaceId: pref?.userData?.workspaceId,
-      config: {
-        ...config,
-        isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
-        isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
-      },
-      selectedCompany: selectedCompany?.name,
-      selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
-    });
+  const {
+    combinedXmlDataProductsCustomers,
+    validDataMap,
+    trialBalanceResponse,
+  } = await TallyAPIProductsCustomers({
+    workspaceId: pref?.userData?.workspaceId,
+    config: {
+      ...config,
+      isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
+      isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
+    },
+    selectedCompany: selectedCompany?.name,
+    selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+  });
 
   if (
     !isNull(combinedXmlDataProductsCustomers) &&
+    validDataMap &&
+    Object.keys(validDataMap).length > 0 &&
     ((pref?.settings?.isProductMaster &&
-      !pref?.settings?.isVoucherProductMaster) ||
+      !pref?.settings?.isVoucherProductMaster &&
+      validDataMap.product) ||
       (pref?.settings?.isCustomerMaster &&
-        !pref?.settings?.isVoucherCustomerMaster))
+        !pref?.settings?.isVoucherCustomerMaster &&
+        validDataMap.customer))
   ) {
     let successMessage = '';
     if (validDataMap.product && validDataMap.customer) {
@@ -370,6 +417,18 @@ export const handleProductsAndCustomers = async (
       companyCode,
       sellerWorkspaceId
     );
+    if (validDataMap.customer) {
+      // @ts-ignore
+      const latestPref = await window.electron.getPreferences();
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...latestPref,
+        settings: {
+          ...(latestPref?.settings || {}),
+          isTrialBalanceSynced: true,
+        },
+      });
+    }
   }
 };
 
@@ -382,18 +441,24 @@ export const handleVouchersWithProductsCustomers = async (
   companyCode: string,
   sellerWorkspaceId: string
 ): Promise<void> => {
-  const { combinedXmlDataVouchersProductsCustomers, validDataMaps } =
-    await TallyVouchersProductsCustomersAPI({
-      workspaceId: pref?.userData?.workspaceId,
-      config,
-      selectedCompany: selectedCompany?.name,
-      selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
-    });
+  const {
+    combinedXmlDataVouchersProductsCustomers,
+    validDataMaps,
+    trialBalanceResponse,
+  } = await TallyVouchersProductsCustomersAPI({
+    workspaceId: pref?.userData?.workspaceId,
+    config,
+    selectedCompany: selectedCompany?.name,
+    selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+  });
 
   if (
-    (!isNull(combinedXmlDataVouchersProductsCustomers) &&
-      pref?.settings?.isVoucherCustomerMaster) ||
-    pref?.settings?.isVoucherProductMaster
+    !isNull(combinedXmlDataVouchersProductsCustomers) &&
+    validDataMaps &&
+    Object.keys(validDataMaps).length > 0 &&
+    ((pref?.settings?.isVoucherCustomerMaster &&
+      validDataMaps?.voucherCustomer) ||
+      (pref?.settings?.isVoucherProductMaster && validDataMaps?.voucherProduct))
   ) {
     let successMessage = '';
     if (validDataMaps?.voucherCustomer && validDataMaps?.voucherProduct) {
@@ -408,10 +473,10 @@ export const handleVouchersWithProductsCustomers = async (
     await erpFileUploadAPI({
       params: {
         syncType: getSyncType(SyncType.AUTOMATIC),
-        erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-        companyCode: companyCode || pref?.userData?.code,
+        erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
+        companyCode: pref?.userData?.code || companyCode,
       },
-      workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
       body: formData,
     })
       ?.unwrap()
@@ -428,6 +493,63 @@ export const handleVouchersWithProductsCustomers = async (
         );
       });
   }
+};
+
+export const handleTrialBalanceOnce = async (
+  pref: Preferences,
+  config: any,
+  selectedCompany: Company,
+  erpFileUploadAPI: any,
+  erpSystemCode: string,
+  companyCode: string,
+  sellerWorkspaceId: string
+): Promise<void> => {
+  const { combinedXmlDataTrialBalance, validDataMaps, trialBalanceResponse } =
+    await TallyTrialBalanceAPIWrapper({
+      workspaceId: pref?.userData?.workspaceId,
+      config,
+      selectedCompany: selectedCompany?.name,
+      selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+    });
+
+  if (!isNull(combinedXmlDataTrialBalance)) {
+    const successMessage = 'Successfully synced trial balance';
+
+    const formData = createFormData(combinedXmlDataTrialBalance);
+    await erpFileUploadAPI({
+      params: {
+        syncType: getSyncType(SyncType.AUTOMATIC),
+        erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
+        companyCode: pref?.userData?.code || companyCode,
+      },
+      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
+      body: formData,
+    })
+      ?.unwrap()
+      ?.then(async (res) => {
+        console.log('Trail Balance upload response:', res);
+        toast.success(successMessage);
+
+        // @ts-ignore
+        const latestPref = await window.electron.getPreferences();
+        await updateAlterIdsForVouchers(
+          latestPref?.userData?.workspaceId || '',
+          latestPref?.settings?.companyNamePrev || '',
+          latestPref?.settings?.companyGuidPrev || ''
+        );
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...latestPref,
+          settings: {
+            ...(latestPref?.settings || {}),
+            isTrialBalanceSynced: true,
+          },
+        });
+      });
+  }
+
+  // Note: trialBalanceResponse is already included in combinedXmlDataTrialBalance
+  // so we don't need to upload it separately to avoid duplicate uploads
 };
 
 export const handleVouchers = async (

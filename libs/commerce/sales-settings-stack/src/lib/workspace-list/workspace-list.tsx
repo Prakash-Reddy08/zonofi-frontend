@@ -1,7 +1,4 @@
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ThemeContext, AllInclusiveTable } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
@@ -10,6 +7,7 @@ import {
   WorkspaceConfigList,
   ColumnConfig,
   ColumnKey,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 
 export interface WorkspaceListProps {

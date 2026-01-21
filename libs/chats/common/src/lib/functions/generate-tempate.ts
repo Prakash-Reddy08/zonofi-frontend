@@ -190,7 +190,7 @@ export const getInvoiceTemplateParams = (
           { type: 'text', text: data?.invoiceNumber || '-' },
           {
             type: 'text',
-            text: getFormattedAmount(Number(data?.invoiceAmount) || 0),
+            text: getFormattedAmount(Number(data?.invoiceAmount) || 0, true),
           },
           {
             type: 'text',
@@ -448,6 +448,9 @@ export const getTemplateKey = (
       return 'media';
     case MessageType.SURVEY_FORM.toLowerCase():
       return 'survey-form';
+    case MessageType.CONTACT:
+    case MessageType.CONTACTS:
+      return 'contact';
     default:
       if (templateName?.includes('campaign')) return 'campaign';
       if (templateName?.includes('order')) return 'new_order_created';

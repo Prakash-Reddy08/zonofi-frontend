@@ -3,6 +3,7 @@ import {
   getTallySalesOrderVoucher,
   getTallySalesOrderInsert,
 } from '@zonofi/sync-components';
+import { GetSalesOrderResponse } from '@zonofi/sync-store';
 import { toast } from 'react-toastify';
 import { ToastPosition, SyncType, SyncMode } from './enums';
 import { getToastPosition, getSyncType, getSyncMode } from './utils';
@@ -140,7 +141,7 @@ export const fetchSalesOrders = async (
   const response = await salesOrderApi({
     params: {
       sellerWorkspaceId:
-        sellerWorkspaceId || configOrder?.userData?.workspaceId,
+        configOrder?.userData?.workspaceId || sellerWorkspaceId,
       timestamp: epochTime,
     },
   }).unwrap();
@@ -223,8 +224,16 @@ export const processOrders = async (
   hostname: string,
   isManual: boolean
 ): Promise<void> => {
+  // @ts-ignore
+  const pref = await window.electron?.getPreferences();
+  const taxMapping = pref?.settings?.taxMapping;
+
   for (const order of updatedJson) {
-    const xmlRequest = getTallySalesOrderInsert([order], selectedCompany?.name);
+    const xmlRequest = getTallySalesOrderInsert(
+      [order as GetSalesOrderResponse],
+      selectedCompany?.name,
+      taxMapping
+    );
     console.log('xmlRequest', xmlRequest);
 
     if (!xmlRequest) continue;

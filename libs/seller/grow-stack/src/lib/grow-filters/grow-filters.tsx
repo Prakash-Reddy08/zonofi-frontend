@@ -39,6 +39,7 @@ interface GrowFiltersProps {
   };
   searchKey?: string;
   setSearchKey?: React.Dispatch<React.SetStateAction<string>>;
+  openFunnelSettings?: () => void;
 }
 
 interface OptionsDropdownWithSearchProps {
@@ -75,6 +76,9 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
           name="search"
           inputFieldProps={{
+            style: {
+              padding: '8px 4px',
+            },
             placeholder: 'Search',
             onChange: (e) => {
               setSearchValue(e.target.value);
@@ -180,6 +184,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
   calendar,
   searchKey,
   setSearchKey,
+  openFunnelSettings,
 }) => {
   const [isTeamFilterOpen, setIsTeamFilterOpen] = useState(false);
   const [isTagsFilterOpen, setIsTagsFilterOpen] = useState(false);
@@ -537,6 +542,15 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                   >
                     <img src={SHARED_SVGS.WorkFlow} alt="" />
                     Edit Workflow
+                  </div>
+                  <div
+                    className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
+                    onClick={() => {
+                      openFunnelSettings?.();
+                    }}
+                  >
+                    <img src={SHARED_SVGS.SettingsBlack} alt="" />
+                    ZoGrow Settings
                   </div>
                 </div>
                 <div

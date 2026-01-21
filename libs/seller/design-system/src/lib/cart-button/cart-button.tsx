@@ -7,9 +7,9 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-  getUserPermissions,
   getCartSummary,
   cartSummary,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -37,21 +37,6 @@ export interface CartButtonProps {
   onPressHandle?: () => void;
   isHeader?: boolean;
 }
-
-const useGetIsUserPermitted = (permissions: any) => {
-  const userPermissions = useAppSelector(getUserPermissions);
-
-  if (
-    userPermissions &&
-    permissions &&
-    !_.isEmpty(permissions) &&
-    !permissions.some((item: any) => userPermissions.includes(item))
-  ) {
-    return false;
-  }
-
-  return true;
-};
 
 export const CartButton: React.FC<CartButtonProps> = ({
   navigateToUploadOrderFilePath,

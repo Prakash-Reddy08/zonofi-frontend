@@ -83,10 +83,9 @@ interface SmartFilterProps {
   highlight?: boolean;
   setHighlight?: (state: boolean) => void;
   baseColor?: string;
-  open?: boolean;
-  setOpen?: (state: boolean) => void;
   iconSize?: number;
   SiftScreenType?: SiftScreenEnum;
+  showInvoiceDateFilter?: boolean;
 }
 
 export const DummySmartFilter: React.FC<SmartFilterProps> = ({
@@ -101,10 +100,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   highlight,
   setHighlight,
   baseColor,
-  open,
-  setOpen,
   iconSize = 24,
   SiftScreenType,
+  showInvoiceDateFilter = false,
 }) => {
   const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -121,6 +119,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [localSearchKey, setLocalSearchkey] = useState('');
 
+  const [open, setOpen] = useState(false);
+  const [hoverColor, setHoverColor] = useState(false);
+
   let filtersToRenderFromSift: any;
   if (SiftScreenType) {
     filtersToRenderFromSift = useAppSelector(getSiftByScreen(SiftScreenType));
@@ -133,6 +134,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     listInputItemOptions,
     treeInputItemOptions,
     listInputItemOptionsWithSearch,
+    showInvoiceDateFilter,
   });
 
   const importSource = [
@@ -431,19 +433,19 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     id: 'ACTIVE',
                     value: 'Active',
                     selected: false,
-                    eitherOr: true,
+                    eitherOr: false,
                   },
                   {
                     id: 'EXPIRED',
                     value: 'Expired',
                     selected: false,
-                    eitherOr: true,
+                    eitherOr: false,
                   },
                   {
-                    id: 'COMING_SOON',
-                    value: 'Coming Soon',
+                    id: 'UPCOMING',
+                    value: 'Upcoming',
                     selected: false,
-                    eitherOr: true,
+                    eitherOr: false,
                   },
                 ],
               })
@@ -707,6 +709,33 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.accountStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.accountStatus,
+                inputItems: [
+                  {
+                    id: 'IMP',
+                    value: 'Implementation',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'HLD',
+                    value: 'Hold',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'LIV',
+                    value: 'Live',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
           case ListInputItemOptions.alphabets:
             dispatch(
               addListInputItems({
@@ -801,94 +830,143 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       );
       return Object?.keys(filtersToRenderFromSift)?.map((key) => {
         const filterArr = filtersToRenderFromSift?.[key];
-        console.log(filterArr, 'return the filterArr');
+
+        let updateItem = filterArr;
+        if (localSearchKey) {
+          const searchKey = localSearchKey?.toLowerCase();
+          updateItem = updateItem?.filter((item) =>
+            item?.value?.toLowerCase().includes(searchKey)
+          );
+        }
 
         return {
           title: key,
           type: 'listinput',
-          contents: !isEmpty(filterArr) ? (
+          contents: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {filterArr.map((item, i) => {
-                console.log(item, i, 'return the item');
-                return (
-                  <div>
-                    <DummySmartFilterCheckListItem
-                      key={listKey}
-                      eitherOr={item?.eitherOr || false}
-                      setSelectedValue={(id, value, isSelected) => {
-                        const newValue = filterArr?.map((item: any) => {
-                          return item?.eitherOr
-                            ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
-                            : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
-                        });
-                        if (item.eitherOr) {
-                          setListKey(Math.random());
-                        }
-                        dispatch(
-                          updateIndividualSiftByKeyAndScreen({
-                            value: newValue,
-                            key: key,
-                            screen: SiftScreenType,
-                          })
-                        );
-                      }}
-                      listItem={item}
-                      containerStyle={{
-                        flex: 1,
-                      }}
-                    />
-                  </div>
-                );
-              })}
+              <Input
+                value={localSearchKey}
+                onChange={(e) => {
+                  setLocalSearchkey(e.target.value);
+                }}
+                placeholder={`Search ${key}`}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  flex: 1,
+                  margin: '4px 12px 0px 4px',
+                  width: '230px',
+                  border: '1px solid #D9D9D9',
+                  borderRadius: 6,
+                }}
+                inputProps={{
+                  style: {
+                    fontSize: '14px',
+                    color: '#000', // Actual input text color
+                    height: '24px',
+                    fontFamily: 'Segoe-UI-VF',
+                  },
+                }}
+                sx={{
+                  '& input::placeholder': {
+                    color: '#595959',
+                    fontSize: '14px',
+                    height: '24px',
+                    fontFamily: 'Segoe-UI-VF',
+                  },
+                }}
+                disableUnderline={true}
+                startAdornment={
+                  <InputAdornment
+                    position="end"
+                    style={{
+                      marginLeft: 10,
+                      marginRight: 10,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <img src={SHARED_SVGS?.searchIcon} alt="searchIcon" />
+                  </InputAdornment>
+                }
+                endAdornment={
+                  <InputAdornment
+                    onClick={() => {
+                      setLocalSearchkey('');
+                    }}
+                    position="end"
+                    style={{
+                      marginLeft: 10,
+                      marginRight: 15,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {localSearchKey?.length !== 0 ? (
+                      <img
+                        src={SHARED_SVGS.CloseIconSmall}
+                        alt=""
+                        width={16}
+                        height={16}
+                      />
+                    ) : null}
+                  </InputAdornment>
+                }
+              />
+
+              {!isEmpty(updateItem) ? (
+                updateItem.map((item, i) => {
+                  console.log(item, i, 'return the item');
+                  return (
+                    <div>
+                      <DummySmartFilterCheckListItem
+                        key={listKey}
+                        eitherOr={item?.eitherOr || false}
+                        setSelectedValue={(id, value, isSelected) => {
+                          const newValue = updateItem?.map((item: any) => {
+                            return item?.eitherOr
+                              ? {
+                                  ...item,
+                                  selected:
+                                    item.id === id ? !item.selected : false,
+                                }
+                              : {
+                                  ...item,
+                                  selected:
+                                    item.id === id ? isSelected : item.selected,
+                                };
+                          });
+                          if (item.eitherOr) {
+                            setListKey(Math.random());
+                          }
+                          dispatch(
+                            updateIndividualSiftByKeyAndScreen({
+                              value: newValue,
+                              key: key,
+                              screen: SiftScreenType,
+                            })
+                          );
+                        }}
+                        listItem={item}
+                        containerStyle={{
+                          flex: 1,
+                        }}
+                      />
+                    </div>
+                  );
+                })
+              ) : (
+                <span
+                  className="primary-font-regular"
+                  style={{
+                    textAlign: 'center',
+                    marginTop: 10,
+                    fontSize: 14,
+                  }}
+                >
+                  No Data Found
+                </span>
+              )}
             </div>
-          ) : // <FlatList
-          //   data={filterArr}
-          //   extraData={filterArr}
-          //   numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
-          //   renderItem={({ item }) => (
-          //     <SmartFilterCheckListItem
-          //       key={listKey}
-          //       eitherOr={item?.eitherOr || false}
-          //       setSelectedValue={(id, value, isSelected) => {
-          //         const newValue = filterArr?.map((item: any) => {
-          //           return item?.eitherOr
-          //             ? {
-          //                 ...item,
-          //                 selected: item.id === id ? !item.selected : false,
-          //               }
-          //             : {
-          //                 ...item,
-          //                 selected:
-          //                   item.id === id ? isSelected : item.selected,
-          //               };
-          //         });
-          //         if (item.eitherOr) {
-          //           setListKey(Math.random());
-          //         }
-          //         dispatch(
-          //           updateIndividualSiftByKeyAndScreen({
-          //             value: newValue,
-          //             key: key,
-          //             screen: SiftScreenType,
-          //           })
-          //         );
-          //       }}
-          //       listItem={item}
-          //       containerStyle={{
-          //         flex: 1,
-          //       }}
-          //     />
-          //   )}
-          // />
-          null,
+          ),
         };
       });
     }
@@ -1323,14 +1401,48 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   };
 
-  const accordionList = () => {
-    const stringArray = getStringInputItem();
+  const getInvoiceDateFilterItem = () => {
+    // Only show Invoice Date filter if explicitly enabled via props
+    if (!showInvoiceDateFilter) {
+      return null;
+    }
 
+    // Lazily load the component to avoid circular dependencies
+    let InvoiceDateFilterComponent: React.ComponentType<any> | null = null;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const schemesStack = require('@zonofi/commerce-schemes-stack');
+      InvoiceDateFilterComponent = schemesStack.InvoiceDateFilter;
+
+      if (!InvoiceDateFilterComponent) {
+        return null;
+      }
+    } catch (e) {
+      // Component not available, skip
+      return null;
+    }
+
+    return {
+      title: 'Invoice Date',
+      type: 'custom',
+      contents: <InvoiceDateFilterComponent />,
+    };
+  };
+
+  const accordionList = (): any[] => {
+    const stringArray = getStringInputItem();
     const operationArray = getArithmaticInputItem();
     const treeArray = getTreeInputItem();
     const listInputItemWithSearch = getListInputItemWithSearch();
+    const invoiceDateFilterItem = getInvoiceDateFilterItem();
+
+    // Handle Invoice Date tab
+    if (selectedFilterTab === 'Invoice Date') {
+      return invoiceDateFilterItem ? [invoiceDateFilterItem] : [];
+    }
+
     if (selectedFilterTab === 'Others') {
-      return [...stringArray].length > 0 ? [...stringArray] : [];
+      return stringArray.length > 0 ? stringArray : [];
     } else if (
       listInputItemOptions?.includes(selectedFilterTab as ListInputItemOptions)
     ) {
@@ -1348,6 +1460,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
           SiftScreenEnum.SUPPLY_TRACKER,
           SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+          SiftScreenEnum.PRICE_LIST_SCREEN,
+          SiftScreenEnum.PAYMENTS_SCREEN,
+          SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
           SiftScreenEnum.TYPEBOT_USER_RESPONSES,
         ].includes(SiftScreenType)
       ) {
@@ -1376,7 +1491,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           (item) => !_.isNull(item?.contents)
         );
       }
-      return [...listArray].length > 0 ? [...listArray] : [];
+      return listArray.length > 0 ? listArray : [];
     } else if (
       arithmeticInputItemOptions?.includes(
         selectedFilterTab as ArithmeticOperatorInputOptions
@@ -1407,19 +1522,53 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   }
 
+  // Handle clicks outside the modal
+  React.useEffect(() => {
+    if (!open) return () => {};
+
+    const handleClickOutside = (event: any) => {
+      const target = event.target as HTMLElement;
+
+      // Don't close if clicking on date picker elements
+      if (
+        target.closest('.MuiPickersPopper-root') ||
+        target.closest('.MuiPopper-root') ||
+        target.closest('.MuiDateCalendar-root') ||
+        target.closest('.MuiPickersDay-root') ||
+        target.closest('.MuiPickersCalendarHeader-root') ||
+        target.closest('.filter-popup') ||
+        target.closest('[role="presentation"]')
+      ) {
+        return;
+      }
+
+      // Close the popup
+      if (ref.current) {
+        (ref.current as any).close();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
   return (
     <div>
       <Popup
         ref={ref}
         trigger={
           <div
+            onMouseEnter={() => setHoverColor && setHoverColor(true)}
+            onMouseLeave={() => !open && setHoverColor && setHoverColor(false)}
             style={{
               ...styles.filterButton,
-              ...(highlight
+              ...(highlight || open || hoverColor
                 ? theme.filterButton.selected
                 : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected),
+                  ? { backgroundColor: baseColor, borderColor: baseColor }
+                  : theme.filterButton.unselected),
               paddingLeft: '5px',
               paddingRight: '5px',
               paddingTop: '5px',
@@ -1432,7 +1581,10 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : '#262626',
+                  fill:
+                    highlight || open || hoverColor
+                      ? theme.filter.highlight
+                      : '#262626',
                 }}
               />
             )}
@@ -1440,17 +1592,19 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
         }
         on={['click']}
         position={['bottom left', 'bottom right']}
-        closeOnDocumentClick
+        closeOnDocumentClick={false}
         arrowStyle={{ color: theme.filter.header }}
         onOpen={() => {
           setOpen && setOpen(true);
           setHighlight && setHighlight(true);
+          setHoverColor && setHoverColor(true);
         }}
         onClose={() => {
           setTimeout(() => {
             setOpen && setOpen(false);
-          }, 140);
-          setHighlight && setHighlight(false);
+            setHighlight && setHighlight(false);
+            setHoverColor && setHoverColor(false);
+          }, 150);
         }}
         contentStyle={{
           zIndex: 150000,
@@ -1467,14 +1621,23 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               <span
                 className="closeFilter"
                 onClick={() => {
+                  dispatch(clearAppliedFilter());
+                  if (SiftScreenType) {
+                    const currentPath = location.pathname;
+                    navigate({ pathname: currentPath, search: '' });
+                    dispatch(
+                      clearAppliedFiltersByScreen({ screen: SiftScreenType })
+                    );
+                  }
                   ref?.current?.close();
                   setOpen && setOpen(false);
                   setHighlight && setHighlight(false);
+                  setHoverColor && setHoverColor(false);
                 }}
                 style={{ cursor: 'pointer' }}
               >
                 <img
-                  src={SHARED_SVGS?.CrossIcon}
+                  src={SHARED_SVGS?.CloseWhiteIcon}
                   alt="close Icon"
                   width={16}
                   height={16}
@@ -1549,6 +1712,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   );
                 }
                 ref?.current?.close();
+                setOpen && setOpen(false);
+                setHighlight && setHighlight(false);
+                setHoverColor && setHoverColor(false);
               }}
               style={{ ...theme.fontConfig.semiBold }}
             >
@@ -1564,6 +1730,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       updateAppliedFiltersByScreen({ screen: SiftScreenType })
                     );
                   }
+                  setHighlight?.(false);
                   ref?.current?.close();
                 }}
               >

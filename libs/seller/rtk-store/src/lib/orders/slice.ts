@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ordersApi } from './api';
 import {
   CreateOrderRequest,
@@ -24,10 +24,11 @@ import {
 } from './model';
 import _ from 'lodash';
 import { Platform } from 'react-native';
+import { clearSelectedCustomers } from '../customers';
 
 const SLICE_FEATURE_KEY = 'Orders';
 const emptyPOFileArray: PoFile[] = [];
-interface OrderData {
+export interface OrderState {
   order: CreateOrderResponse | null;
   request: CreateOrderRequest | null;
   principalWorkspaceDetails: PrincipalWorkspaceDetails;
@@ -54,7 +55,7 @@ interface OrderData {
   defaultOrderSourceFiles: OrderSourceFiles[];
 }
 
-export const initialOrderState: OrderData = {
+export const initialOrderState: OrderState = {
   order: null,
   request: null,
   principalWorkspaceDetails: {
@@ -132,6 +133,10 @@ export const ordersSlice = createSlice({
       action: PayloadAction<{ id: string; name: string }>
     ) {
       state.selectedCustomer = action.payload;
+    },
+    clearSelectedCustomerDetails(state, action: PayloadAction<void>) {
+      state.selectedCustomer.id = '';
+      state.selectedCustomer.name = '';
     },
     updateDefaultSelectOrderItems(state, action: PayloadAction<boolean>) {
       state.defaultSelectOrderItems = action.payload;
@@ -262,7 +267,7 @@ export const ordersSlice = createSlice({
               status: '',
               proratedPriceWithTax: 0,
             };
-            let updatedActiveOrder = {
+            const updatedActiveOrder = {
               ...activeOrder,
               files: activeOrder?.files
                 ? [...activeOrder?.files, newFile]
@@ -291,7 +296,7 @@ export const ordersSlice = createSlice({
         JSON.stringify(state.activePOOrder)
       );
 
-      const matchedFileIndex = activeOrder.files.findIndex(
+      const matchedFileIndex = activeOrder?.files?.findIndex(
         (poFile) => poFile.id === action.payload.response?.pofileId
       );
       if (matchedFileIndex > -1) {
@@ -516,9 +521,10 @@ export const {
   updateReorderCustomerId,
   updateNotifyOrderStatus,
   updateDefaultOrderSourceFiles,
+  clearSelectedCustomerDetails,
 } = ordersSlice.actions;
 
-export const getOrdersSliceState = (rootState: RootState): OrderData =>
+export const getOrdersSliceState = (rootState: RootState): OrderState =>
   rootState[SLICE_FEATURE_KEY];
 
 // export const getActiveOrder = createSelector(

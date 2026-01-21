@@ -14,9 +14,8 @@ import {
   useAppSelector,
   useCreateDispatchNoteMutation,
   useUploadWorkspaceDocumentsMutation,
+  DispatchNoteEnum,
 } from '@zonofi/seller-rtk-store';
-
-import { DispatchNoteEnum } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
@@ -68,7 +67,7 @@ const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
 
   const onCreateDispatchNoteClick = () => {
     createDispatchNote({
-      inviteId: currentChannel.customerId || '',
+      inviteId: currentChannel?.customerId || '',
       workspaceId: workspaceId,
       dispatchDocNumber: dispatchNoteData.awbLrDocketNumber,
       dispatchDate: dispatchNoteData.dispatchDate,

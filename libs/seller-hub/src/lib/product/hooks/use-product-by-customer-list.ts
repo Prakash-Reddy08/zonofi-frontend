@@ -3,7 +3,7 @@ import {
   useAppSelector,
   getExtraDetails,
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   useEditOrderMutation,
   dispatch,
   updateProductLineItems,
@@ -25,7 +25,7 @@ import {
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { debounce, isEmpty } from 'lodash';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
 import {
   ChipDataItem,
@@ -34,18 +34,21 @@ import {
   ProductPriceUpdateMap,
 } from '../../types';
 import moment from 'moment';
+import { useCustomNavigate } from '../../helper';
 
-export const useProductByCustomerList = () => {
-  const { customerId } = useParams();
-  const navigate = useNavigate();
+export const useProductByCustomerList = (props?: {
+  onReplaceSuccess?: () => void;
+}) => {
+  const { onReplaceSuccess = () => {} } = props || {};
+  const { orderId } = useParams();
+  const { onBack } = useCustomNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Product),
     shallowEqual
   );
-
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();
@@ -68,7 +71,7 @@ export const useProductByCustomerList = () => {
 
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
-    'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
+    'addProduct' | 'updateOrRemove' | 'replaceProduct' | 'addToCart' | null
   >(null);
   const totalRef = useRef<number | null>(null);
   const initialLoadRef = useRef<boolean>(true);
@@ -84,12 +87,6 @@ export const useProductByCustomerList = () => {
   useEffect(() => {
     debouncedFunction(searchKey);
   }, [searchKey]);
-
-  useEffect(() => {
-    return () => {
-      dispatch(updateProductLineItems([]));
-    };
-  }, []);
 
   const categoryTree = useMemo(() => {
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
@@ -131,7 +128,7 @@ export const useProductByCustomerList = () => {
       getProductsListApi({
         workspaceId: sellerWorkspaceId,
         params: {
-          customerId: orderInfo.customerId,
+          customerId: orderInfo.customerId ?? '',
           ...pageParams,
         },
         body: {
@@ -139,12 +136,13 @@ export const useProductByCustomerList = () => {
           sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
           sortDirection:
             appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
-          customerId: orderInfo.customerId,
+          customerId: orderInfo.customerId ?? '',
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
           ...(selectedSegment.length > 0
             ? { segmentIds: [selectedSegment] }
             : {}),
+          priceListId: orderInfo?.priceListId,
         },
       });
 
@@ -175,6 +173,7 @@ export const useProductByCustomerList = () => {
     resetAll,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
@@ -187,6 +186,11 @@ export const useProductByCustomerList = () => {
       selectedSegment,
     ],
     isError: getProductsListApiResponse.isError,
+    paginationMeta: {
+      startRecord: getProductsListApiResponse?.data?.startRecord || 0,
+      endRecord: getProductsListApiResponse?.data?.endRecord || 0,
+      totalCount: getProductsListApiResponse?.data?.total || 0,
+    },
   });
 
   useEffect(() => {
@@ -206,8 +210,8 @@ export const useProductByCustomerList = () => {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo?.customerId,
-        orderId: customerId,
+        customerId: orderInfo?.customerId ?? '',
+        orderId: orderId,
         lines: [
           {
             ...(operator && { operator }),
@@ -215,6 +219,7 @@ export const useProductByCustomerList = () => {
             quantity,
           },
         ],
+        priceListId: orderInfo?.priceListId,
       },
     });
   };
@@ -255,13 +260,15 @@ export const useProductByCustomerList = () => {
     };
 
     lastActionRef.current = 'replaceProduct';
+
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo.customerId,
-        orderId: customerId,
+        customerId: orderInfo.customerId ?? '',
+        orderId: orderInfo.orderId ?? orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
+        priceListId: orderInfo?.priceListId,
       },
     });
   };
@@ -270,7 +277,7 @@ export const useProductByCustomerList = () => {
     if (
       editRemoveOrderResponse.isSuccess &&
       editRemoveOrderResponse.data &&
-      editRemoveOrderResponse.data.orderLines.length > 0
+      editRemoveOrderResponse.data?.orderLines?.length > 0
     ) {
       const updatedItems = editRemoveOrderResponse.data.orderLines.map(
         (line) => ({
@@ -297,7 +304,25 @@ export const useProductByCustomerList = () => {
       }
 
       if (lastActionRef.current === 'replaceProduct') {
-        navigate(-1);
+        dispatch(
+          showToast({
+            message: 'Product replaced successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+        onReplaceSuccess();
+      }
+      if (lastActionRef.current === 'addToCart') {
+        dispatch(
+          showToast({
+            message: 'Product added to cart successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
       }
 
       lastActionRef.current = null;
@@ -482,5 +507,7 @@ export const useProductByCustomerList = () => {
       customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
+    isReplaceProductLoading: editRemoveOrderResponse?.isLoading || false,
   };
 };

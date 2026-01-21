@@ -20,4 +20,5 @@ export type TemplateKeys =
   | 'media'
   | 'dispatch'
   | 'survey-form'
-  | 'unknown';
+  | 'unknown'
+  | 'contact';

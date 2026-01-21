@@ -1,0 +1,157 @@
+import type {
+  query_rootGenqlSelection,
+  mutation_rootGenqlSelection,
+} from '../graphql-generated';
+export interface TurnoverInvoicesRequest {
+  sellerWorkspaceId: string;
+  query: query_rootGenqlSelection;
+}
+export interface Turnoverinvoice {
+  buyername: string;
+  cfa: string;
+  created_at: string;
+  customerId: string;
+  id: string;
+  invoice_amount: number;
+  invoice_date: string;
+  invoice_number: string;
+  sellername: string;
+  status: string;
+  submittedby: string;
+  turnoverinvoice_lines_aggregate?: {
+    aggregate?: {
+      count: number;
+    } | null;
+  };
+  updated_at: string;
+  validationStatus?: string | null;
+  taxableValue?: number | null;
+  gst_percentage?: number | null;
+  gst_amount?: number | null;
+  discount?: number | null;
+  secondary_discount?: number | null;
+  cumulative_discount?: number | null;
+  discount_amount?: number | null;
+  cess?: number | null;
+  approved_rejected_by?: string | null;
+}
+
+export type TurnoverInvoicesResponse = {
+  turnoverinvoice: Turnoverinvoice[];
+  turnoverinvoice_aggregate?: {
+    aggregate?: {
+      count: number;
+    } | null;
+  };
+};
+
+interface BuyerDetails {
+  address: string;
+  gstin: string;
+  name: string;
+}
+
+interface DistributorDetails {
+  address: string;
+  gstin: string;
+  name: string;
+}
+
+export interface TurnoverInvoiceDetailsRecord {
+  id: string;
+  invoice_id: string;
+  buyerdetails: BuyerDetails | null;
+  distributordetails: DistributorDetails | null;
+  company_name: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface TurnoverInvoiceLine {
+  created_at: string; // ISO string
+  discount: number;
+  hsn_code: string | null;
+  id: string;
+  invoice_id: string;
+  unit_price: number;
+  product_name: string;
+  quantity: number;
+  remark: string | null;
+  issues: Array<{ field: string; description: string }> | null;
+  lastUpdatedBy: string | null;
+  sku_code: string;
+  scheme_id: string | null;
+  status: 'MAPPED' | 'UNMAPPED';
+  total_amount: number;
+  updated_at: string; // ISO string
+  cgst?: number | null;
+  sgst?: number | null;
+  igst?: number | null;
+  uom?: string | null;
+  unit_price_with_tax?: number | null;
+  secondary_discount?: number | null;
+  cumulative_discount?: number | null;
+  discount_amount?: number | null;
+  gst_percentage?: number | null;
+  gst_amount?: number | null;
+  total_amount_with_tax?: number | null;
+  taxable_value?: number | null;
+  header_discount_percentage?: number | null;
+  header_discount_amount?: number | null;
+  turnover_scheme: {
+    code: string;
+    name: string;
+  };
+}
+
+export interface TurnoverInvoiceDetail {
+  buyerdetails: BuyerDetails;
+  id: string;
+  invoice_id: string;
+  turnoverinvoice: {
+    approved_rejected_by: string | null;
+    buyername: string;
+    created_at: string; // ISO string
+    customerId: string;
+    id: string;
+    invoice_amount: number;
+    invoice_date: string; // YYYY-MM-DD
+    invoice_number: string;
+    sellername: string;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    submittedby: string;
+    remark: string | null;
+    remarks?: string | null;
+    issues: Array<{ field: string; description: string }> | null;
+    lastUpdatedBy: string | null;
+    turnoverinvoice_lines: TurnoverInvoiceLine[];
+    invoice_file?: string | null;
+    turnoverinvoice_lines_aggregate: {
+      aggregate: {
+        count: number;
+        sum?: {
+          total_amount?: number | null;
+        };
+      };
+    };
+  };
+}
+
+export interface TurnoverInvoiceWrapper {
+  turnoverinvoice_detail: TurnoverInvoiceDetail;
+}
+
+export interface TurnoverInvoicesDetailsResponse {
+  turnoverinvoice: TurnoverInvoiceWrapper[];
+  turnoverinvoice_details?: TurnoverInvoiceDetailsRecord[];
+}
+export interface TurnoverInvoicesDetailsRequest {
+  sellerWorkspaceId: string;
+  query: query_rootGenqlSelection;
+}
+
+export interface UpdateTurnoverInvoiceResponse {}
+export interface UpdateTurnoverInvoiceRequest {
+  query: mutation_rootGenqlSelection;
+  sellerWorkspaceId: string;
+}

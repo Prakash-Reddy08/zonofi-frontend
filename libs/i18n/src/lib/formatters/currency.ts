@@ -97,13 +97,7 @@ export function convertToMajorCurrency(
   // Convert minor → major
   const amountInMajor = amountInMinor / Math.pow(10, fractionDigits);
 
-  // Format as plain number (no currency symbol)
-  const formatted = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: amountInMajor % 1 === 0 ? 0 : fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  }).format(amountInMajor);
-
-  return Number(formatted);
+  return amountInMajor;
 }
 
 export function isValidDecimalCurrency(
@@ -120,4 +114,13 @@ export function isValidDecimalCurrency(
   const regex = new RegExp(`^(\\d*)?(\\.\\d{0,${fractionDigits}})?$`);
 
   return regex.test(cleanValue);
+}
+
+export function getMaxDecimalPlaces(currency: SupportedCurrency): number {
+  const options = new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency,
+  }).resolvedOptions();
+
+  return options.maximumFractionDigits ?? 2;
 }

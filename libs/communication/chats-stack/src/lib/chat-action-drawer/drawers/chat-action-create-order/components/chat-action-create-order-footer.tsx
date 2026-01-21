@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
-import { getFormattedAmount } from '@zonofi/common';
+import React from 'react';
+import { ZoButton } from '@zonofi/zo-components';
+import {
+  getCurrencySign,
+  getFormattedAmount,
+  toMinorCurrency,
+} from '@zonofi/common';
 import {
   DiscountType,
   cartSummary,
@@ -9,13 +13,11 @@ import {
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
-import Popup from 'reactjs-popup';
-import { CircularProgress, MenuItem, Select } from '@mui/material';
+import { CircularProgress } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useChatActionCreateOrderFooter } from '../hooks/use-chat-action-create-order-footer';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { FooterFocusedAction } from '../hooks/interface';
-import { i18nService } from '@zonofi/i18n';
 
 interface ChatActionCreateOrderFooterProps {
   orderSummary: cartSummary;
@@ -71,8 +73,36 @@ export const ChatActionCreateOrderFooter: React.FC<
     onPopupClose,
     popupRef,
     orderStatus,
-  } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
+    isDraftOrder,
+    handleNotifyToBuyer,
+  } = useChatActionCreateOrderFooter({
+    cartAPIResponse,
+    callCartAPI,
+    setFooterFocusedAction,
+  });
+  const discountButtonRef = React.useRef<any>(null);
+  React.useEffect(() => {
+    if (!isPopupOpen) return () => {};
 
+    const handleOutsideClick = (event: MouseEvent) => {
+      const target = event.target as Node;
+
+      if (
+        popupRef.current &&
+        discountButtonRef.current &&
+        !popupRef.current.contains(target) &&
+        !discountButtonRef.current.contains(target)
+      ) {
+        setIsPopupOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, [isPopupOpen, setIsPopupOpen, popupRef]);
   return (
     <div className="footer-container primary-font-regular" ref={footerRef}>
       {!addPoNumber &&
@@ -91,6 +121,13 @@ export const ChatActionCreateOrderFooter: React.FC<
                   e.currentTarget.blur();
                   if (!e.shiftKey && e.key === 'Tab') {
                     setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+                  } else {
+                    const element = document.getElementById(
+                      'notebook-table-wrapper'
+                    );
+                    if (element) {
+                      element.focus();
+                    }
                   }
                 }
                 if (e.key === 'Enter') {
@@ -145,6 +182,13 @@ export const ChatActionCreateOrderFooter: React.FC<
                   if (!e.shiftKey && e.key === 'Tab') {
                     e.stopPropagation();
                     setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+                  } else {
+                    const element = document.getElementById(
+                      'notebook-table-wrapper'
+                    );
+                    if (element) {
+                      element.focus();
+                    }
                   }
                 }
                 if (e.key === 'Enter') {
@@ -173,10 +217,10 @@ export const ChatActionCreateOrderFooter: React.FC<
             <span className="title">SKUs</span>
             <span className="count">{orderSummary?.totalSKUCount}</span>
           </div>
-          <div className="items">
+          {/* <div className="items">
             <span className="title">Items</span>
             <span className="count">{orderSummary?.totalItemsCount}</span>
-          </div>
+          </div> */}
           <div className="hline">|</div>
           <div className="totalOrderValue">
             <span className="title">Total Order Value</span>
@@ -192,6 +236,7 @@ export const ChatActionCreateOrderFooter: React.FC<
               <div className="discount-wrapper">
                 <button
                   ref={(button) => {
+                    discountButtonRef.current = button;
                     if (
                       button &&
                       footerFocusedAction === FooterFocusedAction.DISCOUNT &&
@@ -203,7 +248,14 @@ export const ChatActionCreateOrderFooter: React.FC<
                   className={`discount ${
                     orderSummary?.totalSKUCount === 0 ? 'discount-disabled' : ''
                   } primary-font-semibold`}
-                  onClick={() => setIsPopupOpen(true)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    setIsPopupOpen(true);
+                    setTriggerFooterKeyboardEvents(false);
+                    setFooterFocusedAction(null);
+                    e.currentTarget.blur();
+                  }}
                   onKeyDown={(e) => {
                     if (e.key !== 'Escape') {
                       e.stopPropagation();
@@ -216,7 +268,17 @@ export const ChatActionCreateOrderFooter: React.FC<
                     }
                     if (e.key === 'Tab') {
                       e.currentTarget.blur();
-                      setFooterFocusedAction(FooterFocusedAction.CHECKOUT);
+                      if (orderStatus !== 'SubmittedByCustomer') {
+                        setFooterFocusedAction(
+                          isDraftOrder
+                            ? FooterFocusedAction.DRAFT
+                            : FooterFocusedAction.CHECKOUT
+                        );
+                      } else {
+                        setFooterFocusedAction(
+                          FooterFocusedAction.CANCEL_SUBMITTED
+                        );
+                      }
                     }
                     if (e.shiftKey && e.key === 'Tab') {
                       e.preventDefault();
@@ -240,11 +302,16 @@ export const ChatActionCreateOrderFooter: React.FC<
                   <COMMS_SVGS.AddIcon /> Discount
                 </button>
                 {isPopupOpen && (
-                  <div className="chat-action-create-order-discount-popup primary-font-regular">
+                  <div
+                    className="chat-action-create-order-discount-popup primary-font-regular"
+                    ref={popupRef}
+                  >
                     <div className="chat-action-create-order-discount-popup-header">
                       <span className="chat-action-create-order-discount-popup-title">
                         Order Level Discount: Please enter and apply the
-                        discount percentage below
+                        discount{' '}
+                        {discountType === 'percent' ? 'percentage' : 'amount'}{' '}
+                        below
                       </span>
                       <div onClick={() => setIsPopupOpen(false)}>
                         <img src={SHARED_SVGS.CrossIcon} alt="Close" />
@@ -281,7 +348,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                           className="select-option primary-font-regular"
                           value="direct"
                         >
-                          {i18nService.getCurrencySymbol()}
+                          {getCurrencySign()}
                         </option>
                       </select>
                       <input
@@ -307,6 +374,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                             e.preventDefault();
                           if (e.key === 'Escape') {
                             setIsPopupOpen(false);
+                            setTriggerFooterKeyboardEvents(true);
                             setFooterFocusedAction(
                               FooterFocusedAction.DISCOUNT
                             );
@@ -318,7 +386,11 @@ export const ChatActionCreateOrderFooter: React.FC<
                       <ZoButton
                         onClick={() => {
                           if (discountInputValue) {
-                            applyDiscount(discountInputValue, discountType);
+                            const finalDiscount =
+                              discountType === 'percent'
+                                ? Number(discountInputValue) // Percent as-is
+                                : toMinorCurrency(Number(discountInputValue)); // Convert to minor currency
+                            applyDiscount(finalDiscount, discountType);
                             setIsPopupOpen(false);
                           }
                         }}
@@ -329,17 +401,25 @@ export const ChatActionCreateOrderFooter: React.FC<
                           }
                           if (e.key === 'Escape') {
                             setIsPopupOpen(false);
+                            setTriggerFooterKeyboardEvents(true);
                             setFooterFocusedAction(
                               FooterFocusedAction.DISCOUNT
                             );
                           }
                           if (e.key === 'Enter') {
+                            e.preventDefault();
                             if (discountInputValue) {
-                              applyDiscount(discountInputValue, discountType);
+                              const finalDiscount =
+                                discountType === 'percent'
+                                  ? Number(discountInputValue)
+                                  : toMinorCurrency(Number(discountInputValue));
+                              applyDiscount(finalDiscount, discountType);
                               setIsPopupOpen(false);
+                              setTriggerFooterKeyboardEvents(true);
                               setFooterFocusedAction(
                                 FooterFocusedAction.DISCOUNT
                               );
+                              e.currentTarget.blur();
                             }
                           }
                         }}
@@ -383,6 +463,15 @@ export const ChatActionCreateOrderFooter: React.FC<
             disabled={orderSummary?.totalSKUCount === 0}
             isLoading={isCancellingOrder}
             size={'small'}
+            ref={(button) => {
+              if (
+                button &&
+                footerFocusedAction === FooterFocusedAction.CANCEL_SUBMITTED &&
+                triggerFooterKeyboardEvent
+              ) {
+                button?.focus();
+              }
+            }}
             onKeyDown={(e) => {
               e.stopPropagation();
               if (e.key === 'Enter') {
@@ -390,6 +479,29 @@ export const ChatActionCreateOrderFooter: React.FC<
                 setFooterFocusedAction(null);
                 setTriggerFooterKeyboardEvents(false);
               }
+              if (e.shiftKey && e.key === 'Tab') {
+                e.preventDefault();
+                setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              } else if (e.key === 'Tab') {
+                setFooterFocusedAction(FooterFocusedAction.APPROVE_SUBMITTED);
+              }
+            }}
+          />
+        )}
+        {isDraftOrder && (
+          <ZoButton
+            onClick={() => {
+              handleNotifyToBuyer();
+            }}
+            label={'Ask Confirmation'}
+            variant="primary"
+            style={{
+              width: 'max-content',
+              whiteSpace: 'nowrap',
+            }}
+            endIcon={<img src={SHARED_SVGS.PublishIcon} alt="" />}
+            onKeyDown={(e) => {
+              e.stopPropagation();
               if (e.shiftKey && e.key === 'Tab') {
                 e.preventDefault();
                 setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
@@ -412,6 +524,7 @@ export const ChatActionCreateOrderFooter: React.FC<
               <COMMS_SVGS.Rightarrow />
             )
           }
+          id="workbook-order-checkout-button"
           onKeyDown={(e) => {
             e.stopPropagation();
             if (e.key === 'Enter') {
@@ -419,13 +532,16 @@ export const ChatActionCreateOrderFooter: React.FC<
               setFooterFocusedAction(null);
               setTriggerFooterKeyboardEvents(false);
             }
-            if (
-              e.shiftKey &&
-              e.key === 'Tab' &&
-              orderStatus !== 'SubmittedByCustomer'
-            ) {
-              e.preventDefault();
-              setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+            if (e.shiftKey && e.key === 'Tab') {
+              if (!isDraftOrder && orderStatus !== 'SubmittedByCustomer') {
+                e.preventDefault();
+                setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              }
+              if (isDraftOrder) {
+                setFooterFocusedAction(FooterFocusedAction.DRAFT);
+              } else if (orderStatus === 'SubmittedByCustomer') {
+                setFooterFocusedAction(FooterFocusedAction.CANCEL_SUBMITTED);
+              }
             }
             if (!e.shiftKey && e.key === 'Tab') {
               e.preventDefault();
@@ -437,6 +553,17 @@ export const ChatActionCreateOrderFooter: React.FC<
           disabled={orderSummary?.totalSKUCount === 0}
           isLoading={isCheckingOut}
           size={orderStatus === 'SubmittedByCustomer' ? 'small' : 'medium'}
+          ref={(button) => {
+            if (
+              button &&
+              (footerFocusedAction === FooterFocusedAction.CHECKOUT ||
+                footerFocusedAction ===
+                  FooterFocusedAction.APPROVE_SUBMITTED) &&
+              triggerFooterKeyboardEvent
+            ) {
+              button?.focus();
+            }
+          }}
         />
       </div>
       {addPoNumber && (

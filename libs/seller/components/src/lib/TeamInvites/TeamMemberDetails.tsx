@@ -11,6 +11,7 @@ import {
   useUpdateTeamMobileMutation,
   getUserId,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
 import {
@@ -21,7 +22,6 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   imageTitle,
@@ -35,6 +35,7 @@ import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { getPhoneMaxLength, mobileNumberValidate } from '@zonofi/common';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
@@ -89,7 +90,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: teamMember?.name,
-    mobileNumber: teamMember?.mobile.slice(3, teamMember?.mobile?.length),
+    mobileNumber: teamMember?.mobile,
     emailAdress: teamMember?.email,
     roles:
       teamMember?.teamMemberRole?.length > 0
@@ -182,8 +183,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       });
     } else if (updateMobileResponse?.isError) {
       if (
-        teamMember?.mobile.slice(3, teamMember?.mobile?.length) !==
-          teamDetails?.mobileNumber &&
+        teamMember?.mobile !== teamDetails?.mobileNumber &&
         //@ts-ignore
         updateMobileResponse?.error?.data?.message?.includes('mobile')
       ) {
@@ -316,13 +316,12 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   };
 
   const updateMobileNumber = () => {
-    if (teamDetails?.mobileNumber?.length === 10) {
+    const valid = mobileNumberValidate(teamDetails?.mobileNumber);
+    if (valid.success) {
       updateMobile({
         workspaceId,
         inviteId: teamMember?.id,
-        newMobile: `${teamMember?.mobile?.slice(0, 3)}${
-          teamDetails?.mobileNumber
-        }`,
+        newMobile: teamDetails?.mobileNumber,
       });
     } else {
       setPhoneStatus({
@@ -346,10 +345,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       if (teamDetails?.emailAdress !== teamMember?.email) {
         updateEmailId();
       }
-      if (
-        teamDetails?.mobileNumber !==
-        teamMember?.mobile.slice(3, teamMember?.mobile?.length)
-      ) {
+      if (teamDetails?.mobileNumber !== teamMember?.mobile) {
         updateMobileNumber();
       }
     }
@@ -464,7 +460,6 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               ]}
               title="Mobile Number*"
               isMobileNumber
-              countryCode={'+91 '}
               isCopy
               disabled={!isMobileEdit}
               editable={true}
@@ -472,12 +467,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               value={teamDetails?.mobileNumber ?? ''}
               onChangeText={(v) => {
                 setPhoneStatus({ message: '', isError: false });
-                const phone = v.match(/\d+/g) || [];
-                let number = phone[0] || '';
-                if (number.length >= 10) {
-                  number = number.substring(0, 10);
-                }
-                setTeamDetails({ ...teamDetails, mobileNumber: number });
+                const maxDigits = getPhoneMaxLength();
+                if (v.length <= maxDigits)
+                  setTeamDetails({ ...teamDetails, mobileNumber: v });
               }}
               titleActiveSize={14}
               titleInActiveSize={18}

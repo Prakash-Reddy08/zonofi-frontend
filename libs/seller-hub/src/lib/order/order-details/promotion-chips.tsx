@@ -1,6 +1,5 @@
 import React from 'react';
 import './order-details.scss';
-import { View, Text } from '../../common';
 import { SVGS } from '../../assets';
 
 interface PromotionChipsProps {
@@ -17,17 +16,17 @@ export const PromotionChips: React.FC<PromotionChipsProps> = ({
   return (
     <>
       {filteredPromos.slice(0, 2).map((promotionItem) => (
-        <View key={promotionItem} className="order-details-promotions-view">
+        <div key={promotionItem} className="order-details-promotions-view">
           <img src={SVGS.FreePromotionIcon} width={16} height={16} />
-          <Text className="order-details-promotions-text font-regular">
+          <span className="order-details-promotions-text font-regular">
             {promotionItem}
-          </Text>
-        </View>
+          </span>
+        </div>
       ))}
       {filteredPromos.length > 2 && (
-        <Text className="order-details-promotions-extra font-medium">
+        <span className="order-details-promotions-extra font-medium">
           {`+${filteredPromos.length - 2}`}
-        </Text>
+        </span>
       )}
     </>
   );

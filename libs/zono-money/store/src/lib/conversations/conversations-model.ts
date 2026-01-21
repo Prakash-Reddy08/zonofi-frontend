@@ -9,7 +9,7 @@ export interface ConversationListRequest {
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
   conversationId?: string;
-  startKey?: StartKeyCursor;
+  startKey?: string;
 }
 
 export interface ConversationListResponse {
@@ -32,6 +32,17 @@ export interface ConversationData {
   workspaceId: string;
   customerId: string;
   summary?: string;
+  chatId?: string;
+  isWidgetChat?: boolean;
+  isRegisteredCustomer?: boolean;
+  widgetChat?: {
+    customerLocation: string;
+    referralSource: string;
+    isWidgetChat: boolean;
+    registrationStatus: string;
+    sessionId: string;
+  };
+  customerLifeCyclePaths?: string[];
 }
 
 interface ConversationMetadata {
@@ -48,14 +59,7 @@ interface ConversationPagination {
 
 interface NextCursor {
   lastMessageAt: string;
-  startKey: StartKeyCursor;
-}
-
-export interface StartKeyCursor {
-  createdAt: string;
-  workspaceId: string;
-  customerId: string;
-  lastMessageAt: string;
+  startKey: string;
 }
 
 export interface UpdateConversationStatusRequest {
@@ -137,6 +141,8 @@ export interface ConversationMessage {
   timetoken: string;
   customerId: string;
   isInternalNote?: boolean;
+  chatId?: string;
+  isWidgetChat?: boolean;
   message?: { text: string };
 }
 

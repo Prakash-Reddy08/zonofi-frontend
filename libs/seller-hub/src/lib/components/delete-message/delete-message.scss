@@ -1,0 +1,47 @@
+.delete-message-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px;
+  background-color: #fff;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+
+  &-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    &-title {
+      font-size: 16px;
+      line-height: 22px;
+      color: #000;
+    }
+    &-subtitle {
+      color: #595959;
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+  &-footer {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    width: inherit;
+    &-cancel-btn {
+      border: 1px solid #000000;
+      border-radius: 4px !important;
+      background-color: transparent !important;
+      .button-view-text {
+        color: #000;
+      }
+    }
+    &-delete-btn {
+      border-radius: 4px !important;
+      background-color: #dd360c !important;
+    }
+  }
+}

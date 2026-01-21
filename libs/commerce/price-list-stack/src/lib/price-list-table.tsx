@@ -14,6 +14,8 @@ import {
   ThemeContext,
   colors,
   Tooltip,
+  LightTooltip,
+  globalStyles,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
@@ -25,154 +27,366 @@ import IconWithText from './icon-with-text';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { tooltipClasses } from '@mui/material/Tooltip';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import { TooltipProps } from '@mui/material';
+import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
+import './list.scss';
 export interface PriceListStackProps {
   priceListApiCall: () => void;
-  configName?: string;
   priceListData: Pricing[];
   columnConFig: Record<ColumnKey, ColumnConfig>;
 }
 
-export function PriceListTable(props: PriceListStackProps) {
+interface DotsMenuProps {
+  isActive: boolean;
+  priceListId: string;
+  priceListApiCall: () => void;
+  updatePriceListReq: (params: any) => void;
+  selectedPrincipal: string;
+  theme: any;
+}
+
+const DotsMenu: React.FC<DotsMenuProps> = ({
+  isActive,
+  priceListId,
+  priceListApiCall,
+  updatePriceListReq,
+  selectedPrincipal,
+  theme,
+}) => {
+  const [isHovered, setIsHovered] = React.useState(false);
+  const [isPopupOpen, setIsPopupOpen] = React.useState(false);
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        cursor: 'pointer',
+      }}
+    >
+      <Popup
+        trigger={
+          <span
+            className="dots_icon"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '36px',
+              height: '36px',
+              borderRadius: 4,
+              backgroundColor:
+                isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
+              cursor: 'pointer',
+            }}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
+            <img
+              src={
+                isHovered || isPopupOpen
+                  ? SHARED_SVGS.DotmenuActiveIcon
+                  : SHARED_SVGS.DotmenuIcon
+              }
+              alt="menu"
+            />
+          </span>
+        }
+        open={isPopupOpen}
+        onOpen={() => setIsPopupOpen(true)}
+        onClose={() => {
+          setIsPopupOpen(false);
+          setIsHovered(false);
+        }}
+        on={['click']}
+        position={['bottom right']}
+        closeOnDocumentClick
+        nested
+      >
+        <View
+          style={{
+            shadowColor: colors.black.color,
+            shadowOpacity: 0.29,
+            shadowRadius: 12,
+            shadowOffset: { height: 4, width: 0 },
+            backgroundColor: colors.white.color,
+            borderWidth: 1,
+            borderColor: '#C9CCD680',
+            borderRadius: 4,
+            paddingVertical: 6,
+            minWidth: 100,
+          }}
+        >
+          {/* Activate/Deactivate */}
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                style={{
+                  backgroundColor: hovered
+                    ? isActive
+                      ? '#FCEBE7'
+                      : '#EBF6FD'
+                    : 'white',
+                  paddingVertical: 10,
+                  paddingHorizontal: 16,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  gap: 8,
+                  alignItems: 'center',
+                }}
+                onPress={() => {
+                  updatePriceListReq({
+                    sellerWorkspaceId: selectedPrincipal,
+                    priceListId: priceListId,
+                    isDeactivate: isActive ? true : false,
+                  });
+                  priceListApiCall();
+                }}
+              >
+                {/* <Icon
+                  type={'font-awesome'}
+                  name={'toggle-off'}
+                  size={14}
+                  color={!isActive ? '#414854' : '#DD360C'}
+                /> */}
+                <img
+                  src={
+                    !isActive
+                      ? SHARED_SVGS.ToggleOnActive
+                      : SHARED_SVGS.ToggleOffDeActive
+                  }
+                  alt="toggle-icon"
+                  style={{ width: 20, height: 20 }}
+                />
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: !isActive ? '#414854' : '#DD360C',
+                    ...theme.fontConfig.regular,
+                    fontWeight: 400,
+                  }}
+                  // nativeID="generic-table-cell-text"
+                >
+                  {!isActive ? 'Activate' : 'Deactivate'}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+
+          {/* Delete */}
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                style={{
+                  backgroundColor: hovered ? '#FCEBE7' : 'white',
+                  paddingVertical: 10,
+                  paddingHorizontal: 16,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  gap: 8,
+                  alignItems: 'center',
+                }}
+                onPress={() => {
+                  updatePriceListReq({
+                    sellerWorkspaceId: selectedPrincipal,
+                    priceListId: priceListId,
+                    isDelete: true,
+                  });
+                  priceListApiCall();
+                }}
+              >
+                <img
+                  width={20}
+                  height={20}
+                  alt="trash"
+                  src={SHARED_SVGS.DeleteIconNew}
+                />
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: '#DD360C',
+                    ...theme.fontConfig.regular,
+                    fontWeight: 400,
+                  }}
+                  // nativeID="generic-table-cell-text"
+                >
+                  Delete
+                </Text>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+        </View>
+      </Popup>
+    </div>
+  );
+};
+
+export const PriceListTable = (props: PriceListStackProps) => {
   const navigate = useNavigate();
-  const { columnConFig, priceListData, configName, priceListApiCall } = props;
+  const { columnConFig, priceListData, priceListApiCall } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columns = useReactTableCell(columnConFig);
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const [updatePriceListReq, updatePriceListRes] = useUpdatePriceListMutation();
 
-  const editAction = (isActive: boolean, priceListId: string) => {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'flex-end',
-          cursor: 'pointer',
-        }}
-      >
-        <Popup
-          trigger={
-            <View>
-              <Icon
-                type={'feather'}
-                name={'more-vertical'}
-                color={colors.manatee.color}
-                size={25}
-              />
-            </View>
-          }
-          on={['click']}
-          position={['bottom right', 'top right']}
-          closeOnDocumentClick
-          arrowStyle={{ color: theme.tag }}
-        >
-          <View
-            style={{
-              shadowColor: colors.black.color,
-              shadowOpacity: 0.29,
-              shadowRadius: 12,
-              shadowOffset: { height: 4, width: 0 },
-              backgroundColor: colors.white.color,
-              borderWidth: 1,
-              borderColor: '#C9CCD680',
-              borderRadius: 4,
-              paddingVertical: 6,
-              minWidth: 100,
-            }}
-          >
-            <Hoverable>
-              {({ hovered }) => (
-                <TouchableOpacity
-                  style={{
-                    backgroundColor: hovered ? '#4481B41F' : 'white',
-                    paddingLeft: 8,
-                    paddingVertical: 6,
-                    paddingRight: 22,
-                    display: 'flex',
-                    flexDirection: 'row',
-                    gap: 10,
-                    alignItems: 'center',
-                  }}
-                  onPress={() => {
-                    updatePriceListReq({
-                      sellerWorkspaceId: selectedPrincipal,
-                      priceListId: priceListId,
-                      isDeactivate: isActive ? true : false,
-                    });
-                    priceListApiCall();
-                  }}
-                >
-                  <Icon
-                    type={'font-awesome'}
-                    name={'toggle-off'}
-                    size={14}
-                    color={!isActive ? '#414854' : '#DD360C'}
-                  />
-                  <Text
-                    style={[
-                      {
-                        fontSize: 14,
-                        color: !isActive ? '#414854' : '#DD360C',
-                        ...theme.fontConfig.regular,
-                      },
-                    ]}
-                  >
-                    {!isActive ? 'Activate' : 'Deactivate'}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </Hoverable>
-            <Hoverable>
-              {({ hovered }) => (
-                <TouchableOpacity
-                  style={{
-                    backgroundColor: hovered ? '#4481B41F' : 'white',
-                    paddingLeft: 8,
-                    paddingVertical: 6,
-                    paddingRight: 22,
-                    display: 'flex',
-                    flexDirection: 'row',
-                    gap: 10,
-                    alignItems: 'center',
-                  }}
-                  onPress={() => {
-                    updatePriceListReq({
-                      sellerWorkspaceId: selectedPrincipal,
-                      priceListId: priceListId,
-                      isDelete: true,
-                    });
-                    priceListApiCall();
-                  }}
-                >
-                  <img alt="trash" src={SHARED_SVGS.TrashIcon} />
-                  <Text
-                    style={[
-                      {
-                        fontSize: 14,
-                        color: `#DD360C`,
-                        ...theme.fontConfig.regular,
-                      },
-                    ]}
-                  >
-                    Delete
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </Hoverable>
-          </View>
-        </Popup>
-      </div>
-    );
-  };
+  // const editAction = (isActive: boolean, priceListId: string) => {
+  //   const [isHovered, setIsHovered] = React.useState(false);
+  //   const [isPopupOpen, setIsPopupOpen] = React.useState(false);
+
+  //   return (
+  //     <div
+  //       style={{
+  //         display: 'flex',
+  //         flexDirection: 'row',
+  //         justifyContent: 'flex-end',
+  //         cursor: 'pointer',
+  //       }}
+  //     >
+  //       <Popup
+  //         trigger={
+  //           <span
+  //             className="dots_icon"
+  //             style={{
+  //               display: 'flex',
+  //               alignItems: 'center',
+  //               justifyContent: 'center',
+  //               width: '36px',
+  //               height: '36px',
+  //               borderRadius: 4,
+  //               color: isHovered || isPopupOpen ? '#32A7E8' : '#000',
+  //               fontSize: 24,
+  //               fontWeight: 500,
+  //               backgroundColor:
+  //                 isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
+  //               cursor: 'pointer',
+  //             }}
+  //             onMouseEnter={() => setIsHovered(true)}
+  //             onMouseLeave={() => setIsHovered(false)}
+  //           >
+  //             <img
+  //               src={
+  //                 isHovered || isPopupOpen
+  //                   ? SHARED_SVGS.DotmenuActiveIcon
+  //                   : SHARED_SVGS.DotmenuIcon
+  //               }
+  //               alt="menu"
+  //             />
+  //           </span>
+  //         }
+  //         open={isPopupOpen}
+  //         position={['bottom right']}
+  //         on={['click']}
+  //         closeOnDocumentClick
+  //         // arrow={false}
+  //         nested
+  //         onOpen={() => setIsPopupOpen(true)}
+  //         onClose={() => setIsPopupOpen(false)}
+  //       >
+  //         <View
+  //           style={{
+  //             shadowColor: colors.black.color,
+  //             shadowOpacity: 0.29,
+  //             shadowRadius: 12,
+  //             shadowOffset: { height: 4, width: 0 },
+  //             backgroundColor: colors.white.color,
+  //             borderWidth: 1,
+  //             borderColor: '#C9CCD680',
+  //             borderRadius: 4,
+  //             paddingVertical: 6,
+  //             minWidth: 100,
+  //           }}
+  //         >
+  //           <Hoverable>
+  //             {({ hovered }) => (
+  //               <TouchableOpacity
+  //                 style={{
+  //                   backgroundColor: hovered ? '#4481B41F' : 'white',
+  //                   paddingVertical: 10,
+  //                   paddingHorizontal: 16,
+  //                   display: 'flex',
+  //                   flexDirection: 'row',
+  //                   gap: 10,
+  //                   alignItems: 'center',
+  //                 }}
+  //                 onPress={() => {
+  //                   updatePriceListReq({
+  //                     sellerWorkspaceId: selectedPrincipal,
+  //                     priceListId: priceListId,
+  //                     isDeactivate: isActive ? true : false,
+  //                   });
+  //                   priceListApiCall();
+  //                 }}
+  //               >
+  //                 <Icon
+  //                   type={'font-awesome'}
+  //                   name={'toggle-off'}
+  //                   size={14}
+  //                   color={!isActive ? '#414854' : '#DD360C'}
+  //                 />
+  //                 <Text
+  //                   style={[
+  //                     {
+  //                       fontSize: 14,
+  //                       color: !isActive ? '#414854' : '#DD360C',
+  //                       ...theme.fontConfig.regular,
+  //                     },
+  //                   ]}
+  //                 >
+  //                   {!isActive ? 'Activate' : 'Deactivate'}
+  //                 </Text>
+  //               </TouchableOpacity>
+  //             )}
+  //           </Hoverable>
+  //           <Hoverable>
+  //             {({ hovered }) => (
+  //               <TouchableOpacity
+  //                 style={{
+  //                   backgroundColor: hovered ? '#4481B41F' : 'white',
+  //                   paddingVertical: 10,
+  //                   paddingHorizontal: 16,
+  //                   display: 'flex',
+  //                   flexDirection: 'row',
+  //                   gap: 10,
+  //                   alignItems: 'center',
+  //                 }}
+  //                 onPress={() => {
+  //                   updatePriceListReq({
+  //                     sellerWorkspaceId: selectedPrincipal,
+  //                     priceListId: priceListId,
+  //                     isDelete: true,
+  //                   });
+  //                   priceListApiCall();
+  //                 }}
+  //               >
+  //                 <img alt="trash" src={SHARED_SVGS.TrashIcon} />
+  //                 <Text
+  //                   style={[
+  //                     {
+  //                       fontSize: 14,
+  //                       color: `#DD360C`,
+  //                       ...theme.fontConfig.regular,
+  //                     },
+  //                   ]}
+  //                 >
+  //                   Delete
+  //                 </Text>
+  //               </TouchableOpacity>
+  //             )}
+  //           </Hoverable>
+  //         </View>
+  //       </Popup>
+  //     </div>
+  //   );
+  // };
 
   const getColor = (status: string) => {
     if (status === 'EXPIRED' || status === 'DEACTIVATE') {
       return {
-        bgColor: '#C935321A',
-        fontColor: '#C93532',
+        bgColor: '#fcebe7',
+        fontColor: '#631805',
       };
     } else if (status === 'SCHEDULED') {
       return {
@@ -186,7 +400,7 @@ export function PriceListTable(props: PriceListStackProps) {
       };
     }
 
-    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+    return { bgColor: '#CCEFE0', fontColor: '#135439' };
   };
 
   const [open, setOpen] = React.useState(false);
@@ -268,6 +482,40 @@ export function PriceListTable(props: PriceListStackProps) {
     return '';
   };
   const getRowData = () => {
+    const getListItems = (
+      data: { title: string; subTitle: string }[],
+      offset: number,
+      count: number
+    ) => {
+      const items = data?.slice(offset, count);
+      return data?.slice(offset, count)?.map((x, idx) => {
+        const isLast = idx === items.length - 1;
+        return (
+          <div
+            style={{
+              gap: 8,
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+              // borderBottom: '1px solid #F0F0F0',
+              borderBottom: isLast ? 'none' : '1px solid #F0F0F0',
+              padding: '10px 16px',
+            }}
+          >
+            <ZoAvatar variant={AvatarSizeVariants.MEDIUM} title={x?.title} />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+              }}
+            >
+              <GetString text={x?.title} fontColor="#262626" />
+              <GetString text={x?.subTitle} fontColor="#8C8C8C" />
+            </div>
+          </div>
+        );
+      });
+    };
+
     return priceListData?.map((item) => {
       return {
         name: {
@@ -296,7 +544,8 @@ export function PriceListTable(props: PriceListStackProps) {
         type: item.type,
         status: (
           <TexitWithBgColor
-            text={item.status.toUpperCase()}
+            // text={item.status.toUpperCase()}
+            text={item.status}
             bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
             fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
           />
@@ -304,16 +553,165 @@ export function PriceListTable(props: PriceListStackProps) {
         numProducts: item.noOfProducts,
         createdOn: moment(item.createdOn).format('DD/MM/YYYY').toString(),
         criteria: item.criteria,
-        options: editAction(item.isActive, item.priceListId.toString()),
-        cfa: `${item?.cfas[0]?.cfaName || '-'} ${
-          item?.cfas?.length > 1 ? `+${item?.totalCount - 1}` : ''
-        }`,
-        customer: `${item?.customers[0]?.customerName || '-'} ${
-          item?.customers?.length > 1 ? `+${item?.totalCount - 1}` : ''
-        }`,
-        segment: `${item?.segments[0]?.channelName || '-'} ${
-          item?.segments?.length > 1 ? `+${item?.totalCount - 1}` : ''
-        }`,
+        // options: editAction(item.isActive, item.priceListId.toString()),
+        options: (
+          <DotsMenu
+            isActive={item.isActive}
+            priceListId={item.priceListId}
+            priceListApiCall={priceListApiCall}
+            updatePriceListReq={updatePriceListReq}
+            selectedPrincipal={selectedPrincipal}
+            theme={theme}
+          />
+        ),
+
+        cfa:
+          item?.cfas?.length > 0 ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString text={item?.cfas?.[0]?.cfaName} fontColor="#595959" />
+              <LightTooltip
+                title={
+                  <div className="price-list-criteria-hover-container">
+                    <GetString
+                      text={`${item?.cfas?.length} Cfa's`}
+                      fontColor="#8C8C8C"
+                      fontSize="12px"
+                      style={{
+                        padding: '10px 16px',
+                        borderBottom: '1px solid  #F0F0F0',
+                      }}
+                    />
+                    {getListItems(
+                      item?.cfas?.map((x) => ({
+                        title: x?.cfaName,
+                        subTitle: '',
+                      })) ?? [],
+                      1,
+                      item?.cfas?.length
+                    )}
+                  </div>
+                }
+                placement="bottom"
+              >
+                <GetString
+                  text={` +${item?.cfas?.length - 1}`}
+                  fontColor="#32A7E8"
+                  style={{
+                    ...globalStyles.mL8,
+                    cursor: 'pointer',
+                  }}
+                />
+              </LightTooltip>
+            </div>
+          ) : (
+            '-'
+          ),
+        customer:
+          item?.customers?.length > 0 ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString
+                text={item?.customers[0]?.customerName}
+                fontColor="#595959"
+              />
+              {item?.customers?.length > 1 && (
+                <LightTooltip
+                  title={
+                    <div className="price-list-criteria-hover-container">
+                      <GetString
+                        text={`${item?.customers?.length - 1} Customers`}
+                        fontColor="#8C8C8C"
+                        fontSize="12px"
+                        style={{
+                          padding: '10px 16px',
+                          borderBottom: '1px solid  #F0F0F0',
+                          width: '100%',
+                        }}
+                      />
+                      {getListItems(
+                        item?.customers?.map((x) => ({
+                          title: x?.customerName,
+                          subTitle: '',
+                        })) ?? [],
+                        1,
+                        item?.customers?.length
+                      )}
+                    </div>
+                  }
+                  placement="bottom"
+                >
+                  <GetString
+                    text={` +${item?.customers?.length - 1}`}
+                    fontColor="#32A7E8"
+                    style={{
+                      ...globalStyles.mL8,
+                      cursor: 'pointer',
+                    }}
+                  />
+                </LightTooltip>
+              )}
+            </div>
+          ) : (
+            '-'
+          ),
+        segment:
+          item?.segments?.length > 0 ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString
+                text={item?.segments[0]?.channelName}
+                fontColor="#595959"
+              />
+              <LightTooltip
+                title={
+                  <div className="price-list-criteria-hover-container">
+                    <GetString
+                      text={`${item?.segments?.length - 1} segments`}
+                      fontColor="#8C8C8C"
+                      fontSize="12px"
+                      style={{
+                        padding: '10px 16px',
+                        borderBottom: '1px solid #F0F0F0',
+                      }}
+                    />
+                    {getListItems(
+                      item?.segments?.map((x) => ({
+                        title: x?.channelName,
+                        subTitle: '',
+                      })) ?? [],
+                      1,
+                      item?.segments?.length
+                    )}
+                  </div>
+                }
+                placement="bottom"
+              >
+                <GetString
+                  text={` +${item?.segments?.length - 1}`}
+                  fontColor="#32A7E8"
+                  style={{
+                    ...globalStyles.mL8,
+                    cursor: 'pointer',
+                  }}
+                />
+              </LightTooltip>
+            </div>
+          ) : (
+            ''
+          ),
       };
     });
   };
@@ -324,9 +722,9 @@ export function PriceListTable(props: PriceListStackProps) {
       rowPaddingLeft={32}
       columns={columns}
       data={getRowData() || []}
-      wrapperClassName={'fixActionColumn'}
+      wrapperClassName={'fixActionColumn priceList-data-table'}
     />
   );
-}
+};
 
 export default PriceListTable;

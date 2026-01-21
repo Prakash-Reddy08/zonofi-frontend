@@ -1,3 +1,5 @@
+import { UomMap } from '@zonofi/common';
+
 export enum ButtonVariants {
   PLAIN = 'plain',
   GRADIENT = 'gradient',
@@ -180,54 +182,12 @@ export const periodOptions = [
   },
 ];
 
-export const uomOptions = [
-  { label: 'BAG', value: 'BAG' },
-  { label: 'BAL', value: 'BAL' },
-  { label: 'BDL', value: 'BDL' },
-  { label: 'BKL', value: 'BKL' },
-  { label: 'BOU', value: 'BOU' },
-  { label: 'BOX', value: 'BOX' },
-  { label: 'BTL', value: 'BTL' },
-  { label: 'BUN', value: 'BUN' },
-  { label: 'CAN', value: 'CAN' },
-  { label: 'CBM', value: 'CBM' },
-  { label: 'CCM', value: 'CCM' },
-  { label: 'CMS', value: 'CMS' },
-  { label: 'CTN', value: 'CTN' },
-  { label: 'DOZ', value: 'DOZ' },
-  { label: 'DRM', value: 'DRM' },
-  { label: 'GGK', value: 'GGK' },
-  { label: 'GMS', value: 'GMS' },
-  { label: 'GRS', value: 'GRS' },
-  { label: 'GYD', value: 'GYD' },
-  { label: 'KGS', value: 'KGS' },
-  { label: 'KLR', value: 'KLR' },
-  { label: 'KME', value: 'KME' },
-  { label: 'LTR', value: 'LTR' },
-  { label: 'MLT', value: 'MLT' },
-  { label: 'MTR', value: 'MTR' },
-  { label: 'MTS', value: 'MTS' },
-  { label: 'NOS', value: 'NOS' },
-  { label: 'OTH', value: 'OTH' },
-  { label: 'PAC', value: 'PAC' },
-  { label: 'PCS', value: 'PCS' },
-  { label: 'PRS', value: 'PRS' },
-  { label: 'QTL', value: 'QTL' },
-  { label: 'ROL', value: 'ROL' },
-  { label: 'SET', value: 'SET' },
-  { label: 'SQF', value: 'SQF' },
-  { label: 'SQM', value: 'SQM' },
-  { label: 'SQY', value: 'SQY' },
-  { label: 'TBS', value: 'TBS' },
-  { label: 'TGM', value: 'TGM' },
-  { label: 'THD', value: 'THD' },
-  { label: 'TON', value: 'TON' },
-  { label: 'TUB', value: 'TUB' },
-  { label: 'UGS', value: 'UGS' },
-  { label: 'UNT', value: 'UNT' },
-  { label: 'YDS', value: 'YDS' },
-  { label: 'PCK', value: 'PCK' },
-];
+export const uomOptions = Object.entries(UomMap).map(
+  ([shortform, fullform]) => ({
+    value: shortform,
+    label: `${shortform} - ${fullform}`,
+  })
+);
 
 export enum Environment {
   SELLERQA = 'QA',

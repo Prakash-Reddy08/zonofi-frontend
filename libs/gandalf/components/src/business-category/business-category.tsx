@@ -5,9 +5,7 @@ import { SVGS } from '../assets';
 import './business-category.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import { JTBDEventType } from '@zonofi/seller-rtk-store';
-import { useEventTracking } from '@zonofi/gandalf-utilities';
-// import { finService } from '@zonofi/shared';
+import { JTBDEventType, useEventTracking } from '@zonofi/seller-rtk-store';
 
 interface BusinessCategoryProps {
   goBack: () => void;

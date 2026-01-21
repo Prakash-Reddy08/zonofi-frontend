@@ -1,24 +1,24 @@
 import { isWeb } from '@zonofi/common';
 import { CategoryTreeItem, Products } from './model';
 import {
-  addListInputItems,
-  createListFiltersData,
   ListFilterKeys,
   ListInputItemOptions,
-  mapDataToInputItems,
   Mappings,
   MobileSiftScreen,
   TreeFilterInput,
   TreeFilterKeys,
   TreeInputData,
+} from '../filter/model';
+import { createListFiltersData, mapDataToInputItems } from '../filter/helpers';
+import {
+  addListInputItems,
   updateMobileFiltersByScreen,
-} from '../filter';
-import { ThunkDispatch } from 'redux-thunk';
-import { AnyAction } from 'redux';
-import { isEmpty } from 'lodash';
+} from '../filter/slice';
+import { UnknownAction } from 'redux';
+import { ThunkDispatch } from '@reduxjs/toolkit';
 
 export const handleProductListFilters = (
-  dispatch: ThunkDispatch<any, any, AnyAction>,
+  dispatch: ThunkDispatch<any, any, UnknownAction>,
   data: Products
 ) => {
   if (isWeb()) {
@@ -88,11 +88,30 @@ export const handleProductListFilters = (
 
     const listFilter = createListFiltersData(data, mappings);
     const treeFilter: Partial<TreeFilterInput> = {
-      [TreeFilterKeys.Categories]: {
+      [TreeFilterKeys.ProductStatus]: {
         applyParent: true,
-        value: convertToTreeInput(data.categoryTree, '__root_category__'),
+        value: [
+          {
+            id: 'segments',
+            value: 'Segments',
+            selected: false,
+            data:
+              data?.segmentsSummary?.map(({ segmentId, segmentName }) => ({
+                id: segmentId,
+                value: segmentName,
+                selected: false,
+              })) ?? [],
+          },
+          {
+            id: 'categories',
+            value: 'Categories',
+            selected: false,
+            data: convertToTreeInput(data.categoryTree, '__root_category__'),
+          },
+        ] as TreeInputData[],
       },
     };
+
     dispatch(
       updateMobileFiltersByScreen({
         screen: MobileSiftScreen.PRODUCTS,
@@ -104,30 +123,34 @@ export const handleProductListFilters = (
 
 const convertToTreeInput = (
   input: CategoryTreeItem[],
-  root: string
+  root: string,
+  seen = new Set<string>()
 ): TreeInputData[] => {
   const data: TreeInputData[] = [];
 
   input.forEach(({ categoryCode, children, name }) => {
-    if (!isEmpty(name)) {
-      if (children.length) {
-        const childrenData = convertToTreeInput(children, root);
-        if (name === root) {
-          data.push(...childrenData);
-        } else
-          data.push({
-            id: categoryCode,
-            value: name,
-            selected: false,
-            data: childrenData,
-          });
+    if (!name || seen.has(categoryCode)) return;
+
+    seen.add(categoryCode);
+
+    if (children.length) {
+      const childrenData = convertToTreeInput(children, root, seen);
+      if (name === root) {
+        data.push(...childrenData);
       } else {
         data.push({
           id: categoryCode,
           value: name,
           selected: false,
+          data: childrenData,
         });
       }
+    } else {
+      data.push({
+        id: categoryCode,
+        value: name,
+        selected: false,
+      });
     }
   });
 

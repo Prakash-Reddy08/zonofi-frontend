@@ -66,8 +66,8 @@ export const useSalesLeaderboardCheckinReport = () => {
       type === 'search'
         ? salesLeaderboardSearchReq
         : type === 'enter'
-        ? salesLeaderboardEnterReq
-        : salesLeaderboardReq;
+          ? salesLeaderboardEnterReq
+          : salesLeaderboardReq;
     apiRequest && apiRequest(payload);
   };
 
@@ -150,10 +150,10 @@ export const useSalesLeaderboardCheckinReport = () => {
       value:
         reportSummaryCurrencyValue(
           salesLeaderboardResponse?.data?.totalPaymentCollected
-            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected) /
-                100
+            ? Number(salesLeaderboardResponse?.data?.totalPaymentCollected)
             : 0,
-          'Total Payments Collected'
+          'Total Payments Collected',
+          true
         ) ?? 0,
     },
   ];
@@ -250,7 +250,8 @@ export const useSalesLeaderboardCheckinReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByUpi
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -266,7 +267,8 @@ export const useSalesLeaderboardCheckinReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCash
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,
@@ -282,7 +284,8 @@ export const useSalesLeaderboardCheckinReport = () => {
               ? Number(
                   salesLeaderboardResponse?.data?.totalPaymentCollectedByCheque
                 )
-              : 0
+              : 0,
+            true
           ) ?? 0,
       },
       theme,

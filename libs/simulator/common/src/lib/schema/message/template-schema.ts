@@ -129,8 +129,8 @@ export const transformSchemaV2toV1 = templateSchemaV2.transform((template) => {
         imageParameters?.length > 0
           ? 'IMAGE'
           : docParameters?.length > 0
-          ? 'DOCUMENT'
-          : 'TEXT',
+            ? 'DOCUMENT'
+            : 'TEXT',
     };
   });
 

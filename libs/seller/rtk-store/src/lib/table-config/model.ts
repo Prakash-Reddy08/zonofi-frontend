@@ -1029,7 +1029,7 @@ export type SalesLeaderboardReportColumnKey =
   | 'noOfOrders'
   | 'totalSKU'
   | 'orderValue'
-  | 'invoices'
+  // | 'invoices'
   | 'totalPaymentsCollected'
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
@@ -1046,11 +1046,13 @@ export type SalesTeamClockInReportColumnKey =
   | 'noOfOrders'
   | 'totalSKU'
   | 'orderValue'
-  | 'invoices'
+  // | 'invoices'
   | 'totalPaymentsCollected'
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque';
+  | 'paymentsCollectedByCheque'
+  | 'clockInLocation'
+  | 'clockOutLocation';
 
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
@@ -1252,7 +1254,34 @@ export type CustomerSegmentColumnKey =
   | 'noOfSkus'
   | 'dispatchDocNumber'
   | 'noOrdersSince'
-  | 'dispatchDate';
+  | 'dispatchDate'
+  | 'teamMemberNames';
+
+export type TurnoverInvoiceDetailsColumnKey =
+  | 'skuCode'
+  | 'productName'
+  | 'hsn'
+  | 'appliedScheme'
+  | 'price'
+  | 'qty'
+  | 'discountPercentage'
+  | 'totalAmount'
+  | 'remarks'
+  | 'parsingStatus'
+  | 'cgst'
+  | 'sgst'
+  | 'igst'
+  | 'uom'
+  | 'unit_price_with_tax'
+  | 'secondary_discount'
+  | 'cumulative_discount'
+  | 'discount_amount'
+  | 'gst_percentage'
+  | 'gst_amount'
+  | 'total_amount_with_tax'
+  | 'taxable_value'
+  | 'header_discount_percentage'
+  | 'header_discount_amount';
 
 export type TableKey =
   | 'priceProductListConfig'
@@ -1380,6 +1409,7 @@ export type TableKey =
   | 'productCFATableKey'
   | 'agentAudienceConfig'
   | 'agentKnowledgeConfig'
+  | 'turnoverInvoiceDetailsConfig'
   | 'salesTeamClockInReportConfig';
 
 export type BankAccountColumnKey =
@@ -1529,4 +1559,12 @@ export interface ColumnConfig {
   permissions?: Array<string>;
   status?: string[];
   paddingLeft?: number;
+}
+
+export interface checkBoxOptionsList {
+  text: string;
+  disabled?: boolean;
+  onClick?: () => void;
+  fontColor?: string;
+  size?: number;
 }

@@ -8,6 +8,7 @@ import {
   ComponentType,
   ComponentTypeEnum,
   Languages,
+  ListSurveyFormsResponseData,
 } from '@zonofi/seller-rtk-store';
 import { DraggableButtonList } from './customDraggableList';
 
@@ -27,6 +28,7 @@ export const ButtonsComponentWithMarkdown: React.FC<{
   components: ComponentType[];
   items: ButtonType[];
   setItems: (items: ButtonType[]) => void;
+  surveyFormList?: ListSurveyFormsResponseData[];
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -37,6 +39,7 @@ export const ButtonsComponentWithMarkdown: React.FC<{
   components,
   items,
   setItems,
+  surveyFormList = [],
 }) => {
   const [buttonsValue, setButtonsValue] = useState(
     foundComponentButtons && 'text' in foundComponentButtons
@@ -77,11 +80,6 @@ export const ButtonsComponentWithMarkdown: React.FC<{
         flexDirection: 'column',
         gap: '24px',
         alignItems: 'flex-start',
-        background: 'white',
-        padding: '16px',
-        boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
-        borderRadius: '8px',
-        boxSizing: 'border-box',
         width: '100%',
       }}
     >
@@ -132,7 +130,11 @@ export const ButtonsComponentWithMarkdown: React.FC<{
             </i>
           </span>
         </div>
-        <DraggableButtonList items={items} setItems={setItems} />
+        <DraggableButtonList
+          items={items}
+          setItems={setItems}
+          surveyFormList={surveyFormList}
+        />
       </div>
     </div>
   );

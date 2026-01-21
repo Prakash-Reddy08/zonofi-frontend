@@ -773,6 +773,9 @@ export interface GetSalesOrderResponse {
   discount: number;
   customerPhoneNumber: string;
   poNumber: string;
+  priceListCode: string;
+  shippingAddress: { state: string };
+  country: string;
   lines: Line[];
 }
 
@@ -789,7 +792,12 @@ export interface Line {
   proratedUnitPriceWithTax: string;
   proratedLineTax: string;
   linePrice: string;
+  discountedUnitPrice?: string;
+  discountPercent?: string;
   uom: string;
+  discountedLinePrice?: string;
+  unitPrice?: string;
+  unitePrice?: string;
 }
 
 export interface GetErpColumnMappingResponse {
@@ -982,4 +990,38 @@ export interface ErpSyncSettingsResponse {
   includeProductCategories: boolean;
   excludedProductCategories: string;
   orderStatus: OrderStatusSettings;
+}
+
+export interface SyncWorkspaceRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    syncDate: string;
+    version?: string;
+    lastSyncedAt?: string;
+    syncSettings?: Record<string, any>;
+  };
+}
+
+export interface SyncWorkspaceResponse {
+  message?: string;
+  status?: string;
+}
+
+export interface GetSyncWorkspaceRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface GetSyncWorkspaceResponse {
+  workspaceId: string;
+  syncDate: string;
+  customerMasterAlterId: string | null;
+  productMasterAlterId: string | null;
+  invoiceInboundAlterId: string | null;
+  ledgerDetailsAlterId: string | null;
+  deletionStatus: string;
+  tax_mapping: any;
 }

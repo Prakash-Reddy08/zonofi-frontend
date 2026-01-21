@@ -6,12 +6,14 @@ interface ScreenStepperProps {
   steps: string[];
   activeStep: string;
   setCurrentStep?: (val: string) => void;
+  isEditFlow?: boolean;
 }
 
 export const ScreenStepper: React.FC<ScreenStepperProps> = ({
   steps,
   activeStep,
   setCurrentStep,
+  isEditFlow,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -32,7 +34,7 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
               divider: 'screen-stepper-step-divider-active',
             };
           }
-          if (index < steps?.map((i) => i)?.indexOf(activeStep)) {
+          if (index < steps?.map((i) => i)?.indexOf(activeStep) || isEditFlow) {
             return {
               circle: 'screen-stepper-step-circle-completed',
               text: 'screen-stepper-step-text-completed',
@@ -45,7 +47,8 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
             divider: 'screen-stepper-step-divider-inactive',
           };
         };
-        const isClickable = index < steps?.map((i) => i)?.indexOf(activeStep);
+        const isClickable =
+          isEditFlow || index < steps?.map((i) => i)?.indexOf(activeStep);
         return (
           <>
             <div

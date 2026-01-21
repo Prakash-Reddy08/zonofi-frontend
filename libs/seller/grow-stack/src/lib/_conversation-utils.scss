@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 $statuses: (
   open: #8c3cff,
   in-progress: #b57900,
@@ -38,7 +40,7 @@ $tag-colors: (
   .status-details {
     display: flex;
     gap: 4px;
-    padding: 0 4px;
+    padding: 2px 4px;
     box-sizing: border-box;
     align-items: center;
     border-radius: 4px;
@@ -56,8 +58,9 @@ $tag-colors: (
         .marker.#{$status} {
           background-color: $color;
         }
+
         &.same-background {
-          background-color: map-get($statuses-background, $status);
+          background-color: map.get($statuses-background, $status);
         }
       }
     }
@@ -72,7 +75,7 @@ $tag-colors: (
     gap: 6px;
 
     @each $key, $bg in $tag-bg {
-      $color: map-get($tag-color, $key);
+      $color: map.get($tag-color, $key);
 
       &-#{$key} {
         background: $bg;
@@ -82,12 +85,12 @@ $tag-colors: (
         border-radius: 4px;
         display: flex;
         flex-direction: row;
-        gap: 2px;
+        gap: 4px;
         align-items: center;
 
         &.same-background {
-          color: map-get($tag-color, $key);
-          fill: map-get($tag-color, $key);
+          color: map.get($tag-color, $key);
+          fill: map.get($tag-color, $key);
         }
       }
     }

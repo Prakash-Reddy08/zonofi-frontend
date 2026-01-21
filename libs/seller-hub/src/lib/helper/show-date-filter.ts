@@ -5,6 +5,8 @@ const ROUTES_WITH_DATE_FILTER: FilterRoute[] = [
   FilterRoute.Payment,
   FilterRoute.Invoice,
   FilterRoute.Conversation,
+  FilterRoute.Ledger,
+  FilterRoute.Dispatch,
 ];
 
 export function showDateFilter(route: FilterRoute): boolean {

@@ -1,5 +1,3 @@
-import { Cfa } from '../products';
-
 interface DropdownInputProps {
   value: string;
   label: string;
@@ -13,6 +11,51 @@ export enum LanguageCode {
 export enum LanguageLabel {
   ENGLISH = 'English',
   HINDI = 'Hindi',
+}
+
+export type LoaderStateKeys =
+  | 'firmLoader'
+  | 'licenseLoader'
+  | 'saveLoader'
+  | 'removeLoader'
+  | 'physicalLoader'
+  | 'shippingLoader';
+
+export type LoaderStates = Partial<Record<LoaderStateKeys, boolean>>;
+
+export interface Cfa {
+  id: string;
+  fulfillmentLocationCode: string;
+  physicalAddress: any;
+  supplierName: string;
+  fulfillmentAddress: string;
+  GSTNumber: string;
+  businessPan: string;
+  postalCode: string;
+  isActive: boolean;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  stateId: string;
+  cityId: any;
+  country: string;
+  phone: any;
+  cityName: string;
+  state: CfaState;
+  email: string;
+  cfaCode?: string;
+  minOrderQty: number;
+  cfaId: string;
+}
+
+interface CfaState {
+  id: string;
+  name: string;
+  stateCode: string;
+  isoCode: any;
+  gstStatecode: string;
+  createdDate: string;
+  updatedDate: string;
 }
 
 export interface CustomerFormDetails {

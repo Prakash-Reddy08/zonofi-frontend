@@ -10,9 +10,12 @@ import {
   useErpFileUploadMutation,
   useGetErpColumnMappingMutation,
   useGetSalesOrdersMutation,
+  useSyncWorkspaceMutation,
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
-import { convertToString } from '../helper/utils';
+import { convertToString, callSyncWorkspace } from '../helper/utils';
+import { toMajorCurrency } from '@zonofi/common';
+import { getCurrentTimestamp } from '../companies/sync-data-helpers';
 
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -30,6 +33,7 @@ export const useSyncNowCustom = () => {
   const config = useAppSelector(getSettingsPreference);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isOrder, setIsOrder] = useState(false);
+  const [syncWorkspace] = useSyncWorkspaceMutation();
 
   const [status, setStatus] = useState('');
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
@@ -170,6 +174,7 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncDivisions &&
       !configData?.settings?.isSyncTrialBalance &&
       !configData?.settings?.isSyncOrderInbound &&
+      !configData?.settings?.isSyncDispatchInbound &&
       !configData?.settings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
@@ -192,6 +197,7 @@ export const useSyncNowCustom = () => {
         'DIVISION_MASTER',
         'TRIALBALANCE_MASTER',
         'ORDER_INBOUND',
+        'DISPATCH_INBOUND',
       ];
 
       const mappedMasters = allMasters.filter(
@@ -210,6 +216,7 @@ export const useSyncNowCustom = () => {
         DIVISION_MASTER: 'Division',
         TRIALBALANCE_MASTER: 'Trial Balance',
         ORDER_INBOUND: 'Order_Inbound',
+        DISPATH_INBOUND: 'Dispatch_Inbound',
       };
 
       const missingMasters = [
@@ -240,6 +247,9 @@ export const useSyncNowCustom = () => {
         configData?.settings?.isSyncOrderInbound &&
           !mappedMasters.includes('ORDER_INBOUND') &&
           'ORDER_INBOUND',
+        configData?.settings?.isSyncDispatchInbound &&
+          !mappedMasters.includes('DISPATCH_INBOUND') &&
+          'DISPATCH_INBOUND',
       ].filter(Boolean);
 
       // @ts-ignore
@@ -301,7 +311,8 @@ export const useSyncNowCustom = () => {
                 workspaceId: sellerWorkspaceIdUserData || workspaceId,
                 body: formData,
               });
-              toast.success(`Upload successful`);
+              toast.success(`Uploaded successfully`);
+              callSyncWorkspace(syncWorkspace, getCurrentTimestamp);
               uploadLogFiles();
             } else {
               toast.warn(`Sync failed! No files found in the selected folder`);
@@ -335,7 +346,9 @@ export const useSyncNowCustom = () => {
       if (!configDataOrder?.settings?.isSalesOrder) {
         toast.warning(
           'Please select a sales order to export data on the settings!',
-          { position: 'top-right' }
+          {
+            position: 'top-right',
+          }
         );
         return;
       }
@@ -344,11 +357,13 @@ export const useSyncNowCustom = () => {
       console.log('Starting order synchronization...');
       const latestAuditLogDate = configDataOrder?.settings?.latestAuditLogDate;
       const salesOrderDate = configDataOrder?.settings?.salesOrderDate;
+      const sellerWorkspaceIdUserData = configDataOrder?.userData?.workspaceId;
       const epochTime = latestAuditLogDate || salesOrderDate;
 
       const response: any = await salesOrderApi({
         params: {
-          sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+          sellerWorkspaceId:
+            configDataOrder?.userData?.workspaceId || sellerWorkspaceId,
           timestamp: epochTime,
         },
       }).unwrap();
@@ -409,18 +424,23 @@ export const useSyncNowCustom = () => {
                 cfaCode: order?.cfaCode || '',
                 ProductTitle: line?.name || '',
                 SKUCode: line?.sku || '',
-                UnitPrice: line?.listPrice || '',
-                discountedUnitPrice: line?.discountedUnitPrice || '',
+                UnitPrice: toMajorCurrency(Number(line?.listPrice)) || '',
+                discountedUnitPrice:
+                  toMajorCurrency(Number(line?.discountedUnitPrice)) || '',
                 OrderedQTY: line?.quantity || '',
-                LineTotal: line?.discountedLinePrice || '',
-                LineTax: line?.proratedLineTax || '',
-                LineTotalWithTax: line?.discountedLinePriceWithTax || '',
+                LineTotal:
+                  toMajorCurrency(Number(line?.discountedLinePrice)) || '',
+                LineTax: toMajorCurrency(Number(line?.proratedLineTax)) || '',
+                LineTotalWithTax:
+                  toMajorCurrency(Number(line?.discountedLinePriceWithTax)) ||
+                  '',
                 LineTaxCategory: line?.taxCategory || '',
-                LineDiscount: line?.discount || '',
+                LineDiscount: toMajorCurrency(Number(line?.discount)) || '',
                 erpOrderNumber: line?.erpOrderNumber || '',
-                OrderedAMT: order?.subTotal || '',
-                OrderSavings: order?.discount || '',
-                NetOrderValue: order?.subTotalWithTax || '',
+                OrderedAMT: toMajorCurrency(Number(order?.subTotal)) || '',
+                OrderSavings: toMajorCurrency(Number(order?.discount)) || '',
+                NetOrderValue:
+                  toMajorCurrency(Number(order?.subTotalWithTax)) || '',
                 Facets: `"${JSON.stringify(line?.facets || [])
                   .replace(/\\/g, '\\\\')
                   .replace(/"/g, '\\"')}"`,
@@ -445,10 +465,9 @@ export const useSyncNowCustom = () => {
 
         console.log('Formatted Data for Excel:', formattedData);
 
-        // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
-          formattedData
-        );
+        const { success, filePath } =
+          // @ts-ignore
+          await window.electron.saveSalesOrdersCSV(formattedData);
 
         const updatedResponse = response.map((order: any) => ({
           ...order,

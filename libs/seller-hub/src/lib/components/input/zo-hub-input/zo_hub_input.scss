@@ -105,20 +105,19 @@
     padding-left: 0;
     margin-left: 0;
   }
-}
-
-// Font Family
-.font-regular {
-  font-family: 'Segoe-UI-VF';
-  font-weight: 400;
-}
-.font-semiBold {
-  font-family: 'Segoe-UI-SemiBold';
-  font-weight: 600;
-}
-.font-bold {
-  font-family: 'Segoe-UI-Bold';
-  font-weight: 700;
+  // Font Family
+  .font-regular {
+    font-family: 'Segoe-UI-VF';
+    font-weight: 400;
+  }
+  .font-semiBold {
+    font-family: 'Segoe-UI-SemiBold';
+    font-weight: 600;
+  }
+  .font-bold {
+    font-family: 'Segoe-UI-Bold';
+    font-weight: 700;
+  }
 }
 
 .zo-input-text-container {

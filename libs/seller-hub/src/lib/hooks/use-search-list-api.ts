@@ -1,6 +1,6 @@
 import {
   getSearchKey,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   InvoiceRequest,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -25,7 +25,7 @@ export const useSearchListApi = ({
   fetchProductSearchApi?: (params: any) => any;
   fetchInvoiceSearchApi?: (params: any) => any;
 }) => {
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
 
   const searchListParamIdToApiMap: Record<string, ApiConfig> = {
@@ -84,7 +84,7 @@ export const useSearchListApi = ({
         ({
           workspaceId: sellerWorkspaceId,
           searchKey: searchKey,
-        } as InvoiceRequest),
+        }) as InvoiceRequest,
     },
     productVariantIds: {
       api: fetchProductSearchApi,

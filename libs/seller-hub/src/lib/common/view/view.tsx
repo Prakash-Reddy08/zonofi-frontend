@@ -14,6 +14,9 @@ interface ViewProps {
   style?: React.CSSProperties;
   onMouseEnter?: React.MouseEventHandler<HTMLDivElement>;
   onMouseLeave?: React.MouseEventHandler<HTMLDivElement>;
+  onTouchStart?: React.TouchEventHandler<HTMLDivElement>;
+  onTouchEnd?: React.TouchEventHandler<HTMLDivElement>;
+  onTouchMove?: React.TouchEventHandler<HTMLDivElement>;
 }
 
 export const View = forwardRef<HTMLDivElement, ViewProps>(
@@ -26,6 +29,9 @@ export const View = forwardRef<HTMLDivElement, ViewProps>(
       style,
       onMouseEnter,
       onMouseLeave,
+      onTouchStart,
+      onTouchEnd,
+      onTouchMove,
     },
     ref
   ) => {
@@ -38,6 +44,9 @@ export const View = forwardRef<HTMLDivElement, ViewProps>(
         style={style}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        onTouchMove={onTouchMove}
       >
         {children}
       </div>

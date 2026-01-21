@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './grow-customer-details-screen.scss';
 import { ALL_ROUTES } from '@zonofi/shared';
 import {
   CreateCustomerRequest,
   CustomerSearchResponse,
   MultiToastType,
+  addAllCustomerContacts,
   dispatch,
+  getCustomerContactData,
+  getSaveTrigger,
   getWorkspaceId,
+  resetSaveTrigger,
   updateActionToastData,
   updateWaConfig,
   useAppSelector,
@@ -30,6 +34,7 @@ export const useGrowCustomerDetailsScreen = () => {
     .pop();
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const previousTimestamp = useRef(0);
 
   const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
   const [conversationId, setConversationId] = useState<string>('');
@@ -48,6 +53,9 @@ export const useGrowCustomerDetailsScreen = () => {
   const [toggleCustomerStatusAPI, toggleCustomerStatusAPIResponse] =
     useInActiveCustomerMutation();
   const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
+
+  const getCustomerContactsDetails = useAppSelector(getCustomerContactData);
+  const saveTrigger = useAppSelector(getSaveTrigger);
 
   const handleAddSegment = () => {
     setSegmentDrawerType?.('assign');
@@ -84,11 +92,22 @@ export const useGrowCustomerDetailsScreen = () => {
     //     physicalAddress[key] = customerData?.physicalAddress[key];
     //   }
     // });
+    const contactsDetails = getCustomerContactsDetails?.map((each) => {
+      return {
+        ...(!each?.new ? { id: each?.id } : {}),
+        email: each?.email,
+        mobile: each?.mobile,
+        displayName: each?.displayName,
+        profileName: each?.profileName,
+        communicationPreferences: each?.communicationPreferences,
+      };
+    });
 
     let updatedCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: customerData?.invite?.phone,
       inviteId: customerData?.inviteId,
+      contacts: contactsDetails,
       customerDetails: {
         name: customerData?.name,
         companyName: customerData?.companyName,
@@ -244,6 +263,16 @@ export const useGrowCustomerDetailsScreen = () => {
   useEffect(() => {
     getWaConfig({ sellerWorkspaceId: workspaceId });
   }, []);
+  useEffect(() => {
+    if (
+      saveTrigger?.shouldSave &&
+      saveTrigger?.timestamp !== previousTimestamp.current
+    ) {
+      previousTimestamp.current = saveTrigger.timestamp;
+      onSave();
+      dispatch(resetSaveTrigger());
+    }
+  }, [saveTrigger]);
 
   useEffect(() => {
     if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
@@ -266,6 +295,21 @@ export const useGrowCustomerDetailsScreen = () => {
 
   useEffect(() => {
     if (getCustomerDetailsAPIResponse?.isSuccess) {
+      const customerContactList = getCustomerDetailsAPIResponse?.data?.contacts
+        ?.filter(
+          (item) =>
+            item?.mobile !== getCustomerDetailsAPIResponse?.data?.telephone
+        )
+        .map((item) => ({
+          id: item.id,
+          email: item.email,
+          mobile: item.mobile,
+          displayName: item.displayName,
+          profileName: item.profileName,
+          communicationPreferences: item.communicationPreferences ?? [],
+          new: false,
+        }));
+      dispatch(addAllCustomerContacts(customerContactList));
       setCustomerData({
         ...getCustomerDetailsAPIResponse?.data,
         stateDetails: {

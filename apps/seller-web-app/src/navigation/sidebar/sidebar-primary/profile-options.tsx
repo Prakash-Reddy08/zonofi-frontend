@@ -1,5 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { ALL_ROUTES, SUPPORT_USER_ROUTES } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  SUPPORT_USER_ROUTES,
+  formatPhoneNumber,
+} from '@zonofi/shared';
 import { PopoverItem } from '../popover-item';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -43,10 +47,16 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
 
   const [anchorEl, setAnchorEl] = useState<
     Record<AnchorType, null | HTMLElement>
-  >({ help: null, profile: null });
+  >({
+    help: null,
+    profile: null,
+  });
   const workspace = useAppSelector(getWorkspace);
   const user = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
+  const showAuxiliaryItems = !['super-admin', 'support'].includes(
+    loggedInUserType
+  );
   const [logout] = useLogoutMutation();
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   const events = useAppSelector(getEvents);
@@ -83,10 +93,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
         ? `Admin/${user.workspaceRoles[1]}`
         : user.workspaceRoles[1]
       : user?.workspaceRoles?.length > 0 && user?.workspaceRoles[0] === 'adm'
-      ? 'ADMIN'
-      : !isEmpty(user?.workspaceRoles)
-      ? user?.workspaceRoles[0]
-      : '';
+        ? 'ADMIN'
+        : !isEmpty(user?.workspaceRoles)
+          ? user?.workspaceRoles[0]
+          : '';
 
   const onProfileClick = () => {
     handleClose('profile');
@@ -116,34 +126,24 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
   const location = useLocation();
   return (
     <div className="profile-options">
-      <div
-        onClick={() => {
-          navigate(ALL_ROUTES.JTBD_PAGE.path);
-        }}
-        className={
-          location.pathname === ALL_ROUTES.JTBD_PAGE.path ? 'is-selected' : ''
-        }
-      >
-        <img
-          src={Z_SVGS.Book}
-          alt="book"
-          height={'24px'}
-          width={'24px'}
-          style={{ cursor: 'pointer' }}
-        />
-      </div>
-      {/* <div
-        onClick={() => {
-          navigate(ALL_ROUTES.JTBD_PAGE.path);
-        }}
-      >
-        <Z_SVGS.Help
-          color="#DCDFE4"
-          height={'24px'}
-          width={'24px'}
-          cursor="pointer"
-        />
-      </div> */}
+      {showAuxiliaryItems && (
+        <div
+          onClick={() => {
+            navigate(ALL_ROUTES.JTBD_PAGE.path);
+          }}
+          className={
+            location.pathname === ALL_ROUTES.JTBD_PAGE.path ? 'is-selected' : ''
+          }
+        >
+          <img
+            src={Z_SVGS.Book}
+            alt="book"
+            height={'24px'}
+            width={'24px'}
+            style={{ cursor: 'pointer' }}
+          />
+        </div>
+      )}
       <PopoverItem
         anchorEl={anchorEl.help}
         trigger={
@@ -172,14 +172,22 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
 
           <div className="needhelp-body">
             <div className="needatalink">
-              <a target="_blank" href="mailto:support@zotok.ai">
-                <img src={Z_SVGS.EmailIcon} />
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href="mailto:support@zotok.ai"
+              >
+                <img src={Z_SVGS.EmailIcon} alt="" />
                 support@zotok.ai
               </a>
             </div>
             <div className="needatalink">
-              <a target="_blank" href="https://wa.me/916301144640">
-                <img src={Z_SVGS.WhatsAppIcon} />
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href="https://wa.me/916301144640"
+              >
+                <img src={Z_SVGS.WhatsAppIcon} alt="" />
                 +91 6301144640
               </a>
             </div>
@@ -202,7 +210,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
               }}
             >
               <a>
-                <img src={Z_SVGS.ZotokIcon} />
+                <img src={Z_SVGS.ZotokIcon} alt="" />
                 Chat with ZöAi
               </a>
             </div>
@@ -212,35 +220,43 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
 
           <div className="needhelp-footer">
             <div className="footer-link">
-              <a target="_blank" href="/admin/privacyPolicy">
+              <a target="_blank" rel="noreferrer" href="/admin/privacyPolicy">
                 <span className="left">
-                  <img src={Z_SVGS.DetailsIcon} />
+                  <img src={Z_SVGS.DetailsIcon} alt="" />
                   Privacy Policy
                 </span>
                 <span className="right">
-                  <img src={Z_SVGS.DownloadApp} />
+                  <img src={Z_SVGS.DownloadApp} alt="" />
                 </span>
               </a>
             </div>
             <div className="footer-link">
-              <a target="_blank" href="/admin/termsAndConditions">
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href="/admin/termsAndConditions"
+              >
                 <span className="left">
-                  <img src={Z_SVGS.DetailsIcon} />
+                  <img src={Z_SVGS.DetailsIcon} alt="" />
                   Terms and Conditions
                 </span>
                 <span className="right">
-                  <img src={Z_SVGS.DownloadApp} />
+                  <img src={Z_SVGS.DownloadApp} alt="" />
                 </span>
               </a>
             </div>
             <div className="footer-link">
-              <a target="_blank" href="/admin/cancellationRefundPolicy">
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href="/admin/cancellationRefundPolicy"
+              >
                 <span className="left">
-                  <img src={Z_SVGS.DetailsIcon} />
+                  <img src={Z_SVGS.DetailsIcon} alt="" />
                   Cancellation, Refund & Pricing Policy
                 </span>
                 <span className="right">
-                  <img src={Z_SVGS.DownloadApp} />
+                  <img src={Z_SVGS.DownloadApp} alt="" />
                 </span>
               </a>
             </div>
@@ -248,7 +264,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
         </div>
       </PopoverItem>
 
-      {!['super-admin', 'support'].includes(loggedInUserType) && (
+      {showAuxiliaryItems && (
         <Tooltip title="Feeds">
           <img
             onClick={onOpenFeed}
@@ -298,7 +314,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
                 {user?.firstName || workspace?.spaceName}
               </div>
               <div className="primary-font-regular sub-text">
-                {`+${user?.mobile?.slice(1, 3)} ${user?.mobile?.slice(3)}`}
+                {`${formatPhoneNumber(user?.mobile)}`}
               </div>
               <div className="role-tag">
                 <div className="primary-font-bold tag-text">

@@ -1,52 +1,66 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import {
   useAppSelector,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   dispatch,
   getSearchKey,
   useLazyGetInvoiceListQuery,
   Invoice,
-  useSendInvoiceMutation,
-  getSelectedItems,
   updateSelectedItemsMap,
   updateSearchKey,
+  APP_TYPE,
+  getAppState,
+  getExtraDetails,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import {
+  FIELD_OPS_ROUTES,
   InvoiceStatusEnum,
   SELLER_WEBAPP_ROUTES,
   SortDirection,
 } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
-import { SendInvoiceRequest } from '@zonofi/zono-money-store';
-import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
-import { getInvoiceStatus, invoiceStatusList } from '../../helper';
-import { MessageType } from '@zonofi/common/schema/message/enum';
+import {
+  createBlobObj,
+  getInvoiceStatus,
+  getTextFromRange,
+  handleShare,
+  invoiceStatusList,
+} from '../../helper';
 import { debounce } from 'lodash';
+import { useInvoiceDownload } from './use-invoice-download';
 
-export const useInvoiceList = () => {
+export const useInvoiceList = ({
+  selectInvoice = false,
+}: {
+  selectInvoice?: boolean;
+}) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { customerId: customerIdParam } = useParams();
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const appState = useAppSelector(getAppState);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
-  const selectedInvoicesMap = useAppSelector(getSelectedItems);
-  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+  const customerDetails = useAppSelector(getExtraDetails);
 
   const [fetchInvoicesApi, invoicesApiResponse] = useLazyGetInvoiceListQuery();
-  const [sendInvoiceApi, sendInvoiceApiResponse] = useSendInvoiceMutation();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
-  const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
-  const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
-  const [showFilter, setShowFilter] = useState(false);
-  const [filterPage, setFilterPage] = useState<string>();
-  const [showSearch, setShowSearch] = useState<boolean>(false);
+  const { updateBlobStateAndGetInvoiceBlob } = useInvoiceDownload();
 
-  const [showSendInvoiceSuccessModal, setShowSendInvoiceSuccessModal] =
-    useState<boolean>(false);
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+  const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
@@ -57,10 +71,6 @@ export const useInvoiceList = () => {
       }, 500),
     []
   );
-
-  useEffect(() => {
-    debouncedFunction(searchKey);
-  }, [searchKey]);
 
   const statusFilters = useMemo(() => {
     const statusList = invoiceStatusList ?? [];
@@ -77,70 +87,60 @@ export const useInvoiceList = () => {
     });
 
     return filters;
-  }, [appliedStatus]);
+  }, [appliedStatus, lastPath]);
+
+  const chips = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) =>
+          setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
+
+  useEffect(() => {
+    debouncedFunction(searchKey);
+  }, [searchKey]);
 
   const onInvoiceItemPress = (invoice: Invoice) => {
-    selectInvoice
-      ? dispatch(updateSelectedItemsMap(invoice))
-      : (() => {
-          pathname === SELLER_WEBAPP_ROUTES.INVOICES_LIST &&
-            navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
-        })();
+    dispatch(updateSelectedItemsMap(invoice));
+    dispatch(
+      updateExtraDetails({
+        customerName: invoice?.customerName,
+        customerId: invoice?.inviteId,
+      })
+    );
+    if (!selectInvoice) {
+      const baseRouteToNavigate =
+        appState === APP_TYPE.FIELDS_OPS
+          ? FIELD_OPS_ROUTES
+          : SELLER_WEBAPP_ROUTES;
+      if (pathname === baseRouteToNavigate.INVOICES_LIST) {
+        navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
+      }
+      if (
+        pathname ===
+        FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(
+          ':customerId',
+          customerIdParam ?? ''
+        )
+      ) {
+        navigate(`${invoice.id}`);
+      }
+    }
   };
 
   const handleSelectAll = (invoiceData: Invoice[]) => {
     if (invoiceData && invoiceData?.length > 0)
       dispatch(updateSelectedItemsMap(invoiceData));
-  };
-
-  const handleSendBulkInvoice = async () => {
-    if (!selectedInvoicesMap?.length) return;
-
-    const payload: SendInvoiceRequest[] = selectedInvoicesMap.map(
-      (invoice: Invoice) => {
-        const messageId = uuidv4();
-        const inviteIds = [invoice.inviteId];
-        const newData = [
-          {
-            id: invoice.id,
-            docNumber: invoice.docNumber,
-            dueDate: invoice.dueDate,
-            invoiceAmount: Number(invoice.invoiceAmount),
-            docs: invoice.docs?.map((doc) => doc.url).filter(Boolean) || [],
-            invoiceDate: invoice.invoiceDate,
-          },
-        ];
-
-        return {
-          body: {
-            inviteIds,
-            sellerWorkspaceId,
-            message: {
-              type: MessageType.INVOICE_LIST,
-              _id: messageId,
-              cAt: moment().valueOf().toString(),
-              chnType: 'C',
-              _v: 2,
-              source: 'system',
-              data: newData,
-            },
-          },
-          params: { sellerWorkspaceId },
-        };
-      }
-    );
-
-    try {
-      await Promise.all(payload.map((request) => sendInvoiceApi(request))).then(
-        () => {
-          setShowSendInvoiceSuccessModal(true);
-        }
-      );
-    } catch (error) {
-      console.error('Failed to send some invoices:', error);
-    } finally {
-      setSelectInvoice(false);
-    }
   };
 
   const memoizedInvoiceData = useMemo(() => {
@@ -155,7 +155,7 @@ export const useInvoiceList = () => {
         pageSize,
         startDate: `${moment(appliedDateRange?.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
-        )} 23:59:59`,
+        )} 00:00:00`,
         endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 23:59:59`,
@@ -166,9 +166,12 @@ export const useInvoiceList = () => {
         dispatchFilter: true,
         ...(searchKey &&
           searchKey?.length && { searchKey: debouncedSearchValue }),
+        ...((customerId || customerIdParam) && {
+          inviteId: customerId ?? customerIdParam,
+        }),
       });
     },
-    [appliedDateRange, appliedStatus, debouncedSearchValue]
+    [appliedDateRange, appliedStatus, debouncedSearchValue, customerId]
   );
 
   const {
@@ -177,6 +180,7 @@ export const useInvoiceList = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<Invoice>({
     fetchDataApiCall: fetchInvoices,
     apiResponseData: memoizedInvoiceData,
@@ -189,11 +193,34 @@ export const useInvoiceList = () => {
       debouncedSearchValue,
     ],
     isError: invoicesApiResponse.isError,
+    paginationMeta: {
+      startRecord: invoicesApiResponse?.data?.startRecord || 0,
+      endRecord: invoicesApiResponse?.data?.endRecord || 0,
+      totalCount: invoicesApiResponse?.data?.totalInvoices || 0,
+    },
   });
 
   const onSearchCancel = () => {
     setDebouncedSearchValue('');
     dispatch(updateSearchKey(''));
+  };
+
+  const handleShareInvoice = async (invoiceItem: Invoice) => {
+    console.log('Sharing invoice:', invoiceItem?.id);
+    const invoiceDocUrl = invoiceItem?.docs?.[0]?.url;
+    let blob: Blob | undefined;
+    if (invoiceDocUrl) {
+      blob = await createBlobObj(invoiceDocUrl);
+    }
+
+    if (blob) {
+      handleShare(
+        blob,
+        `${customerDetails?.customerName ? `${customerDetails.customerName}_invoice` : `invoice_${invoiceItem?.id}_${Date.now().toString()}`}.pdf`
+      );
+    } else {
+      console.error('Failed to generate invoice blob');
+    }
   };
 
   return {
@@ -205,24 +232,14 @@ export const useInvoiceList = () => {
     onInvoiceItemPress,
     onScroll,
     statusFilters,
-    showFilter,
-    setShowFilter,
-    showSearch,
-    setShowSearch,
     isLoading:
       pageNo === 1 &&
       (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
-    filterPage,
-    setFilterPage,
-    selectInvoice,
-    setSelectInvoice,
-    handleSendBulkInvoice,
-    showSendInvoiceSuccessModal,
-    setShowSendInvoiceSuccessModal,
     setAppliedStatus,
     handleSelectAll,
-    sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
-    searchKey,
     onSearchCancel,
+    isEndOfList,
+    chips,
+    handleShareInvoice,
   };
 };

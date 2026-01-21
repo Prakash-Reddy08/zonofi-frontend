@@ -20,6 +20,12 @@ export const salesLeaderboardClockInReportConfig: Record<
   clockOuts: {
     name: 'Clock Out',
   },
+  clockInLocation: {
+    name: 'Clock In Location',
+  },
+  clockOutLocation: {
+    name: 'Clock Out Location',
+  },
   customers: {
     name: 'Customers',
     sortField: 'customers',
@@ -39,10 +45,10 @@ export const salesLeaderboardClockInReportConfig: Record<
     name: 'Total SKU',
     alignment: 'flex-end',
   },
-  invoices: {
-    name: 'Invoices',
-    alignment: 'flex-end',
-  },
+  // invoices: {
+  //   name: 'Invoices',
+  //   alignment: 'flex-end',
+  // },
   orderValue: {
     name: 'Order Value',
     sortField: 'totalValue',

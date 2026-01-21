@@ -18,3 +18,5 @@ export * from './get-query-param';
 export * from './message-template-functions';
 export * from './replace-placeholders';
 export * from './extract-links';
+export * from './format-phone';
+export * from './is-color-dark';

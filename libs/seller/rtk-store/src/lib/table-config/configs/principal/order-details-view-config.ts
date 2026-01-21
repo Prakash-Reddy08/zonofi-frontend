@@ -13,7 +13,7 @@ export const principalOrderDetailsViewConfig: Record<
     name: 'Product Title',
     isComponent: true,
   },
-  pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
+  pts: { name: 'Buying Price', sortField: 'pts', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   orderedQty: {
     name: 'Ordered Qty',

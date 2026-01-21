@@ -51,8 +51,13 @@ export const ERPDataSyncMasterSelector: React.FC<{
       >
         <img src={Z_SVGS.UploadBlue} />
         <div className="erp-data-type-box-text">
-          <span style={theme.fontConfig.semiBold}>Upload file</span>
-          <span style={theme.fontConfig.regular}>csv, xls or xlxs</span>
+          <span className="primary-font-semibold">Upload file</span>
+          <span
+            className="primary-font-regular"
+            style={{ fontStyle: 'italic' }}
+          >
+            xls, xlsx, json or csv file of maximum 5 mb size.
+          </span>
         </div>
         {selectedType === 'upload' && (
           <img

@@ -1,4 +1,8 @@
-import { CustomerSearchCFA, TimeFormatEnum } from '@zonofi/seller-rtk-store';
+import {
+  CustomerContactDetailsProps,
+  CustomerSearchCFA,
+  TimeFormatEnum,
+} from '@zonofi/seller-rtk-store';
 
 interface CFA {
   id: string;

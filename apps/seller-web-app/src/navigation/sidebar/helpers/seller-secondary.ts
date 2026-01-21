@@ -21,7 +21,10 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Threads',
       section: 'section1',
-      activePaths: [ALL_ROUTES.THREAD_BASE_ROUTE.path],
+      activePaths: [
+        ALL_ROUTES.THREAD_BASE_ROUTE.path,
+        ALL_ROUTES.THREAD_GROUPS_ROUTE.path,
+      ],
     },
     {
       key: 'grow',
@@ -171,7 +174,13 @@ export const SecondarySidebar: Record<
       displayText: 'Schemes',
       icon: 'Schemes',
       section: 'section3',
-      activePaths: [CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST],
+      activePaths: [
+        CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+      ],
     },
     {
       key: 'pricelist',
@@ -313,6 +322,15 @@ export const SecondarySidebar: Record<
       activePaths: [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path],
     },
     {
+      key: 'botSetting',
+      section: 'section1',
+      displayText: 'Chat Widget',
+      permissions: [],
+      icon: 'ChatWidgetIcon',
+      path: ALL_ROUTES.WHATSAPP_BOT_SETTING.path,
+      activePaths: [ALL_ROUTES.WHATSAPP_BOT_SETTING.path],
+    },
+    {
       key: 'import',
       section: 'section1',
       displayText: 'Apps',
@@ -364,7 +382,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'FileManager',
       path: ALL_ROUTES.FILE_MANAGER.path,
-      activePaths: [ALL_ROUTES.FILE_MANAGER.path],
+      activePaths: [ALL_ROUTES.FILE_MANAGER.path, ALL_ROUTES.PDF_TEMPLATE.path],
     },
     // {
     //   key: 'gstPortal',
@@ -446,7 +464,12 @@ export const SecondarySidebar: Record<
       permissions: CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions,
       displayText: 'Schemes',
       icon: 'Schemes',
-      activePaths: [],
+      activePaths: [
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+      ],
     },
     {
       key: 'returns',

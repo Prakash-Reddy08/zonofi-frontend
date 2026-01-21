@@ -12,10 +12,7 @@ import {
   Toast,
   ScreenWrapper,
 } from '@zonofi/zono-app';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  AppName,
-  DevicePlatform,
   ErrorVariants,
   PrincipalInvite,
   authenticate,
@@ -38,13 +35,17 @@ import {
 } from '@zonofi/seller-rtk-store';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
-import messaging from '@react-native-firebase/messaging';
+import { getApp } from '@react-native-firebase/app';
+import {
+  getMessaging,
+  getToken as getFcmToken,
+} from '@react-native-firebase/messaging';
 import { upperCase } from 'lodash';
+import { AppName, DevicePlatform } from '@zonofi/common';
 
 export const PrincipleInviteScreen: React.FC<
   AuthStackNavProps<'PrincipleInviteScreen'>
 > = () => {
-  const insets = useSafeAreaInsets();
   const [customerDetails, setCustomerDetails] =
     useState<PrincipalInvite | null>(null);
 
@@ -81,7 +82,7 @@ export const PrincipleInviteScreen: React.FC<
   const toggleBottomSheetModal = (item: any) => {
     const teamMember = {
       name: item?.inviteeUser?.firstName,
-      mobile: `+91 ${item?.inviteeUser?.mobile?.substring(3)}`,
+      mobile: `+${item?.inviteeUser?.mobile}`,
       profilePic: item?.inviteeUser?.profilePic,
     };
     if (bottomSheetIndex === -1) {
@@ -202,7 +203,10 @@ export const PrincipleInviteScreen: React.FC<
   }, [createWorkspaceResponse, acceptPrincipalInviteResponse]);
 
   const updateFCMTokenCall = async () => {
-    const fcmtoken = await messaging().getToken();
+    const app = getApp();
+    const messaging = getMessaging(app);
+
+    const fcmtoken = await getFcmToken(messaging);
     updateFCMToken({
       appName: AppName.SELLER,
       devicePlatform: upperCase(Platform.OS) as DevicePlatform,
@@ -215,7 +219,7 @@ export const PrincipleInviteScreen: React.FC<
   };
 
   return (
-    <ScreenWrapper containerStyle={{ marginTop: insets.top }}>
+    <ScreenWrapper>
       <Toast />
       <View style={[globalStyles.mT46, globalStyles.pH32, globalStyles.mB20]}>
         <Text

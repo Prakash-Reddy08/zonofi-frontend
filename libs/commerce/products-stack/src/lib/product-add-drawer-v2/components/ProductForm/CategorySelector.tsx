@@ -19,6 +19,7 @@ interface CategorySelectorProps {
   onChange: (categories: string[]) => void;
   availableCategories: CategoryOption[];
   isLoading: boolean;
+  placeholder?: string;
 }
 
 // Helper function to build a tree from the flat category list.
@@ -88,6 +89,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
   onChange,
   availableCategories,
   isLoading,
+  placeholder = 'Select categories',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -205,35 +207,23 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         <div className="selected-categories">
           {selectedCategories.length > 0 ? (
             <div className="category-tags">
-              {selectedCategories.map((categoryId) => (
-                // <span key={categoryId} className="category-tag">
-                //   {getCategoryName(categoryId)}
-                //   <button
-                //     type="button"
-                //     onClick={(e) => handleRemoveCategory(categoryId, e)}
-                //     className="remove-category"
-                //   >
-                //     <X size={14} />
-                //   </button>
-                // </span>
-                // getTagItem(
-                //   getCategoryName(categoryId),
-                //   17,
-                //   false,
-                //   true,
-                //   () => handleRemoveCategory(categoryId),
-                //   SHARED_SVGS.CloseIconSmall
-                // )
+              {selectedCategories.slice(0, 2).map((categoryId) => (
                 <TagItem
+                  key={categoryId}
                   mainText={_.startCase(
                     _.toLower(getCategoryName(categoryId) || '')
                   )}
                   onDelete={() => handleRemoveCategory(categoryId)}
                 />
               ))}
+              {selectedCategories.length > 2 && (
+                <span className="more-categories primary-font-regular">
+                  +{selectedCategories.length - 2} more
+                </span>
+              )}
             </div>
           ) : (
-            <span className="placeholder">Select categories</span>
+            <span className="placeholder">{placeholder}</span>
           )}
         </div>
         <ChevronDown

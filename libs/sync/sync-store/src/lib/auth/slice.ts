@@ -57,6 +57,7 @@ export interface UserAuthState {
     isSyncDivisions: boolean;
     isSyncTrialBalance: boolean;
     isSyncOrderInbound: boolean;
+    isSyncDispatchInbound: boolean;
     isAll: boolean;
     latestAuditLogDate: string | undefined;
     isTallyConnected: boolean;
@@ -69,6 +70,7 @@ export interface UserAuthState {
     companyNamePrev: string;
     totalBatches: string;
     uploadedBatches: string;
+    taxMapping: any;
   };
 }
 
@@ -129,6 +131,7 @@ export const initialUserAuthState: UserAuthState = {
     isSyncDivisions: false,
     isSyncTrialBalance: false,
     isSyncOrderInbound: false,
+    isSyncDispatchInbound: false,
     isSyncCfa: false,
     isAll: false,
     isSalesOrder: false,
@@ -143,6 +146,7 @@ export const initialUserAuthState: UserAuthState = {
     companyNamePrev: '',
     totalBatches: '0',
     uploadedBatches: '0',
+    taxMapping: '',
   },
 };
 

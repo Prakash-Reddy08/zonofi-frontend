@@ -5,7 +5,12 @@ import {
   PaymentSubTag,
   SupportSubTag,
 } from './enum';
-import { MsgTemplate, TemplateButtons } from '@zonofi/common';
+import {
+  Media,
+  MessageAction,
+  MsgTemplate,
+  TemplateButtons,
+} from '@zonofi/common';
 
 export interface ChannelMetaData {
   id: string;
@@ -26,7 +31,10 @@ export interface ChannelMetaData {
   sellerWorkspaceId?: string;
   tags: string;
   updatedAt: string;
+  cSubType: string;
+  cType: string;
   lastVisitedTimeToken: string;
+  conversationTags: string[];
 }
 
 export const messageTagTypes = [
@@ -36,7 +44,7 @@ export const messageTagTypes = [
   null,
   '',
 ] as const;
-export type MessageTagType = typeof messageTagTypes[number];
+export type MessageTagType = (typeof messageTagTypes)[number];
 
 export const messageSubTagTypes = [
   ...Object.values(OrderSubTag),
@@ -46,7 +54,7 @@ export const messageSubTagTypes = [
   'null',
   '',
 ] as const;
-export type MessageSubTagType = typeof messageSubTagTypes[number];
+export type MessageSubTagType = (typeof messageSubTagTypes)[number];
 
 export interface MessageTagData {
   tag: MessageTagType;
@@ -67,13 +75,13 @@ export interface ExtractedMessageProperties {
   text: string;
   data: any;
   type: string;
-  media: any[];
+  media: Media[];
   inviteId?: string;
   fileUrl?: string;
   formAnswerId?: string;
   formId?: string;
   channelId: string;
-  actions: any;
+  actions: MessageAction;
 }
 
 export interface TemplateProcessResult {

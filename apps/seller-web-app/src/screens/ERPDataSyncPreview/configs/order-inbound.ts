@@ -1,13 +1,12 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const ERPDataSyncOrderInboundConfig: Record<any, ColumnConfig> = {
-  sNo: {
-    name: 'S.No',
-    alignment: 'flex-end',
-  },
   updateData: {
-    name: 'Update Data',
+    name: '',
     field: 'component',
+  },
+  orderDate: {
+    name: 'Order Date',
   },
   customerName: {
     name: 'Customer Name',

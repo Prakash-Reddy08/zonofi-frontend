@@ -264,19 +264,17 @@ export const useBeatRouteDetails = (
                     }}
                     existedIds={
                       activePerodic
-                        ? item?.eachBeatPlanList?.map(
+                        ? (item?.eachBeatPlanList?.map(
                             (x) => x?.routes?.id ?? ''
-                          ) ?? []
-                        : data?.map(
+                          ) ?? [])
+                        : (data?.map(
                             (y) => y?.eachBeatPlanList?.[0]?.routes?.id ?? ''
-                          ) ?? []
+                          ) ?? [])
                     }
                   />
                   {item?.eachBeatPlanList?.length > 1 ? (
                     <Tooltip
-                      title={`Delete "${dayjs(item?.date, 'DD/MM/YYYY')?.format(
-                        'DD/MM/YYYY'
-                      )}"`}
+                      title={`Delete "${dayjs(item?.date, 'DD/MM/YYYY')?.format('DD/MM/YYYY')}"`}
                     >
                       <img
                         src={SHARED_SVGS?.TrashIcon}
@@ -339,19 +337,17 @@ export const useBeatRouteDetails = (
                     }}
                     existedIds={
                       activePerodic
-                        ? item?.eachBeatPlanList?.map(
+                        ? (item?.eachBeatPlanList?.map(
                             (x) => x?.customers?.id ?? ''
-                          ) ?? []
-                        : data?.map(
+                          ) ?? [])
+                        : (data?.map(
                             (y) => y?.eachBeatPlanList?.[0]?.customers?.id ?? ''
-                          ) ?? []
+                          ) ?? [])
                     }
                   />
                   {item?.eachBeatPlanList?.length > 1 ? (
                     <Tooltip
-                      title={`Delete "${dayjs(item?.date, 'DD/MM/YYYY')?.format(
-                        'DD/MM/YYYY'
-                      )}"`}
+                      title={`Delete "${dayjs(item?.date, 'DD/MM/YYYY')?.format('DD/MM/YYYY')}"`}
                     >
                       <img
                         src={SHARED_SVGS?.TrashIcon}
@@ -384,9 +380,7 @@ export const useBeatRouteDetails = (
             <div className="each-beat-details-container">
               {isMiscellaneous && (
                 <Tooltip
-                  title={`Delete "${dayjs(item?.date, 'DD/MM/YYYY')?.format(
-                    'DD/MM/YYYY'
-                  )}"`}
+                  title={`Delete "${dayjs(item?.date, 'DD/MM/YYYY')?.format('DD/MM/YYYY')}"`}
                 >
                   <img
                     src={SHARED_SVGS?.TrashIcon}
@@ -402,9 +396,7 @@ export const useBeatRouteDetails = (
               )}
               {!isPerodic && data?.length > 1 && (
                 <Tooltip
-                  title={`Delete ${
-                    beatPlanType === 'route' ? 'Route' : 'Customer'
-                  }`}
+                  title={`Delete ${beatPlanType === 'route' ? 'Route' : 'Customer'}`}
                 >
                   <img
                     src={SHARED_SVGS?.TrashIcon}
@@ -420,9 +412,7 @@ export const useBeatRouteDetails = (
               )}
               {activePerodic && (
                 <Tooltip
-                  title={`Add ${
-                    beatPlanType === 'route' ? 'Route' : 'Customer'
-                  }`}
+                  title={`Add ${beatPlanType === 'route' ? 'Route' : 'Customer'}`}
                 >
                   <img
                     src={SHARED_SVGS?.AddCircle}

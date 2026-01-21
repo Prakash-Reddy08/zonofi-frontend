@@ -3,6 +3,8 @@ import {
   colors,
   fontConfig,
   widthPercentageToDPBoundsViewPort as wvp,
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
 } from '@zonofi/shared';
 import React, { useState } from 'react';
 import {
@@ -15,10 +17,6 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { textInputValidate } from '@zonofi/common';
 export interface DropDownInputProps {
   label: string;

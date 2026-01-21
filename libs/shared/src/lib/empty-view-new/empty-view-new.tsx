@@ -7,6 +7,8 @@ interface EmptyViewNewProps {
   text: string;
   textContainerStyles?: React.CSSProperties;
   button?: JSX.Element;
+  headerStyles?: React.CSSProperties;
+  contentStyles?: React.CSSProperties;
 }
 export const EmptyViewNew: React.FC<EmptyViewNewProps> = ({
   imageUrl,
@@ -14,6 +16,8 @@ export const EmptyViewNew: React.FC<EmptyViewNewProps> = ({
   text,
   textContainerStyles,
   button = null,
+  headerStyles,
+  contentStyles,
 }) => {
   return (
     <div className="empty-view-new">
@@ -25,11 +29,17 @@ export const EmptyViewNew: React.FC<EmptyViewNewProps> = ({
         }}
       >
         {heading && (
-          <span className="empty-view-new-text-heading primary-font-semibold">
+          <span
+            style={headerStyles}
+            className="empty-view-new-text-heading primary-font-semibold"
+          >
             {heading}
           </span>
         )}
-        <span className="empty-view-new-text-subheading primary-font-regular">
+        <span
+          style={contentStyles}
+          className="empty-view-new-text-subheading primary-font-regular"
+        >
           {text}
         </span>
       </div>

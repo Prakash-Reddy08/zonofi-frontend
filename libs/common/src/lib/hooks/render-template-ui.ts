@@ -4,6 +4,8 @@ import {
   MsgTemplate,
   Template,
   Parameters,
+  ContactItem,
+  LocationItem,
 } from '../schema/message/inferface';
 import {
   BannerTypeKeys,
@@ -12,6 +14,7 @@ import {
 } from '../types/interface';
 import { isNull, startCase } from 'lodash';
 import { replacePlaceholders } from '../functions/replace-placeholders';
+import { MessageType } from '../schema/message/enum';
 
 type TemplateComponentsType =
   | 'video'
@@ -21,7 +24,10 @@ type TemplateComponentsType =
   | 'document'
   | 'banner'
   | 'footer'
-  | 'button';
+  | 'button'
+  | 'location'
+  | 'audio'
+  | 'contact';
 
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,
@@ -39,92 +45,134 @@ const mapComponentsToParams = (template: Template): MappedTemplate => {
 
 const extractParameters = (
   parameters: Parameters[],
+  messageId: string,
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
   ) => GenerateLinkParams
 ) => {
   const textParameters: string[] = [];
-  const imageParameters: FileParams[] = [];
-  const videoParameters: FileParams[] = [];
-  const documentParameters: FileParams[] = [];
+  const fileGroups: Record<
+    'image' | 'document' | 'video' | 'audio',
+    FileParams[]
+  > = {
+    image: [],
+    document: [],
+    video: [],
+    audio: [],
+  };
 
-  parameters.forEach(({ text, image, document, video }) => {
-    if (text && text.trim().length > 0) {
-      textParameters.push(text);
-    }
-    if (image) {
-      imageParameters.push({
-        ...image,
-        generateLinkParams: generateFileUrlPayload?.('image'),
-      });
-    }
-    if (document) {
-      documentParameters.push({
-        ...document,
-        generateLinkParams: generateFileUrlPayload?.('document'),
-      });
-    }
-    if (video) {
-      videoParameters.push({
-        ...video,
-        generateLinkParams: generateFileUrlPayload?.('document'),
-      });
-    }
+  parameters.forEach((param) => {
+    const { text } = param;
+
+    if (text?.trim()) textParameters.push(text);
+
+    (['image', 'document', 'video', 'audio'] as const).forEach((key) => {
+      const file = param[key];
+      if (file) {
+        fileGroups[key].push({
+          ...file,
+          messageId,
+          generateLinkParams: generateFileUrlPayload?.(
+            key === 'image' ? 'image' : 'document'
+          ),
+        });
+      }
+    });
   });
 
   return {
     textParameters,
-    imageParameters,
-    videoParameters,
-    documentParameters,
+    imageParameters: fileGroups.image,
+    videoParameters: fileGroups.video,
+    documentParameters: fileGroups.document,
+    audioParameters: fileGroups.audio,
   };
 };
 
-export const useRenderTemplateUi = (
-  template: MsgTemplate,
-  bannerData: {
-    type: BannerTypeKeys;
-    timetoken: string;
-  } | null,
-  templateUI: TemplateComponentsProps,
+interface RenderTemplateUiProps {
+  messageId: string;
+  template: MsgTemplate;
+  bannerData?: { type: BannerTypeKeys; timetoken: string } | null;
+  templateUI: TemplateComponentsProps;
+  msgType?: MessageType;
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
-  ) => GenerateLinkParams
-): ReactNode[] => {
-  const renderComponent = useMemo(() => {
-    const templateValues = Object.entries(template)?.[0];
-    const temp = templateValues?.[0] || '';
-    const templateName = temp.split('_').map(startCase).join(' ');
-    const currentTemplate = templateValues?.[1];
-    const data = mapComponentsToParams(currentTemplate);
+  ) => GenerateLinkParams;
+  locationData?: LocationItem;
+  contactData?: ContactItem | ContactItem[];
+}
+
+export const useRenderTemplateUi = ({
+  messageId,
+  template,
+  bannerData = null,
+  templateUI,
+  msgType,
+  generateFileUrlPayload,
+  locationData,
+  contactData,
+}: RenderTemplateUiProps): ReactNode[] => {
+  return useMemo(() => {
+    // 📍 Location messages
+    if (msgType === MessageType.LOCATION && locationData) {
+      const el = templateUI.location(
+        '',
+        `${locationData.latitude}, ${locationData.longitude}`,
+        locationData as any
+      );
+      return el ? [el] : [];
+    }
+
+    // 👥 Contact messages
+    if (
+      (msgType === MessageType.CONTACT || msgType === MessageType.CONTACTS) &&
+      contactData
+    ) {
+      const el = templateUI.contact('', '', contactData as any);
+      return el ? [el] : [];
+    }
+
+    // 🧩 Template-based messages
+    const [templateKey, currentTemplate] = Object.entries(template)?.[0] ?? [];
+    const templateName = (templateKey ?? '')
+      .split('_')
+      .map(startCase)
+      .join(' ');
+    const components = mapComponentsToParams(currentTemplate);
     const ui: ReactNode[] = [];
 
-    data.forEach(({ type, text = '', parameters }) => {
+    for (const { type, text = '', parameters } of components) {
       const {
         documentParameters,
         imageParameters,
         textParameters,
         videoParameters,
-      } = extractParameters(parameters, generateFileUrlPayload);
+        audioParameters,
+      } = extractParameters(parameters, messageId, generateFileUrlPayload);
+
       let templateType: TemplateComponentsType = 'body';
 
+      const isDocMessage =
+        msgType &&
+        [MessageType.INVOICE, MessageType.DISPATCH].includes(msgType);
       switch (type) {
         case 'HEADER':
-          if (imageParameters.length > 0) templateType = 'image';
-          else if (videoParameters.length > 0) templateType = 'video';
-          else if (documentParameters.length > 0) templateType = 'document';
+          if (
+            isDocMessage &&
+            (imageParameters.length || documentParameters.length)
+          ) {
+            templateType = 'document';
+          } else if (imageParameters.length) templateType = 'image';
+          else if (videoParameters.length) templateType = 'video';
+          else if (audioParameters.length) templateType = 'audio';
+          else if (documentParameters.length) templateType = 'document';
           else templateType = 'header';
-          break;
-        case 'BODY':
-          templateType = 'body';
           break;
         case 'FOOTER':
           templateType = 'footer';
           break;
         case 'BUTTONS':
           templateType = 'button';
-          break;
-        default:
           break;
       }
 
@@ -133,16 +181,25 @@ export const useRenderTemplateUi = (
         ...videoParameters,
         ...imageParameters,
         ...documentParameters,
+        ...audioParameters,
       ]);
-      if (!isNull(bannerData) && templateType === 'body') {
-        const { type, timetoken } = bannerData;
-        const element = templateUI['banner'](type, timetoken);
-        ui.push(element);
-      }
-      ui.push(element);
-    });
-    return ui;
-  }, [bannerData, template, templateUI]);
 
-  return renderComponent;
+      if (bannerData && templateType === 'body') {
+        ui.push(templateUI.banner(bannerData.type, bannerData.timetoken));
+      }
+
+      ui.push(element);
+    }
+
+    return ui;
+  }, [
+    messageId,
+    bannerData,
+    template,
+    templateUI,
+    msgType,
+    locationData,
+    contactData,
+    generateFileUrlPayload,
+  ]);
 };

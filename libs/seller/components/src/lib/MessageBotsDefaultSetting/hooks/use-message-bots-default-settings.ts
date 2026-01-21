@@ -6,12 +6,16 @@ import {
   DefaultBotSettingsOptionInfo,
   dispatch,
   ErrorVariants,
+  getActionToastData,
   getWorkspaceId,
+  MultiToastType,
   RateUnit,
   showToast,
+  updateActionToastData,
   UpdateMessageBotSettingRequest,
   useAppSelector,
   useLazyGetConnectedUsersDataApiQuery,
+  useLazyGetCustomIntentsQuery,
   useLazyListMessageBotsQuery,
   useLazyListSurveyFormsQuery,
   useUpdateMessageBotSettingMutation,
@@ -45,6 +49,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [params] = useSearchParams();
   const botId = params.get('id');
   const intent = params.get('intent');
+  const actionToastData = useAppSelector(getActionToastData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
     useLazyListMessageBotsQuery();
@@ -56,6 +61,8 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [settingsOptions, setSettingsOptions] = useState<
     DefaultBotSettingsOptionInfo[]
   >([]);
+  const [getCustomIntents, getCustomIntentsResponse] =
+    useLazyGetCustomIntentsQuery();
   const [enableSettings, setEnableSettings] = useState(false);
   const [logicalOperator, setLogicalOperator] =
     useState<DefaultBotOperatorEnum | null>(DefaultBotOperatorEnum.AND);
@@ -63,6 +70,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [enableScheduling, setEnableScheduling] = useState(false);
   const [enableRecurrence, setEnableRecurrence] = useState(false);
   const [enableAudience, setEnableAudience] = useState(false);
+  const [agentSettings, setAgentSettings] = useState(false);
   const [enableSurveyFormInWelcomeMenu, setEnableSurveyFormInWelcomeMenu] =
     useState(false);
   const [enableSurveyFormInSupportMenu, setEnableSurveyFormInSupportMenu] =
@@ -167,8 +175,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       setSettingsOptions(arrayMove(settingsOptions, oldIndex, newIndex));
     }
   };
-  const [selectedIntent, setSelectIntent] = useState<string>(intent ?? '');
-  const intentOptions = useMemo(
+  const defaultIntentsOptions = useMemo(
     () => [
       {
         label: 'welcome',
@@ -190,9 +197,19 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
         label: 'unknown',
         value: 'unknown',
       },
+      {
+        label: 'no intent',
+        value: 'no intent',
+      },
     ],
     []
   );
+  const [selectedIntent, setSelectIntent] = useState<string>(
+    intent || 'no intent'
+  );
+
+  const [intentOptions, setintentOptions] = useState(defaultIntentsOptions);
+  const [botCode, setBotCode] = useState<string>('');
 
   const handleEnableSettings = (val: boolean) => {
     setEnableSettings(val);
@@ -271,6 +288,9 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     }
     return true;
   };
+  const isValidIntent = ['welcome', 'campaign', 'unknown'].includes(
+    selectedIntent
+  );
 
   console.log('scheduleData: ', scheduleData);
   console.log('recurringData: ', recurringData);
@@ -313,7 +333,11 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       selectedCustomers.length > 0;
     const body: UpdateMessageBotSettingRequest['body'] = {
       name: botName,
-      ...(selectedIntent ? { intent: selectedIntent } : {}),
+      intent:
+        selectedIntent && selectedIntent !== 'no intent'
+          ? selectedIntent
+          : null,
+      code: botCode,
       settings: {
         whatsApp: {
           ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp ??
@@ -473,6 +497,19 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
         },
       ];
     }
+
+    if (isValidIntent) {
+      body['additionalSettings'] = [
+        {
+          type: selectedIntent,
+          settings: {
+            agentSettings: {
+              enableB2COrderAgent: agentSettings,
+            },
+          },
+        },
+      ];
+    }
     if (!areAudienceSettingsEnabled) {
       delete body.settings.whatsApp.audience;
     }
@@ -572,7 +609,21 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     });
   }, [botId]);
   useEffect(() => {
+    if (getCustomIntentsResponse?.isSuccess) {
+      const getEachIntent =
+        getCustomIntentsResponse?.data?.map((each) => ({
+          label: each?.name,
+          value: each?.name,
+        })) ?? [];
+      console.log(getEachIntent, 'return the getEachIntent');
+      setintentOptions((prev) => [...prev, ...getEachIntent]);
+    }
+  }, [getCustomIntentsResponse]);
+  useEffect(() => {
     getConnectedUsersData({
+      sellerWorkspaceId: workspaceId,
+    });
+    getCustomIntents({
       sellerWorkspaceId: workspaceId,
     });
   }, []);
@@ -604,6 +655,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
       setBotName(fetchBotDetailsAPIResponse.data?.data?.[0]?.name);
+      setBotCode(fetchBotDetailsAPIResponse.data?.data?.[0]?.code);
       if (fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions) {
         const scheduleOptions =
           fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions;
@@ -676,9 +728,15 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
           fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.[0]
             ?.settings;
         if (settings) {
+          setAgentSettings(
+            settings?.agentSettings?.enableB2COrderAgent || false
+          );
+          // setAgentSettings(true);
+          // Survey form settings
           const surveyFormWelcome = settings?.salesParentMenuOptions?.filter(
             (item) => item.id === 'survey_form'
           );
+
           if (surveyFormWelcome) {
             setSelectedSurveyFormsInWelcomeMenu(
               surveyFormWelcome.map((item) => {
@@ -711,21 +769,29 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
 
   useEffect(() => {
     if (updateBotDetailsAPIResponse?.isSuccess) {
+      // dispatch(
+      //   showToast({
+      //     canDisplay: true,
+      //     message: updateBotDetailsAPIResponse?.data?.message,
+      //     responseStatus: 'Success',
+      //     type: ErrorVariants.SUCCESS,
+      //   })
+      // );
       dispatch(
-        showToast({
-          canDisplay: true,
-          message: updateBotDetailsAPIResponse?.data?.message,
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
+        updateActionToastData({
+          visibility: true,
+          title: 'Update bot settings',
+          description: 'The bot has been successfully updated',
+          type: MultiToastType.SUCCESS,
         })
       );
     } else if (updateBotDetailsAPIResponse?.isError) {
       dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Something Went Wrong, Please try again later.',
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to updated bot settings`,
+          description: '',
+          type: MultiToastType.ERROR,
         })
       );
     }
@@ -757,6 +823,8 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     validateScheduleData,
     validateRecurringData,
     enableAudience,
+    agentSettings,
+    setAgentSettings,
     setEnableAudience,
     openModal,
     setOpenModal,
@@ -788,6 +856,10 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     removeSupportMenuSurveyFormItem,
     setSelectIntent,
     selectedIntent,
+    botCode,
+    setBotCode,
     intentOptions,
+    isValidIntent,
+    actionToastData,
   };
 };

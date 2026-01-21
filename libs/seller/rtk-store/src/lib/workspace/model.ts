@@ -354,10 +354,12 @@ export interface DataFlushRequest {
   body?: {
     workspaceId?: string;
     type?: DataFlushEnum;
+    inviteIds?: string[];
+    productVariantIds?: string[];
   };
   params?: {
     sellerWorkspaceId?: string;
-    type?: DataFlushEnum;
+    type?: string;
     startDate?: string;
     endDate?: string;
   };
@@ -375,6 +377,13 @@ export enum DataFlushEnum {
   TRAILPRODUCTS = 'TRAILPRODUCTS',
   ALLDATA = 'ALLDATA',
   CHANNELDATA = 'CHANNELDATA',
+}
+
+export enum DeleteStatusEnum {
+  INDIVIDUALPRODUCT = 'INDIVIDUALPRODUCT',
+  INDIVIDUALCUSTOMER = 'INDIVIDUALCUSTOMER',
+  PREVIEWCUSTOMER = 'PREVIEWCUSTOMER',
+  PREVIEWPRODUCT = 'PREVIEWPRODUCT',
 }
 
 export interface FlushChannelDataRequest {
@@ -400,19 +409,45 @@ export interface OrgsDocumentRequest {
   };
 }
 
+export interface GetOrgsDocumentRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    request: {
+      action: string;
+      suffix: string;
+      subType?: string;
+      documentType: string;
+      type: string;
+    }[];
+  };
+}
+export interface GetOrgsDocumentResponse {
+  data: {
+    fileName: string;
+    action: string;
+    presignedUrl: string;
+    message: string;
+  }[];
+}
 export interface ChatWidgetSettings {
   branding: {
     primaryColor: string;
-    homeScreenLogo: string;
-    launcherLogo: string;
+    homeScreenLogo?: string;
+    launcherLogo?: string;
     headerBackground: string;
   };
-  welcomeMessage: string;
+  launchMessage: {
+    enabled: boolean;
+    content: string;
+  };
   launcher: {
     position: string;
     sideSpacing: number;
     bottomSpacing: number;
   };
+  welcomeMessage?: string;
 }
 
 export interface UpdateChatWidgetSettingsRequest {

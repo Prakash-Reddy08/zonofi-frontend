@@ -1,10 +1,11 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const webpack = require('webpack');
 
 // Nx plugins for webpack.
-module.exports = composePlugins(withNx(), withReact(), (config) => {
-  // Update the webpack config as needed here.
+module.exports = composePlugins(withNx(), withReact(), (config, context) => {
+  const isDevelopment = context.configuration === 'development'; // Update the webpack config as needed here.
   // e.g. `config.plugins.push(new MyPlugin())`
 
   config.resolve.alias = {
@@ -41,13 +42,32 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
     })
   );
 
+  const envObject = Object.keys(process.env)
+    .filter((k) => k !== 'NX_MF_DEV_REMOTES')
+    .reduce((acc, key) => {
+      if (typeof key === 'string') {
+        acc[key] = process.env[key] ?? '';
+      }
+      return acc;
+    }, {});
+
+  config.plugins.push(
+    new webpack.DefinePlugin({
+      __DEV__: isDevelopment,
+      ...Object.keys(envObject).reduce((acc, key) => {
+        acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
+        return acc;
+      }, {}),
+      __RUNTIME_CONFIG__: JSON.stringify(envObject),
+    })
+  );
+
   config.module.rules.push(
     {
       test: /\.(ttf|otf)$/i,
-      loader: require.resolve('file-loader'),
-      options: {
-        esModule: false,
-        name: 'static/media/[path][name].[ext]',
+      type: 'asset/resource',
+      generator: {
+        filename: 'static/media/[path][name][ext]',
       },
     },
     {
@@ -59,9 +79,6 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
           !/\/react-native-animatable\//.test(content) &&
           !/\/react-native-vector-icons\//.test(content) &&
           !/\/react-native-shimmer-placeholder\//.test(content) &&
-          !/\/react-native-floating-action\//.test(content) &&
-          !/\/react-native-parsed-text\//.test(content) &&
-          !/\/react-native-floating-action\//.test(content) &&
           !/\/react-native-countdown-component\//.test(content) &&
           !/\/react-native-confirmation-code-field\//.test(content) &&
           !/\/react-native-blob-util\//.test(content) &&

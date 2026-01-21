@@ -32,8 +32,8 @@ export const useGetSchemesList = ({ searchKey }: { searchKey?: string }) => {
       sortFilter?.field === 'freeQty'
         ? 'buy_x_get_y_free'
         : sortFilter?.field === 'discount'
-        ? 'product_discount'
-        : '';
+          ? 'product_discount'
+          : '';
     const cfaFilter = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
     const divisionFilter = getSelectedFilterIds(
       appliedFilters,

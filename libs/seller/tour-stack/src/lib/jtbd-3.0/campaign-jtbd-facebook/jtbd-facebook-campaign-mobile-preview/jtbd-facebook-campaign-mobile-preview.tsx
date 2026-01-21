@@ -6,7 +6,7 @@ import {
   CampaignMessage,
   dispatch,
   getCampaignData,
-  getUser,
+  getUserData,
   getWorkspace,
   updateActiveTourTooltipIndex,
   useAppSelector,
@@ -36,7 +36,7 @@ export const processText = (
 
   const processedText = campaignData?.templateDescription
     ?.split('\n\n')
-    ?.slice(1, 3)
+
     .map((segment, index) => {
       const replacedSegment = segment
         .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
@@ -49,10 +49,10 @@ export const processText = (
                   messages[parseInt(number) - 1]
                 }`}</span>`
               : heighlightText
-              ? `<span style="color: #0049B5; background-color: #E6F0FF; font-family: Segoe-UI-VF; font-size: 14px; padding: 2px 6px; border-radius: 4px;">${
-                  messages[parseInt(number) - 1]
-                }</span>`
-              : messages[parseInt(number) - 1]
+                ? `<span style="color: #0049B5; background-color: #E6F0FF; font-family: Segoe-UI-VF; font-size: 14px; padding: 2px 6px; border-radius: 4px;">${
+                    messages[parseInt(number) - 1]
+                  }</span>`
+                : messages[parseInt(number) - 1]
             : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
           return message.replace(/\n/g, '<br>');
         })
@@ -79,7 +79,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
 > = ({ profileName, description, imageUrl, domain, headline }) => {
   const campaignData = useAppSelector(getCampaignData);
   const workspace = useAppSelector(getWorkspace);
-  const user = useAppSelector(getUser);
+  const user = useAppSelector(getUserData);
   const navigate = useNavigate();
   return (
     <SimulatorMobileLayout>
@@ -134,7 +134,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
             <div className="link-box">
               <div className="link-texts">
                 <div className="link-domain tertiary-font-regular">
-                  {user?.mobile ? `+91 ${user?.mobile.slice(-10)}` : '-'}
+                  {user?.mobile ? `+${user?.mobile}` : '-'}
                 </div>
                 <div className="link-headline tertiary-font-semibold">
                   {headline}

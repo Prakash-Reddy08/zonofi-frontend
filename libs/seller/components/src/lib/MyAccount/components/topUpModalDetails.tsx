@@ -9,8 +9,11 @@ import {
   useTopUpMutation,
   finService,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../../Assets';
-import { getFormattedAmount, getS3AssetUrl } from '@zonofi/common';
+import {
+  getAmountByCurrencyCode,
+  getS3AssetUrl,
+  isValidCurrencyAmount,
+} from '@zonofi/common';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
@@ -27,6 +30,8 @@ interface TopUpModalDetailsProps {
   primaryBtnText?: string;
   billingSummary?: GetBillingSummaryResponse;
   setSelectedTab?: (val: number) => void;
+  currencyCode: string;
+  minAmountValue: number;
 }
 
 type Error = {
@@ -45,6 +50,8 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   primaryBtnText = 'Save',
   billingSummary,
   setSelectedTab,
+  currencyCode,
+  minAmountValue,
 }) => {
   const workspaceData = useAppSelector(getWorkspace);
   const [topUpReq, topUpRes] = useTopUpMutation();
@@ -52,15 +59,6 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   const [error, setError] = useState<Error>({ minAmount: '' });
 
   const incrementAmountOptions = [5000, 10000, 15000, 20000];
-
-  const isValidDecimal = (value: string): boolean => {
-    // This regex allows for:
-    // - Optional digits before decimal point
-    // - Optional decimal point followed by up to 2 digits
-    // - Accounts for commas being removed before testing
-    const cleanValue = value.replace(/,/g, '');
-    return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
-  };
 
   const topUpClick = ({ amount }: { amount: string }) => {
     console.log('top up amount entered : ', amount);
@@ -116,7 +114,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
               />
               Available Credits:{' '}
               <span className="top-up-modal-content-header-right-balance">
-                ₹{totalAvailableCredits}
+                {getAmountByCurrencyCode(totalAvailableCredits, currencyCode)}
               </span>
             </span>
             <div className="header-divider" />
@@ -188,9 +186,13 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                   Utility Usage
                 </span>
                 <span className="primary-font-semibold top-up-modal-content-main-usage-metrics-block-data-count">
-                  ₹
-                  {billingSummary?.consumptionReport
-                    ?.total_utility_conversation_charge ?? '0'}
+                  {getAmountByCurrencyCode(
+                    Number(
+                      billingSummary?.consumptionReport
+                        ?.total_utility_conversation_charge ?? '0'
+                    ),
+                    currencyCode
+                  )}
                 </span>
                 <span className="primary-font-semibold top-up-modal-content-main-usage-metrics-block-data-rate">
                   ₹0.12/message
@@ -210,10 +212,12 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                   Marketing Usage
                 </span>
                 <span className="primary-font-semibold top-up-modal-content-main-usage-metrics-block-data-count">
-                  ₹
-                  {Number(
-                    billingSummary?.consumptionReport
-                      ?.total_marketing_conversation_charge ?? '0'
+                  {getAmountByCurrencyCode(
+                    Number(
+                      billingSummary?.consumptionReport
+                        ?.total_marketing_conversation_charge ?? '0'
+                    ),
+                    currencyCode
                   )}
                 </span>
                 <span className="primary-font-semibold top-up-modal-content-main-usage-metrics-block-data-rate">
@@ -237,15 +241,21 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                   required={true}
                   placeholder="Enter Amount"
                   onBlur={(val) => {
-                    Number(val) < 5000
-                      ? setError({ minAmount: 'Minimum amount is ₹5000' })
+                    Number(val) < minAmountValue
+                      ? setError({
+                          minAmount: `Minimum amount is ${getAmountByCurrencyCode(
+                            minAmountValue,
+                            currencyCode
+                          )}`,
+                        })
                       : setError({ minAmount: '' });
-                    const formatted = getFormattedAmount(Number(val));
-                    setAmount(formatted);
+                    setAmount(isNaN(Number(val)) ? '0' : val);
                   }}
                   error={!!error.minAmount}
                   helperText={error.minAmount}
-                  startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                  startAdornment={
+                    <div>{currencyCode === 'INR' ? '₹' : '$'}</div>
+                  }
                   showIcon
                   containerStyles={{
                     background: 'white',
@@ -256,7 +266,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                     onChange: (e: { target: { value: string } }) => {
                       const raw = e.target.value;
                       if (
-                        isValidDecimal(raw) &&
+                        isValidCurrencyAmount(raw) &&
                         ((raw?.split('.') && raw?.split('.')[0]?.length <= 6) ||
                           (raw?.split('.')?.length > 1 &&
                             raw?.split('.')[1].length <= 2))
@@ -291,7 +301,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                         }}
                         className="primary-font-regular top-up-modal-content-main-topup-input-increment-item-value"
                       >
-                        {getFormattedAmount(val)}
+                        {getAmountByCurrencyCode(val, currencyCode)}
                       </span>
                     </div>
                   );
@@ -303,10 +313,17 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 <ZoButton
                   onClick={() => topUpClick({ amount })}
                   variant="primary"
-                  disabled={!!(Number(amount) < 5000)}
-                  label={amount ? `Pay ₹${amount}` : 'Pay'}
+                  disabled={!!(Number(amount) < minAmountValue)}
+                  label={
+                    amount
+                      ? `Pay ${getAmountByCurrencyCode(
+                          Number(amount),
+                          currencyCode
+                        )}`
+                      : 'Pay'
+                  }
                   className={`primary-font-semibold top-up-modal-content-main-topup-footer-btn ${
-                    Number(amount) < 5000 || undefined
+                    Number(amount) < minAmountValue || undefined
                       ? 'top-up-modal-content-main-topup-footer-btn-disabled'
                       : ''
                   }`}
@@ -327,6 +344,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
           <span className="lineDot"></span>
           <a target="_blank" href="/admin/cancellationRefundPolicy">
             Cancellation, Refund & Pricing Policy
+          </a>
+          <span className="lineDot"></span>
+          <a target="_blank" href="/admin/contactUs">
+            Contact Us
           </a>
         </div>
       </div>

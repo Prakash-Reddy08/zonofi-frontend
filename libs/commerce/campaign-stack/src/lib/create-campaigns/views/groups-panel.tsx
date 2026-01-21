@@ -16,11 +16,13 @@ import {
   FolderItem,
 } from '@zonofi/seller-rtk-store';
 import {
+  CustomSvg,
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
   globalStyles,
 } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface GroupsSidebarPanelProps {
   foldersData: {
@@ -33,6 +35,7 @@ interface GroupsSidebarPanelProps {
   onChange: (key: string, val: any) => void;
   customerSegmentIds?: string[];
   routeIds?: string[];
+  lifecycleIds?: string[];
   selectedTab?: number;
 }
 
@@ -44,13 +47,18 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
   groupIds,
   onChange,
   selectedTab,
+  lifecycleIds,
 }) => {
   const { data: folders } = foldersData;
 
-  // only first two are roots
+  // only first Three are roots
   const segRoot = folders?.find((x) => x?.name === 'Segments');
   const routeRoot = folders?.find((x) => x?.name === 'Routes');
+  const LifeCycleRoot = folders?.find((x) => x?.name === 'Customer Life Cycle');
+
   const roots: Array<{ node: FolderItem; type: CustomerGroupType }> = [];
+  if (LifeCycleRoot)
+    roots.push({ node: LifeCycleRoot, type: 'CUSTOMER_LIFE_CYCLE' });
   if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
   if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
   const seeded = useRef(false);
@@ -102,11 +110,12 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
             {(folder?.subFolders?.length > 0 ||
               folder?.customerGroups?.length > 0) &&
               (isExpanded ? (
-                <img src={SHARED_SVGS.FolderMaximize} />
+                <img src={SHARED_SVGS.FolderMaximize} alt="" />
               ) : (
                 <img
                   src={SHARED_SVGS.FolderMinimise}
                   style={globalStyles.mR2}
+                  alt=""
                 />
               ))}
           </ListItemIcon>
@@ -125,6 +134,7 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                   ? {}
                   : { marginLeft: 9.8 }),
               }}
+              alt=""
             />
           </ListItemIcon>
           <ListItemText
@@ -134,7 +144,9 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                   rootType && level === 0
                     ? rootType === 'SEGMENT'
                       ? 'Segments'
-                      : 'Routes'
+                      : rootType === 'CUSTOMER_LIFE_CYCLE'
+                        ? 'Customer Life Cycle'
+                        : 'Routes'
                     : folder.name
                 }
                 fontStyle={isRoot ? 'semibold' : 'regular'}
@@ -151,8 +163,8 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                   <img
                     src={
                       groupIds?.includes(cg?.id)
-                        ? SHARED_SVGS.CheckBoxZonoBlue
-                        : SHARED_SVGS.CheckBoxDefault
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck
                     }
                     style={{
                       width: 18,
@@ -180,6 +192,18 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                         } else {
                           onChange('routeIds', [...(routeIds ?? []), cg?.id]);
                         }
+                      } else if (selectedTab === 3) {
+                        if (groupIds?.includes(cg?.id)) {
+                          const newData = lifecycleIds?.filter(
+                            (x) => x !== cg?.id
+                          );
+                          onChange('lifecycleIds', newData);
+                        } else {
+                          onChange('lifecycleIds', [
+                            ...(lifecycleIds ?? []),
+                            cg?.id,
+                          ]);
+                        }
                       }
                     }}
                   />
@@ -194,7 +218,27 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                   </ListItemIcon>
 
                   <ListItemText
-                    primary={<GetString text={cg.name} />}
+                    primary={
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenter,
+                        }}
+                      >
+                        <GetString text={cg.name} />
+                        {cg?.isAutomatic && (
+                          <CustomSvg
+                            svg={SHARED_SVGS.AutomaticComponent}
+                            colors={{
+                              fill: '#B57900',
+                            }}
+                            height={14}
+                            width={14}
+                            style={{ ...globalStyles.mL4 }}
+                          />
+                        )}
+                      </div>
+                    }
                     secondary={
                       <GetString
                         text={`Customers: ${cg.customerCount}`}

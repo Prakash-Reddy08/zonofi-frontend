@@ -6,6 +6,7 @@ import {
   globalStyles,
   Tooltip,
   CustomSvg,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
@@ -19,6 +20,9 @@ import {
   getAllConnectedWabaAccounts,
   GetConnectedUsersApiResponse,
   finService,
+  ThreadTypeEnum,
+  ChannelTypeEnum,
+  getThreadTabNavigationValue,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -33,13 +37,18 @@ import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 import { ThreadsFilter } from '../threads-filter/threads-filter';
 import { ThreadsSpotlightSearch } from '../threads-spotlight-search/threads-spotlight-search';
-import {
-  ChannelCustomType,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
+import { ChannelCustomType } from '@zonofi/chats-common';
 import { ThreadNewCustomerDrawer } from '../thread-search-view/thread-new-customer';
+import { useLocation } from 'react-router-dom';
 
-export const ThreadsSidePanelHeader: React.FC = () => {
+interface ThreadsSidePanelHeaderProps {
+  onOpenCreateGroupDrawer: () => void;
+}
+
+export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
+  onOpenCreateGroupDrawer,
+}) => {
+  const location = useLocation();
   const { theme } = useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -55,6 +64,22 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   //   useGenerateShortUrlMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
+
+  const getInitialValue = (): ThreadTypeEnum => {
+    if (location.pathname === ALL_ROUTES.THREAD_GROUPS_ROUTE.path) {
+      return ChannelTypeEnum.GROUPTHREAD;
+    }
+    // For /admin/thread, use Redux state if it's a valid ThreadTypeEnum, otherwise default to CUSTOMERTHREAD
+    if (
+      threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD ||
+      threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD ||
+      threadTabNavigationValue === ChannelTypeEnum.GROUPTHREAD
+    ) {
+      return threadTabNavigationValue as ThreadTypeEnum;
+    }
+    return ChannelTypeEnum.CUSTOMERTHREAD;
+  };
 
   const handleToggle = () => {
     setOpen((prevOpen) => !prevOpen);
@@ -88,15 +113,13 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     }
   }
 
+  const [isZoeyIconHover, setIsZoeyIconHover] = React.useState(false);
+
   // return focus to the button when we transitioned from !open -> open
   const prevOpen = useRef(open);
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     useState(false);
-
-  // const { fetchChannelMetadata } = useGetPaginatedThreadsList(
-  //   ChannelCustomType.Zoai
-  // );
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
@@ -179,34 +202,22 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.alignItemsCenter,
-          gap: 8,
-          // justifyContent: 'space-between',
-          // display: 'flex',
-          // flex: 1
+          gap: 2,
+          marginRight: '4px',
         }}
       >
-        {/* <div>
-          <span 
-            className='comms-font-size-sub-heading primary-font-semibold'
-            style={{
-              marginLeft: '20px',
-              letterSpacing: '0.03em'
-            }}>
-              Threads
-          </span>
-        </div> */}
-
-        {/* <div style={{display: 'flex', alignItems: 'center'}}> */}
         <div className="thread-left-spotlight-tooltip-container">
-          <button
-            onClick={() => openSpotlightSearch()}
-            className="thread-left-spotlight-icon-btn"
-          >
-            <COMMS_SVGS.Search className="thread-left-spotlight-icon-btn-svg" />
-          </button>
-          <span className="tooltip-text comms-font-size-medium primary-font-regular">
+          <Tooltip title="Spotlight search (Ctrl + F)" arrow>
+            <button
+              onClick={() => openSpotlightSearch()}
+              className="thread-left-spotlight-icon-btn"
+            >
+              <COMMS_SVGS.Search className="thread-left-spotlight-icon-btn-svg" />
+            </button>
+          </Tooltip>
+          {/* <span className="tooltip-text comms-font-size-medium primary-font-regular">
             Spotlight search (Ctrl + F)
-          </span>
+          </span> */}
         </div>
         <ThreadsSpotlightSearch
           isSpotlightSearchOpen={isSpotlightSearchOpen}
@@ -219,20 +230,32 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         )}
         {loggedInUserType !== 'distributor' ? (
           <div className="thread-left-panel-zoey-btn-container">
-            <Button
-              className="thread-left-panel-zoey-btn comms-font-size-regular"
-              variant="contained"
-              onClick={onClick}
-              style={{ ...theme.fontConfig.medium }}
-            >
-              <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-              ZöAI
-            </Button>
+            <Tooltip title="ZöAI" arrow>
+              <Button
+                className="thread-left-panel-zoey-btn comms-font-size-regular"
+                variant="contained"
+                onClick={onClick}
+                style={{ ...theme.fontConfig.medium }}
+                onMouseEnter={() => setIsZoeyIconHover(true)}
+                onMouseLeave={() => setIsZoeyIconHover(false)}
+              >
+                {/* <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
+              ZöAI */}
+                <CustomSvg
+                  svg={SHARED_SVGS.ZoaiIcon}
+                  colors={{
+                    fill: isZoeyIconHover ? '#8C3CFF' : '#8C3CFF',
+                  }}
+                  width={32}
+                  height={32}
+                  className="thread-left-panel-zoey-icon-new"
+                />
+              </Button>
+            </Tooltip>
           </div>
         ) : null}
-
         {loggedInUserType === 'principal' && (
-          <Tooltip title="Settings">
+          <Tooltip title="Settings" arrow>
             <Button
               ref={anchorRef}
               id="composition-button"
@@ -263,10 +286,10 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             >
               <CustomSvg
                 svg={SHARED_SVGS.KebabMenuIcon2}
-                height={30}
-                width={30}
+                height={32}
+                width={32}
                 colors={{
-                  fill: open ? theme.filter.highlight : theme.filter.text,
+                  fill: open ? theme.filter.highlight : '#454545',
                 }}
               />
             </Button>
@@ -297,6 +320,27 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                     aria-labelledby="composition-button"
                     onKeyDown={handleListKeyDown}
                   >
+                    <MenuItem
+                      onClick={(e) => {
+                        handleClose(e);
+                        onOpenCreateGroupDrawer();
+                      }}
+                      className="comms-font-size-regular"
+                      sx={{
+                        '&.MuiMenuItem-root:hover': {
+                          background: '#DCF0FB 0% 0% no-repeat padding-box',
+                        },
+                        ...theme.fontConfig.regular,
+                      }}
+                    >
+                      <SHARED_SVGS.AddCircleUnfilled
+                        width={20}
+                        height={20}
+                        style={{ marginLeft: 4, marginRight: 8 }}
+                        color="#808285"
+                      />
+                      Create New Group
+                    </MenuItem>
                     <MenuItem
                       onClick={(e) => {
                         handleClose(e);
@@ -346,13 +390,11 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             </Grow>
           )}
         </Popper>
-        {/* </div>         */}
       </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}
         setOpen={setAsssignTeamMembersDrawerOpen}
       />
-
       <Modal
         open={openModal}
         onClickClose={() => setOpenModal(false)}

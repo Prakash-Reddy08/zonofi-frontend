@@ -1,0 +1,128 @@
+import React, { useCallback } from 'react';
+import './products-screen.scss';
+import { ScreenWrapper } from '../layout';
+import {
+  CustomerProductList,
+  FIELD_OPS_ROUTES,
+  NetworkStatus,
+  PriceUpdatedProduct,
+  useCustomerProductListForCart,
+  CartIconButton,
+} from '@zonofi/seller-hub';
+import {
+  CategoryTreeItem,
+  ProductCardVariant,
+  getCartByCustomer,
+  getExtraDetails,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ReactComponent as RightArrow } from '@zonofi/svg-icons/right_arrow_pointed.svg';
+
+export const FieldOpsProductsScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const { customerId } = useParams();
+  const orderInfo = useAppSelector(getExtraDetails);
+  const customerCart = useAppSelector((state) =>
+    getCartByCustomer(state, customerId)
+  );
+
+  console.log('allCustomersCart: ', customerCart);
+
+  const {
+    productsData,
+    onProductRemoveAndUpdate,
+    categoryTree,
+    setSelectedCategories,
+    isLoading,
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    segmentFilters,
+    setSelectedSegment,
+    onAddProductToCart,
+    searchConfig,
+  } = useCustomerProductListForCart();
+
+  const getQuantityFromCustomerCart = useCallback(() => {
+    let quantity = 0;
+    const lines = customerCart?.lines || [];
+    lines.forEach((line) => {
+      quantity += line.quantity;
+    });
+    return quantity;
+  }, [customerCart]);
+
+  return (
+    <ScreenWrapper
+      headerProps={{
+        title: 'Products',
+        subtitle: orderInfo?.customerName,
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+          {
+            icon: <CartIconButton customerId={customerId} />,
+            allowCustomStyle: true,
+          },
+        ],
+      }}
+      disableScroll
+    >
+      <CustomerProductList
+        data={productsData}
+        variant={ProductCardVariant.ADD_TO_OFFLINE_CART}
+        total={productsData?.length || 0}
+        onAddProductPress={onAddProductToCart}
+        onProductRemoveAndUpdate={(item, type) => {
+          onProductRemoveAndUpdate(item, type);
+        }}
+        onReplaceProductPress={() => {}}
+        isLoading={isLoading}
+        setShowFilter={setShowFilter}
+        showFilter={showFilter}
+        segments={segmentFilters}
+        categories={categoryTree as CategoryTreeItem}
+        updateSelectedCategories={setSelectedCategories}
+        updateSelectedSegments={setSelectedSegment}
+        searchConfig={searchConfig}
+        setShowSearch={setShowSearch}
+        onUpdatePrice={(item: PriceUpdatedProduct) => {
+          console.log('updating item price : ', item);
+        }}
+      />
+      {customerCart?.lines && customerCart?.lines?.length > 0 && (
+        <div className="add-to-cart-container">
+          <div
+            className="add-to-cart font-regular"
+            onClick={() => {
+              navigate(`/cart/${customerId}`);
+            }}
+          >
+            <div className="add-to-cart-info">
+              <span>
+                {String(customerCart?.lines?.length).padStart(2, '0')} Items
+              </span>
+              <span>•</span>
+              <span>
+                {String(getQuantityFromCustomerCart()).padStart(2, '0')}{' '}
+                Quantity
+              </span>
+            </div>
+            <div className="add-to-cart-action">
+              Go To Cart{' '}
+              <RightArrow color="#ffffff" height="28px" width="28px" />
+            </div>
+          </div>
+        </div>
+      )}
+    </ScreenWrapper>
+  );
+};

@@ -1,11 +1,9 @@
 //@ts-nocheck
 import React, { useContext, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import Popup from 'reactjs-popup';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { colors } from '../colors/colors';
-import { Hoverable } from 'react-native-web-hover';
 import { SHARED_SVGS } from '../assets';
+import './customer-list-action.scss';
 
 /* eslint-disable-next-line */
 export interface CustomerListActionsProps {
@@ -17,6 +15,7 @@ export interface CustomerListActionsProps {
   alignment: string;
   shareLinkHandler: () => void;
   onClickEdit: (id: number) => any;
+  updateCustomer: any;
 }
 
 export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
@@ -28,6 +27,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   alignment,
   shareLinkHandler,
   onClickEdit,
+  updateCustomer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,146 +38,54 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (
-      <View style={styles.popupContainer}>
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              onPress={() =>
-                inviteViaEmail &&
-                inviteViaEmail({
-                  inviteId,
-                  senderWorkspaceId,
-                  reInviteType: 'EMAIL',
-                })
-              }
-              style={[
-                {
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  backgroundColor: hovered ? '#EBF6FD' : 'white',
-                },
-                styles.paddingRow,
-              ]}
-            >
-              <Image
-                resizeMode="contain"
-                source={{ uri: SHARED_SVGS.Email }}
-                style={{
-                  height: 20,
-                  width: 20,
-                  marginRight: 12,
-                }}
-              />
-              <Text
-                style={{
-                  fontSize: 16,
-                  color: theme.text.primary,
-                  ...theme.fontConfig.regular,
-                }}
-              >
-                Invite with email
-              </Text>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              onPress={() =>
-                inviteViaEmail &&
-                inviteViaEmail({
-                  inviteId,
-                  senderWorkspaceId,
-                  reInviteType: 'SMS',
-                })
-              }
-              style={[
-                {
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  backgroundColor: hovered ? '#EBF6FD' : 'white',
-                },
-                styles.paddingRow,
-              ]}
-            >
-              <Image
-                source={{ uri: SHARED_SVGS.Sms }}
-                resizeMode="contain"
-                style={{
-                  height: 20,
-                  width: 20,
-                  marginRight: 12,
-                }}
-              />
-              <Text
-                style={{
-                  fontSize: 16,
-                  color: theme.text.primary,
-                  ...theme.fontConfig.regular,
-                }}
-              >
-                Invite with SMS
-              </Text>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
-      </View>
+      <div className="popup-container">
+        <div
+          className="popup-row"
+          onClick={() =>
+            inviteViaEmail &&
+            inviteViaEmail({
+              inviteId,
+              senderWorkspaceId,
+              reInviteType: 'EMAIL',
+            })
+          }
+        >
+          <img src={SHARED_SVGS.Email} alt="Email" className="popup-icon" />
+          <span
+            className="popup-text"
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            }}
+          >
+            Invite with email
+          </span>
+        </div>
+        <div
+          className="popup-row"
+          onClick={() =>
+            inviteViaEmail &&
+            inviteViaEmail({
+              inviteId,
+              senderWorkspaceId,
+              reInviteType: 'SMS',
+            })
+          }
+        >
+          <img src={SHARED_SVGS.Sms} alt="SMS" className="popup-icon" />
+          <span
+            className="popup-text"
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            }}
+          >
+            Invite with SMS
+          </span>
+        </div>
+      </div>
     );
   };
-
-  // const renderInviteOptions = (inviteId: string, senderWorkspaceId: string) => {
-  //   return (
-  //     <Popup
-  //       trigger={
-  //         <View>
-  //           <Hoverable>
-  //             {({ hovered }) => (
-  //               <View
-  //                 style={[
-  //                   {
-  //                     flexDirection: 'row',
-  //                     alignItems: 'center',
-  //                     padding: '8px, 0px',
-  //                     zIndex: 2,
-  //                     //@ts-ignore
-  //                     cursor: 'pointer',
-  //                     backgroundColor: hovered ? '#EBF6FD' : 'white',
-  //                   },
-  //                   styles.paddingRow,
-  //                 ]}
-  //               >
-  //                 <Image
-  //                   resizeMode="contain"
-  //                   source={{ uri: SHARED_SVGS.InviteIcon }}
-  //                   style={{
-  //                     height: 20,
-  //                     width: 20,
-  //                     marginRight: 12,
-  //                   }}
-  //                 />
-  //                 <Text
-  //                   style={{
-  //                     fontSize: 16,
-  //                     color: theme.text.primary,
-  //                     ...theme.fontConfig.regular,
-  //                   }}
-  //                 >
-  //                   Invite
-  //                 </Text>
-  //               </View>
-  //             )}
-  //           </Hoverable>
-  //         </View>
-  //       }
-  //       position={['bottom right']}
-  //       on={['click']}
-  //       arrow={false}
-  //       closeOnDocumentClick
-  //     >
-  //       {inviteOptions(inviteId, senderWorkspaceId)}
-  //     </Popup>
-  //   );
-  // };
 
   const renderReInviteOptions = (
     inviteId: string,
@@ -186,45 +94,22 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     return (
       <Popup
         trigger={
-          <View>
-            <Hoverable>
-              {({ hovered }) => (
-                <View
-                  style={[
-                    {
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      padding: '8px, 0px',
-                      zIndex: 2,
-                      //@ts-ignore
-                      cursor: 'pointer',
-                      backgroundColor: hovered ? '#EBF6FD' : 'white',
-                    },
-                    styles.paddingRow,
-                  ]}
-                >
-                  <Image
-                    resizeMode="contain"
-                    source={{ uri: SHARED_SVGS.ReInviteIcon }}
-                    style={{
-                      height: 20,
-                      width: 20,
-                      marginRight: 12,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    Re-Invite
-                  </Text>
-                </View>
-              )}
-            </Hoverable>
-          </View>
+          <div className="popup-row">
+            <img
+              src={SHARED_SVGS.ReInviteIcon}
+              alt="Re-Invite"
+              className="popup-icon"
+            />
+            <span
+              className="popup-text"
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              Re-Invite
+            </span>
+          </div>
         }
         position={['bottom right']}
         on={['click']}
@@ -240,28 +125,14 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     const { senderWorkspaceId } = item;
     const inviteId = item?.id;
     const isActive = item?.isActive === 1 ? true : false;
+
     return (
       <Popup
         trigger={
           <span
-            className="dots_icon"
-            style={{
-              color: isHovered || isPopupOpen ? '#32A7E8' : '#000',
-              fontSize: 24,
-              fontWeight: 500,
-              cursor: 'pointer',
-              width: '36px',
-              height: '36px',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              textAlign: 'center',
-              borderRadius: '4px',
-              backgroundColor:
-                isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
-            }}
-            onMouseEnter={() => setIsHovered(true)} // Set hover to true
-            onMouseLeave={() => setIsHovered(false)} // Set hover to false
+            className={`dots-icon ${isHovered || isPopupOpen ? 'active' : ''}`}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
           >
             <img
               src={
@@ -277,214 +148,120 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
         on={['click']}
         closeOnDocumentClick
         nested
-        onOpen={() => setIsPopupOpen(true)} // Set popup open state to true
-        onClose={() => setIsPopupOpen(false)} // Set popup open state to false
+        onOpen={() => setIsPopupOpen(true)}
+        onClose={() => setIsPopupOpen(false)}
       >
-        <View style={styles.popupContainer}>
-          {/* <Text
-            style={[
-              {
-                fontSize: 12,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: colors.gray.opacity80,
-              },
-              styles.paddingRow,
-            ]}
-          >
-            More Options
-          </Text> */}
-
+        <div className="popup-container">
           {onClickEdit && (
-            <Hoverable>
-              {({ hovered }) => (
-                <TouchableOpacity
-                  style={[
-                    {
-                      backgroundColor: hovered ? '#EBF6FD' : 'white',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                    },
-                    styles.paddingRow,
-                  ]}
-                  onPress={() => onClickEdit && onClickEdit(inviteId)}
-                >
-                  <SHARED_SVGS.EditIcon
-                    color="black"
-                    style={{
-                      height: 20,
-                      width: 20,
-                      marginRight: 12,
-                    }}
-                  />
-                  <Text
-                    style={[
-                      {
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        ...theme.fontConfig.regular,
-                      },
-                    ]}
-                  >
-                    Edit
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </Hoverable>
+            <div
+              className="popup-row"
+              onClick={() => onClickEdit && onClickEdit(inviteId)}
+            >
+              <SHARED_SVGS.EditIconNew
+                color="black"
+                style={{
+                  height: 20,
+                  width: 20,
+                }}
+              />
+              <span
+                className="popup-text"
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+                id="generic-table-cell-text"
+              >
+                Edit
+              </span>
+            </div>
           )}
-
-          {/* {item.status === 'N' &&
-            renderInviteOptions(inviteId, senderWorkspaceId)} */}
 
           {item.status === 'P' &&
             renderReInviteOptions(inviteId, senderWorkspaceId)}
-          <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                style={[
-                  {
-                    backgroundColor: hovered ? '#EBF6FD' : 'white',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                  },
-                  styles.paddingRow,
-                ]}
-                onPress={() =>
-                  fetchCustomerStatus &&
-                  fetchCustomerStatus({
-                    workspaceId: item?.id,
-                    isActive: !isActive,
-                  })
-                }
-              >
-                <Image
-                  resizeMode="contain"
-                  source={{
-                    uri:
-                      item?.isActive === 1
-                        ? SHARED_SVGS.LockNewIcon
-                        : SHARED_SVGS.UnLockNewIcon,
-                  }}
-                  style={{
-                    height: 20,
-                    width: 20,
-                    marginRight: 12,
-                  }}
-                />
-                <Text
-                  style={[
-                    {
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      ...theme.fontConfig.regular,
-                    },
-                  ]}
-                >
-                  {item?.isActive === 1 ? `Lock` : `Unlock`}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
-          {/* <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                style={[
-                  {
-                    backgroundColor: hovered ? '#EBF6FD' : 'white',
-                  },
-                  styles.paddingRow,
-                ]}
-                onPress={() => onNavigationToGroup(item)}
-              >
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    ...theme.fontConfig.regular,
-                  }}
-                >
-                  Assign to a Group
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable> */}
-          <Hoverable>
-            {({ hovered }) =>
-              item?.customerGroups &&
-              item?.customerGroups?.length > 0 && (
-                <TouchableOpacity
-                  style={[
-                    {
-                      backgroundColor: hovered ? '#EBF6FD' : 'white',
-                    },
-                    styles.paddingRow,
-                  ]}
-                  onPress={() => {
-                    setEditGroupModal(true);
-                    setData(item);
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    Edit Assigned Groups
-                  </Text>
-                </TouchableOpacity>
-              )
+          <div
+            className="popup-row"
+            onClick={() => {
+              updateCustomer();
+            }}
+          >
+            <img
+              src={SHARED_SVGS.AddCircleBlackIcon}
+              alt={'make as contact'}
+              className="popup-icon"
+            />
+            <span
+              className="popup-text"
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              id="generic-table-cell-text"
+            >
+              Make as Contact
+            </span>
+          </div>
+
+          <div
+            className="popup-row"
+            onClick={() =>
+              fetchCustomerStatus &&
+              fetchCustomerStatus({
+                workspaceId: item?.id,
+                isActive: !isActive,
+              })
             }
-          </Hoverable>
-          {/* <Hoverable>
-            {({ hovered }) =>
-              item?.isActive && item?.status !== 'N' ? (
-                <TouchableOpacity
-                  style={[
-                    {
-                      backgroundColor: hovered ? '#EBF6FD' : 'white',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                    },
-                    styles.paddingRow,
-                  ]}
-                  onPress={() => {
-                    setData(item);
-                    shareLinkHandler();
-                  }}
-                >
-                  <Image
-                    resizeMode="contain"
-                    source={{ uri: SHARED_SVGS.ShareIcon }}
-                    style={{
-                      height: 20,
-                      width: 20,
-                      marginRight: 16,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    Share Link
-                  </Text>
-                </TouchableOpacity>
-              ) : null
-            }
-          </Hoverable> */}
-        </View>
+          >
+            <img
+              src={
+                item?.isActive === 1
+                  ? SHARED_SVGS.LockNewIcon
+                  : SHARED_SVGS.UnLockNewIcon
+              }
+              alt={item?.isActive === 1 ? 'Lock' : 'Unlock'}
+              className="popup-icon"
+            />
+            <span
+              className="popup-text"
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              id="generic-table-cell-text"
+            >
+              {item?.isActive === 1 ? 'Lock' : 'Unlock'}
+            </span>
+          </div>
+
+          {item?.customerGroups && item?.customerGroups?.length > 0 && (
+            <div
+              className="popup-row"
+              onClick={() => {
+                setEditGroupModal(true);
+                setData(item);
+              }}
+            >
+              <span
+                className="popup-text"
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+                id="generic-table-cell-text"
+              >
+                Edit Assigned Groups
+              </span>
+            </div>
+          )}
+        </div>
       </Popup>
     );
   };
 
   return (
     <div
+      className="customer-list-actions"
       style={{
-        display: 'flex',
-        flexDirection: 'row',
         justifyContent: alignment,
       }}
     >
@@ -494,25 +271,3 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
 };
 
 export default CustomerListActions;
-
-const styles = StyleSheet.create({
-  paddingRow: {
-    paddingLeft: 16,
-    paddingVertical: 8,
-    paddingRight: 16,
-  },
-  popupContainer: {
-    shadowColor: colors.black.color,
-    shadowOpacity: 0.29,
-    shadowRadius: 12,
-    shadowOffset: { height: 4, width: 0 },
-    backgroundColor: colors.white.color,
-    borderWidth: 1,
-    borderColor: '#C9CCD680',
-    borderRadius: 4,
-    paddingTop: 8,
-    paddingBottom: 8,
-    marginTop: '-4px',
-    minWidth: '110px',
-  },
-});

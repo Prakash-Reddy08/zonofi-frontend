@@ -12,20 +12,21 @@ import {
   SVGS,
   View,
   usePaginatedList,
+  EndListView,
 } from '@zonofi/seller-hub';
 import {
   dispatch,
   getPaymentCustomerInfo,
   getSearchKey,
   getSelectedItems,
-  getSellerWorkspaceId,
+  getWorkspaceId,
   Invoice,
   updateSelectedItemsMap,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty } from 'lodash';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 
 interface SelectInvoicesModalProps {
   open: boolean;
@@ -39,7 +40,7 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
   const navigateBack = onClose;
 
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
 
@@ -97,8 +98,8 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
     data: invoiceData,
     pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<Invoice>({
     fetchDataApiCall: fetchInvoices,
     apiResponseData: memoizedInvoiceData,
@@ -106,6 +107,11 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
     uniqueKey: 'id',
     dependencies: [debouncedSearchValue],
     isError: invoicesApiResponse.isError,
+    paginationMeta: {
+      startRecord: invoicesApiResponse?.data?.startRecord || 0,
+      endRecord: invoicesApiResponse?.data?.endRecord || 0,
+      totalCount: invoicesApiResponse?.data?.totalInvoices || 0,
+    },
   });
 
   const onInvoiceItemPress = (item: Invoice) => {
@@ -149,37 +155,41 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
           <ListSkeleton />
         ) : (
           <View className="invoice-list-container">
-            {isEmpty(invoiceData) && (
+            {isEmpty(invoiceData) ? (
               <EmptyStateView
                 imageSrc={SVGS.NoInvoicesFound}
                 message={'No Invoice Found'}
               />
+            ) : (
+              <>
+                {invoiceData?.map((invoiceItem: Invoice) => (
+                  <InvoiceCard
+                    key={invoiceItem.id}
+                    invoiceItem={invoiceItem}
+                    onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
+                    showSelection
+                    showShare={false}
+                  />
+                ))}
+                <div ref={lastItemRef} />
+                {!isEndOfList && <SpinnerLoader />}
+                {isEndOfList && <EndListView />}
+              </>
             )}
-            {invoiceData?.map((invoiceItem: Invoice) => (
-              <InvoiceCard
-                key={invoiceItem.id}
-                invoiceItem={invoiceItem}
-                onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
-                showSelection
-              />
-            ))}
-            <View ref={lastItemRef} />
-            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-          </View>
-        )}
-
-        {selctedInvoiceItems.length > 0 && (
-          <View className="invoice-list-button-view">
-            <CommonButton
-              text="Continue"
-              onPress={navigateBack}
-              spinnerStyle="invoice-list-button-view-spinner"
-              loading={false}
-              spinnerColor={'white'}
-            />
           </View>
         )}
       </ScreenWrapper>
+      {selctedInvoiceItems.length > 0 && (
+        <View className="invoice-list-button-view">
+          <CommonButton
+            text="Continue"
+            onPress={navigateBack}
+            spinnerStyle="invoice-list-button-view-spinner"
+            loading={false}
+            spinnerColor={'white'}
+          />
+        </View>
+      )}
     </Dialog>
   );
 };

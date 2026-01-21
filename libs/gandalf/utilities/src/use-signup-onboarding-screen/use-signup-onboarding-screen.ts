@@ -13,6 +13,8 @@ import {
   useLogoutMutation,
   finService,
   useListZoFilePrefixesMutation,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIGNUP_ONBOARDING } from '../navigation';
@@ -20,7 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 import { SimulatorScreenEnum } from './enum';
 import { isEmpty } from 'lodash';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const useSignupOnboardingScreen = () => {
   usePubnubListener();
@@ -50,6 +52,8 @@ export const useSignupOnboardingScreen = () => {
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
     SimulatorScreenEnum.WHATSAPP
   );
+  const [isSampleFileLoadError, setIsSampleFileLoadError] =
+    useState<boolean>(false);
 
   const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
@@ -151,6 +155,8 @@ export const useSignupOnboardingScreen = () => {
   const navigateToRetrainScreen = () => {
     navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path);
   };
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
 
   const navigateToLaunchScreen = () => {
     const isMobile =
@@ -158,8 +164,14 @@ export const useSignupOnboardingScreen = () => {
       window.innerWidth <= 768;
     if (isMobile) {
       navigate(SIGNUP_ONBOARDING.SIGNUP_LAUNCH.path);
-    } else {
-      window.location.href = `${baseUrl}/login?data=${encodedData}`;
+    } else if (encodedData) {
+      const decodedData = atob(encodedData);
+      const decodedDataObj = JSON.parse(decodedData);
+      decodedDataObj.token = token;
+      decodedDataObj.refreshToken = refreshToken;
+      decodedDataObj.userRoles = ['adm'];
+      const newEncodedData = btoa(JSON.stringify(decodedDataObj));
+      window.location.href = `${baseUrl}/login?data=${newEncodedData}`;
     }
   };
 
@@ -220,7 +232,10 @@ export const useSignupOnboardingScreen = () => {
   const fetchSampleFile = async (): Promise<File> => {
     const fileName = `${workspace?.industry}.txt`;
     const response = await fetch(fileUrl);
-    if (!response.ok) throw new Error('Failed to fetch sample file');
+    if (!response.ok) {
+      setIsSampleFileLoadError(true);
+      throw new Error('Failed to fetch sample file');
+    }
     const blob = await response.blob();
 
     return new File([blob], fileName, { type: 'text/plain' });
@@ -232,6 +247,7 @@ export const useSignupOnboardingScreen = () => {
       setFiles([file]);
     } catch (err) {
       console.error('Error loading sample file:', err);
+      setIsSampleFileLoadError(true);
     }
   };
 
@@ -365,6 +381,7 @@ export const useSignupOnboardingScreen = () => {
     changeToZonoMoneySimulator,
     closeConfirmationModal,
     handleKeyDown,
+    isSampleFileLoadError,
     logoutUser,
     msgText,
     navigateToLaunchScreen,
@@ -372,6 +389,7 @@ export const useSignupOnboardingScreen = () => {
     navigateToSignupHome,
     openConfirmationModal,
     sendWhatsappMessage,
+    setIsSampleFileLoadError,
     setMsgText,
     setSimulatorScreen,
     setViewFile,
@@ -383,6 +401,7 @@ export const useSignupOnboardingScreen = () => {
     showWelcomeModal,
     simulatorScreen,
     testAIAgent,
+    trainWithSampleFile,
     viewFile,
     viewSampleFile,
     zonoMoneyUrl,

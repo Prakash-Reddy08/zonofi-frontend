@@ -21,6 +21,7 @@ import {
   useReactTableCell,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface DynamicSegmentsProps {
   onChange: (key: string, val: any) => void;
@@ -52,6 +53,11 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
       tabName: 'Routes',
       tabIcon: SHARED_SVGS.GroupTabIconComponent,
       tabWidth: 110,
+    },
+    {
+      tabName: 'Life Cycles',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 150,
     },
   ];
   const loggedInUser = useGetLoggedInUserType();
@@ -155,19 +161,19 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!dynamicSegmentIds?.length) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
       const currentPageSelectedCount = currentPageIds.filter((id) =>
         dynamicSegmentIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.UncheckedBox;
+        return SVGS.DefaultCheck;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
-        return SHARED_SVGS.CheckBoxZonoBlue;
+        return SVGS.Checked;
       }
-      return SHARED_SVGS.Neutral;
+      return SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       if (currentPageIds?.every((id) => dynamicSegmentIds?.includes(id))) {

@@ -8,6 +8,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { titleTruncate } from '@zonofi/common';
 import { SHARED_SVGS } from '../assets';
+
 export interface AvatarNameStatusProps {
   companyName: JSX.Element | string;
   name?: string;
@@ -141,7 +142,7 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
               title={companyName}
               cfa={true}
               profileUrl={profilePic}
-              size={32}
+              size={28}
             />
           </span>
           <div

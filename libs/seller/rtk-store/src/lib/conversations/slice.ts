@@ -1,5 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
+  ConversationAssignee,
   ConversationData,
   ConversationStatusAssigned,
   ConversationStatusGroup,
@@ -19,7 +20,9 @@ export interface ConversationSliceState {
   currentConversation: ConversationData | null;
   channel: ChannelDetails;
   waConfig: WaConfigData[];
+  alreadyAssignedMembers: ConversationAssignee[];
   notesPaginationKey: { [channel: string]: InternalNoteLastKey };
+  conversationChannelId: string;
 }
 
 export const initialConversationDataState: ConversationSliceState = {
@@ -32,7 +35,9 @@ export const initialConversationDataState: ConversationSliceState = {
   currentConversation: null,
   channel: {} as ChannelDetails,
   waConfig: [] as WaConfigData[],
+  alreadyAssignedMembers: [],
   notesPaginationKey: {},
+  conversationChannelId: '',
 };
 
 export const conversationSlice = createSlice({
@@ -59,6 +64,12 @@ export const conversationSlice = createSlice({
     updateWaConfig(state, action: PayloadAction<WaConfigData[]>) {
       state.waConfig = action.payload;
     },
+    updateAlreadyAssignedMembers(
+      state,
+      action: PayloadAction<ConversationAssignee[]>
+    ) {
+      state.alreadyAssignedMembers = action.payload;
+    },
     updateInternalNotesPagination(
       state,
       action: PayloadAction<{
@@ -69,6 +80,9 @@ export const conversationSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.notesPaginationKey[channelId] = pagination;
     },
+    updateConversationChannelId(state, action: PayloadAction<string>) {
+      state.conversationChannelId = action.payload;
+    },
   },
 });
 
@@ -77,7 +91,9 @@ export const {
   updateCurrentConversation,
   updateChannel,
   updateWaConfig,
+  updateAlreadyAssignedMembers,
   updateInternalNotesPagination,
+  updateConversationChannelId,
 } = conversationSlice.actions;
 
 export const getConversationSliceState = (
@@ -103,8 +119,18 @@ export const getWaConfig = createSelector(getConversationSliceState, (state) =>
   state.waConfig?.find((x) => x.isDefault)
 );
 
+export const getAssignedMembers = createSelector(
+  getConversationSliceState,
+  (state) => state.alreadyAssignedMembers
+);
+
 export const getCurrentChannelInternalNotePaginationKey = (channelId: string) =>
   createSelector(
     getConversationSliceState,
     (state) => state.notesPaginationKey?.[channelId] || false
   );
+
+export const getConversationChannelId = createSelector(
+  getConversationSliceState,
+  (state) => state.conversationChannelId
+);

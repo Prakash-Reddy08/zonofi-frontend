@@ -298,7 +298,7 @@ export function MultiSelect(props: MultiSelectProps) {
                 </>
               ),
               onClick: () => {
-                onclick && onclick(), setIsOpen(true);
+                (onclick && onclick(), setIsOpen(true));
               },
               // onFocus: () => setBorderColor('#33A7E8'),
               // onBlur: () => setBorderColor('#D9D9D9'),

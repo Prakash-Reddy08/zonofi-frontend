@@ -96,9 +96,9 @@ export const getThreadPaymentItem = (
           }}
         >
           <img
-            src={COMMS_SVGS.ChatAvatarPayment}
+            src={COMMS_SVGS.ChatAvatarPaymentIcon}
             alt=""
-            style={{ height: 24, width: 24, ...globalStyles.mR8 }}
+            style={{ height: 36, width: 36, ...globalStyles.mR8 }}
           />
           <div
             style={{
@@ -107,10 +107,11 @@ export const getThreadPaymentItem = (
             }}
           >
             <div
-              className="comms-font-size-regular thread-orders-items-font"
+              className="comms-font-size-regular thread-orders-items-font colorHover"
               style={{
                 ...theme.fontConfig.semiBold,
-                color: '#676769',
+                fontWeight: 500,
+                color: '#000',
               }}
             >{`Payment ID: ${
               payment?.paymentRefCode ?? '<Not Available>'
@@ -119,7 +120,7 @@ export const getThreadPaymentItem = (
               className="comms-font-size-semi-regular thread-orders-items-font"
               style={{
                 ...theme.fontConfig.regular,
-                color: '#676769',
+                color: '#595959',
               }}
             >{`${moment(payment?.paymentDate).format('Do MMM')} • 	
       Type Of Payment: ${payment?.paymentType}`}</div>
@@ -140,29 +141,29 @@ export const getThreadPaymentItem = (
             <div
               className="comms-font-size-regular thread-orders-items-font"
               style={{
-                ...theme.fontConfig.semiBold,
-                color: '#676769',
+                ...theme.fontConfig.regular,
+                color: '#262626',
               }}
             >
-              {getFormattedAmount(Number(payment?.amountPaid))}
+              {getFormattedAmount(Number(payment?.amountPaid), true)}
             </div>
-            <PaymentStatusTags paymentStatus={payment?.status} fontSize={10} />
+            <PaymentStatusTags paymentStatus={payment?.status} fontSize={12} />
           </div>
           {showRight && (
             <div className="arrow right" style={{ ...globalStyles.mL10 }}>
               <Icon
                 type="entypo"
                 name="chevron-thin-right"
-                size={24}
-                color={'#808285'}
+                size={20}
+                color={'#262626'}
               />
             </div>
           )}
         </div>
       </li>
-      {showHr && (
+      {/* {showHr && (
         <div className={showRight ? 'hr-line' : 'thread-order-hr-line'} />
-      )}
+      )} */}
     </>
   );
 };
@@ -267,7 +268,11 @@ export const ThreadPayments: React.FC<ThreadPaymentProps> = ({ goBack }) => {
             >
               <ul className="thread-orders-items-ul">
                 <p
-                  style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontWeight: 500,
+                    color: '#595959',
+                  }}
                   className="comms-font-size-regular thread-order-time-stamp-text thread-orders-items-font"
                 >
                   {x ?? ''}

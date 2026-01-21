@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ErrorVariants, Toast, ToastType } from './model';
 
 export const TOAST_FEATURE_KEY = 'toast';
@@ -52,6 +52,8 @@ export const getToastVisibility = createSelector(
   (state) => state.canDisplay
 );
 
-export const getToast = createSelector(getToastState, (state) => state);
+export const getToast = createSelector(getToastState, (state) => ({
+  ...state,
+}));
 
 export const getUpdatedToast = createSelector(getToastState, (state) => state);

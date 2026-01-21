@@ -4,22 +4,19 @@ import {
   CustomListInputItems,
   CustomTextInputItems,
   AppliedSmartFilterView,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
-import React, { useState } from 'react';
-import { useProductsList } from '../hooks/useProductsList';
+import React from 'react';
 import { CampaignProductList } from '../views/campaign-product-list';
-import {
-  CustomSvg,
-  SHARED_SVGS,
-  TableSkeleton,
-  globalStyles,
-} from '@zonofi/shared';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
+import { CreateCampaignDropdown } from '../../create-campaigns/views/create-campaign-dropdown';
+import { DetailsDrawerData } from '../hooks/useCampaignDetail';
 
 interface CampaignProductsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -46,6 +43,9 @@ interface CampaignProductsProps {
   textInputsItems: CustomTextInputItems[];
   listInputItems: CustomListInputItems[];
   isRefreshing: boolean;
+  setDetailsDrawerData?: React.Dispatch<
+    React.SetStateAction<DetailsDrawerData>
+  >;
 }
 
 export const CampaignProducts: React.FC<CampaignProductsProps> = ({
@@ -67,6 +67,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   textInputsItems,
   listInputItems,
   isRefreshing,
+  setDetailsDrawerData,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -78,63 +79,81 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
 
   return (
     <div className="customer-products-list">
-      <CustomHeader
-        left={[]}
-        right={[
-          'search',
-          'other',
-          //@ts-ignore
-          ...(isUserPermittedToEditCampaign ? ['add'] : []),
-          //@ts-ignore
-          'break',
-          //@ts-ignore
-          'pagination',
-        ]}
-        heading={{ text: 'Products', fontSize: 16 }}
-        customHeight={60}
-        pagination={{
-          startRecord: startRecord,
-          endRecord: endRecord,
-          totalRecords: totalRecords,
-          setPageNo: setPageNo,
-          pageNo: pageNo,
-          lastPage: Math.ceil(totalRecords / pageSize),
-          pageSize: pageSize,
-          setPageSize: onSelectPage,
-        }}
-        iconSize={25}
-        search={{
-          handleKeyEnter: handleKeyEnter,
-          onCancelSearch: onCancelSearch,
-          width: 278,
-          borderColor: '#32A7E8',
-          placeholderText: 'Search by Sku, product name',
-          searchActiveScreen: 'campaignProducts',
-        }}
-        onAddAction={onAddProducts}
-        extraJSXElements={[
-          <CustomFilters
-            listInputItems={listInputItems}
-            textInputItems={textInputsItems}
-            tabs={{
-              tabItems: [
-                {
-                  tabName: 'Divisions',
-                  tabIds: [ListInputItemOptions.divisions],
-                },
-                {
-                  tabName: 'Categories',
-                  tabIds: [ListInputItemOptions.categories],
-                },
-                {
-                  tabName: 'Others',
-                  tabIds: [StringInputItemOptions.skuCode],
-                },
-              ],
-            }}
-          />,
-        ]}
-      />
+      <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
+        <CustomHeader
+          left={['heading']}
+          right={[
+            'search',
+            'other',
+            ...((isUserPermittedToEditCampaign
+              ? ['action']
+              : []) as HeaderFeatures[]),
+            'break',
+            'pagination',
+          ]}
+          heading={{ text: 'Products', fontSize: 16 }}
+          customHeight={60}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalRecords,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalRecords / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          iconSize={25}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            onCancelSearch: onCancelSearch,
+            width: 278,
+            borderColor: '#32A7E8',
+            placeholderText: 'Search by Sku,  product name',
+            searchActiveScreen: 'campaignProducts',
+          }}
+          actionJsxElement={
+            <div style={{ ...globalStyles.mR8, ...globalStyles.mL8 }}>
+              <CreateCampaignDropdown
+                selectAndSearchClick={(bool) => {
+                  setDetailsDrawerData &&
+                    setDetailsDrawerData((prevState: any) => ({
+                      ...prevState,
+                      openProductsDrawer: true,
+                    }));
+                  onAddProducts();
+                }}
+                type={'Product'}
+                isButton={true}
+              />
+            </div>
+          }
+          // onAddAction={onAddProducts}
+          extraJSXElements={[
+            <CustomFilters
+              listInputItems={listInputItems}
+              textInputItems={textInputsItems}
+              tabs={{
+                tabItems: [
+                  {
+                    tabName: 'Divisions',
+                    tabIds: [ListInputItemOptions.divisions],
+                  },
+                  {
+                    tabName: 'Categories',
+                    tabIds: [ListInputItemOptions.categories],
+                  },
+                  {
+                    tabName: 'Others',
+                    tabIds: [StringInputItemOptions.skuCode],
+                  },
+                ],
+              }}
+            />,
+          ]}
+        />
+      </div>
+
       <AppliedSmartFilterView />
       {isLoading || isRefreshing ? (
         <div style={{ width: '100%', display: 'flex', flex: 1 }}>

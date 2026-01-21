@@ -1,0 +1,67 @@
+.payment-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  background: #ffdb91;
+  padding: 4px 16px;
+  width: 100%;
+
+  &-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    &-text {
+      font-size: 14px;
+      line-height: 16px;
+      color: black;
+    }
+
+    &-topup-btn {
+      // background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+      text-transform: capitalize;
+      width: auto;
+      color: #32a7e8;
+      padding: 3px 12px !important;
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+}
+
+.waba-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  background: #f7cfc5;
+  padding: 4px 16px;
+  width: 100%;
+
+  &-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    &-text {
+      font-size: 12px;
+      line-height: 16px;
+      color: black;
+    }
+
+    &-topup-btn {
+      // background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+      text-transform: capitalize;
+      width: auto;
+      color: #32a7e8;
+      padding: 3px 12px !important;
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+}

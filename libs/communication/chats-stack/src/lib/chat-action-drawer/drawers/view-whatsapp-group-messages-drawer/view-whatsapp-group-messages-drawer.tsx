@@ -16,16 +16,14 @@ import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
   ChatActionType,
-  ImageFileExtentions,
+  ImageFileExtensions,
   MediaType,
   MessageType,
   messageEnvelopeSchema,
 } from '@zonofi/common';
 import { HeaderSkeleton } from '@zonofi/shared';
-import { Skeleton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
-import { GroupMessageTimestampsProps } from '@zonofi/seller-rtk-store';
 
 interface WhatsAppMessage {
   id: string;
@@ -48,7 +46,7 @@ interface WhatsAppMessage {
 }
 
 const getMediaType = (cntType: string): MediaType => {
-  return cntType.includes('image') || ImageFileExtentions.includes(cntType)
+  return cntType.includes('image') || ImageFileExtensions.includes(cntType)
     ? MediaType.IMAGE
     : MediaType.DOCUMENT;
 };
@@ -107,26 +105,6 @@ const convertWhatsAppDataToEnvelopes = (
     .reverse()
     .map((message) => convertWhatsAppMessageToEnvelope(message, workspaceId));
 };
-
-// export const getGroupMessageBoundryTimestamps = (
-//   messages: GetWaGroupMessagesResponse['messages']
-// ): GroupMessageTimestampsProps => {
-//   if (!messages.length) {
-//     return {
-//       topMessageTimestamp: '',
-//       bottomMessageTimestamp: '',
-//     };
-//   }
-
-//   const timestamps = messages.map((message) => message.timestamp);
-//   const highestTimestamp = Math.max(...timestamps).toString();
-//   const lowestTimestamp = Math.min(...timestamps).toString();
-
-//   return {
-//     topMessageTimestamp: highestTimestamp,
-//     bottomMessageTimestamp: lowestTimestamp,
-//   };
-// };
 
 export const ViewWhatsappGroupMessagesDrawer: React.FC<{
   listRef: React.MutableRefObject<HTMLDivElement | null>;

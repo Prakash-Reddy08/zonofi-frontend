@@ -1,79 +1,30 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowLeft, ChevronDown, ChevronLeft, Check } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Check } from 'lucide-react';
 import {
   Select,
   MenuItem,
   ListSubheader,
   FormControl,
-  InputLabel,
   Tooltip,
   SelectChangeEvent,
-  Autocomplete,
   TextField,
   Chip,
-  Paper,
   Checkbox,
   Box,
 } from '@mui/material';
 import {
-  useLazyGetDivisionsQuery,
-  useLazyGetHeadDivisionsQuery,
   useAppSelector,
   getPrincipalWorkspaceDetails,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
-import {
-  AvatarNameStatus,
-  taxOptions,
-  uomOptions,
-  SHARED_SVGS,
-} from '@zonofi/shared';
-import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
+import { taxOptions, uomOptions, SHARED_SVGS } from '@zonofi/shared';
+import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import { ZoTooltip } from '@zonofi/zo-components';
-import dayjs from 'dayjs';
-import { width } from '@mui/system';
 import { SVGS } from '@zonofi/commerce-design-system';
-
-// Create a custom dropdown icon component
-const CustomDropdownIcon = () => (
-  <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
-);
-
-const getImageIcon = (src: string, marginRight?: string, size?: string) => {
-  return (
-    <img
-      alt="icon"
-      src={src}
-      width={size || '20px'}
-      height={size || '20px'}
-      style={{ marginRight: marginRight || '8px', cursor: 'pointer' }}
-    />
-  );
-};
-// Common Select styles you can reuse
-const commonSelectStyles = {
-  height: '40px',
-  '& .MuiSelect-select': {
-    paddingTop: '8px',
-    paddingBottom: '8px',
-    color: 'black',
-    fontSize: '14px',
-    fontFamily: 'Segoe-UI-VF',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e5e7eb',
-  },
-  '&:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e5e7eb',
-  },
-  // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI-VF',
-  //   fontSize: '10px',
-  // },
-};
+import { isValidCurrencyAmount } from '@zonofi/common';
 
 const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
   <div
@@ -188,14 +139,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   console.log(formData, 'formData formData formData');
 
-  const isValidDecimal = (value: string): boolean => {
-    // This regex allows for:
-    // - Optional digits before decimal point
-    // - Optional decimal point followed by up to 2 digits
-    // - Accounts for commas being removed before testing
-    const cleanValue = value.replace(/,/g, '');
-    return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
-  };
   const [displayMrp, setDisplayMrp] = useState(formData.price || '');
   // Effects
   useEffect(() => {
@@ -363,40 +306,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               division, and CFA assignment.
             </span>
           </div>
-          {/* <p className="products-section-description">
-            Below are CFAs assigned to this product.
-          </p> */}
-
           <div className="product-form-row two-columns">
             <div className="form-field">
-              {/* <label>HSN</label>
-              <div
-                className="input-wrapper"
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <input
-                  type="text"
-                  value={formData.hsn}
-                  onChange={(e) => handleInputChange('hsn', e.target.value)}
-                  placeholder="Ex: 27285607"
-                  maxLength={8}
-                  style={{
-                    //@ts-ignore
-                    '&::placeholder': {
-                      fontFamily: 'Segoe-UI-VF',
-                      fontSize: '14px',
-                    },
-                  }}
-                />
-                <span className="character-count">
-                  {formData.hsn?.length || 0}/8
-                </span>
-              </div> */}
-
               <ZoInputText
                 title="HSN"
                 placeholder="Ex: 27285607"
@@ -419,26 +330,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
 
             <div className="form-field">
-              {/* <label>UPC</label>
-              <div
-                className="input-wrapper"
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <input
-                  type="text"
-                  value={formData.upc}
-                  onChange={(e) => handleInputChange('upc', e.target.value)}
-                  placeholder="Ex: 04637333"
-                  maxLength={8}
-                />
-                <span className="character-count">
-                  {formData.upc?.length || 0}/8
-                </span>
-              </div> */}
               <ZoInputText
                 title="UPC"
                 placeholder="Ex: 04637333"
@@ -878,15 +769,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name: 'mrp',
                   value: displayMrp || '',
                   onChange: (e) => {
-                    if (isValidDecimal(e.target.value)) {
-                      setDisplayMrp(e.target.value);
-                      handleInputChange('mrp', e.target.value);
+                    const raw = e.target.value;
+                    if (isValidCurrencyAmount(raw)) {
+                      setDisplayMrp(raw);
+                      handleInputChange('mrp', raw);
                     }
                   },
                   type: 'number',
                 }}
                 required={false}
-                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                inputVariant="currency"
                 name={''}
               />
             </div>
@@ -980,10 +872,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 value={formData.baseUom || ''}
                 options={uomOptions.map((option) => ({
                   value: option.value,
-                  label: `${option.label} (${option.value})`,
+                  // label: `${option.label} (${option.value})`,
+                  label: option.label,
                 }))}
                 placeholder="Select UoM"
                 onSelectValue={(value) => handleInputChange('baseUom', value)}
+                customMenuStyles={{ maxHeight: '280px' }}
               />
               {/* <Tooltip
                 title="Select the unit of measure for your product"
@@ -1039,32 +933,21 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <div className="product-form-row two-columns">
             <div className="form-field">
               <ZoSelect
-                title="Weight UoM"
-                value={formData.weightUOM || ''}
-                options={uomOptions.map((option) => ({
-                  value: option.value,
-                  label: `${option.label} (${option.value})`,
-                }))}
-                placeholder="Select UoM"
-                onSelectValue={(value) => handleInputChange('weightUOM', value)}
-              />
-            </div>
-            <div className="form-field">
-              <ZoSelect
                 title="Additional UoM"
                 value={formData.additionalUOM || ''}
                 options={uomOptions.map((option) => ({
                   value: option.value,
-                  label: `${option.label} (${option.value})`,
+                  // label: `${option.label} (${option.value})`,
+                  label: option.label,
                 }))}
                 placeholder="Select UoM"
                 onSelectValue={(value) =>
                   handleInputChange('additionalUOM', value)
                 }
+                customMenuStyles={{ maxHeight: '280px' }}
               />
             </div>
-          </div>
-          <div className="product-form-row one-column">
+
             <div className="form-field">
               {/* <label>Box Quantity</label> */}
               {/* <input
@@ -1097,6 +980,22 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     }}
                   />
                 }
+              />
+            </div>
+          </div>
+          <div className="product-form-row two-columns">
+            <div className="form-field">
+              <ZoSelect
+                title="Weight UoM"
+                value={formData.weightUOM || ''}
+                options={uomOptions.map((option) => ({
+                  value: option.value,
+                  // label: `${option.label} (${option.value})`,
+                  label: option.label,
+                }))}
+                placeholder="Select UoM"
+                onSelectValue={(value) => handleInputChange('weightUOM', value)}
+                customMenuStyles={{ maxHeight: '280px' }}
               />
             </div>
           </div>
@@ -1454,6 +1353,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           justifyContent: 'space-around',
           zIndex: 100,
           backgroundColor: '#132c45',
+          width: '100%',
+          margin: 0,
+          boxSizing: 'border-box',
         }}
       >
         {/* <button
@@ -1468,7 +1370,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         */}
         <ZoButton
           className="primary-font-semibold"
-          style={{ width: '40%', marginLeft: 24 }}
+          style={{ width: '48%' }}
           label="Cancel"
           variant="secondaryDanger"
           size="medium"
@@ -1486,10 +1388,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <Check size={18} />
           {isEdit ? 'Continue' : 'Add Product'}
         </button> */}
-
         <ZoButton
           className="font-semiBold"
-          style={{ width: '40%', marginRight: 24 }}
+          style={{ width: '48%' }}
           label={isEdit ? 'Update Product' : 'Add Product'}
           variant="primary"
           size="medium"

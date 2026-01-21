@@ -136,8 +136,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       selectedInvoices.length === 0
         ? SHARED_SVGS.CheckBoxDefault
         : selectedInvoices.length === response.data?.totalInvoices
-        ? SHARED_SVGS.CheckBoxZonoBlue
-        : SHARED_SVGS.ChechBoxGreySVG,
+          ? SHARED_SVGS.CheckBoxZonoBlue
+          : SHARED_SVGS.ChechBoxGreySVG,
     handleCheckboxClick: () => {
       if (selectedInvoices.length === 0) {
         setSelectedInvoices(response.data?.invoices || []);
@@ -214,7 +214,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
         status: <PaymentStatusTag status={item?.invoiceStatus} />,
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
-        invoiceAmount: getFormattedAmount(item?.invoiceAmount),
+        invoiceAmount: getFormattedAmount(item?.invoiceAmount, true),
         actions:
           downloadInvoiceResponse.isLoading &&
           downloadInvoiceResponse?.originalArgs?.body?.invoiceIds?.[0] ===

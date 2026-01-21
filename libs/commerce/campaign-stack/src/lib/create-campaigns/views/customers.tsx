@@ -2,6 +2,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   MultiToast,
+  SelectItemTag,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -32,6 +33,8 @@ import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers'
 import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from '../components/chips';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { DetailsDrawerData } from '../../campaign-detail/hooks/useCampaignDetail';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -41,6 +44,12 @@ interface CustomersListProps {
   openCustomerUploadDrawer: boolean;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addCustomerSuccess: (newIds: any) => void;
+  draftCampaignId?: string;
+  detailsDrawerData?: DetailsDrawerData;
+  setDetailsDrawerData?: React.Dispatch<
+    React.SetStateAction<DetailsDrawerData>
+  >;
+  onCloseDrawer?: () => void;
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
@@ -51,7 +60,22 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   setOpenCustomersDrawer,
   openCustomersDrawer,
   addCustomerSuccess,
+  draftCampaignId,
+  detailsDrawerData,
+  setDetailsDrawerData,
+  onCloseDrawer,
 }) => {
+  const closeDetailsDrawer = () => {
+    if (detailsDrawerData?.openCustomersDrawer) {
+      setDetailsDrawerData &&
+        setDetailsDrawerData((prevState) => ({
+          ...prevState,
+          openCustomersDrawer: false,
+        }));
+      onCloseDrawer && onCloseDrawer();
+    }
+  };
+
   const {
     customersIds,
     draftCustomerIds,
@@ -83,6 +107,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     handleSearchSelectCancelSearch,
     isCampaignCustomersLoading,
     isSearchAddCustomersLoading,
+    selectedAllCustomers,
+    onClearSelection,
+    parsedSelectedCustomers,
+    updateIntoSelectedPage,
   } = useCustomersList({
     campaignData,
     onChange,
@@ -90,6 +118,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     setOpenCustomersDrawer,
     openCustomersDrawer,
     openCustomerUploadDrawer,
+    draftCampaignId,
+    closeDetailsDrawer,
   });
 
   React.useEffect(() => {
@@ -145,7 +175,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 />
                 <GetString
                   text={`${item.firstName} | ${
-                    item.phoneNumber ? item.phoneNumber.slice(3) : ''
+                    item.phoneNumber ? `+${item.phoneNumber}` : ''
                   }`}
                   fontColor="#595959"
                   fontSize="12px"
@@ -156,9 +186,11 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           image: (
             <img
               src={
-                assignedParsedCustomerIds?.includes(item.inviteId)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                parsedSelectedCustomers
+                  ? SVGS?.Checked
+                  : assignedParsedCustomerIds?.includes(item.inviteId)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}
@@ -168,19 +200,23 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 cursor: 'pointer',
               }}
               onClick={() => {
-                assignedParsedCustomerIds?.some((id) => item.inviteId === id)
-                  ? onChange(
-                      'assignedParsedCustomerIds',
-                      assignedParsedCustomerIds?.filter(
-                        (x) => x !== item?.inviteId
+                if (parsedSelectedCustomers) {
+                  updateIntoSelectedPage(item?.inviteId);
+                } else {
+                  assignedParsedCustomerIds?.some((id) => item.inviteId === id)
+                    ? onChange(
+                        'assignedParsedCustomerIds',
+                        assignedParsedCustomerIds?.filter(
+                          (x) => x !== item?.inviteId
+                        )
                       )
-                    )
-                  : onChange('assignedParsedCustomerIds', [
-                      ...(assignedParsedCustomerIds
-                        ? assignedParsedCustomerIds
-                        : []),
-                      item?.inviteId,
-                    ]);
+                    : onChange('assignedParsedCustomerIds', [
+                        ...(assignedParsedCustomerIds
+                          ? assignedParsedCustomerIds
+                          : []),
+                        item?.inviteId,
+                      ]);
+                }
               }}
             />
           ),
@@ -215,184 +251,235 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   };
 
   return (
-    <div className="campaign-products-list">
-      <CustomHeader
-        left={['heading']}
-        right={
-          customersData?.length === 0 || _.isUndefined(customersData)
-            ? []
-            : ['search', 'pagination', 'break', 'other']
-        }
-        heading={{
-          text: `${
-            campaignCustomersResponse?.data?.data?.totalItems ?? 0
-          } Customers Added`,
-          fontSize: 16,
-        }}
-        customHeight={64}
-        pagination={{
-          startRecord: campaignCustomersResponse?.data?.data?.startRecord ?? 0,
-          endRecord: campaignCustomersResponse?.data?.data?.endRecord ?? 0,
-          totalRecords: campaignCustomersResponse?.data?.data?.totalItems ?? 0,
-          setPageNo: setPageNo,
-          pageNo: pageNo,
-          lastPage: Math.ceil(
-            (campaignCustomersResponse?.data?.data?.totalItems || 0) / pageSize
-          ),
-          setPageSize: setPageSize,
-          pageSize: pageSize,
-        }}
-        SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
-        search={{
-          handleKeyEnter: handleKeyEnter,
-          searchData: campaignCustomersResponse?.data?.data?.customers ?? [],
-          searchActiveScreen: 'addCampaignCustomers',
-          placeholderText: 'Search by Firm Name',
-          showEnterIcon: true,
-          onCancelSearch: handleCancelSearch,
-        }}
-        filter={{
-          listInputItemOptions: [
-            ListInputItemOptions.divisions,
-            // ListInputItemOptions.groups,
-            ListInputItemOptions.customerStatus,
-            ListInputItemOptions.onboardingStatus,
-          ],
-          treeInputItemOptions: [
-            TreeInputItemOptions.threadRoutes,
-            TreeInputItemOptions.threadSegments,
-          ],
-          stringInputItemOptions: [
-            StringInputItemOptions.customerCode,
-            StringInputItemOptions.mobileNumber,
-          ],
-        }}
-        extraJSXElements={[
-          <div style={{ ...globalStyles.mR16 }}>
-            <CreateCampaignDropdown
-              setOpenUploadDrawer={setOpenCustomerUploadDrawer}
-              selectAndSearchClick={setOpenCustomersDrawer}
-              type={'Customer'}
-            />
-          </div>,
-        ]}
-      />
-      {isCampaignCustomersLoading ? (
-        <div style={{ flex: 1, display: 'flex' }}>
-          <TableSkeleton columnCount={2} />
-        </div>
-      ) : _.isEmpty(customersData) ? (
-        <CreateCampaignEmptyCustomers
-          setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-          selectAndSearchCustomersClick={setOpenCustomersDrawer}
-          type={'Customer'}
-        />
-      ) : !_.isUndefined(customersData) && customersData?.length > 0 ? (
-        <AllInclusiveTable
-          columns={parsedColumns}
-          data={
-            getCustomerData(
-              customersData?.filter(
-                (invite, index, self) =>
-                  index ===
-                  self.findIndex((i) => i.inviteId === invite.inviteId)
-              ) ?? []
-            ) || []
-          }
-          overrideCellWidth={true}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-        />
-      ) : null}
-      {campaignData?.assignedParsedCustomerIds &&
-        campaignData?.assignedParsedCustomerIds?.length > 0 && (
-          <CustomFooter
-            customInnerStyles={{
-              paddingLeft: 16,
-              paddingRight: 16,
-              paddingTop: 8,
-              paddingBottom: 8,
+    <>
+      {detailsDrawerData?.openCustomersDrawer ||
+      detailsDrawerData?.openProductsDrawer ||
+      detailsDrawerData?.openCustomerUploadDrawer ? null : (
+        <div className="campaign-products-list">
+          <CustomHeader
+            left={['heading']}
+            right={
+              customersData?.length === 0 || _.isUndefined(customersData)
+                ? []
+                : ['search', 'pagination', 'break', 'other']
+            }
+            heading={{
+              text: `${
+                campaignCustomersResponse?.data?.data?.totalItems ?? 0
+              } Customers Added`,
+              fontSize: 16,
             }}
-            // position=''
-            left={
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <GetString
-                  text={`${campaignData?.assignedParsedCustomerIds?.length} Customers Selected`}
-                  fontColor="#FFFFFF"
-                  fontSize="14px"
-                  fontStyle="regular"
-                  style={{ marginRight: 6 }}
-                />
-                <div
-                  onClick={() => {
+            customHeight={64}
+            pagination={{
+              startRecord:
+                campaignCustomersResponse?.data?.data?.startRecord ?? 0,
+              endRecord: campaignCustomersResponse?.data?.data?.endRecord ?? 0,
+              totalRecords:
+                campaignCustomersResponse?.data?.data?.totalItems ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (campaignCustomersResponse?.data?.data?.totalItems || 0) /
+                  pageSize
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
+            SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              searchData:
+                campaignCustomersResponse?.data?.data?.customers ?? [],
+              searchActiveScreen: 'addCampaignCustomers',
+              placeholderText: 'Search by Firm Name',
+              showEnterIcon: true,
+              onCancelSearch: handleCancelSearch,
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.divisions,
+                // ListInputItemOptions.groups,
+                ListInputItemOptions.customerStatus,
+                ListInputItemOptions.onboardingStatus,
+              ],
+              treeInputItemOptions: [
+                TreeInputItemOptions.threadRoutes,
+                TreeInputItemOptions.threadSegments,
+              ],
+              stringInputItemOptions: [
+                StringInputItemOptions.customerCode,
+                StringInputItemOptions.mobileNumber,
+              ],
+            }}
+            extraJSXElements={[
+              <div style={{ ...globalStyles.mR16 }}>
+                <CreateCampaignDropdown
+                  setOpenUploadDrawer={setOpenCustomerUploadDrawer}
+                  selectAndSearchClick={() => {
+                    setOpenCustomersDrawer(true);
                     onChange('assignedParsedCustomerIds', []);
                   }}
-                  style={{ cursor: 'ponter' }}
-                >
+                  type={'Customer'}
+                />
+              </div>,
+            ]}
+          />
+          <span style={{ marginBottom: '12px' }}>
+            {((campaignData?.assignedParsedCustomerIds?.length ?? 0) > 0 ||
+              parsedSelectedCustomers) && (
+              <SelectItemTag
+                totalCount={
+                  campaignCustomersResponse?.data?.data?.totalItems ?? 0
+                }
+                count={campaignData?.assignedParsedCustomerIds?.length ?? 0}
+                text={
+                  parsedSelectedCustomers
+                    ? 'customers are selected.'
+                    : 'customer on this page are selected.'
+                }
+                variant={'customers'}
+                isSelectedAll={parsedSelectedCustomers}
+                onClearAction={() => {
+                  if (parsedSelectedCustomers) {
+                    onClearSelection && onClearSelection(true);
+                  } else {
+                    onClearSelection && onClearSelection(false);
+                  }
+                }}
+              />
+            )}
+          </span>
+          {isCampaignCustomersLoading ? (
+            <div style={{ flex: 1, display: 'flex' }}>
+              <TableSkeleton columnCount={2} />
+            </div>
+          ) : _.isEmpty(customersData) ? (
+            <CreateCampaignEmptyCustomers
+              setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+              selectAndSearchCustomersClick={setOpenCustomersDrawer}
+              type={'Customer'}
+            />
+          ) : !_.isUndefined(customersData) && customersData?.length > 0 ? (
+            <AllInclusiveTable
+              columns={parsedColumns}
+              data={
+                getCustomerData(
+                  customersData?.filter(
+                    (invite, index, self) =>
+                      index ===
+                      self.findIndex((i) => i.inviteId === invite.inviteId)
+                  ) ?? []
+                ) || []
+              }
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+              }}
+            />
+          ) : null}
+
+          {((campaignData?.assignedParsedCustomerIds &&
+            campaignData?.assignedParsedCustomerIds?.length > 0) ||
+            parsedSelectedCustomers) && (
+            <CustomFooter
+              customInnerStyles={{
+                paddingLeft: 16,
+                paddingRight: 16,
+                paddingTop: 8,
+                paddingBottom: 8,
+              }}
+              // position=''
+              left={
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <GetString
-                    text={'Clear Selection'}
-                    fontColor="#DD360C"
+                    text={`${
+                      parsedSelectedCustomers
+                        ? 'All'
+                        : campaignData?.assignedParsedCustomerIds?.length
+                    } Customers Selected`}
+                    fontColor="#FFFFFF"
                     fontSize="14px"
                     fontStyle="regular"
-                    style={{
-                      cursor: 'pointer',
+                    style={{ marginRight: 6 }}
+                  />
+                  <div
+                    onClick={() => {
+                      onChange('assignedParsedCustomerIds', []);
+                    }}
+                    style={{ cursor: 'ponter' }}
+                  >
+                    <GetString
+                      text={'Clear Selection'}
+                      fontColor="#DD360C"
+                      fontSize="14px"
+                      fontStyle="regular"
+                      style={{
+                        cursor: 'pointer',
+                      }}
+                    />
+                  </div>
+                </div>
+              }
+              right={
+                <div className="custom-footer-container">
+                  <DualButton
+                    primary={{
+                      text: `${
+                        campaignData?.assignedParsedCustomerIds?.length ===
+                          customersData?.length || parsedSelectedCustomers
+                          ? 'Remove All'
+                          : 'Remove'
+                      }`,
+                      styles: { fontWeight: '600' },
+                      onClick: () => {
+                        removeCustomer(
+                          campaignData?.assignedParsedCustomerIds ?? []
+                        );
+                        onChange('assignedParsedCustomerIds', []);
+                      },
+                      disabled: false,
+                      backgroundColor: '#DD360C',
+                      width: '122px',
+                      fontColor: 'white',
+                      border: '1px solid #DD360C',
+                      borderRadius: '4px',
+                      height: '44px',
+
+                      icon: (
+                        <SHARED_SVGS.MinusComponent
+                          color={'white'}
+                          height={20}
+                          width={20}
+                        />
+                      ),
                     }}
                   />
                 </div>
-              </div>
-            }
-            right={
-              <div className="custom-footer-container">
-                <DualButton
-                  primary={{
-                    text: `${
-                      campaignData?.assignedParsedCustomerIds?.length ===
-                      customersData?.length
-                        ? 'Remove All'
-                        : 'Remove'
-                    }`,
-                    styles: { fontWeight: '600' },
-                    onClick: () => {
-                      removeCustomer(
-                        campaignData?.assignedParsedCustomerIds ?? []
-                      );
-                      onChange('assignedParsedCustomerIds', []);
-                    },
-                    disabled: false,
-                    backgroundColor: '#DD360C',
-                    width: '122px',
-                    fontColor: 'white',
-                    border: '1px solid #DD360C',
-                    borderRadius: '4px',
-                    height: '44px',
-
-                    icon: (
-                      <SHARED_SVGS.MinusComponent
-                        color={'white'}
-                        height={20}
-                        width={20}
-                      />
-                    ),
-                  }}
-                />
-              </div>
-            }
-          />
-        )}
-
+              }
+            />
+          )}
+        </div>
+      )}
       <SearchSelectCustomersDrawer
-        drawerOpen={openCustomersDrawer}
+        drawerOpen={
+          detailsDrawerData?.openCustomersDrawer || openCustomersDrawer
+        }
         onClose={() => {
+          closeDetailsDrawer();
           setOpenCustomersDrawer(false);
+          onChange('draftCustomerIds', []);
+          dispatch(clearAppliedFilter());
         }}
         columns={columns}
+        selectedAllCustomers={selectedAllCustomers}
         assignedCustomerIds={customersIds}
         getStatus={getStatus}
         customersIds={draftCustomerIds ?? []}
         onChange={onChange}
+        onClearSelection={onClearSelection}
         customersListResponse={customersListResponse}
+        updateIntoSelectedPage={updateIntoSelectedPage}
         setPageNo={setSearchAddPageNo}
         pageNo={searchAddPageNo}
         pageSize={searchAddPageSize}
@@ -403,6 +490,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         isSearchAddCustomersLoading={isSearchAddCustomersLoading}
         handleSearchSelectCancelSearch={handleSearchSelectCancelSearch}
       />
-    </div>
+    </>
   );
 };

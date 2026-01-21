@@ -13,8 +13,10 @@ import {
 import {
   ChannelTypeEnum,
   dispatch,
+  GroupSubTypeEnum,
   IssueStatus,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
   useCartSummaryMutation,
   useGetLoggedInUserType,
   useUpdateThreadStateMutation,
@@ -41,9 +43,11 @@ export const ConversationHeaderRightSection: React.FC<
     sellerWorkspaceId,
     type,
     customerId,
+    customerName,
     issueStatus,
     optedOut,
     locked,
+    channelSubType,
   } = useGetCurrentChannelData();
   const [assignTeamPop, setAssignTeamPop] = useState(false);
   const loggedInUser = useGetLoggedInUserType();
@@ -55,6 +59,9 @@ export const ConversationHeaderRightSection: React.FC<
     customerId: customerId ?? '',
   });
 
+  const [isCartIconHover, setIsCartIconHover] = React.useState(false);
+  const [isNotifyIconHover, setIsNotifyIconHover] = React.useState(false);
+
   const onUpdateThread = () => {
     updateThread({
       sellerWorkspaceId,
@@ -63,6 +70,7 @@ export const ConversationHeaderRightSection: React.FC<
         issueStatus === IssueStatus.CLOSED
           ? IssueStatus.OPEN
           : IssueStatus.CLOSED,
+      isActive: issueStatus !== IssueStatus.CLOSED,
     });
   };
 
@@ -76,6 +84,12 @@ export const ConversationHeaderRightSection: React.FC<
         open: true,
         type: ChatActionType.CREATE_ORDER,
         customerId,
+      })
+    );
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: customerId || '',
+        name: customerName || '',
       })
     );
   };
@@ -203,23 +217,28 @@ export const ConversationHeaderRightSection: React.FC<
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.flexRowAlCenter,
+          gap: '2px',
         }}
       >
         {loggedInUser !== 'distributor' && (
-          <Tooltip title="Cart">
+          <Tooltip title="Cart (Ctrl + l)" arrow>
             <div
               className="conversation-view-cart-container"
+              onMouseEnter={() => setIsCartIconHover(true)}
+              onMouseLeave={() => setIsCartIconHover(false)}
               onClick={onCartOpen}
             >
               <CustomSvg
-                svg={ChatSVGS.CartIcon}
+                svg={SHARED_SVGS.CartNewIcon}
                 colors={{
-                  fill: '#3E3C3C',
+                  fill: isCartIconHover ? '#33A7E8' : '#454545',
                 }}
+                width={28}
+                height={28}
               />
               <div
                 className="conversation-view-cart-bubble"
-                style={{ backgroundColor: colors.vividSkyBlue.color }}
+                style={{ backgroundColor: '#DD360C' }}
               >
                 <span
                   className="conversation-view-cart-count"
@@ -230,21 +249,23 @@ export const ConversationHeaderRightSection: React.FC<
                   {cartSummaryResponse?.isLoading
                     ? '...'
                     : cartCount > 999
-                    ? '999+'
-                    : cartCount}
+                      ? '999+'
+                      : cartCount}
                 </span>
               </div>
             </div>
           </Tooltip>
         )}
         <AssignTeamMemberDropDown />
-        <Tooltip title="Activities">
+        <Tooltip title="Activities" arrow>
           <div
-            style={{
-              backgroundColor: isActiveActivities ? '#E8F4FA' : 'transparent',
-              borderColor: isActiveActivities ? '#32A7E8' : 'transparent',
-            }}
+            // style={{
+            //   backgroundColor: isActiveActivities ? '#E8F4FA' : 'transparent',
+            //   borderColor: isActiveActivities ? '#32A7E8' : 'transparent',
+            // }}
             className="conversation-icon-hover-view"
+            onMouseEnter={() => setIsNotifyIconHover(true)}
+            onMouseLeave={() => setIsNotifyIconHover(false)}
             onClick={() => {
               if (isActiveActivities) {
                 dispatch(
@@ -272,10 +293,15 @@ export const ConversationHeaderRightSection: React.FC<
             }}
           >
             <CustomSvg
-              svg={SHARED_SVGS.Notification}
+              svg={SHARED_SVGS.NotificationNewIcon}
               colors={{
-                fill: isActiveActivities ? '#33A7E8' : '#808285',
+                fill:
+                  isActiveActivities || isNotifyIconHover
+                    ? '#33A7E8'
+                    : '#454545',
               }}
+              width={24}
+              height={24}
             />
             {unreadIssuesCount > 0 && (
               <div
@@ -304,6 +330,40 @@ export const ConversationHeaderRightSection: React.FC<
           </Tooltip>
         )}
       </div>
+    );
+  } else if (
+    type === ChannelTypeEnum.GROUPTHREAD &&
+    channelSubType === GroupSubTypeEnum.CUST &&
+    customerId
+  ) {
+    return (
+      <Tooltip title="Cart (Ctrl + l)">
+        <div className="conversation-view-cart-container" onClick={onCartOpen}>
+          <CustomSvg
+            svg={ChatSVGS.CartIcon}
+            colors={{
+              fill: '#3E3C3C',
+            }}
+          />
+          <div
+            className="conversation-view-cart-bubble"
+            style={{ backgroundColor: colors.vividSkyBlue.color }}
+          >
+            <span
+              className="conversation-view-cart-count"
+              style={{
+                color: cartButtonStyle.textColor,
+              }}
+            >
+              {cartSummaryResponse?.isLoading
+                ? '...'
+                : cartCount > 999
+                  ? '999+'
+                  : cartCount}
+            </span>
+          </div>
+        </div>
+      </Tooltip>
     );
   }
   return null;

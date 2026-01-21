@@ -1,0 +1,82 @@
+/* font classes using Segoe */
+.font-regular {
+  font-family: 'Segoe-UI-VF' !important;
+}
+
+.font-medium {
+  font-family: 'Segoe-UI-VF' !important;
+  font-weight: 500 !important;
+}
+
+.font-semibold {
+  font-family: 'Segoe-UI-SemiBold' !important;
+}
+
+.font-bold {
+  font-family: 'Segoe-UI-Bold' !important;
+}
+
+.font-italic {
+  font-style: italic;
+}
+
+:root {
+  /* Basic Colors */
+  --white: #ffffff;
+  --black: #000000;
+
+  /* Transparent / Opacity Variants */
+  --white-alpha-15: #ffffff26;
+  --black-20: #00000033;
+  --black-30: #0000004d;
+  --white-alpha-40: #ffffff40;
+  /* Grays (light to dark) */
+  --gray-100: #f0f0f0;
+  --gray-200: #d9d9d9;
+  --light-gray: #dfe0e0;
+  --gray-300: #bfc0c2;
+  --gray-500: #8c8c99;
+  --gray-600: #8c8c8c;
+  --gray-700: #595959;
+  --gray-charcoal: #262626;
+  --gray-900: #212121;
+  --eerie-black: #1f1f1f;
+
+  /* Blues / Navy */
+  --blue: #0067ff;
+  --deep-navy: #132c45;
+
+  /* Greens / Teals */
+  --mint-100: #ccefe0;
+  --green-500: #2abb7f;
+  --teal-700: #127954;
+
+  /* Reds / Pinks */
+  --red-600: #dd360c;
+  --brick-red: #a22704;
+  --deep-orange-950: #631805;
+  --blush-100: #f7cfc5;
+  --peach-100: #ffebc2;
+
+  /* Yellows / Amber */
+  --amber-800: #b57900;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  height: 100vh;
+}
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  :disabled {
+    cursor: default;
+  }
+}

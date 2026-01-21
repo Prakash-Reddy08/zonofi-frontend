@@ -4,7 +4,7 @@ import {
   ConversationStatusGroup,
   WaConfigData,
 } from './conversations-model';
-import { RootState } from '../root/ReduxStore.store';
+import { RootState } from '../root/root-types';
 import { ChannelDetails } from '../invoice';
 
 export const CONVERSATION_FETAURE_KEY = 'conversations';
@@ -78,7 +78,6 @@ export const getChannel = createSelector(
   (state) => state.channel
 );
 
-export const getWaConfig = createSelector(
-  getConversationSliceState,
-  (state) => state.waConfig?.[0]
+export const getWaConfig = createSelector(getConversationSliceState, (state) =>
+  state.waConfig?.find((x) => x.isDefault)
 );

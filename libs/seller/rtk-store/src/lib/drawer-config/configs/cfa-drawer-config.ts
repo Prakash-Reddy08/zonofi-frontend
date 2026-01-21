@@ -33,8 +33,25 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
                 name: 'phone',
                 required: true,
                 placeholder: '9999999999',
-                prefixType: 'mobile',
-                inputValueType: 'mobileNumber',
+                prefixValue: '+91',
+                maxLength: 10,
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                label: 'GST Number',
+                name: 'gstNumber',
+                required: false,
+                placeholder: 'Enter GST Number',
+                maxLength: 15,
+                inputValueType: 'alphanumeric',
+                // validation: {
+                //   pattern: /^[0-9A-Z]{15}$/,
+                //   errorMessage: 'Enter a valid 15-digit GST Number',
+                // },
               },
             ],
           },

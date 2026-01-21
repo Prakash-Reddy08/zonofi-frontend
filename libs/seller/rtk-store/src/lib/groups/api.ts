@@ -1,5 +1,4 @@
 import { Api } from '../api';
-import { isWeb } from '@zonofi/common';
 import {
   GetAllGroupsResponse,
   GetAllGroupsRequest,
@@ -33,14 +32,11 @@ import {
   UpdateGroupTransitionsRequest,
   MoveGroupMembersResponse,
   MoveGroupMembersRequest,
+  GetAlgorithmTypesRequest,
 } from './model';
-import {
-  ListInputItemOptions,
-  SiftScreenEnum,
-  addListInputItems,
-  mapDataToInputItems,
-  updateSiftByScreen,
-} from '../filter';
+import { mapDataToInputItems } from '../filter/helpers';
+import { addListInputItems } from '../filter/slice';
+import { ListInputItemOptions } from '../filter/model';
 
 export const groupsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -286,7 +282,6 @@ export const groupsApi = Api.injectEndpoints({
     getGroupCustomerListFilters: builder.query<GroupMembersFilterResponse, any>(
       {
         query(arg) {
-          console.log('arg : ', arg);
           return {
             url: `/hub/orgs/api/customer-group/filters/${arg?.groupId}`,
             method: 'GET',
@@ -332,6 +327,16 @@ export const groupsApi = Api.injectEndpoints({
         },
       }
     ),
+
+    getAlgorithmTypes: builder.query<string[], GetAlgorithmTypesRequest>({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/customer-group/algorithm-types`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -352,4 +357,5 @@ export const {
   useLazyGetGroupTransitionsQuery,
   useUpdateGroupTransitionsMutation,
   useMoveGroupMembersMutation,
+  useLazyGetAlgorithmTypesQuery,
 } = groupsApi;

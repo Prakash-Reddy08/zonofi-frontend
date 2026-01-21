@@ -1,46 +1,55 @@
 import React from 'react';
 import './bot-settings.scss';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { Copy, Check } from 'lucide-react';
 import {
   ZoButton,
   ZoInputText,
   ZoInputTextArea,
   ZoSelect,
   ZoSwitch,
+  ZoToast,
+  ZoTooltip,
 } from '@zonofi/zo-components';
 import { useBotSettings } from './hooks/use-bot-settings';
 import Menu from '@mui/material/Menu';
 import { ColorPicker } from './components/color-picker';
+import { isColorDark } from '@zonofi/common';
 
 export const BotSettings: React.FC = () => {
   const {
     chatWidgetSettings,
-    closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
+    colors,
+    companyName,
+    copied,
+    copyTheScript,
+    deleteHomeScreenLogo,
+    deleteLauncherLogo,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
     handleLauncherLogoUpload,
-    headerBackgroundPickerOpen,
-    headerBackgroundRef,
     homeScreenLogoRef,
     isSettingsChanged,
     isUpdatingSettings,
     launcherLogoRef,
-    onHeaderBackgroundPickerClick,
     onPrimaryColorPickerClick,
     positions,
     primaryColorPickerOpen,
     primaryColorRef,
+    updateBotName,
     updateChatWidgetSettings,
-    updateHeaderBackground,
+    updateIsCustomBotName,
     updateLauncherBottomSpacing,
     updateLancherPosition,
     updateLauncherSideSpacing,
     updateLaunchMessageContent,
     updateLanuchMessageEnabled,
     updatePrimaryColor,
-    updateWelcomeMessage,
+    updatePrimaryColorPalette,
+    widgetScript,
+    zoToastObj,
   } = useBotSettings();
 
   return (
@@ -62,19 +71,70 @@ export const BotSettings: React.FC = () => {
                 emphasize
               </span>
             </div>
-            <div
-              className="bot-settings-section-item-picker"
-              ref={primaryColorRef}
-              onClick={onPrimaryColorPickerClick}
-            >
-              <span className="bot-settings-section-item-picker-text primary-font-regular">
-                {chatWidgetSettings?.branding?.primaryColor}
-              </span>
-              <span
-                className="bot-settings-section-item-picker-color"
+            <div className="bot-settings-section-item-colors">
+              {colors.map((color) => {
+                const selectedColor =
+                  chatWidgetSettings?.branding?.primaryColor;
+                return (
+                  <div
+                    className="color-palette"
+                    style={{
+                      backgroundColor: color,
+                    }}
+                    onClick={() => {
+                      updatePrimaryColor(color);
+                    }}
+                  >
+                    {color === selectedColor && (
+                      <img src={SHARED_SVGS.WhiteTick} alt="" />
+                    )}
+                  </div>
+                );
+              })}
+              <div
+                ref={primaryColorRef}
+                onClick={onPrimaryColorPickerClick}
                 style={{
-                  backgroundColor: chatWidgetSettings?.branding?.primaryColor,
+                  background: `url(${SHARED_SVGS.ColorPalette})`,
                 }}
+                className="color-picker"
+              >
+                {!colors.find(
+                  (color) =>
+                    color === chatWidgetSettings?.branding?.primaryColor
+                ) && <img src={SHARED_SVGS.WhiteTick} alt="" />}
+              </div>
+            </div>
+            <div className="bot-settings-section-item-color">
+              <ZoInputText
+                onBlur={() => {}}
+                name=""
+                value={chatWidgetSettings?.branding?.primaryColor}
+                inputFieldProps={{
+                  onChange: (e) => {
+                    const val = e.target.value;
+                    if (/^#?[0-9A-Fa-f]{0,6}$/.test(val) && val.length < 8) {
+                      updatePrimaryColor(val);
+                    } else {
+                      updatePrimaryColor(
+                        chatWidgetSettings?.branding?.primaryColor
+                      );
+                    }
+                  },
+                }}
+                endAdornment={
+                  <div
+                    className="input-color-palette"
+                    style={{
+                      width: '24px',
+                      height: '24px',
+                      borderRadius: '100%',
+                      backgroundColor:
+                        chatWidgetSettings?.branding?.primaryColor,
+                      flexShrink: 0,
+                    }}
+                  />
+                }
               />
             </div>
             <Menu
@@ -91,71 +151,143 @@ export const BotSettings: React.FC = () => {
             >
               <ColorPicker
                 color={chatWidgetSettings?.branding?.primaryColor}
-                onChangeComplete={updatePrimaryColor}
+                onChangeComplete={updatePrimaryColorPalette}
               />
             </Menu>
           </div>
           <div className="bot-settings-section-seperator" />
-          <div className="bot-settings-section-item">
-            <div className="bot-settings-section-item-text">
-              <span className="bot-settings-section-item-text-heading primary-font-semibold">
-                Home Screen Logo
-              </span>
-              <span className="bot-settings-section-item-text-description primary-font-regular">
-                Add PNG, JPG, or GIF. Your logo may be resized to fit the
-                header.
-              </span>
-            </div>
-            <div
-              className="bot-settings-section-item-logo"
-              onClick={handleHomeScreenLogoSelect}
-            >
-              <img
-                src={chatWidgetSettings?.branding?.homeScreenLogo}
-                alt=""
-                width={48}
-                height={48}
+          <div className="bot-settings-section-horizontal">
+            <div className="bot-settings-section-horizontal-item">
+              <div className="bot-settings-section-horizontal-item-text">
+                <span className="bot-settings-section-horizontal-item-text-heading primary-font-semibold">
+                  Launcher Logo
+                </span>
+                <span className="bot-settings-section-horizontal-item-text-description primary-font-regular">
+                  Square images (PNG, JPG, or GIF 72×72px) with solid
+                  backgrounds work best.
+                </span>
+              </div>
+              <div className="bot-settings-section-horizontal-item-logo">
+                {chatWidgetSettings?.branding?.launcherLogo ? (
+                  <ZoTooltip
+                    title={
+                      <div className="logo-tooltip">
+                        <img
+                          src={SHARED_SVGS.CloudUploadIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="logo-tooltip-icon"
+                          onClick={handleLauncherLogoSelect}
+                        />
+                        <img
+                          src={SHARED_SVGS.DeleteWhiteIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="logo-tooltip-icon"
+                          onClick={deleteLauncherLogo}
+                        />
+                      </div>
+                    }
+                    hideIcon={true}
+                  >
+                    <img
+                      src={chatWidgetSettings?.branding?.launcherLogo}
+                      alt=""
+                      width={48}
+                      height={48}
+                    />
+                  </ZoTooltip>
+                ) : (
+                  <div
+                    className="upload-btn"
+                    onClick={handleLauncherLogoSelect}
+                  >
+                    <img
+                      src={SHARED_SVGS.CloudUploadBlue}
+                      alt=""
+                      className="upload-btn-icon"
+                    />
+                  </div>
+                )}
+              </div>
+              <input
+                type="file"
+                ref={launcherLogoRef}
+                onChange={handleLauncherLogoUpload}
+                accept=".jpg,.png,.jpeg"
+                style={{ display: 'none' }}
               />
             </div>
-            <input
-              type="file"
-              ref={homeScreenLogoRef}
-              onChange={handleHomeScreenLogoUpload}
-              accept=".jpg,.png,.jpeg"
-              style={{ display: 'none' }}
-            />
-          </div>
-          <div className="bot-settings-section-seperator" />
-          <div className="bot-settings-section-item">
-            <div className="bot-settings-section-item-text">
-              <span className="bot-settings-section-item-text-heading primary-font-semibold">
-                Launcher Logo
-              </span>
-              <span className="bot-settings-section-item-text-description primary-font-regular">
-                Show your logo on your Messenger's launcher. Square images (PNG,
-                JPG, or GIF 72×72px) with transparent backgrounds work best.
-              </span>
-            </div>
-            <div
-              className="bot-settings-section-item-logo"
-              onClick={handleLauncherLogoSelect}
-            >
-              <img
-                src={chatWidgetSettings?.branding?.launcherLogo}
-                alt=""
-                width={48}
-                height={48}
+
+            <div className="bot-settings-section-horizontal-seperator" />
+            <div className="bot-settings-section-horizontal-item">
+              <div className="bot-settings-section-horizontal-item-text">
+                <span className="bot-settings-section-horizontal-item-text-heading primary-font-semibold">
+                  Chat Header Logo
+                </span>
+                <span className="bot-settings-section-horizontal-item-text-description primary-font-regular">
+                  Add PNG, JPG, or GIF. Your logo may be resized to fit the
+                  header.
+                </span>
+              </div>
+              <div className="bot-settings-section-horizontal-item-logo">
+                {chatWidgetSettings?.branding?.homeScreenLogo ? (
+                  <ZoTooltip
+                    title={
+                      <div className="logo-tooltip">
+                        <img
+                          src={SHARED_SVGS.CloudUploadIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="logo-tooltip-icon"
+                          onClick={handleHomeScreenLogoSelect}
+                        />
+                        <img
+                          src={SHARED_SVGS.DeleteWhiteIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="logo-tooltip-icon"
+                          onClick={deleteHomeScreenLogo}
+                        />
+                      </div>
+                    }
+                    hideIcon={true}
+                  >
+                    <img
+                      src={chatWidgetSettings?.branding?.homeScreenLogo}
+                      alt=""
+                      width={48}
+                      height={48}
+                    />
+                  </ZoTooltip>
+                ) : (
+                  <div
+                    className="upload-btn"
+                    onClick={handleHomeScreenLogoSelect}
+                  >
+                    <img
+                      src={SHARED_SVGS.CloudUploadBlue}
+                      alt=""
+                      className="upload-btn-icon"
+                    />
+                  </div>
+                )}
+              </div>
+              <input
+                type="file"
+                ref={homeScreenLogoRef}
+                onChange={handleHomeScreenLogoUpload}
+                accept=".jpg,.png,.jpeg"
+                style={{ display: 'none' }}
               />
             </div>
-            <input
-              type="file"
-              ref={launcherLogoRef}
-              onChange={handleLauncherLogoUpload}
-              accept=".jpg,.png,.jpeg"
-              style={{ display: 'none' }}
-            />
           </div>
-          <div className="bot-settings-section-seperator" />
+
+          {/* <div className="bot-settings-section-seperator" />
           <div className="bot-settings-section-item">
             <div className="bot-settings-section-item-text">
               <span className="bot-settings-section-item-text-heading primary-font-semibold">
@@ -198,6 +330,44 @@ export const BotSettings: React.FC = () => {
                 onChangeComplete={updateHeaderBackground}
               />
             </Menu>
+          </div> */}
+        </div>
+        <div className="bot-settings-section">
+          <div className="bot-settings-section-header">
+            <div className="bot-settings-section-header-text">
+              <span className="bot-settings-section-header-text-title primary-font-semibold">
+                Bot Name
+              </span>
+              <span className="bot-settings-section-header-text-description primary-font-regular">
+                Turn this on to display bot name for the response messages.
+              </span>
+            </div>
+            <div className="bot-settings-section-header-switch">
+              <ZoSwitch
+                checked={chatWidgetSettings?.botName?.isEnabled ?? false}
+                onClick={updateIsCustomBotName}
+              />
+            </div>
+          </div>
+          <div className="bot-settings-section-body">
+            <ZoInputText
+              onBlur={() => {}}
+              name=""
+              customZoInputContainerStyle={{
+                width: '250px',
+                ...(!chatWidgetSettings?.botName?.isEnabled && {
+                  backgroundColor: '#F5F5F5',
+                  cursor: 'not-allowed',
+                }),
+              }}
+              value={chatWidgetSettings?.botName?.name}
+              inputFieldProps={{
+                onChange: (e) => {
+                  updateBotName(e.target.value);
+                },
+                disabled: !chatWidgetSettings?.botName?.isEnabled,
+              }}
+            />
           </div>
         </div>
         <div className="bot-settings-section">
@@ -221,32 +391,20 @@ export const BotSettings: React.FC = () => {
           <div className="bot-settings-section-body">
             <ZoInputTextArea
               onChange={(e) => {
-                if (chatWidgetSettings?.launchMessage?.enabled) {
-                  updateLaunchMessageContent(e.target.value);
-                } else {
-                  updateWelcomeMessage(e.target.value);
-                }
+                updateLaunchMessageContent(e.target.value);
               }}
-              value={
-                chatWidgetSettings?.launchMessage?.enabled
-                  ? chatWidgetSettings?.launchMessage?.content
-                  : chatWidgetSettings?.welcomeMessage
-              }
+              value={chatWidgetSettings?.launchMessage?.content}
               placeholder="Type Message here..."
               inputTextAreaStyle={{
                 fontSize: '14px',
                 height: '80px',
                 transition: 'all 0.3s ease-in-out',
-                ...(chatWidgetSettings?.launchMessage?.enabled
-                  ? { backgroundColor: '#F5F5F5' }
-                  : {}),
               }}
-              disabled={chatWidgetSettings?.launchMessage?.enabled}
             />
           </div>
         </div>
         <div className="bot-settings-section">
-          <div className="bot-settings-section-header">
+          <div className="bot-settings-section-header vertical-header">
             <span className="bot-settings-section-header-title primary-font-semibold">
               Launcher Position
             </span>
@@ -331,6 +489,37 @@ export const BotSettings: React.FC = () => {
             </div>
           </div>
         </div>
+        <div className="bot-settings-section">
+          <div className="bot-settings-section-header vertical-header">
+            <span className="bot-settings-section-header-title primary-font-semibold">
+              Embed Chat Widget
+            </span>
+            <span className="bot-settings-section-header-description primary-font-regular">
+              Add the following script to your website to enable the chat
+              launcher. <b>Where to place it?:</b> Paste the code{' '}
+              <b>just before the closing</b> <b>&lt;body/&gt;</b> tag on your
+              website
+            </span>
+          </div>
+          <div className="code-snippet-container">
+            <div className="code-snippet-header">
+              <span></span>
+              <button
+                className="copy-btn"
+                onClick={copyTheScript}
+                title="Copy to clipboard"
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                <span className="copy-text">
+                  {copied ? 'Copied' : 'Copy code'}
+                </span>
+              </button>
+            </div>
+            <pre className="code-snippet-body">
+              <code>{widgetScript}</code>
+            </pre>
+          </div>
+        </div>
       </div>
       <div className="bot-settings-preview">
         <div className="bot-settings-preview-container">
@@ -349,23 +538,26 @@ export const BotSettings: React.FC = () => {
               <div
                 className="profile-bar"
                 style={{
-                  backgroundColor:
-                    chatWidgetSettings?.branding.headerBackground,
+                  backgroundColor: chatWidgetSettings?.branding?.primaryColor,
                 }}
               >
-                <img
-                  src={SHARED_SVGS.ToggleOpen}
-                  alt=""
-                  className="profile-bar-back"
-                />
                 <div className="profile-bar-content">
                   <img
                     src={chatWidgetSettings?.branding?.homeScreenLogo}
                     alt=""
                     className="profile-bar-content-icon"
                   />
-                  <span className="profile-bar-content-text tertiary-font-semibold">
-                    Agri Tech Pvt
+                  <span
+                    className="profile-bar-content-text tertiary-font-semibold"
+                    style={{
+                      color: isColorDark(
+                        chatWidgetSettings?.branding?.primaryColor
+                      )
+                        ? '#FFFFFF'
+                        : '#000000',
+                    }}
+                  >
+                    {companyName}
                   </span>
                 </div>
               </div>
@@ -376,21 +568,26 @@ export const BotSettings: React.FC = () => {
                 }}
               />
               <div className="bot-settings-preview-body-mobile-footer">
-                <img
-                  src={SHARED_SVGS.AddGreenIcon}
-                  alt=""
-                  className="add-icon"
-                />
                 <div className="chat-input">
                   <span className="chat-input-text tertiary-font-regular">
                     Ask me anything
                   </span>
                 </div>
-                <img
-                  src={SHARED_SVGS.SendGreenIcon}
-                  alt=""
-                  className="send-icon"
-                />
+                <div
+                  className="send-btn"
+                  style={{
+                    backgroundColor: chatWidgetSettings?.branding?.primaryColor,
+                  }}
+                >
+                  <SHARED_SVGS.SendIconComponent
+                    className="send-btn-icon"
+                    color={
+                      isColorDark(chatWidgetSettings?.branding?.primaryColor)
+                        ? '#FFFFFF'
+                        : '#000000'
+                    }
+                  />
+                </div>
               </div>
             </div>
             <div className="bot-settings-preview-body-logo">
@@ -414,6 +611,11 @@ export const BotSettings: React.FC = () => {
           />
         )}
       </div>
+      <ZoToast
+        displayToast={zoToastObj.displayToast}
+        toastMessage={zoToastObj.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

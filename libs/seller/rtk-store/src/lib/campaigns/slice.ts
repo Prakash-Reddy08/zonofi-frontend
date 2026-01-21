@@ -1,9 +1,15 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isArray, defaultTo } from 'lodash';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ProductVariants } from '../products';
-import { WhatsappTemplateData } from '../channel';
-import { CampaignDataProps, RepeatTypeEnum } from './model';
+import { WhatsappTemplateData } from '@zonofi/common';
+import {
+  CampaignDataProps,
+  CampaignDetails,
+  RepeatTypeEnum,
+  CampaignAudienceType,
+  CampaignScheduleDetails,
+} from './model';
 
 export interface campaignState {
   selectedIds: number[];
@@ -21,6 +27,9 @@ export interface campaignState {
   templateCampaignType: string;
   screenRoute: string;
   campaignData: CampaignDataProps;
+  campaignDetailsData: CampaignDetails | undefined;
+  campaignAudienceType: CampaignAudienceType;
+  campaignScheduleDetails: CampaignScheduleDetails | undefined;
 }
 
 export const campaignInitialState: CampaignDataProps = {
@@ -65,6 +74,12 @@ export const campaignInitialState: CampaignDataProps = {
   productsData: [],
   dateError: '',
   buttons: [],
+  selectedBot: {
+    botName: '',
+    botId: '',
+    status: false,
+    triggers: '',
+  },
   headerDetails: {
     campaignHeaderFormat: '',
     headerText: '',
@@ -74,6 +89,8 @@ export const campaignInitialState: CampaignDataProps = {
   footerText: '',
   audienceType: 'static',
   campaignFrequencyEnable: false,
+  botLibraryId: '',
+  isBotEdit: false,
   campaignFrequency: {
     startDate: '',
     startTime: '',
@@ -100,6 +117,9 @@ export const initialcampaignState: campaignState = {
   templateCampaignType: '',
   screenRoute: '',
   campaignData: campaignInitialState,
+  campaignDetailsData: undefined,
+  campaignAudienceType: CampaignAudienceType.CUSTOMER,
+  campaignScheduleDetails: undefined,
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -195,6 +215,24 @@ export const campaignSlice = createSlice({
       };
       state.campaignData = data;
     },
+    updateCampaignDetailsData(
+      state,
+      action: PayloadAction<CampaignDetails | undefined>
+    ) {
+      state.campaignDetailsData = action.payload;
+    },
+    updateCampaignAudienceType(
+      state,
+      action: PayloadAction<CampaignAudienceType>
+    ) {
+      state.campaignAudienceType = action.payload;
+    },
+    updateCampaignScheduleDetails(
+      state,
+      action: PayloadAction<CampaignScheduleDetails | undefined>
+    ) {
+      state.campaignScheduleDetails = action.payload;
+    },
   },
 });
 
@@ -211,6 +249,9 @@ export const {
   updateScreenRoute,
   updateCampaignData,
   onChangeCampaignData,
+  updateCampaignDetailsData,
+  updateCampaignAudienceType,
+  updateCampaignScheduleDetails,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -274,4 +315,19 @@ export const getScreenRoute = createSelector(
 export const getCampaignData = createSelector(
   getcampaignState,
   (state) => state.campaignData
+);
+
+export const getCampaignDetailsData = createSelector(
+  getcampaignState,
+  (state) => state.campaignDetailsData
+);
+
+export const getCampaignAudienceType = createSelector(
+  getcampaignState,
+  (state) => state.campaignAudienceType
+);
+
+export const getCampaignScheduleDetails = createSelector(
+  getcampaignState,
+  (state) => state.campaignScheduleDetails
 );

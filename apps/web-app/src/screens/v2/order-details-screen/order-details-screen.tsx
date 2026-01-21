@@ -12,7 +12,11 @@ import {
 } from '@zonofi/zono-money-whatsapp-stack';
 import './order-details-screen.scss';
 import { useLocation } from 'react-router-dom';
-import { getIsSimulation, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  getCustomerInvite,
+  getIsSimulation,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { Button } from '@mui/material';
 import { sendWAEventToParent } from '@zonofi/zono-money-helpers';
 
@@ -20,6 +24,9 @@ export const OrderDetailsScreenV2: React.FC = () => {
   const location = useLocation();
   const isCart = location.pathname?.includes('cart');
   const isSimulation = useAppSelector(getIsSimulation);
+  const inviteDetails = useAppSelector(getCustomerInvite);
+
+  const { seller, inviteId, waConfig, buyer } = inviteDetails;
   const {
     orderDetails,
     onChangeQuantity,
@@ -45,6 +52,10 @@ export const OrderDetailsScreenV2: React.FC = () => {
     selectedSection,
     setSelectedSection,
     formatShippingAddress,
+    showCancelBtn,
+    onCancelOrder,
+    showFooter,
+    openDrawer,
   } = useOrderDetailsScreen();
 
   if (error?.show) {
@@ -77,6 +88,22 @@ export const OrderDetailsScreenV2: React.FC = () => {
                   alt=""
                   onClick={onBackBtnClick}
                 />
+              )}
+
+              {!isCart && !isSimulation && (
+                <div
+                  className="catalog-header-seller-logo-container"
+                  onClick={openDrawer}
+                >
+                  {seller?.profileImg ? (
+                    <img
+                      src={seller?.profileImg}
+                      className="catalog-header-seller-logo-container-img"
+                    />
+                  ) : (
+                    <img src={SVGS.UserProfileIcon} />
+                  )}
+                </div>
               )}
 
               <span className=" font-primary-semibold">
@@ -194,7 +221,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
         </div>
       )}
 
-      {!isLoading && showOrderEdit && (
+      {!isLoading && showFooter && (
         <div className="order-details-footer">
           {!isSimulation && (
             <span className="order-details-footer-warning">
@@ -202,13 +229,23 @@ export const OrderDetailsScreenV2: React.FC = () => {
               confirmation!
             </span>
           )}
-          <div
-            className="order-details-footer-btn  font-primary-semibold"
-            onClick={isSubmitting ? () => {} : onConfirm}
-          >
-            <span>
-              {isSubmitting ? 'Please wait...' : primaryActionBtnText}
-            </span>
+          <div className="order-details-footer-actions">
+            {showCancelBtn && (
+              <div
+                className="order-details-footer-actions-btn cancel font-primary-semibold"
+                onClick={onCancelOrder}
+              >
+                Cancel
+              </div>
+            )}
+            <div
+              className="order-details-footer-actions-btn primary  font-primary-semibold"
+              onClick={isSubmitting ? () => {} : onConfirm}
+            >
+              <span>
+                {isSubmitting ? 'Please wait...' : primaryActionBtnText}
+              </span>
+            </div>
           </div>
         </div>
       )}

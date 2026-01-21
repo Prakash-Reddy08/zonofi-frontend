@@ -123,7 +123,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
             orderStatus={getStatus(
               item.orderState === 'MAPPED' || item.orderState === 'MAPPING'
                 ? 'DRAFT'
-                : item.orderState ?? ''
+                : (item.orderState ?? '')
             )}
             inList={true}
           />

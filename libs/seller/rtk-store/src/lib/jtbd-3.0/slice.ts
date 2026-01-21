@@ -1,10 +1,10 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { JTBDTourData } from './model';
 
 export const JTBD_FEATURE_KEY = 'jtbd';
 
-interface JTBDTourState {
+export interface JTBDTourState {
   currentJtbdEvent: string;
   currentModuleId: string;
   currentStepId: string;

@@ -2,13 +2,14 @@ import {
   Avatar,
   NewSwitchTabs,
   SHARED_SVGS,
+  Tooltip,
   globalStyles,
 } from '@zonofi/shared';
 
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { colors, ThemeContext } from '@zonofi/shared';
 import React from 'react';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, ZoAvatar } from '@zonofi/zo-components';
 
 interface DrawerHeaderProps {
   onCloseActionDrawer: () => void;
@@ -81,20 +82,25 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
               fontSize="16px"
               style={{ ...globalStyles.mR8 }}
             />
-            <Avatar size={32} title={(customerName || channelName) ?? ''} />
+            {/* <Avatar size={32} title={(customerName || channelName) ?? ''} /> */}
+            <ZoAvatar title={(customerName || channelName) ?? ''} />
             <span
               className="sub-heading"
               style={{ ...theme.fontConfig.regular, ...globalStyles.m8 }}
             >
-              {channelName || customerName}
+              {customerName || channelName}
             </span>
           </div>
         </div>
-        <img
-          src={SHARED_SVGS.CrossIcon}
-          onClick={onCloseActionDrawer}
-          alt="crossIcon"
-        />
+        <Tooltip title="Close">
+          <div className="close" onClick={onCloseActionDrawer}>
+            <img
+              src={SHARED_SVGS.CrossIcon}
+              // onClick={onCloseActionDrawer}
+              alt="crossIcon"
+            />
+          </div>
+        </Tooltip>
       </div>
       {showTabs ? (
         <NewSwitchTabs

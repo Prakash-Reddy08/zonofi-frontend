@@ -28,6 +28,11 @@ import {
   useGetOrderDetailsMutation,
   OrderImportSourceEnum,
   OrderStatusEnum,
+  updateChatActionCustomerId,
+  updateChatActionDrawerOpen,
+  GroupTypeEnum,
+  updateSelectedCustomerDetails,
+  getShortCutsKeyBoards,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -61,6 +66,11 @@ import { Toast } from '@zonofi/seller-design-system';
 import './coonverstion-view.scss';
 import { ConversationHeaderRightSection } from './conversation-header-right-section';
 import { IdentifyCustomerBanner } from '@zonofi/comms-threads-stack/identify-customer';
+import {
+  AddMemberToGroupDrawer,
+  ShortCutKeyBoardBanner,
+  SubtypeClassificationStrip,
+} from '@zonofi/comms-threads-stack';
 
 interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
@@ -85,13 +95,18 @@ export const ConversationView: React.FC<ConversationProps> = ({
     channelId,
     sellerWorkspaceId,
     customerId,
+    customerName,
     channelName,
     customerDetails,
+    channelType,
+    channelSubType,
   } = useGetCurrentChannelData();
   const [fetchOrderAPI, fetchOrderAPIResponse] = useGetOrderDetailsMutation();
   const [fetchPOFileAPI, fetchPOFileAPIResponse] =
     useGetTrackPODetailsMutation();
+
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const getShortcutsKeyBoard = useAppSelector(getShortCutsKeyBoards);
   const [showOptInModal, setShowOptInModal] = useState(false);
 
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
@@ -102,6 +117,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
       invoiceId: (data as InvoiceMessage)?.invoiceId ?? '',
     }
   );
+
+  const [openDrawer, setOpenDrawer] = useState<{ open: boolean; type: string }>(
+    {
+      open: false,
+      type: 'new',
+    }
+  );
   const unReadMessagesCount = useAppSelector(
     getChannelUnreadMesssageCount(channel)
   );
@@ -110,6 +132,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
     const { customerLifeCycleGroups = [] } = customerDetails || {};
     return customerLifeCycleGroups.some(({ name }) => name === 'New Lead');
   }, [customerDetails]);
+  const [showClassificationStrip, setShowClassificationStrip] =
+    useState<boolean>(false);
 
   const onCloseModal = () => {
     dispatch(
@@ -235,6 +259,20 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (actionDrawer.openCustomerSelectionDrawer) {
+      setOpenDrawer({
+        open: true,
+        type: 'new',
+      });
+    } else {
+      setOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+    }
+  }, [actionDrawer]);
+
   const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
     const botMsgData: PaymentActionMessage = {
       type,
@@ -323,6 +361,35 @@ export const ConversationView: React.FC<ConversationProps> = ({
     [actionDrawer.subType]
   );
 
+  const selectCustomerForActionDrawer = (customerIds: any[]) => {
+    dispatch(updateChatActionCustomerId(customerIds[0]?.id || ''));
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === 'l' && customerId) {
+        event.preventDefault();
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.CREATE_ORDER,
+            customerId,
+          })
+        );
+        dispatch(
+          updateSelectedCustomerDetails({
+            id: customerId || '',
+            name: customerName || '',
+          })
+        );
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [customerId, customerName]);
+
   useEffect(() => {
     if (fetchPOFileAPIResponse?.isSuccess) {
       if (
@@ -336,7 +403,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.CREATE_ORDER,
-            customerId,
+            customerId: customerId || actionDrawer.customerId,
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
@@ -348,7 +415,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.VIEW_ORDER,
-            customerId,
+            customerId: customerId || actionDrawer.customerId,
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
@@ -365,7 +432,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         updateChatActionDrawer({
           open: true,
           type: ChatActionType.VIEW_ORDER,
-          customerId,
+          customerId: customerId || actionDrawer.customerId,
           entityId: (
             envelope?.message?.data as OrderMessage
           )?.orderId?.toString(),
@@ -373,6 +440,16 @@ export const ConversationView: React.FC<ConversationProps> = ({
       );
     }
   }, [fetchOrderAPIResponse]);
+
+  useEffect(() => {
+    if (channelType === GroupTypeEnum.WAHA && !channelSubType) {
+      setShowClassificationStrip(true);
+    } else {
+      setShowClassificationStrip(false);
+    }
+    console.log('channelType', channelType);
+    console.log('channelSubType', channelSubType);
+  }, [channelType, channelSubType]);
 
   return (
     <>
@@ -392,8 +469,17 @@ export const ConversationView: React.FC<ConversationProps> = ({
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
         belowHeaderBanner={
-          showIdentify ? (
+          getShortcutsKeyBoard ? (
+            <ShortCutKeyBoardBanner />
+          ) : showIdentify ? (
             <IdentifyCustomerBanner onIdentify={onIdentifyPress} />
+          ) : showClassificationStrip ? (
+            <SubtypeClassificationStrip
+              onClick={onOpenDetails}
+              onClose={() => {
+                setShowClassificationStrip(false);
+              }}
+            />
           ) : undefined
         }
       />
@@ -434,6 +520,24 @@ export const ConversationView: React.FC<ConversationProps> = ({
       <OptInModal
         open={showOptInModal}
         onClickClose={() => setShowOptInModal(false)}
+      />
+      <AddMemberToGroupDrawer
+        addCustomersToRedux={true}
+        buttonText="Next"
+        drawerVariant="customers"
+        headerText="Select customer"
+        hideFooter={true}
+        multiSelect={false}
+        onAddCustomers={selectCustomerForActionDrawer}
+        onClose={() => {
+          setOpenDrawer({
+            open: false,
+            type: 'new',
+          });
+          dispatch(closeChatActionDrawer());
+        }}
+        openAddMemberDrawer={openDrawer}
+        resetOnClose={true}
       />
     </>
   );

@@ -60,13 +60,11 @@ import {
   useGetLoggedInUserType,
   useLazyGetSchemeQuery,
   getConfigByTableKey,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, Text, Pressable } from 'react-native';
-import {
-  UseTableConfigSelector,
-  useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -118,6 +116,7 @@ export const SchemesScreen: React.FC = () => {
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const loggedInUserType = useGetLoggedInUserType();
+  const cfaId = useAppSelector(findCfaId);
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
@@ -175,6 +174,8 @@ export const SchemesScreen: React.FC = () => {
     setPageSize(pageSize);
     setPageNo(1);
   };
+
+  console.log('triggered47');
 
   React.useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -460,8 +461,8 @@ export const SchemesScreen: React.FC = () => {
         productVariantId: Number(
           JSON.parse(
             isBuyXGetY
-              ? item.variantIdsX ?? '[0]'
-              : item.productVariantIds ?? '[0]'
+              ? (item.variantIdsX ?? '[0]')
+              : (item.productVariantIds ?? '[0]')
           )[0]
         ),
         quantity: item?.minimumQty,
@@ -551,7 +552,6 @@ export const SchemesScreen: React.FC = () => {
                     color: '#33A7E8',
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
                     fontSize: 16,
-                    marginBottom: 3,
                   }}
                 >
                   Add Scheme
@@ -666,279 +666,336 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [createTrailSchemeRes]);
 
+  const handleTabChange = (tab: number) => {
+    if (tab === 1) {
+      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
+    }
+  };
+
   return (
     <>
-      <LinearGradientCard
-        colors={Object.values(theme.table.linearGradient)}
-        cardStyle={{
-          borderRadius: 4,
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
           overflow: 'hidden',
           flex: 1,
-          margin: 8,
-          paddingTop: 0,
-          height: '100%',
         }}
       >
-        <View
-          style={{ paddingVertical: 8, paddingHorizontal: 12, paddingLeft: 16 }}
-        >
-          <CustomHeader
-            left={['heading']}
-            right={headerRight}
-            heading={{ text: 'Schemes' }}
-            pagination={{
-              startRecord: response?.data?.startRecord ?? 0,
-              endRecord: response?.data?.endRecord ?? 0,
-              totalRecords: response.data?.totalRecords ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
-              setPageSize: onSelectPage,
-              pageSize: pageDetails,
+        <div className="invoice-header">
+          <div
+            className="invoice-tab"
+            style={{
+              borderBottom: '2px solid #2C9AD9',
+              cursor: 'pointer',
             }}
-            filter={
-              !response?.isLoading && {
-                listInputItemOptions: [
-                  ListInputItemOptions.schemeActiveStatus,
-                  ListInputItemOptions.schemeType,
-                  ListInputItemOptions.cfa,
-                  response?.data?.division?.length > 0
-                    ? ListInputItemOptions.divisions
-                    : null,
-                  // ListInputItemOptions.cfa,
-                ],
-                stringInputItemOptions: [StringInputItemOptions.skuCode],
-              }
-            }
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            search={{
-              searchData: searchSchemesResponse?.data?.promotions,
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              showSearchCard: showSearchCard,
-              isLoading: searchSchemesResponse?.isLoading,
-              placeholderText: 'Search by SKU Code, Title',
-              searchKeyboardHandler: true,
-            }}
-            extraJSXElements={
-              isUserPermittedToCreateSchemes
-                ? [
-                    <div
-                      className={`${
-                        !isEmpty(schemesData)
-                          ? 'jtbd-add-trail-schemes-button'
-                          : ''
-                      }`}
-                    >
-                      <CreateSchemeDropdown />
-                    </div>,
-                  ]
-                : []
-            }
-            iconViewColor={theme.table.linearGradient.primary}
-          />
-          <AppliedSmartFilterView />
-        </View>
+          >
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: '#2C9AD9',
+              }}
+            >
+              Schemes
+            </span>
+          </div>
+          <div
+            className="invoice-tab"
+            onClick={() => handleTabChange(1)}
+            style={{ cursor: 'pointer' }}
+          >
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: '#626F86',
+              }}
+            >
+              Turnover Schemes
+            </span>
+          </div>
+        </div>
         <LinearGradientCard
+          colors={Object.values(theme.table.linearGradient)}
           cardStyle={{
-            flex: 1,
             borderRadius: 4,
-            zIndex: -1,
+            overflow: 'hidden',
+            flex: 1,
+            margin: 8,
+            paddingTop: 0,
+            height: '100%',
           }}
         >
-          {response?.isUninitialized || response?.isLoading ? (
-            <View
-              // @ts-ignore
-              style={{ height: '82vh' }}
-            >
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
-            </View>
-          ) : hasPromotions && !_.isEmpty(schemesData) ? (
-            <SchemesList
-              schemes={schemesData}
-              onOpenDrawer={onOpenDrawer}
-              setSelectedId={setSelectedId}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              setSelectedRows={setSelectedRows}
-              isFilterSelected={isFilterSelected}
-              updateSchemeDetails={updateSchemeDetails}
-              selectedRows={selectedRows}
-              sortDirection={sortDirection}
-              setSortBy={setSortBy}
-              setSortDirection={setSortDirection}
-              columnConfig={
-                loggedInUserType !== 'distributor' &&
-                isUserPermittedToCreateSchemes
-                  ? principalColumnConfig
-                  : columnConfig
-              }
-              onClickEdit={onClickEdit}
-            />
-          ) : isSearchShow ? (
-            <EmptyViewNew
-              imageUrl={SHARED_PNGS.NoSearchResultsImage}
-              heading={'No Search Results Found'}
-              text={
-                'We couldn’t find any schemes matching your search. Try a different keyword.'
-              }
-              textContainerStyles={{
-                width: '320px',
+          <View
+            style={{
+              paddingVertical: 8,
+              paddingHorizontal: 12,
+              paddingLeft: 16,
+            }}
+          >
+            <CustomHeader
+              left={['heading']}
+              right={headerRight}
+              heading={{ text: 'Schemes' }}
+              pagination={{
+                startRecord: response?.data?.startRecord ?? 0,
+                endRecord: response?.data?.endRecord ?? 0,
+                totalRecords: response.data?.totalRecords ?? 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+                setPageSize: onSelectPage,
+                pageSize: pageDetails,
               }}
+              filter={
+                !response?.isLoading && {
+                  listInputItemOptions: [
+                    ListInputItemOptions.schemeActiveStatus,
+                    ListInputItemOptions.schemeType,
+                    ListInputItemOptions.cfa,
+                    response?.data?.division?.length > 0
+                      ? ListInputItemOptions.divisions
+                      : null,
+                    // ListInputItemOptions.cfa,
+                  ],
+                  stringInputItemOptions: [StringInputItemOptions.skuCode],
+                }
+              }
+              calendar={{
+                dateSelectionRange: dateSelectionRange,
+                setDateSelectionRange: setDateSelectionRange,
+                open: openCalender,
+                setOpen: setOpenCalender,
+              }}
+              search={{
+                searchData: searchSchemesResponse?.data?.promotions,
+                handleKeyEnter: handleKeyEnter,
+                renderSearchCard: renderSearchCard,
+                showSearchCard: showSearchCard,
+                isLoading: searchSchemesResponse?.isLoading,
+                placeholderText: 'Search by SKU Code, Title',
+                searchKeyboardHandler: true,
+              }}
+              extraJSXElements={
+                isUserPermittedToCreateSchemes
+                  ? [
+                      <div
+                        className={`${
+                          !isEmpty(schemesData)
+                            ? 'jtbd-add-trail-schemes-button'
+                            : ''
+                        }`}
+                      >
+                        <CreateSchemeDropdown />
+                      </div>,
+                    ]
+                  : []
+              }
+              iconViewColor={theme.table.linearGradient.primary}
             />
-          ) : !isEmpty(
-              Object.entries(appliedFilters).filter(
-                ([key]) => key !== 'sortField'
-              )
-            ) ? (
-            <EmptyViewNew
-              imageUrl={SHARED_PNGS.NoFilteredResults}
-              heading={'No Filter Results Found'}
-              text={'Adjust the filters to view relevant schemes.'}
-              button={
-                <ZoButton
-                  onClick={() => {
-                    dispatch(clearAppliedFilter());
-                  }}
-                  label={'Clear Filter'}
-                  className="clear-filter-btn primary-font-semibold"
+            <AppliedSmartFilterView />
+          </View>
+          <LinearGradientCard
+            cardStyle={{
+              flex: 1,
+              borderRadius: 4,
+              zIndex: -1,
+            }}
+          >
+            {response?.isUninitialized || response?.isLoading ? (
+              <View
+                // @ts-ignore
+                style={{ height: '82vh' }}
+              >
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
                 />
-              }
-            />
-          ) : (
-            <EmptyViewNew
-              imageUrl={SHARED_PNGS.NoSchemesImage}
-              heading={'No Schemes Available'}
-              text={
-                'No schemes created yet. Schemes help promote products with offers, discounts, or free units'
-              }
-              button={
-                <div
-                  className="schemes-empty-view-buttons"
-                  style={{
-                    display: 'flex',
-                    gap: '16px',
-                    alignItems: 'center',
-                  }}
-                >
-                  <div
-                    style={{
-                      position: 'relative',
-                      cursor: 'pointer',
-                    }}
-                    className="jtbd-add-trail-schemes-button"
+              </View>
+            ) : hasPromotions && !_.isEmpty(schemesData) ? (
+              <SchemesList
+                schemes={schemesData}
+                onOpenDrawer={onOpenDrawer}
+                setSelectedId={setSelectedId}
+                selectedIds={selectedIds}
+                setSelectedIds={setSelectedIds}
+                setSelectedRows={setSelectedRows}
+                isFilterSelected={isFilterSelected}
+                updateSchemeDetails={updateSchemeDetails}
+                selectedRows={selectedRows}
+                sortDirection={sortDirection}
+                setSortBy={setSortBy}
+                setSortDirection={setSortDirection}
+                columnConfig={
+                  loggedInUserType !== 'distributor' &&
+                  isUserPermittedToCreateSchemes
+                    ? principalColumnConfig
+                    : columnConfig
+                }
+                onClickEdit={onClickEdit}
+              />
+            ) : isSearchShow ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any schemes matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : !isEmpty(
+                Object.entries(appliedFilters).filter(
+                  ([key]) => key !== 'sortField'
+                )
+              ) ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoFilteredResults}
+                heading={'No Filter Results Found'}
+                text={'Adjust the filters to view relevant schemes.'}
+                button={
+                  <ZoButton
                     onClick={() => {
-                      createTrailSchemeReq({ workspaceId: workspaceId });
+                      dispatch(clearAppliedFilter());
+                    }}
+                    label={'Clear Filter'}
+                    className="clear-filter-btn primary-font-semibold"
+                  />
+                }
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSchemesImage}
+                heading={'No Schemes Available'}
+                text={
+                  'No schemes created yet. Schemes help promote products with offers, discounts, or free units'
+                }
+                button={
+                  <div
+                    className="schemes-empty-view-buttons"
+                    style={{
+                      display: 'flex',
+                      gap: '16px',
+                      alignItems: 'center',
                     }}
                   >
-                    <span
-                      className="primary-font-regular"
+                    <div
                       style={{
-                        display: 'flex',
-                        gap: '8px',
-                        color: '#ffffff',
-                        fontSize: '14px',
-                        position: 'absolute',
-                        top: '11px',
-                        left: '16px',
-                        zIndex: 9,
+                        position: 'relative',
+                        cursor: 'pointer',
+                      }}
+                      className="jtbd-add-trail-schemes-button"
+                      onClick={() => {
+                        createTrailSchemeReq({ workspaceId: workspaceId });
                       }}
                     >
-                      <img
-                        alt=""
-                        src={SHARED_SVGS.BulbWithSettings}
-                        width={20}
-                        height={20}
-                      />
-                      Add Trial Schemes
-                    </span>
-                    <ZoButton
-                      onClick={() => {
-                        navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
-                      }}
-                      label={'Add Trial Schemes'}
-                      startIcon={
+                      <span
+                        className="primary-font-regular"
+                        style={{
+                          display: 'flex',
+                          gap: '8px',
+                          color: '#ffffff',
+                          fontSize: '14px',
+                          position: 'absolute',
+                          top: '11px',
+                          left: '16px',
+                          zIndex: 9,
+                        }}
+                      >
                         <img
                           alt=""
                           src={SHARED_SVGS.BulbWithSettings}
                           width={20}
                           height={20}
                         />
+                        Add Trial Schemes
+                      </span>
+                      <ZoButton
+                        onClick={() => {
+                          navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
+                        }}
+                        label={'Add Trial Schemes'}
+                        startIcon={
+                          <img
+                            alt=""
+                            src={SHARED_SVGS.BulbWithSettings}
+                            width={20}
+                            height={20}
+                          />
+                        }
+                        style={{
+                          borderRadius: '50px',
+                          background:
+                            'conic-gradient(from 90deg at 50% 50%, var(--Web-Colours-Secoundary-Purple-p-p6, #8C3CFF) 56.18286967277527deg, var(--Web-Colours-Primary-Cyan-p-prim-c6, #32A7E8) 135.17964363098145deg, var(--Web-Colours-Secoundary-Green-p-g6, #2ABB7F) 203.57414960861206deg, var(--Web-Colours-Primary-Blue-p-blu6, #0067FF) 269.7537088394165deg, var(--Web-Colours-Text-black9, #262626) 344.45024728775024deg)',
+                          filter: 'blur(4px)',
+                          width: 'fit-content',
+                          height: 'fit-content',
+                        }}
+                      />
+                    </div>
+                    <span className="">or</span>
+                    <ZoButton
+                      onClick={() => {
+                        navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
+                      }}
+                      label={'Add Scheme'}
+                      startIcon={
+                        <img
+                          src={SHARED_SVGS.IconPlus}
+                          width={20}
+                          height={20}
+                        />
                       }
                       style={{
-                        borderRadius: '50px',
-                        background:
-                          'conic-gradient(from 90deg at 50% 50%, var(--Web-Colours-Secoundary-Purple-p-p6, #8C3CFF) 56.18286967277527deg, var(--Web-Colours-Primary-Cyan-p-prim-c6, #32A7E8) 135.17964363098145deg, var(--Web-Colours-Secoundary-Green-p-g6, #2ABB7F) 203.57414960861206deg, var(--Web-Colours-Primary-Blue-p-blu6, #0067FF) 269.7537088394165deg, var(--Web-Colours-Text-black9, #262626) 344.45024728775024deg)',
-                        filter: 'blur(4px)',
-                        width: 'fit-content',
-                        height: 'fit-content',
+                        width: '140px',
+                        color: '#ffffff',
+                        fontSize: '14px',
                       }}
                     />
                   </div>
-                  <span className="">or</span>
-                  <ZoButton
-                    onClick={() => {
-                      navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
-                    }}
-                    label={'Add Scheme'}
-                    startIcon={
-                      <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
-                    }
-                    style={{
-                      width: '140px',
-                      color: '#ffffff',
-                      fontSize: '14px',
-                    }}
-                  />
-                </div>
+                }
+              />
+            )}
+          </LinearGradientCard>
+          {toast && (
+            <CustomFooter
+              left={
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                  }}
+                >{`${selectedIds.length} Schemes Selected`}</Text>
+              }
+              right={
+                <Button
+                  variant={'gradient'}
+                  text={'Add to Cart'}
+                  onPress={postAddToCartItems}
+                  gradientColors={Object.values(theme.gradientButton)}
+                  textStyle={[
+                    styles.buttonText,
+                    { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                  ]}
+                  style={styles.button}
+                  icon={
+                    <Icon
+                      type={'font-awesome'}
+                      name={'arrow-circle-right'}
+                      color={'white'}
+                      size={16}
+                      style={{ marginLeft: 8, marginTop: 3 }}
+                    />
+                  }
+                  isLoading={cartResponse?.isLoading}
+                />
               }
             />
           )}
         </LinearGradientCard>
-        {toast && (
-          <CustomFooter
-            left={
-              <Text
-                style={{
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                }}
-              >{`${selectedIds.length} Schemes Selected`}</Text>
-            }
-            right={
-              <Button
-                variant={'gradient'}
-                text={'Add to Cart'}
-                onPress={postAddToCartItems}
-                gradientColors={Object.values(theme.gradientButton)}
-                textStyle={[
-                  styles.buttonText,
-                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                ]}
-                style={styles.button}
-                icon={
-                  <Icon
-                    type={'font-awesome'}
-                    name={'arrow-circle-right'}
-                    color={'white'}
-                    size={16}
-                    style={{ marginLeft: 8, marginTop: 3 }}
-                  />
-                }
-                isLoading={cartResponse?.isLoading}
-              />
-            }
-          />
-        )}
-      </LinearGradientCard>
+      </div>
       <SchemeDetailsDrawer
         open={open}
         onClose={onCloseDrawer}

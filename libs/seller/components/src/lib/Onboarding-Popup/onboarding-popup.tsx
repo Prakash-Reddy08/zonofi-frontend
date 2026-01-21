@@ -55,9 +55,7 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
             <li
               className="increaseGrowth"
               style={{
-                backgroundImage: `url(${getS3AssetUrl(
-                  'increaseGrowth_bg.svg'
-                )})`,
+                backgroundImage: `url(${getS3AssetUrl('increaseGrowth_bg.svg')})`,
               }}
             >
               <span className="icon">
@@ -80,9 +78,7 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
             <li
               className="increaseGrowth improveCollection"
               style={{
-                backgroundImage: `url(${getS3AssetUrl(
-                  'ImproveCollectionBg.svg'
-                )})`,
+                backgroundImage: `url(${getS3AssetUrl('ImproveCollectionBg.svg')})`,
               }}
             >
               <span className="icon">
@@ -107,9 +103,7 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
             <li
               className="increaseGrowth automateCustomerResponses"
               style={{
-                backgroundImage: `url(${getS3AssetUrl(
-                  'ImproveCollectionBg.svg'
-                )})`,
+                backgroundImage: `url(${getS3AssetUrl('ImproveCollectionBg.svg')})`,
               }}
             >
               <span className="icon">

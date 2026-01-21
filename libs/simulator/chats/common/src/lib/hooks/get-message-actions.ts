@@ -1,9 +1,9 @@
 import {
   ChatActionType,
-  ImageFileExtentions,
+  ImageFileExtensions,
   isWeb,
   MessageActionValue,
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   MessageType,
 } from '@zonofi/simulator-common';
 import {
@@ -84,7 +84,7 @@ const getLatestTagForMessage = (
   }
 };
 
-export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
+export const useGetMessageActionsMap = (envelope: WidgetMessageEnvelope) => {
   const {
     message,
     actions,
@@ -121,8 +121,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
-      ? 'application/pdf'
-      : `image/${media[0]?.cntType}`
+        ? 'application/pdf'
+        : `image/${media[0]?.cntType}`
     : '';
 
   const onParseFileSuccess = (text: string) => {
@@ -223,7 +223,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           (x) =>
             x.cntType?.includes('image') ||
             x.cntType?.includes('pdf') ||
-            ImageFileExtentions.includes(x.cntType)
+            ImageFileExtensions.includes(x.cntType)
         ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
     },

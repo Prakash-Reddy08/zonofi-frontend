@@ -13,7 +13,7 @@ export enum ListInputItemOptions {
   products = 'products',
   teamMembers = 'teamMembers',
   threadTeamMembers = 'Team Members',
-  schemeActiveStatus = 'status ',
+  schemeActiveStatus = 'Status     ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
   headDivision = 'Head Divisions',
@@ -30,6 +30,8 @@ export enum ListInputItemOptions {
   alphabets = 'By Alphabets',
   poOrderStatus = 'Order Status  ',
   paymentStatus = 'Payment Status',
+  paymentMode = 'Payment Mode',
+  paymentType = 'Payment Type',
   orderNumber = 'Order Number',
   cfaPrincipalCustomers = 'Customers  ',
   segmentRoutes = 'Routes ',
@@ -105,6 +107,16 @@ export enum ListInputItemOptions {
   division = 'Divisions',
   refOrderNumber = 'Order Number',
   dynamicSegments = 'Dynamic Segments',
+  imagePreview = 'Image Preview',
+  audienceType = 'Audience Type',
+  adSource = 'adSource',
+  botTypeList = 'Bot Name',
+  accountStatus = 'Account Status',
+  pendingInvoiceStatus = 'Pending Invoice Status',
+  turnoverInvoiceStatus = 'Status    ',
+  turnoverInvoiceValidationStatus = 'Validation Status',
+  turnoverInvoiceSeller = 'Distributor / CFA',
+  turnoverInvoiceBuyer = 'Buyer',
 }
 
 export enum TreeInputItemOptions {
@@ -124,6 +136,7 @@ export enum ListInputItemOptionsWithSearch {
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
   skuCode = 'SKU Code',
+  botName = 'Bot Name',
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
   composition = 'Composition',
@@ -268,6 +281,7 @@ export enum EpochScreenType {
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
   CONSUMPTION_METRICS = 'CONSUMPTION_METRICS',
   GROW_CONVERSATION_LIST = 'GROW_CONVERSATION_LIST',
+  CUSTOMER_CONTACT_SELECTION = 'CUSTOMER_CONTACT_SELECTION',
 }
 
 export interface Epoch {
@@ -305,6 +319,16 @@ export enum SiftScreenEnum {
   BEAT_PLANS_SCREEN = 'BEAT_PLANS_SCREEN',
   CAMPAIGN_ATTEMPTS = 'CAMPAIGN_ATTEMPTS',
   TYPEBOT_USER_RESPONSES = 'TYPEBOT_USER_RESPONSES',
+  PRICE_LIST_SCREEN = 'PRICE_LIST_SCREEN',
+  SEARCH_SELECT_PRODCUTS = 'SEARCH_SELECT_PRODUCTS',
+  PRINCIPAL_ORDER_SCREEN = 'PRINCIPAL_ORDER_SCREEN',
+  PRINCIPAL_INVOICE_SCREEN = 'PRINCIPAL_INVOICE_SCREEN',
+  TURNOVER_CUSTOMERS = 'TURNOVER_CUSTOMERS',
+  TURNOVER_SCHEMES = 'TURNOVER_SCHEMES',
+  TURNOVER_SCHEME_DETAILS = 'TURNOVER_SCHEME_DETAILS',
+  TURNOVER_CUSTOMER_DETAILS = 'TURNOVER_CUSTOMER_DETAILS',
+  TURNOVER_PENDING_INVOICES = 'TURNOVER_PENDING_INVOICES',
+  CUSTOEMER_CONTACT_SELECTION = 'CUSTOEMER_CONTACT_SELECTION',
 }
 
 type SiftScreenValueType = {
@@ -348,9 +372,11 @@ export enum MobileSiftScreen {
   SCHEMES = 'Schemes',
   CAMPAIGN_TEMPLATES = 'Campaign Templates',
   CAMPAIGN_CUSTOMERS = 'Campaign Customers',
-  CAMPAIGN_PRODUCTS = 'Campaign Products',
   CUSTOMERS = 'Customers',
   DAYBOOK = 'Daybook',
+  CONVERSATIONS = 'Conversations',
+  CAMPAIGN_CUSTOMERS_STATS = 'Campaign Customers Stats',
+  CAMPAIGN_PRODUCTS = 'Campaign Products',
 }
 
 export enum BooleanFilterKeys {
@@ -369,7 +395,7 @@ export enum ListFilterKeys {
   OrderSource = 'Order Source',
   InvoiceStatus = 'Invoice Status',
   PaymentStatus = 'Payment Status',
-  CampaignStatus = 'By Status',
+  CampaignByStatus = 'By Status',
   CampaignMode = 'By Mode',
   CampaignType = 'By Type',
   LedgerTransaction = 'Ledger Transaction',
@@ -379,11 +405,15 @@ export enum ListFilterKeys {
   CustomerStatus = 'Customer Status',
   OnboardingStatus = 'Onboarding Status',
   SchemeStatus = 'Scheme Status',
-  CampaignProductCategories = 'Campaign Product Categories',
   Status = 'Status',
   PaymentMode = 'Payment Mode',
   PaymentType = 'Payment Type',
   DispatchStatus = 'Dispatch Status',
+  ConversationStatus = 'Conversation Status',
+  ThreadStatus = 'Thread Status',
+  CampaignStatus = 'Campaign Status',
+  Category = 'Category',
+  Division = 'Division',
 }
 
 export enum SectionFilterKeys {
@@ -395,6 +425,9 @@ export enum TreeFilterKeys {
   Routes = 'Routes',
   Segments = 'Segments',
   Categories = 'Categories',
+  ProductStatus = 'Product Status',
+  DynamicSegments = 'Dynamic Segments',
+  CustomerLifeCycle = 'Customer Life Cycle',
 }
 
 export type BooleanFilterInput = {

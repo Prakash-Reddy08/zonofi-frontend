@@ -1,4 +1,4 @@
-import { MessageEnvelope } from '@zonofi/simulator-common/schema/message/inferface';
+import { WidgetMessageEnvelope } from '@zonofi/simulator-common';
 
 export interface MenuItem {
   title: string;
@@ -7,7 +7,7 @@ export interface MenuItem {
 export interface ReplyData {
   key: string | number;
   msgId: string;
-  replyForMessage: MessageEnvelope;
+  replyForMessage: WidgetMessageEnvelope;
 }
 
 export enum SimulatorScreenEnum {

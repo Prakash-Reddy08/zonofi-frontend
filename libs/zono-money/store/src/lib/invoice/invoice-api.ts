@@ -1,4 +1,5 @@
-import { zonoApi } from '../api';
+import { getQueryParams } from '@zonofi/common/functions/get-query-param';
+import { zonoApi } from '../api/zonoApi';
 import {
   InvoiceDetailsRequest,
   Invoice,
@@ -11,8 +12,9 @@ import {
   DispatchNoteParsedDataResponse,
   DispatchNoteParsedDataRequest,
   InvoiceListRequest,
-  SendInvoiceRequest,
-  SendInvoiceResponse,
+  DispatchListRequest,
+  DispatchListResponse,
+  DispatchListDetailsRes,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -121,13 +123,27 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    sendInvoice: builder.mutation<SendInvoiceResponse, SendInvoiceRequest>({
+    getDispatchNoteList: builder.query<
+      DispatchListResponse,
+      DispatchListRequest
+    >({
       query(args) {
         return {
-          url: '/hub/communication-v2/api/communicate/send',
-          method: 'POST',
-          body: args.body,
-          params: args.params,
+          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(
+            args.body || {}
+          )}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getDispatchNoteDetails: builder.query<
+      DispatchListDetailsRes,
+      { dispatchId: string; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/details/${args.dispatchId}/${args.workspaceId}`,
+          method: 'GET',
         };
       },
     }),
@@ -144,5 +160,6 @@ export const {
   useLazyGetInvoiceParsedDataQuery,
   useLazyGetChannelDetailsQuery,
   useLazyGetDispatchNoteParsedDataQuery,
-  useSendInvoiceMutation,
+  useLazyGetDispatchNoteListQuery,
+  useLazyGetDispatchNoteDetailsQuery,
 } = invoiceApi;

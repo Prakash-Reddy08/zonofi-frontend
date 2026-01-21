@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import './collect-payment-screen.scss';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
   clearCollectPaymentSuccess,
@@ -10,25 +10,20 @@ import {
   updatePaymentCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { isEmpty } from 'lodash';
 import {
   CommonButton,
-  CustomerCard,
-  CustomerSkeleton,
-  EmptyStateView,
+  CustomersList,
   HeaderCard,
   SELLER_WEBAPP_ROUTES,
-  SpinnerLoader,
   SuccessModal,
-  SVGS,
-  useCustomerListForPayment,
+  useCustomerList,
   View,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 export const CollectPaymentsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [showSearch, setShowSearch] = useState(false);
   const [selectedItems, setSelectedItems] = useState<any>();
 
   const collectPaymentSuccess = useAppSelector(getCollectPaymentSuccess);
@@ -36,91 +31,86 @@ export const CollectPaymentsScreen: React.FC = () => {
   const {
     customerData,
     lastItemRef,
-    isPageLoading,
     onScroll,
     onWhatsAppPress,
     isloading,
-  } = useCustomerListForPayment();
+    isEndOfList,
+    showSearch,
+    setShowSearch,
+  } = useCustomerList();
 
   const successDescription = useMemo(() => {
-    return `Payment of ₹${collectPaymentSuccess?.amount} via ${collectPaymentSuccess?.mode} has been collected from ${collectPaymentSuccess?.customerName}`;
+    return `Payment of ${getFormattedAmount(
+      collectPaymentSuccess?.amount,
+      true
+    )} via ${collectPaymentSuccess?.mode} has been collected from ${
+      collectPaymentSuccess?.customerName
+    }`;
   }, [collectPaymentSuccess]);
 
   return (
-    <BaseLayout
-      headerProps={{
-        title: 'Collect Payment',
-        rightIcons: [
-          {
-            icon: <SearchIcon color="#ffffff" />,
-            onPress: () => setShowSearch(true),
+    <>
+      <BaseLayout
+        headerProps={{
+          title: 'Collect Payment',
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
+          ],
+          search: {
+            enabled: showSearch,
+            placeholderText: 'Search for Customer',
+            onSearchAction: () => {
+              setShowSearch(false);
+            },
           },
-        ],
-        search: {
-          enabled: showSearch,
-          placeholderText: 'Search for Customer',
-          onSearchAction: () => {
-            setShowSearch(false);
-          },
-        },
-      }}
-      screenProps={{ onScroll }}
-    >
-      <View
-        className={`collect-payment-container ${
-          selectedItems ? 'with-padding-bottom' : ''
-        }`}
+        }}
+        screenProps={{ onScroll }}
       >
-        <HeaderCard
-          title={'SELECT A CUSTOMER'}
-          subtitle={'Select a customer to collect payment'}
-        />
+        <View
+          className={`collect-payment-container ${
+            selectedItems ? 'with-padding-bottom' : ''
+          }`}
+        >
+          <HeaderCard
+            title={'SELECT A CUSTOMER'}
+            subtitle={'Select a customer to collect payment'}
+          />
 
-        {isloading ? (
-          <CustomerSkeleton className="collect-skeleton-view" />
-        ) : (
-          <View className="collect-payment-customer-container">
-            {isEmpty(customerData) && (
-              <EmptyStateView imageSrc={SVGS.NoCustomer} message={''} />
-            )}
-            {customerData.map((item, index) => (
-              <CustomerCard
-                key={item.id}
-                customer={item}
-                onCheckboxToggle={() => setSelectedItems(item)}
-                onCustomerSelect={() => setSelectedItems(item)}
-                isFirst={index === 0}
-                isLast={index === customerData.length - 1}
-                selectionMode="single"
-                selectedItem={selectedItems?.id === item.id}
-                titleKey="companyName"
-                fallbackKeys={['supplierName']}
-              />
-            ))}
-          </View>
-        )}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
+          <CustomersList
+            customerData={customerData}
+            selectedItem={selectedItems}
+            lastItemRef={lastItemRef}
+            onCheckboxToggle={setSelectedItems}
+            onCustomerSelect={setSelectedItems}
+            isloading={isloading}
+            isEndOfList={isEndOfList}
+            selectionMode="single"
+          />
+        </View>
+      </BaseLayout>
 
-        {selectedItems && (
-          <View className="collect-payment-button-view">
-            <CommonButton
-              text="Next"
-              onPress={() => {
-                dispatch(
-                  updatePaymentCustomerInfo({
-                    customerName: selectedItems?.companyName,
-                    inviteId: selectedItems?.id,
-                  })
-                );
-                dispatch(clearEditPaymentDetails());
-                navigate(SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT);
-              }}
-              loading={false}
-            />
-          </View>
-        )}
-      </View>
+      {selectedItems && (
+        <View className="collect-payment-button-view">
+          <CommonButton
+            text="Next"
+            onPress={() => {
+              dispatch(
+                updatePaymentCustomerInfo({
+                  customerName: selectedItems?.companyName,
+                  inviteId: selectedItems?.id,
+                })
+              );
+              dispatch(clearEditPaymentDetails());
+              navigate(SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT);
+            }}
+            loading={false}
+          />
+        </View>
+      )}
+
       <SuccessModal
         open={collectPaymentSuccess?.showSuccess}
         onClose={() => dispatch(clearCollectPaymentSuccess())}
@@ -130,6 +120,6 @@ export const CollectPaymentsScreen: React.FC = () => {
         onMainTextPress={onWhatsAppPress}
         mainText="Go to WhatsApp"
       />
-    </BaseLayout>
+    </>
   );
 };

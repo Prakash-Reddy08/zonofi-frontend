@@ -19,7 +19,7 @@ export const UploadedMediaDrawerHeader: React.FC<
           Reference
         </span>
       </div>
-      <div className="switch-tab-button-container">
+      {/* <div className="switch-tab-button-container">
         <NewSwitchTabs
           tabs={tabs}
           selectedTab={tab}
@@ -30,7 +30,7 @@ export const UploadedMediaDrawerHeader: React.FC<
             height: 40,
           }}
         />
-      </div>
+      </div> */}
     </div>
   );
 };

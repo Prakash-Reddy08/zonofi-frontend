@@ -365,7 +365,7 @@ export interface SendOTPRequest {
   authChannel?: AuthChannel;
   email?: string;
   inviteId?: string;
-  isSelfOnboarding?: boolean;
+  doCreateUser?: boolean;
   message?: string;
 }
 export interface ResendOTPRequest {
@@ -405,4 +405,16 @@ export interface FCMTokenResponse {
   updatedDate: string;
   statusCode: number;
   responseStatus: string;
+}
+
+export interface OrgsDocumentResponse {
+  subType: string;
+  url: string;
+}
+
+export interface OrgsDocumentRequest {
+  sellerWorkspaceId: string;
+  documentType: string;
+  entityId: string;
+  mimeType?: string;
 }

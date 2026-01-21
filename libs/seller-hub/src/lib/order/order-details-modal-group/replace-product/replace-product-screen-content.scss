@@ -1,0 +1,12 @@
+.replace-product-screen-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  flex: 1;
+  gap: 8px;
+  /* padding: 16px; */
+  box-sizing: border-box;
+  width: 100%;
+  overflow-y: auto;
+  background-color: #ecf0f5;
+}

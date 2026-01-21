@@ -1,16 +1,19 @@
 import { Button, Divider, MenuItem, Popover, Select } from '@mui/material';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import * as React from 'react';
+import React from 'react';
 import { Image } from 'react-native';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
-import { i18nService } from '@zonofi/i18n';
+import {
+  getCurrencySign,
+  toMajorCurrency,
+  toMinorCurrency,
+} from '@zonofi/common';
 
 export interface IDiscountPopupProps {
-  test?: any;
   ref?: React.Ref<PopupActions>;
   children?: JSX.Element;
   discountPopupOpen: boolean;
@@ -23,30 +26,143 @@ export interface IDiscountPopupProps {
   isDiscountApplied: boolean;
 }
 
-export default function DiscountPopupNew(props: IDiscountPopupProps) {
+export default function DiscountPopupNew({
+  discountPopupOpen,
+  setDiscountPopupOpen,
+  handleApplyDiscount,
+  discountDetails,
+  anchorEl,
+  id,
+  handleClose,
+  isDiscountApplied,
+}: IDiscountPopupProps) {
   const { theme } = React.useContext(ThemeContext);
-  const [discountInputValue, setDiscountInputVaue] = React.useState<
-    number | undefined
-  >(undefined);
+  const [discountInputValue, setDiscountInputValue] =
+    React.useState<string>('');
   const [discountType, setDiscountType] = React.useState<'percent' | 'direct'>(
     'percent'
   );
 
+  // Initialize discount values from existing discount
   React.useEffect(() => {
-    if (props.discountDetails.lineDiscount?.discount) {
-      if (props.discountDetails.lineDiscount?.discountType === 'percent') {
-        setDiscountType('percent');
-        setDiscountInputVaue(
-          Number(props.discountDetails?.lineDiscount?.discount)
-        );
-      } else {
-        setDiscountType('direct');
-        setDiscountInputVaue(
-          Number(props.discountDetails?.lineDiscount?.discount)
-        );
-      }
+    if (discountDetails.lineDiscount?.discount) {
+      const existingDiscount = discountDetails.lineDiscount;
+      setDiscountType(existingDiscount.discountType as 'percent' | 'direct');
+      setDiscountInputValue(String(existingDiscount.discount));
+    } else {
+      setDiscountInputValue('');
     }
-  }, [props.discountDetails]);
+  }, [discountDetails]);
+
+  const itemTotalPrice = React.useMemo(() => {
+    return (discountDetails?.oldPrice || 0) * (discountDetails?.quantity || 0);
+  }, [discountDetails]);
+
+  // Parse discount value as number
+  const discountValue = React.useMemo(() => {
+    const parsed = Number(discountInputValue);
+    return isNaN(parsed) || discountInputValue === '' ? 0 : parsed;
+  }, [discountInputValue]);
+
+  // Calculate discount per unit for direct discount type
+  const discountPerUnit = React.useMemo(() => {
+    if (discountType !== 'direct' || discountDetails.quantity === 0) {
+      return 0;
+    }
+    return discountValue / discountDetails.quantity;
+  }, [discountValue, discountType, discountDetails.quantity]);
+
+  // Calculate new price per unit after discount
+  const newPricePerUnit = React.useMemo(() => {
+    const oldPrice = discountDetails.oldPrice;
+
+    if (discountType === 'percent') {
+      // Percentage discount
+      return oldPrice - oldPrice * discountValue * 0.01;
+    } else {
+      // Direct discount - subtract per unit discount
+      return Math.max(0, oldPrice - toMinorCurrency(discountPerUnit));
+    }
+  }, [discountDetails.oldPrice, discountType, discountValue, discountPerUnit]);
+
+  // Calculate inline total (new price * quantity)
+  const inlineTotal = React.useMemo(() => {
+    return toMajorCurrency(newPricePerUnit * discountDetails.quantity);
+  }, [newPricePerUnit, discountDetails.quantity]);
+
+  // Calculate discount amount to display
+  const discountAmountDisplay = React.useMemo(() => {
+    if (discountType === 'percent') {
+      return `${discountValue} %`;
+    } else {
+      return discountPerUnit;
+    }
+  }, [discountType, discountValue, discountPerUnit]);
+
+  // Validation: Check if discount is valid
+  const isValidDiscount = React.useMemo(() => {
+    if (!discountInputValue || discountValue <= 0) return false;
+
+    if (discountType === 'percent') {
+      return discountValue > 0 && discountValue <= 100;
+    } else {
+      // For direct discount, check if it doesn't exceed total price
+      const maxDiscount = itemTotalPrice;
+      return discountValue > 0 && discountValue <= toMajorCurrency(maxDiscount);
+    }
+  }, [discountInputValue, discountValue, discountType, itemTotalPrice]);
+
+  // Check if inline total is valid (not negative)
+  const isInlineTotalValid = React.useMemo(() => {
+    return parseFloat(String(inlineTotal)) >= 0;
+  }, [inlineTotal]);
+
+  const handleDiscountTypeChange = React.useCallback(
+    (newType: 'percent' | 'direct') => {
+      setDiscountType(newType);
+      setDiscountInputValue('');
+    },
+    []
+  );
+
+  const handleInputChange = React.useCallback((value: string) => {
+    // Allow empty string or valid numbers (including decimals)
+    if (value === '' || /^\d*\.?\d*$/.test(value)) {
+      setDiscountInputValue(value);
+    }
+  }, []);
+
+  const handleApply = React.useCallback(() => {
+    if (!isValidDiscount || !isInlineTotalValid) return;
+
+    const finalDiscount =
+      discountType === 'percent'
+        ? Number(discountValue) // Percent as-is
+        : toMinorCurrency(Number(discountValue)); // Convert to minor currency
+
+    handleApplyDiscount({
+      discount: finalDiscount,
+      discountType: discountType,
+    });
+  }, [
+    isValidDiscount,
+    isInlineTotalValid,
+    discountValue,
+    discountType,
+    handleApplyDiscount,
+  ]);
+
+  const handleKeyDown = React.useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key !== 'Escape') {
+        e.stopPropagation();
+      }
+      if (e.key === 'Enter') {
+        handleApply();
+      }
+    },
+    [handleApply]
+  );
 
   const header = () => (
     <div
@@ -65,12 +181,12 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           fontWeight: 500,
         }}
       >
-        {props.isDiscountApplied ? 'Edit Discount' : 'Add Discount'}
+        {isDiscountApplied ? 'Edit Discount' : 'Add Discount'}
       </div>
       <div
         onClick={() => {
-          props.handleClose();
-          props.setDiscountPopupOpen(false);
+          handleClose();
+          setDiscountPopupOpen(false);
         }}
         style={{ cursor: 'pointer' }}
       >
@@ -82,10 +198,11 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
             width: 16,
             tintColor: 'white',
           }}
-        />{' '}
+        />
       </div>
     </div>
   );
+
   const discountInput = () => (
     <div
       style={{
@@ -112,11 +229,12 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           id="demo-simple-select-helper"
           value={discountType}
           label="Discount Type"
-          //@ts-ignore
-          onChange={(e) => setDiscountType(e.target.value)}
+          onChange={(e) =>
+            handleDiscountTypeChange(e.target.value as 'percent' | 'direct')
+          }
           sx={{
             backgroundColor: 'white',
-            height: 20,
+            height: 32,
             paddingTop: '8px',
             paddingBottom: '8px',
             border: 'none',
@@ -154,7 +272,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
                 fontWeight: 500,
               }}
             >
-              {i18nService.getCurrencySymbol()}
+              {getCurrencySign()}
             </em>
           </MenuItem>
         </Select>
@@ -179,54 +297,22 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           }}
           ref={(input) => input && input.focus()}
           type="number"
-          value={Number(discountInputValue)?.toString()}
+          value={discountInputValue}
           autoFocus={true}
-          onChange={(e) => {
-            if (e.target.value === '') setDiscountInputVaue(undefined);
-            if (discountType === 'direct') {
-              setDiscountInputVaue(Number(e.target.value));
-            } else if (
-              Number(e.target.value) > -1 &&
-              Number(e.target.value) < 101
-            ) {
-              setDiscountInputVaue(Number(e.target.value));
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== 'Escape') {
-              e.stopPropagation();
-            }
-            if (e.key === 'Enter') {
-              props.handleApplyDiscount({
-                discount: discountInputValue || 0,
-                discountType: discountType,
-              });
-            }
-          }}
+          onChange={(e) => handleInputChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          min={0}
+          step={discountType === 'percent' ? '1' : '0.01'}
         />
       </div>
     </div>
   );
-  const discountedPricePerQuantity =
-    (discountInputValue || 0) / props.discountDetails.quantity;
-  const inlineTotal = () => {
-    const value =
-      discountType === 'percent'
-        ? (props.discountDetails?.oldPrice -
-            (discountInputValue || 0) *
-              0.01 *
-              props.discountDetails?.oldPrice) *
-          props.discountDetails?.quantity
-        : (props.discountDetails?.oldPrice - discountedPricePerQuantity) *
-          props.discountDetails?.quantity;
-    return i18nService.convertToMajorCurrency(value);
-  };
+
   const renderBody = () => (
     <div
       style={{
         display: 'flex',
         width: '100%',
-
         flexDirection: 'column',
         color: 'white',
       }}
@@ -253,11 +339,8 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           marginBottom: 4,
         }}
       >
-        {' '}
-        <div>Old Price</div>{' '}
-        <div>
-          {i18nService.convertToMajorCurrency(props.discountDetails?.oldPrice)}
-        </div>{' '}
+        <div>Old Price</div>
+        <div>{toMajorCurrency(discountDetails.oldPrice)}</div>
       </div>
       <div
         style={{
@@ -270,13 +353,8 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           marginBottom: 4,
         }}
       >
-        {' '}
-        <div>Discount</div>{' '}
-        <div>
-          {discountType === 'percent'
-            ? `${discountInputValue || 0} %`
-            : i18nService.convertToMajorCurrency(discountedPricePerQuantity)}
-        </div>{' '}
+        <div>Discount</div>
+        <div>{discountAmountDisplay}</div>
       </div>
       <Divider
         sx={{
@@ -301,21 +379,8 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           marginBottom: 4,
         }}
       >
-        {' '}
-        <div>New Price</div>{' '}
-        <div>
-          {discountType === 'percent'
-            ? i18nService.convertToMajorCurrency(
-                props.discountDetails?.oldPrice -
-                  (discountInputValue || 0) *
-                    0.01 *
-                    props.discountDetails?.oldPrice
-              )
-            : i18nService.convertToMajorCurrency(
-                parseFloat(props.discountDetails?.oldPrice.toFixed(2)) -
-                  parseFloat(discountedPricePerQuantity.toFixed(2))
-              )}
-        </div>{' '}
+        <div>New Price</div>
+        <div>{toMajorCurrency(newPricePerUnit)}</div>
       </div>
       <div
         style={{
@@ -328,8 +393,8 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           marginBottom: 4,
         }}
       >
-        {' '}
-        <div>Quantity</div> <div>{props.discountDetails?.quantity}</div>{' '}
+        <div>Quantity</div>
+        <div>{discountDetails.quantity}</div>
       </div>
       <Divider
         sx={{
@@ -353,11 +418,12 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           marginBottom: 4,
         }}
       >
-        {' '}
-        <div>Inline Total</div> <div>{inlineTotal()}</div>{' '}
+        <div>Inline Total</div>
+        <div>{inlineTotal}</div>
       </div>
     </div>
   );
+
   const applyBtn = () => (
     <div
       style={{
@@ -370,7 +436,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       <Button
         style={{
           background:
-            inlineTotal() < 0 || discountInputValue === undefined
+            !isValidDiscount || !isInlineTotalValid
               ? 'grey'
               : 'rgb(52, 167, 232)',
           ...theme.fontConfig.semiBold,
@@ -381,31 +447,14 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           cursor: 'pointer',
           textTransform: 'none',
         }}
-        disabled={inlineTotal() < 0 || discountInputValue === undefined}
-        onClick={() =>
-          props.handleApplyDiscount({
-            discount: discountInputValue || 0,
-            discountType: discountType,
-          })
-        }
-        onKeyDown={(e) => {
-          if (e.key !== 'Escape') {
-            e.stopPropagation();
-          }
-          if (e.key === 'Enter') {
-            props.handleApplyDiscount({
-              discount: discountInputValue || 0,
-              discountType: discountType,
-            });
-          }
-        }}
+        disabled={!isValidDiscount || !isInlineTotalValid}
+        onClick={handleApply}
+        onKeyDown={handleKeyDown}
       >
         Apply
       </Button>
     </div>
   );
-
-  console.log('DISCOUNT IS RENDERING');
 
   return (
     <Popover
@@ -413,12 +462,11 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         vertical: 'bottom',
         horizontal: 'left',
       }}
-      open={props.discountPopupOpen}
-      // trigger={props.children}
-      anchorEl={props.anchorEl}
-      id={props.id}
+      open={discountPopupOpen}
+      anchorEl={anchorEl}
+      id={id}
       onClose={() => {
-        props.handleClose();
+        handleClose();
       }}
     >
       <div

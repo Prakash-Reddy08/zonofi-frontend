@@ -29,9 +29,12 @@ import { DropDownFilter } from '../components/DropDownFilters';
 import { theme } from '@zonofi/common';
 import ThreadSegmentRouteFilter from '../components/thread-segment-route-filter/thread-segment-route-filter';
 import { ZoInputText } from '@zonofi/zo-components';
+import { fontWeight } from '@mui/system';
+import { Divider } from 'react-native-paper';
 
 const tabsData = [
-  { label: 'Transaction Status', value: '' },
+  { label: 'Channel Type', value: '' },
+  { label: 'Transaction Status', value: 'Transaction Status' },
   { label: 'Team Members', value: 'Team Members', appliedText: 'teamMember' },
   { label: 'Routes', value: 'Routes', appliedText: 'routes' },
   {
@@ -56,14 +59,20 @@ const tabsData = [
 
 const commonStyles = {
   className: 'threads-filter-tab comms-font-size-regular',
-  style: { ...theme.fontConfig.semiBold, alignItems: 'start' },
+  style: { ...theme.fontConfig.semiBold, fontWeight: 500, alignItems: 'start' },
   sx: {
+    padding: '12px 16px',
+    minHeight: 'auto',
+    color: '#454545',
+
     '&.Mui-selected': {
       color: '#32A7E8',
       alignItems: 'start',
       backgroundColor: '#EBF6FD',
     },
-    '&:hover': {},
+    '&:hover': {
+      backgroundColor: '#EBF6FD',
+    },
   },
 };
 
@@ -258,7 +267,9 @@ export const useThreadsFilter = () => {
     text: string
   ) => {
     setLocalAppliedFilters((prevState) => {
-      let selectedTransactionStatuses: string[] = [...prevState?.[text]?.[key]];
+      let selectedTransactionStatuses: string[] = [
+        ...(prevState?.[text]?.[key] ?? []),
+      ];
       if (selectedTransactionStatuses?.find((i) => i === item)) {
         selectedTransactionStatuses = selectedTransactionStatuses?.filter(
           (i) => i !== item
@@ -457,6 +468,48 @@ export const useThreadsFilter = () => {
     appliedFilters?.divisionList,
   ]);
 
+  const getChannelType = useMemo(() => {
+    if (
+      listThreadFiltersResponse?.isSuccess &&
+      listThreadFiltersResponse?.data?.channelType
+    ) {
+      let channelType = listThreadFiltersResponse?.data?.channelType;
+      channelType?.filter((eachChannel) => {
+        const isSelected = localAppliedFilters?.channelType?.find(
+          (i) => i === eachChannel
+        );
+        return (
+          <div
+            className="thread-filter-list-item"
+            onClick={() => onClickCheckbox(eachChannel, 'channelType')}
+          >
+            <img
+              alt="checkbox"
+              className="thread-filter-item-checkbox"
+              src={
+                isSelected
+                  ? COMMS_SVGS.CheckboxCheckedSVG
+                  : COMMS_SVGS.CheckboxUncheckedSVG
+              }
+            />
+
+            <span
+              style={theme.fontConfig.regular}
+              className="comms-font-size-regular"
+            >
+              {eachChannel}
+            </span>
+          </div>
+        );
+      });
+    }
+    return [];
+  }, [
+    listThreadFiltersResponse,
+    localAppliedFilters?.channelType,
+    appliedFilters?.channelType,
+  ]);
+
   const getTeamMembersFilters = useMemo(() => {
     let result: any[] = [];
     if (
@@ -565,6 +618,18 @@ export const useThreadsFilter = () => {
     setLocalSearchkey('');
   }, [selectedFilterTab]);
 
+  useEffect(() => {
+    if (
+      listThreadFiltersResponse?.isSuccess &&
+      listThreadFiltersResponse?.data?.channelType
+    ) {
+      setLocalAppliedFilters((prev) => ({
+        ...prev,
+        channelType: ['C', 'WAHA', 'WAGR'],
+      }));
+    }
+  }, [listThreadFiltersResponse]);
+
   const getTransactionTypeFilters = useMemo(() => {
     let result: any[] = [];
     if (
@@ -616,6 +681,15 @@ export const useThreadsFilter = () => {
     if (threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD) {
       switch (selectedFilterTab) {
         case '':
+          return (
+            <div>
+              <div className="thread-filter-teamMember-dropdown">
+                {getChannelType}
+              </div>
+            </div>
+          );
+          return <></>;
+        case 'Transaction Status':
           if (
             listThreadFiltersResponse?.data?.status &&
             isPlainObject(listThreadFiltersResponse?.data?.status)
@@ -706,6 +780,14 @@ export const useThreadsFilter = () => {
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
                 />
+                <Divider
+                  style={{
+                    width: '100%',
+                    backgroundColor: '#d9d9d9',
+                    margin: 'auto',
+                    marginTop: 8,
+                  }}
+                />
                 {searchFilterRoute
                   ? Object.entries(searchFilterRoute)?.map(([key, val]) => (
                       <ThreadSegmentRouteFilter
@@ -752,6 +834,14 @@ export const useThreadsFilter = () => {
                   startAdornment={<img src={SHARED_SVGS?.searchIcon} />}
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
+                />
+                <Divider
+                  style={{
+                    width: '100%',
+                    backgroundColor: '#d9d9d9',
+                    margin: 'auto',
+                    marginTop: 8,
+                  }}
                 />
                 {searchFilterSegment
                   ? Object.entries(searchFilterSegment)?.map(([key, val]) => (
@@ -802,6 +892,14 @@ export const useThreadsFilter = () => {
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
                 />
+                <Divider
+                  style={{
+                    width: '100%',
+                    backgroundColor: '#d9d9d9',
+                    margin: 'auto',
+                    marginTop: 8,
+                  }}
+                />
                 {searchFilterSegment
                   ? Object.entries(searchFilterSegment)?.map(([key, val]) => (
                       <ThreadSegmentRouteFilter
@@ -850,6 +948,14 @@ export const useThreadsFilter = () => {
                   startAdornment={<img src={SHARED_SVGS?.searchIcon} />}
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
+                />
+                <Divider
+                  style={{
+                    width: '100%',
+                    backgroundColor: '#d9d9d9',
+                    margin: 'auto',
+                    marginTop: 8,
+                  }}
                 />
                 {searchFilterSegment
                   ? Object.entries(searchFilterSegment)?.map(([key, val]) => (
@@ -912,10 +1018,12 @@ export const useThreadsFilter = () => {
   const onApplyFilter = () => {
     let channelType =
       threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
-        ? 'C'
+        ? localAppliedFilters?.channelType
+          ? localAppliedFilters?.channelType
+          : ['C']
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-        ? 'THT'
-        : 'THG';
+          ? ['THT']
+          : ['THG'];
 
     applyThreadFilter({
       workspaceId,
@@ -949,10 +1057,10 @@ export const useThreadsFilter = () => {
     if (open) {
       let channelType =
         threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
-          ? 'C'
+          ? ['C', 'WAHA', 'WAGR']
           : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-          ? 'THT'
-          : 'THG';
+            ? ['THT']
+            : ['THG'];
       listThreadFilters({
         workspaceId,
         body: {

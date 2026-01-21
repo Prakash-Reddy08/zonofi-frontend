@@ -92,6 +92,7 @@ interface SingleSelectProps {
   selectInputStyle?: React.CSSProperties;
   optionInputStyle?: React.CSSProperties;
   menuInputStyle?: React.CSSProperties;
+  callBackSearch?: (value: string) => void;
   customMenuStyles?: React.CSSProperties;
   onlySelect?: boolean;
   fontSize?: number;
@@ -99,6 +100,7 @@ interface SingleSelectProps {
   titleClassName?: string;
   onSearchKeyEnter?: (text: string) => void;
   placeHolderStyles?: React.CSSProperties;
+  searchText?: string;
 }
 
 const uncheckedIcon = (
@@ -185,6 +187,8 @@ export function ZoSelect(props: SingleSelectProps) {
     error = false,
     onSearchKeyEnter,
     placeHolderStyles = {} as React.CSSProperties,
+    callBackSearch,
+    searchText,
   } = props;
 
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -275,10 +279,10 @@ export function ZoSelect(props: SingleSelectProps) {
             color: open
               ? '#32a7e8'
               : error
-              ? 'red'
-              : !titleClassName
-              ? '#000000'
-              : undefined,
+                ? 'red'
+                : !titleClassName
+                  ? '#000000'
+                  : undefined,
           }}
         >
           {title}
@@ -376,8 +380,12 @@ export function ZoSelect(props: SingleSelectProps) {
               inputRef={searchRef}
               autoFocus
               placeholder="Search..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={searchText ? searchText : searchTerm}
+              onChange={(e) => {
+                callBackSearch
+                  ? callBackSearch(e?.target.value)
+                  : setSearchTerm(e.target.value);
+              }}
               onKeyDown={(e) => e.stopPropagation()}
               onBlur={(e) => e.stopPropagation()}
               size="small"
@@ -488,6 +496,7 @@ export function ZoSelect(props: SingleSelectProps) {
                       fontSize: '12px',
                       lineHeight: '16px',
                       color: '#595959',
+                      whiteSpace: 'normal',
                     }}
                   >
                     {option?.subValue}

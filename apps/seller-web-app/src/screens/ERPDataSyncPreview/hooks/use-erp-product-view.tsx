@@ -22,6 +22,7 @@ import {
   useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
+  useLazyGetuploadedFileDataQuery,
   useUpdateProcessingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -29,12 +30,15 @@ import { ERPDataSyncProductConfig } from '../configs/products';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
+import { startCase } from 'lodash';
 import {
   confirmModalDataProduct,
   DropDown,
   MappingStatusTag,
   TextPair,
 } from '@zonofi/seller-erp-stack';
+import { getData } from '../utils/utils';
 
 export const useErpProductView = (
   onContinue,
@@ -75,6 +79,13 @@ export const useErpProductView = (
 
   const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
     useUpdateProcessingStatusMutation();
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+  // CSV export using export-to-csv
+  const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
+
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -258,8 +269,8 @@ export const useErpProductView = (
             isMapped
               ? mappedTo?.name
               : item?.mapping_status === 'NEW'
-              ? 'Create as New Product'
-              : 'Add as new or select existing product'
+                ? 'Create as New Product'
+                : 'Add as new or select existing product'
           }
           selectedValueStyle={
             (erpBatchStatus === 'COMPLETED' && {
@@ -332,8 +343,8 @@ export const useErpProductView = (
   const getPrice = (text1: number, text2?: number) => {
     return (
       <TextPair
-        firstText={getFormattedAmount(text1)}
-        secondText={(text2 && getFormattedAmount(text2)) || ''}
+        firstText={getFormattedAmount(text1, true)}
+        secondText={(text2 && getFormattedAmount(text2, true)) || ''}
       />
     );
   };
@@ -719,8 +730,8 @@ export const useErpProductView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getProductsPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -728,7 +739,7 @@ export const useErpProductView = (
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -744,6 +755,7 @@ export const useErpProductView = (
     searchKey,
     appliedFilters?.listInputItem,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -779,6 +791,91 @@ export const useErpProductView = (
       );
     }
   }, [updateRecordAPIResponse]);
+  useEffect(() => {
+    if (getProductsPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getProductsPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getProductsPreviewAPIResponse]);
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+            ? fileDataResponse?.data?.records
+            : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
+
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr = getData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = startCase(key);
+            }
+          });
+
+          return val;
+        });
+
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
+
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
+      }
+    }
+  }, [fileDataResponse]);
 
   return {
     pageNo,
@@ -803,5 +900,10 @@ export const useErpProductView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
+    getUploadedFileData,
+    selectedTab,
+    setSelectedTab,
+    tabs,
   };
 };

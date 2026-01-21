@@ -150,7 +150,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: currentColor }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[1]?.value)
+              ? getCalculatedAmount(
+                  payload?.[1]?.value,
+                  metricsData?.type !== BusinessMetricsEnum.TOTAL_REVENUE
+                )
               : payload?.[1]?.value
           }`}</span>
           <span
@@ -158,7 +161,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: previousColor }}
           >{`Before: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[0]?.value)
+              ? getCalculatedAmount(
+                  payload?.[0]?.value,
+                  metricsData?.type !== BusinessMetricsEnum.TOTAL_REVENUE
+                )
               : payload?.[0]?.value
           }`}</span>
         </div>
@@ -172,7 +178,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: currentColor }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[0]?.value)
+              ? getCalculatedAmount(
+                  payload?.[0]?.value,
+                  metricsData?.type !== BusinessMetricsEnum.TOTAL_REVENUE
+                )
               : payload?.[0]?.value
           }`}</span>
         </div>
@@ -256,10 +265,13 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                       ? metricsData?.data?.currTotal
                       : 0
                     : metricsData?.data?.currTotal
-                    ? metricsData?.data?.currTotal
-                    : 0
+                      ? metricsData?.data?.currTotal
+                      : 0
                 }
                 popupLabel={metricsData?.title}
+                isRupees={
+                  metricsData?.type !== BusinessMetricsEnum.TOTAL_REVENUE
+                }
               />
             ) : (
               <div
@@ -297,9 +309,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                     >
                       {Math.abs(
                         Math.round(
-                          (metricsData?.data?.percentageIncrease
+                          metricsData?.data?.percentageIncrease
                             ? metricsData?.data?.percentageIncrease
-                            : 0 + Number.EPSILON) * 100
+                            : 0 + Number.EPSILON
                         )
                       )}
                       {'% '}
@@ -311,13 +323,15 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                     </div>
                     <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
                       {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                        ? getCalculatedAmount(metricsData?.data?.prevTotal) ??
-                          '0'
+                        ? (getCalculatedAmount(metricsData?.data?.prevTotal) ??
+                          '0')
                         : metricsData?.type ===
-                          BusinessMetricsEnum.NO_OF_INVOICES_SENT
-                        ? metricsData?.data?.prevTotal
-                        : getCalculatedAmount(metricsData?.data?.prevTotal) ??
-                          '0'}
+                            BusinessMetricsEnum.NO_OF_INVOICES_SENT
+                          ? metricsData?.data?.prevTotal
+                          : (getCalculatedAmount(
+                              metricsData?.data?.prevTotal,
+                              true
+                            ) ?? '0')}
                     </div>
                   </span>
                 </span>

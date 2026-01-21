@@ -38,6 +38,8 @@ export interface ConversationMessageProps {
     actionBy?: { email: string; firstName: string };
   };
   summary?: string;
+  isWidgetChat?: boolean;
+  chatId?: string;
 }
 
 export const useGetConversationMessage = ({
@@ -61,7 +63,7 @@ export const useGetConversationMessage = ({
     sId,
     media: msgMedia = [],
     fileUrl,
-    _id: msgId,
+    _id: msgId = '',
     cId: channelId,
   } = message || {};
 
@@ -74,7 +76,7 @@ export const useGetConversationMessage = ({
 
   const [media, setMedia] = useState<Media[]>(msgMedia);
 
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile || '-';
   const isWhatsapp = source === 'whatsapp';
   const isSeller = sId === currentUserId;
   const msgTime = displayDateTime(String(timetoken));
@@ -165,5 +167,14 @@ export const useGetConversationMessage = ({
 
   console.log(timetoken, originalTemplate, template.template);
 
-  return { userId, userName, isWhatsapp, isSeller, msgTime, ...template };
+  return {
+    userId,
+    userName,
+    isWhatsapp,
+    isSeller,
+    msgTime,
+    ...template,
+    msgId: msgId,
+    msgText,
+  };
 };

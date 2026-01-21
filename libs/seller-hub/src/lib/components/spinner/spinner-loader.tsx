@@ -1,9 +1,8 @@
 import React from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
 import './spinner-loader.scss';
-import { View } from '../../common';
 
-interface SpinnerLoaderProps {
+export interface SpinnerLoaderProps {
   size?: number;
   className?: string;
   color?: string;
@@ -15,8 +14,8 @@ export const SpinnerLoader: React.FC<SpinnerLoaderProps> = ({
   color = 'black',
 }) => {
   return (
-    <View className={`spinner-loader ${className}`}>
+    <div className={`spinner-loader ${className}`}>
       <CircularProgress sx={{ color: color }} size={size} />
-    </View>
+    </div>
   );
 };

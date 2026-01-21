@@ -1,11 +1,11 @@
 import React from 'react';
 import {
   FilterButton,
-  ProductFilters,
   ProductList,
   useProductList,
+  ShareProductAction,
 } from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
   ProductCardVariant,
   FilterRoute,
@@ -16,9 +16,7 @@ import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg'
 export const ProductShareScreen: React.FC = () => {
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
     categoryTree,
     setSelectedCategories,
@@ -36,65 +34,69 @@ export const ProductShareScreen: React.FC = () => {
     filterIndex,
     setFilterIndex,
     segmentFilters,
+    isEndOfList,
     setSelectedSegment,
+    showImage,
   } = useProductList();
 
   return (
-    <BaseLayout
-      headerProps={{
-        title: 'Share Availabilty',
-        rightIcons: [
-          {
-            icon: <SearchIcon color="#ffffff" />,
-            onPress: () => setShowSearch(true),
-          },
-          {
-            icon: <FilterButton route={FilterRoute.Product} />,
-            onPress: () => {
-              setFilterIndex(0);
-              setShowFilter(true);
+    <>
+      <BaseLayout
+        headerProps={{
+          title: 'Share Availability',
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
+            {
+              icon: <FilterButton route={FilterRoute.Product} />,
+              onPress: () => {
+                setFilterIndex(0);
+                setShowFilter(true);
+              },
+            },
+          ],
+          search: {
+            enabled: showSearch,
+            placeholderText: 'Search for Product',
+            onSearchAction: () => {
+              setShowSearch(false);
+              onSearchCancel();
             },
           },
-        ],
-        search: {
-          enabled: showSearch,
-          placeholderText: 'Search for Product',
-          onSearchAction: () => {
-            setShowSearch(false);
-            onSearchCancel();
-          },
-        },
-      }}
-      screenProps={{ onScroll }}
-      filterProps={{
-        chipFilters: (
-          <ProductFilters
-            segments={segmentFilters}
-            categories={categoryTree as CategoryTreeItem}
-            updateSelectedCategories={setSelectedCategories}
-            updateSelectedSegments={setSelectedSegment}
-          />
-        ),
-      }}
-    >
-      <ProductList
-        data={productsData}
-        onScroll={onScroll}
-        lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
-        variant={ProductCardVariant.SHARE_PRODUCT}
-        total={total}
-        searchKey={searchKey as string}
-        toggleProductAvaiablity={toggleProductAvaiablity}
-        isLoading={isLoading}
-        filterIndex={filterIndex}
-        setFilterIndex={setFilterIndex}
-        setShowFilter={setShowFilter}
-        showFilter={showFilter}
+        }}
+        screenProps={{
+          disableScroll: true,
+        }}
+      >
+        <ProductList
+          data={productsData}
+          onScroll={onScroll}
+          lastItemRef={lastItemRef}
+          variant={ProductCardVariant.SHARE_PRODUCT}
+          total={total}
+          searchKey={searchKey as string}
+          toggleProductAvaiablity={toggleProductAvaiablity}
+          isLoading={isLoading}
+          filterIndex={filterIndex}
+          setFilterIndex={setFilterIndex}
+          setShowFilter={setShowFilter}
+          showFilter={showFilter}
+          selectedProducts={selectedProducts}
+          onSelectProduct={onSelectProduct}
+          isEndOfList={isEndOfList}
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
+        />
+      </BaseLayout>
+      <ShareProductAction
+        productsData={productsData}
         selectedProducts={selectedProducts}
-        onSelectProduct={onSelectProduct}
+        showImage={showImage}
       />
-    </BaseLayout>
+    </>
   );
 };

@@ -9,11 +9,14 @@ import {
   useAppSelector,
   useErpFileUploadMutation,
   useGetErpColumnMappingMutation,
+  useSyncWorkspaceMutation,
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import moment from 'moment';
+import { formatSyncDate, callSyncWorkspace } from '../helper/utils';
+import { getCurrentTimestamp } from '../companies/sync-data-helpers';
 
 export const useSettings = () => {
   const location = useLocation();
@@ -34,6 +37,7 @@ export const useSettings = () => {
   const [voucherCustomerHideAlterId, setVoucherCustomerHideAlterId] =
     useState(null);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  const [syncWorkspace] = useSyncWorkspaceMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
   const [salesOrderDate, setSalesOrderDate] = useState(null);
@@ -49,11 +53,6 @@ export const useSettings = () => {
     invoicedFolderPath: '',
     invoicedFolderPathCustom: '',
     startDate: '',
-    customerStartDate: '',
-    productStartDate: '',
-    voucherProductStartDate: '',
-    voucherStartDate: '',
-    voucherCustomerStartDate: '',
     salesOrderDate: '',
     batchSize: 2000,
     isProductMaster: false,
@@ -64,6 +63,7 @@ export const useSettings = () => {
     isInvoicedDocuments: false,
     isInvoicedDocumentCustom: false,
     isSalesOrder: false,
+    taxMapping: '',
     isSyncCustomer: false,
     isSyncProducts: false,
     isSyncPriceList: false,
@@ -73,6 +73,7 @@ export const useSettings = () => {
     isSyncDivisions: false,
     isSyncTrialBalance: false,
     isSyncOrderInbound: false,
+    isSyncDispatchInbound: false,
     isAll: false,
     latestAuditLogDate: null,
     productAlterId: '0',
@@ -88,29 +89,8 @@ export const useSettings = () => {
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
-    config?.salesOrderDate ? new Date(config.salesOrderDate) : null
+    config?.startDate ? moment(config.startDate, 'YYYYMMDD').toDate() : null
   );
-  const [voucherStartDate, setVoucherStartDate] = useState<Date | null>(
-    config?.voucherStartDate ? new Date(config.voucherStartDate) : null
-  );
-  const [productStartDate, setProductStartDate] = useState<Date | null>(
-    config?.productStartDate ? new Date(config.productStartDate) : null
-  );
-  const [voucherProductStartDate, setVoucherProductStartDate] =
-    useState<Date | null>(
-      config?.voucherProductStartDate
-        ? new Date(config.voucherProductStartDate)
-        : null
-    );
-  const [customerStartDate, setCustomerStartDate] = useState<Date | null>(
-    config?.customerStartDate ? new Date(config.customerStartDate) : null
-  );
-  const [voucherCustomerStartDate, setVoucherCustomerStartDate] =
-    useState<Date | null>(
-      config?.voucherCustomerStartDate
-        ? new Date(config.voucherCustomerStartDate)
-        : null
-    );
 
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -121,14 +101,19 @@ export const useSettings = () => {
   const [isDivisionMapped, setIsDivisionMapped] = useState(false);
   const [isTrialBalanceMapped, setIsTrialBalanceMapped] = useState(false);
   const [isOrderInboundMapped, setIsOrderInboundMapped] = useState(false);
+  const [isDispatchInboundMapped, setisDispatchInboundMapped] = useState(false);
 
   const getDataFromPrefAndUpdateStore = async () => {
-    //@ts-ignore
-    const pref = await window.electron.getPreferences();
-    const workspaceIdPref = pref?.userData?.workspaceId;
-    // @ts-ignore
-    window.electron?.getPreferences()?.then((pref) => {
+    try {
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+      if (!pref) {
+        console.error('Preferences could not be fetched');
+        return;
+      }
+
       console.log('Preferences Response:', pref);
+      const workspaceIdPref = pref?.userData?.workspaceId;
 
       setProductHideAlterId(
         Number(
@@ -173,11 +158,6 @@ export const useSettings = () => {
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
-          customerStartDate: pref?.settings?.customerStartDate,
-          voucherCustomerStartDate: pref?.settings?.voucherCustomerStartDate,
-          productStartDate: pref?.settings?.productStartDate,
-          voucherProductStartDate: pref?.settings?.voucherProductStartDate,
-          voucherStartDate: pref?.settings?.voucherStartDate,
           salesOrderDate: pref?.settings?.salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
@@ -208,9 +188,11 @@ export const useSettings = () => {
           isSyncDivisions: pref?.settings?.isSyncDivisions,
           isSyncTrialBalance: pref?.settings?.isSyncTrialBalance,
           isSyncOrderInbound: pref?.settings?.isSyncOrderInbound,
+          isSyncDispatchInbound: pref?.settings?.isSyncDispatchInbound,
           isSyncCfa: pref?.settings?.isSyncCfa,
           isAll: pref?.settings?.isAll,
           isTallyConnected: pref?.settings?.isTallyConnected,
+          taxMapping: pref?.settings?.taxMapping,
           customerAlterId:
             pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
               pref?.settings?.companyNamePrev
@@ -233,7 +215,9 @@ export const useSettings = () => {
             ],
         })
       );
-    });
+    } catch (error) {
+      console.error('Error loading preferences:', error);
+    }
   };
 
   const saveChangesNavigation = () => {
@@ -246,6 +230,7 @@ export const useSettings = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     let isSalesDateUpdated = false;
     //@ts-ignore
     const pref = await window.electron.getPreferences();
@@ -339,11 +324,6 @@ export const useSettings = () => {
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,
-            customerStartDate: config?.customerStartDate,
-            voucherCustomerStartDate: config?.voucherCustomerStartDate,
-            productStartDate: config?.productStartDate,
-            voucherProductStartDate: config?.voucherProductStartDate,
-            voucherStartDate: config?.voucherStartDate,
             salesOrderDate: new Date(config.salesOrderDate).getTime(),
             folderPath: config?.folderPath,
             syncType: config?.syncType,
@@ -374,21 +354,40 @@ export const useSettings = () => {
             isSyncDivisions: config?.isSyncDivisions,
             isSyncTrialBalance: config?.isSyncTrialBalance,
             isSyncOrderInbound: config?.isSyncOrderInbound,
+            isSyncDispatchInbound: config?.isSyncDispatchInbound,
             isSyncCfa: config?.isSyncCfa,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
+            taxMapping: config?.taxMapping || pref?.settings?.taxMapping,
           },
         });
+      }
+
+      //@ts-ignore
+      const savedPref = await window.electron?.getPreferences();
+      const savedStartDate = savedPref?.settings?.startDate;
+
+      if (
+        savedPref?.userData?.selectedErpType === 'TALLY' &&
+        (!config?.startDate || !savedStartDate)
+      ) {
+        toast.error('Sync date is required', {
+          position: 'top-right',
+          autoClose: 3000,
+        });
+        return;
+      }
+
+      if (workspaceIdPref) {
+        await callSyncWorkspace(syncWorkspace, getCurrentTimestamp);
       }
 
       // @ts-ignore
       window.electron.initializeAutomaticSync();
 
-      // Get preferences before using them
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
 
-      // Update alter ID handler to use preferences
       // @ts-ignore
       window.electron.setAlterId4({
         workspaceId: preferences?.userData?.workspaceId,
@@ -496,6 +495,7 @@ export const useSettings = () => {
     !isDivisionMapped && 'Divisions',
     !isTrialBalanceMapped && 'Trial Balance',
     !isOrderInboundMapped && 'Order Inbound',
+    !isDispatchInboundMapped && 'Dispatch Inbound',
   ].filter(Boolean) as string[];
 
   const handleCheckConfiguration = () => {
@@ -509,6 +509,7 @@ export const useSettings = () => {
       'DIVISION_MASTER',
       'TRIALBALANCE_MASTER',
       'ORDER_INBOUND',
+      'DISPATCH_INBOUND',
     ];
 
     Promise.allSettled(
@@ -555,6 +556,9 @@ export const useSettings = () => {
             case 'ORDER_INBOUND':
               setIsOrderInboundMapped(isMapped);
               break;
+            case 'DISPATCH_INBOUND':
+              setisDispatchInboundMapped(isMapped);
+              break;
             default:
               break;
           }
@@ -571,10 +575,7 @@ export const useSettings = () => {
   };
 
   const handleGoToWebApp = () => {
-    const url =
-      process.env.NX_APP_ENV === 'PROD'
-        ? 'https://app-prod.zono.digital/'
-        : 'https://app-qa.zono.digital/';
+    const url = process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai/';
     window.open(url, '_blank');
   };
 
@@ -596,15 +597,20 @@ export const useSettings = () => {
   }, [erpFileUploadAPIResponse]);
 
   useEffect(() => {
+    console.log('config', config);
+    if (config.isSyncVoucher && !config?.isCustomerMaster) {
+      setConfig((prev) => ({
+        ...prev,
+        isCustomerMaster: true,
+      }));
+    }
+  }, [config?.isSyncVoucher, config?.isCustomerMaster]);
+
+  useEffect(() => {
     setConfig({
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
-      customerStartDate: getSettingsConfig?.customerStartDate,
-      voucherCustomerStartDate: getSettingsConfig?.voucherCustomerStartDate,
-      productStartDate: getSettingsConfig?.productStartDate,
-      voucherProductStartDate: getSettingsConfig?.voucherProductStartDate,
-      voucherStartDate: getSettingsConfig?.voucherStartDate,
       salesOrderDate: getSettingsConfig?.salesOrderDate,
       syncType: getSettingsConfig?.syncType,
       frequency:
@@ -635,6 +641,7 @@ export const useSettings = () => {
       isSyncDivisions: getSettingsConfig?.isSyncDivisions,
       isSyncTrialBalance: getSettingsConfig?.isSyncTrialBalance,
       isSyncOrderInbound: getSettingsConfig?.isSyncOrderInbound,
+      isSyncDispatchInbound: getSettingsConfig?.isSyncDispatchInbound,
       isSyncCfa: getSettingsConfig?.isSyncCfa,
       isAll: getSettingsConfig?.isAll,
       customerAlterId: getSettingsConfig?.customerAlterId,
@@ -645,6 +652,7 @@ export const useSettings = () => {
       isTallyConnected: getSettingsConfig?.isTallyConnected,
       companyName: getSettingsConfig?.companyName,
       companyNamePrev: getSettingsConfig?.companyNamePrev,
+      taxMapping: getSettingsConfig?.taxMapping,
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -662,6 +670,7 @@ export const useSettings = () => {
           'DIVISION_MASTER',
           'TRIALBALANCE_MASTER',
           'ORDER_INBOUND',
+          'DISPATCH_INBOUND',
         ];
 
         const results = await Promise.allSettled(
@@ -708,6 +717,9 @@ export const useSettings = () => {
             case 'ORDER_INBOUND':
               setIsOrderInboundMapped(isMapped);
               break;
+            case 'DISPATCH_INBOUND':
+              setisDispatchInboundMapped(isMapped);
+              break;
             default:
               break;
           }
@@ -742,7 +754,7 @@ export const useSettings = () => {
 
   useEffect(() => {
     getDataFromPrefAndUpdateStore();
-  }, [workspaceId]);
+  }, [workspaceId, location?.pathname]);
 
   useEffect(() => {
     if (!config.isCustomerMaster) {
@@ -772,50 +784,26 @@ export const useSettings = () => {
   }, [config?.isSyncVoucher]);
 
   useEffect(() => {
-    if (config?.productStartDate) {
-      setProductStartDate(moment(config.productStartDate).toDate());
-    }
-  }, [config?.productStartDate]);
-
-  useEffect(() => {
-    if (config?.voucherProductStartDate) {
-      setVoucherProductStartDate(
-        moment(config.voucherProductStartDate).toDate()
-      );
-    }
-  }, [config?.voucherProductStartDate]);
-
-  useEffect(() => {
-    if (config?.customerStartDate) {
-      setCustomerStartDate(moment(config.customerStartDate).toDate());
-    }
-  }, [config?.customerStartDate]);
-
-  useEffect(() => {
-    if (config?.voucherCustomerStartDate) {
-      setVoucherCustomerStartDate(
-        moment(config.voucherCustomerStartDate).toDate()
-      );
-    }
-  }, [config?.voucherCustomerStartDate]);
-
-  useEffect(() => {
-    if (config?.voucherStartDate) {
-      setVoucherStartDate(moment(config.voucherStartDate).toDate());
-    }
-  }, [config?.voucherStartDate]);
-
-  useEffect(() => {
     if (config?.salesOrderDate) {
-      setSalesOrderDate(moment(config.salesOrderDate).toDate());
+      const dateObj =
+        typeof config.salesOrderDate === 'number'
+          ? new Date(config.salesOrderDate)
+          : moment(config.salesOrderDate).toDate();
+      setSalesOrderDate(dateObj);
+    } else if (config?.latestAuditLogDate && !config?.salesOrderDate) {
+      const dateObj =
+        typeof config.latestAuditLogDate === 'number'
+          ? new Date(config.latestAuditLogDate)
+          : moment(config.latestAuditLogDate).toDate();
+      setSalesOrderDate(dateObj);
     }
-  }, [config?.salesOrderDate]);
+  }, [config?.salesOrderDate, config?.latestAuditLogDate]);
 
   useEffect(() => {
-    if (config?.latestAuditLogDate) {
-      setSalesOrderDate(moment(config?.latestAuditLogDate).toDate());
+    if (config?.startDate) {
+      setStartDate(moment(config.startDate, 'YYYYMMDD').toDate());
     }
-  }, [config?.latestAuditLogDate]);
+  }, [config?.startDate]);
 
   return {
     getSettingsConfig,
@@ -838,11 +826,6 @@ export const useSettings = () => {
     config,
     isChanged,
     startDate,
-    voucherStartDate,
-    productStartDate,
-    voucherProductStartDate,
-    customerStartDate,
-    voucherCustomerStartDate,
     isCustomerMapped,
     isProductMapped,
     isLedgerMapped,
@@ -852,6 +835,7 @@ export const useSettings = () => {
     isDivisionMapped,
     isTrialBalanceMapped,
     isOrderInboundMapped,
+    isDispatchInboundMapped,
     getDataFromPrefAndUpdateStore,
     saveChangesNavigation,
     handleSubmit,
@@ -870,11 +854,7 @@ export const useSettings = () => {
     setIsInvoiceMapped,
     setIsPriceListMapped,
     setStartDate,
-    setVoucherStartDate,
-    setProductStartDate,
-    setVoucherProductStartDate,
-    setCustomerStartDate,
-    setVoucherCustomerStartDate,
+    salesOrderDate,
     setSalesOrderDate,
   };
 };

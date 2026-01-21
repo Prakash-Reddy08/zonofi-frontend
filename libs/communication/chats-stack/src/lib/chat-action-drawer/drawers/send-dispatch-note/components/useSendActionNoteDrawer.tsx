@@ -9,6 +9,7 @@ import {
   getCurrentChannel,
   getPaginationKey,
   getSearchKey,
+  getSelectedCustomerDetails,
   getSelectedFilterIds,
   getSelectedFilterValues,
   getWorkspaceId,
@@ -87,6 +88,7 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
     useLazyGetDispatchNoteListQuery();
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const [dispatchNoteData, setDispatchNoteData] = useState<DispatchList[]>([]);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
 
@@ -124,7 +126,11 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
         //   page: pageNo,
         //   pageSize: pageSize,
         //   sortBy: sortBy,
-        customerId: [currentChannel?.customerId] || [],
+        customerId: selectedCustomerDetails?.id
+          ? [selectedCustomerDetails?.id]
+          : currentChannel?.customerId
+            ? [currentChannel?.customerId]
+            : [],
         //   status:
         //     getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
         //   sortDirection: sortDirection,
@@ -145,7 +151,11 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
         page: pageNo,
         pageSize: pageSize,
         sortBy: sortBy,
-        customerId: [currentChannel?.customerId] || [],
+        customerId: selectedCustomerDetails?.id
+          ? [selectedCustomerDetails?.id]
+          : currentChannel?.customerId
+            ? [currentChannel?.customerId]
+            : [],
         status:
           getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
         sortDirection: sortDirection,
@@ -205,7 +215,7 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
         intent: 'dispatch',
         conversation: { id: uuidv4() },
         channelId: currentChannel?.id,
-        inviteId: currentChannel?.customerId,
+        inviteId: selectedCustomerDetails?.id || currentChannel?.customerId,
         workspaceId: workspaceId,
         text: 'Delivery Challan',
         dispatchIds: selectedIdOptions,
@@ -331,6 +341,7 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
+    () => {},
     checkboxData
   );
 

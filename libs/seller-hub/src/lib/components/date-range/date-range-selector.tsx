@@ -13,14 +13,16 @@ interface DateRangeSelectorProps {
     key: string;
   }[];
   onDateChange: (ranges: any) => void;
+  dateSelectionMode?: 'date' | 'dateRange' | undefined;
 }
 
 export const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({
   dateState,
   onDateChange,
+  dateSelectionMode = 'dateRange',
 }) => {
   return (
-    <>
+    <div className="date-range-selector-container">
       <View className="date-range-container">
         {[
           moment(dateState[0].startDate).format('MMMM DD, YYYY'),
@@ -44,7 +46,8 @@ export const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({
         showMonthAndYearPickers={false}
         rangeColors={['#000000', '#DCDFE4']}
         showDateDisplay={false}
+        displayMode={dateSelectionMode}
       />
-    </>
+    </div>
   );
 };

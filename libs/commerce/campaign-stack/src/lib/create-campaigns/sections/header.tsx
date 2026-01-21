@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ALL_ROUTES,
   CustomBeacon,
   CustomSvg,
   globalStyles,
@@ -8,13 +7,23 @@ import {
   SHARED_SVGS,
   TexWithTruncate,
 } from '@zonofi/shared';
-import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
+import {
+  DualButton,
+  GetStatus,
+  GetString,
+  ZoButton,
+  ZoInputText,
+  ZoInputTextArea,
+} from '@zonofi/zo-components';
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+} from '@mui/material';
 import {
   CampaignActionType,
   dispatch,
-  getChecklistSidebarCompletionStatus,
-  getShowChecklistSidebar,
-  getUserId,
   PublishStatus,
   updateSearchActive,
   updateSearchKey,
@@ -26,18 +35,20 @@ import {
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+  CampaignTemplate,
+  getToken,
+  getRefreshToken,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-
 import _ from 'lodash';
 import { useFooter } from '../hooks/useFooter';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
-import { useNavigate } from 'react-router-dom';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+import { useLocation } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -64,6 +75,14 @@ interface CampaignHeaderProps {
   setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
   isSendCampaignLoading?: boolean;
+  isDraft?: boolean;
+  currentCampaignTemplateId?: string;
+  selectedTemplate?: CampaignTemplate;
+  setWarningModalTemplate?: React.Dispatch<React.SetStateAction<boolean>>;
+  isCreationPage?: boolean;
+  isJourneyFlow?: boolean;
+  journeyId?: string;
+  updateJourneyData?: () => void;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -87,19 +106,51 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setShowTemplateSelectWarning,
   setPublishNow,
   isSendCampaignLoading,
+  isDraft,
+  currentCampaignTemplateId,
+  selectedTemplate,
+  setWarningModalTemplate,
+  isCreationPage,
+  isJourneyFlow,
+  journeyId,
+  updateJourneyData,
 }) => {
+  const location = useLocation();
+  const campaignId =
+    location?.pathname?.split('/')?.at(-1) === 'campaigns'
+      ? (campaignData?.selectedCampaignId ?? '')
+      : location?.pathname?.split('/')?.at(-1);
+  const [isJourneyCampaignModalOpen, setIsJourneyCampaignModalOpen] =
+    React.useState(false);
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
     setOpenCustomerDrawer,
     setOpenAddProductDrawer,
-    getPrimaryButtonStatus,
+    primaryButtonStatus,
     isSaveDisabled,
-  } = useFooter({ currentStep, campaignData, fileData, error, actionType });
+    cloneBotAPI,
+  } = useFooter({
+    currentStep,
+    campaignData,
+    fileData,
+    error,
+    actionType,
+    isJourneyFlow,
+    onChange,
+    journeyId,
+    setCurrentStep,
+  });
+
+  const isEditFlow =
+    location?.pathname?.split('/')?.at(-1) === 'campaigns' ? false : true;
 
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
@@ -134,7 +185,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     </Hoverable>
   );
   return (
-    <div className="create-campaign-header">
+    <div
+      className={`create-campaign-header ${
+        isJourneyFlow ? 'create-campaign-header--journey' : ''
+      }`}
+    >
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -146,7 +201,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <>
             <div className="create-campaign-header-back-icon-header">
-              {currentStep !== 'Template' ? (
+              {currentStep === 'Templates' ? (
+                renderColseIcon()
+              ) : (
                 <img
                   alt="back-btn"
                   src={SHARED_SVGS.LeftArrowIcon}
@@ -154,9 +211,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   width={'20px'}
                   onClick={() => {
                     if (!isSendCampaignLoading) {
-                      if (currentStep !== 'Details') {
-                        onClick && onClick();
-                      } else {
+                      onClick && onClick();
+                      if (
+                        currentStep === 'Details' ||
+                        currentStep === 'Designer'
+                      ) {
                         setActionType &&
                           setActionType(CampaignActionType.TEMPLATE_VIEW);
                       }
@@ -166,31 +225,47 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     cursor: isSendCampaignLoading ? 'default' : 'pointer',
                   }}
                 />
-              ) : (
-                // <img
-                //   alt="right"
-                //   src={SHARED_SVGS.CloseCrossSvg}
-                //   style={{
-                //     cursor: 'pointer',
-                //   }}
-                //   width={'24px'}
-                //   height={'24px'}
-
-                renderColseIcon()
               )}
 
-              <GetString
-                text="Create Campaign"
-                fontSize="16px"
-                fontStyle="semibold"
-              />
+              {isJourneyFlow ? (
+                <div className="create-campaign-header-journey-title">
+                  <TexWithTruncate
+                    title={campaignData?.campaignName ?? '-'}
+                    truncateValue={40}
+                    fontSize={16}
+                    fontStyle="semibold"
+                  />
+                  <img
+                    src={SHARED_SVGS.EditIconBlack}
+                    alt="edit"
+                    width={18}
+                    height={18}
+                    className="create-campaign-header-journey-edit-icon"
+                    onClick={() => setIsJourneyCampaignModalOpen(true)}
+                    style={{ cursor: 'pointer' }}
+                  />
+                </div>
+              ) : (
+                <GetString
+                  text={campaignId ? 'Edit Campaign' : 'Create Campaign'}
+                  fontSize="16px"
+                  fontStyle="semibold"
+                />
+              )}
             </div>
             <ScreenStepper
               steps={steps ?? []}
               activeStep={currentStep ?? ''}
+              isEditFlow={isEditFlow}
               setCurrentStep={(val: string) => {
                 if (!isSendCampaignLoading) {
-                  setCurrentStep && setCurrentStep(val);
+                  setCurrentStep?.(val);
+                  if (val === 'Designer') {
+                    const path = `https://botbuilder${
+                      getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+                    }.zotok.ai/typebots/${campaignData?.selectedBot?.botId ?? ''}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`;
+                    window.location.href = path;
+                  }
                   if (val === 'Template') {
                     setActionType &&
                       setActionType(CampaignActionType.TEMPLATE_VIEW);
@@ -207,10 +282,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 actionType === CampaignActionType.UPLOAD_CUSTOMER
                   ? 'Upload from File'
                   : actionType === CampaignActionType.CAMPAIGN_EDIT
-                  ? 'Edit Campaign'
-                  : actionType === CampaignActionType.CUSTOMER_EDIT
-                  ? 'Edit Customer'
-                  : 'Edit Product'
+                    ? 'Edit Campaign'
+                    : actionType === CampaignActionType.CUSTOMER_EDIT
+                      ? 'Edit Customer'
+                      : 'Edit Product'
               }
               fontSize="16px"
               fontStyle="semibold"
@@ -302,36 +377,75 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   isLoading: isSendCampaignLoading,
                   loadingText: '...please wait',
                   text:
-                    currentStep === 'Template'
+                    currentStep === 'Templates'
                       ? 'Next'
                       : currentStep === 'Details'
-                      ? 'Next'
-                      : currentStep === 'Products'
-                      ? 'Next'
-                      : currentStep === 'Audience'
-                      ? 'Next'
-                      : currentStep === 'Settings'
-                      ? campaignData.scheduleEnable
-                        ? 'Schedule Campaign'
-                        : 'Publish Campaign'
-                      : 'Publish Campaign',
+                        ? 'Next'
+                        : currentStep === 'Designer'
+                          ? 'Next'
+                          : currentStep === 'Products'
+                            ? 'Next'
+                            : currentStep === 'Audience'
+                              ? 'Next'
+                              : currentStep === 'Settings'
+                                ? campaignData.scheduleEnable
+                                  ? 'Schedule Campaign'
+                                  : campaignData?.audienceType === 'ctwa' ||
+                                      campaignData?.audienceType === 'events'
+                                    ? 'Activate Campaign'
+                                    : isEditFlow
+                                      ? 'Save'
+                                      : 'Publish Campaign'
+                                : campaignData?.audienceType === 'ctwa' ||
+                                    campaignData?.audienceType === 'events'
+                                  ? 'Activate Campaign'
+                                  : isEditFlow
+                                    ? 'Save'
+                                    : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
                       onClickPublish(false);
                       onButtonClick();
                     } else if (currentStep === 'Settings') {
                       onClickPublish(
-                        campaignData.scheduleEnable ? false : true
+                        campaignData.scheduleEnable || isEditFlow ? false : true
                       );
                       setPublishNow &&
                         setPublishNow(
-                          _.isEmpty(campaignData.startDate) ? true : false
+                          _.isEmpty(campaignData.startDate) && !isEditFlow
+                            ? true
+                            : false
                         );
-                    } else if (currentStep === 'Template') {
-                      setShowTemplateSelectWarning &&
-                        setShowTemplateSelectWarning(true);
-                      dispatch(updateSearchActive(false));
-                      dispatch(updateSearchKey(''));
+                    } else if (currentStep === 'Templates') {
+                      if (isJourneyFlow) {
+                        cloneBotAPI(campaignData?.botLibraryId ?? '');
+                        onButtonClick();
+                        onChange('botEnable', true);
+                        onClickPublish(false);
+                      } else {
+                        if (
+                          (campaignId &&
+                            selectedTemplate?.template?.id !==
+                              currentCampaignTemplateId) ||
+                          (campaignId && isCreationPage)
+                        ) {
+                          setWarningModalTemplate &&
+                            setWarningModalTemplate(true);
+                        } else if (campaignId || selectedTemplate?.template) {
+                          onButtonClick();
+                          setActionType &&
+                            setActionType(CampaignActionType.CREATE_CAMPAIGN);
+                        } else {
+                          setShowTemplateSelectWarning &&
+                            setShowTemplateSelectWarning(true);
+                          dispatch(updateSearchActive(false));
+                          dispatch(updateSearchKey(''));
+                        }
+                      }
+                    } else if (currentStep === 'Designer') {
+                      onButtonClick();
+                    } else if (currentStep === 'Audience') {
+                      onClickPublish(false);
                     } else {
                       if (isTourActive) {
                         if (activeTourStepIndex === 10) {
@@ -366,10 +480,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   isSendButton: currentStep === 'Preview' ? true : false,
                   font: 'semibold',
                   borderRadius: '4px',
-                  disabled: !getPrimaryButtonStatus(),
-                  backgroundColor: !getPrimaryButtonStatus()
-                    ? '#7EC8F1'
-                    : '#32A7E8',
+                  disabled: !primaryButtonStatus,
+                  backgroundColor: !primaryButtonStatus ? '#7EC8F1' : '#32A7E8',
                 }}
                 secondary={undefined}
               />
@@ -442,6 +554,87 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           getCustomerDetailsIsError={false}
         />
       )}
+
+      <Dialog
+        open={isJourneyCampaignModalOpen}
+        onClose={() => setIsJourneyCampaignModalOpen(false)}
+        PaperProps={{
+          className: 'journey-campaign-dialog-paper',
+        }}
+      >
+        <DialogTitle className="journey-campaign-dialog-title">
+          <GetString
+            text="Update Jounery Model"
+            fontSize="16px"
+            fontColor="#000"
+            fontStyle="semibold"
+          />
+        </DialogTitle>
+        <DialogContent className="journey-campaign-dialog-content">
+          <div className="journey-campaign-form">
+            <div className="journey-campaign-form-field">
+              <ZoInputText
+                name="journeyCampaignName"
+                title="Campaign Name"
+                required={true}
+                value={campaignData?.campaignName}
+                placeholder="Enter campaign name"
+                maxLength={60}
+                endAdornment={
+                  <span className="journey-campaign-char-count">
+                    {campaignData?.campaignName?.length ?? 0}/60
+                  </span>
+                }
+                inputFieldProps={{
+                  value: campaignData?.campaignName ?? '',
+                  onChange: (e) => onChange('campaignName', e?.target?.value),
+                }}
+                onBlur={() => {}}
+              />
+            </div>
+
+            <div className="journey-campaign-form-field">
+              <ZoInputTextArea
+                title="Description"
+                required={true}
+                value={campaignData?.campaignDescription}
+                placeholder="Enter description"
+                minRows={5}
+                hideResize={true}
+                charLimit={300}
+                constraintIndicator={`Min 50 • ${campaignData?.campaignDescription?.length ?? 0}/300`}
+                inputTextAreaStyle={{
+                  resize: 'none',
+                }}
+                onChange={(e) =>
+                  onChange('campaignDescription', e?.target?.value)
+                }
+              />
+            </div>
+          </div>
+        </DialogContent>
+        <DialogActions className="journey-campaign-dialog-actions">
+          <ZoButton
+            variant="secondary"
+            label="Cancel"
+            className="journey-campaign-cancel-btn"
+            onClick={() => setIsJourneyCampaignModalOpen(false)}
+          />
+          <ZoButton
+            variant="primary"
+            label="Update"
+            className="journey-campaign-create-btn"
+            disabled={
+              _.isEmpty(campaignData?.campaignName?.trim()) ||
+              _.isEmpty(campaignData?.campaignDescription?.trim())
+            }
+            onClick={() => {
+              setIsJourneyCampaignModalOpen(false);
+              updateJourneyData && updateJourneyData();
+            }}
+          />
+        </DialogActions>
+      </Dialog>
     </div>
   );
 };

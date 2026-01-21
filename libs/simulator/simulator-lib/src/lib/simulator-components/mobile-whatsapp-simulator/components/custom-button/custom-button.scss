@@ -1,0 +1,214 @@
+@use '../variables.scss';
+.custom-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+  font-family: 'SF-Pro-Display-Regular';
+
+  // Button Sizes
+  &--large {
+    width: 291px;
+    height: 52px;
+    padding: 16px 24px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  &--medium {
+    width: 291px;
+    height: 44px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  &--small {
+    height: 32px;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  &--extraSmall {
+    height: 24px;
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  // Button Shape
+  &--squared {
+    border-radius: 4px;
+  }
+
+  &--rounded {
+    border-radius: 50px;
+  }
+
+  // Primary Button
+  &--primary {
+    background-color: var(--primary-cyan-prim-p-c6);
+    color: var(--text-black-p-white);
+
+    &:hover {
+      background-color: var(--primary-cyan-prim-c7);
+    }
+
+    &:disabled {
+      background-color: var(--text-black-grey4);
+      color: var(--text-black-black8);
+      cursor: not-allowed;
+    }
+  }
+  // Primary Danger Button
+  &--primaryDanger {
+    background-color: var(--secondary-red-p-r6);
+    color: var(--text-black-p-white);
+
+    &:hover {
+      background-color: var(--secondary-red-r7);
+    }
+
+    &:disabled {
+      background-color: var(--text-black-grey4);
+      color: var(--text-black-black8);
+      cursor: not-allowed;
+    }
+  }
+  // Secondary Button
+  &--secondary {
+    background-color: transparent;
+    background: transparent;
+    color: var(--primary-cyan-prim-p-c6);
+    border: 1px solid var(--primary-cyan-prim-p-c6);
+
+    &:hover {
+      background-color: var(--primary-cyan-prim-c1);
+      border: 1px solid var(--primary-cyan-prim-p-c6);
+      color: var(--primary-cyan-prim-p-c6);
+    }
+
+    &:disabled {
+      border-color: var(--text-black-grey4);
+      color: var(--text-black-black8);
+      cursor: not-allowed;
+    }
+  }
+  // Secondary Danger Button
+  &--secondaryDanger {
+    background-color: transparent;
+    background: transparent;
+    color: var(--secondary-red-p-r6);
+    border: 1px solid var(--secondary-red-p-r6);
+
+    &:hover {
+      background-color: var(--secondary-red-r2);
+      border: 1px solid var(--secondary-red-r7);
+      color: var(--secondary-red-p-r6);
+    }
+
+    &:disabled {
+      border-color: var(--text-black-grey4);
+      color: var(--text-black-black8);
+      cursor: not-allowed;
+    }
+  }
+  // Ghost Button
+  &--ghost {
+    background-color: transparent;
+    background: transparent;
+    color: var(--primary-cyan-prim-p-c6);
+    border: 1px solid transparent;
+
+    &:hover {
+      background-color: var(--primary-cyan-prim-c1);
+      border: 1px solid transparent;
+      color: var(--primary-cyan-prim-c5);
+    }
+
+    &:disabled {
+      border-color: transparent;
+      color: var(--text-black-black8);
+      cursor: not-allowed;
+    }
+  }
+  // Ghost Danger Button
+  &--ghostDanger {
+    background-color: transparent;
+    background: transparent;
+    color: var(--secondary-red-p-r6);
+    border: 1px solid transparent;
+
+    &:hover {
+      background-color: var(--secondary-red-r2);
+      border: 1px solid transparent;
+      color: var(--secondary-red-p-r6);
+    }
+
+    &:disabled {
+      border-color: transparent;
+      color: var(--text-black-black8);
+      cursor: not-allowed;
+    }
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--primary-cyan-prim-c3);
+  }
+
+  &--primary:focus-visible {
+    box-shadow: 0 0 0 4px var(--primary-cyan-prim-c3);
+  }
+
+  &--primaryDanger:focus-visible,
+  &--secondaryDanger:focus-visible {
+    box-shadow: 0 0 0 4px var(--secondary-red-r2);
+  }
+
+  &--secondary:focus-visible {
+    box-shadow: 0 0 0 3px var(--primary-cyan-prim-c3);
+  }
+
+  &--ghost:focus-visible {
+    box-shadow: 0 0 0 3px var(--primary-cyan-prim-c3);
+  }
+
+  &--ghostDanger:focus-visible {
+    box-shadow: 0 0 0 3px var(--secondary-red-r2);
+  }
+
+  &__start-icon,
+  &__end-icon {
+    display: inline-flex;
+    margin: 0 0px;
+  }
+
+  &__loader {
+    color: var(--text-black-p-white);
+  }
+
+  &--disabled {
+    pointer-events: none;
+    // opacity: 0.7;
+  }
+}
+
+// Font Family
+.font-regular {
+  font-family: 'SF-Pro-Display-Regular';
+  font-weight: 400;
+}
+.font-semiBold {
+  font-family: 'SF-Pro-Display-Regular';
+  font-weight: 600;
+}
+.font-bold {
+  font-family: 'SF-Pro-Display-Regular';
+  font-weight: 700;
+}

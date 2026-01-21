@@ -1,7 +1,17 @@
 export const getTallyVoucherProductsWithDateRange = (
   fromDate: string,
-  companyName?: string
+  companyName?: string,
+  excludedProductCategories?: string[]
 ) => {
+  const excludeConditionSuffix =
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? ' AND NOT (' +
+        excludedProductCategories
+          .map((stockGroup) => `$PARENT = "${stockGroup}"`)
+          .join(' OR ') +
+        ')'
+      : '';
+
   return `
      <ENVELOPE>
     <HEADER>
@@ -30,7 +40,7 @@ export const getTallyVoucherProductsWithDateRange = (
                         <FILTER>HasTransaction</FILTER>
                     </COLLECTION>
                     <SYSTEM TYPE="Formula" NAME="HasTransaction">
-                        NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE
+                        (NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE)${excludeConditionSuffix}
                     </SYSTEM>
                 </TDLMESSAGE>
             </TDL>
@@ -41,8 +51,18 @@ export const getTallyVoucherProductsWithDateRange = (
 
 export const getTallyVoucherProductsWithAlterId = (
   alterId: string,
-  companyName?: string
+  companyName?: string,
+  excludedProductCategories?: string[]
 ) => {
+  const excludeConditionSuffix =
+    excludedProductCategories && excludedProductCategories?.length > 0
+      ? ' AND NOT (' +
+        excludedProductCategories
+          .map((stockGroup) => `$PARENT = "${stockGroup}"`)
+          .join(' OR ') +
+        ')'
+      : '';
+
   return `
       <ENVELOPE>
     <HEADER>
@@ -70,7 +90,7 @@ export const getTallyVoucherProductsWithAlterId = (
                         <FILTER>HasTransaction</FILTER>
                     </COLLECTION>
                     <SYSTEM TYPE="Formula" NAME="HasTransaction">
-                      $ALTERID > ${alterId} AND  NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE
+                      ($ALTERID > ${alterId} AND NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE)${excludeConditionSuffix}
                     </SYSTEM>
                 </TDLMESSAGE>
             </TDL>

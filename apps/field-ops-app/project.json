@@ -1,0 +1,70 @@
+{
+  "name": "field-ops-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/field-ops-app/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/vite:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/field-ops-app"
+      },
+      "configurations": {
+        "development": {
+          "mode": "development"
+        },
+        "production": {
+          "mode": "production"
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/vite:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "field-ops-app:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "field-ops-app:build:development",
+          "hmr": true
+        },
+        "production": {
+          "buildTarget": "field-ops-app:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "preview": {
+      "executor": "@nx/vite:preview-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "field-ops-app:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "field-ops-app:build:development"
+        },
+        "production": {
+          "buildTarget": "field-ops-app:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/field-ops-app/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js field-ops-app && node scripts/rename-build-files.js field-ops-app"
+      }
+    }
+  },
+  "tags": []
+}

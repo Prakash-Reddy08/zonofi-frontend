@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { uniqBy } from 'lodash';
-import { getSellerWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
+import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
+import { PaginationMeta } from '../types';
 
 interface UsePaginatedListProps<T> {
   fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
@@ -10,6 +12,7 @@ interface UsePaginatedListProps<T> {
   uniqueKey: keyof T;
   dependencies?: any[];
   pageSize?: number;
+  paginationMeta?: PaginationMeta;
 }
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -22,11 +25,12 @@ export const usePaginatedList = <T>({
   uniqueKey,
   dependencies = [],
   pageSize = DEFAULT_PAGE_SIZE,
+  paginationMeta,
 }: UsePaginatedListProps<T>) => {
   const [data, setData] = useState<T[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const lastItemRef = useRef<HTMLDivElement | null>(null);
   const fetchedPagesRef = useRef<Set<number>>(new Set());
@@ -57,7 +61,12 @@ export const usePaginatedList = <T>({
       ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 50 <= window.innerHeight;
-        if (reachedBottom) {
+        if (
+          reachedBottom ||
+          (pageSize !== DEFAULT_PAGE_SIZE &&
+            paginationMeta &&
+            pageSize * pageNo >= paginationMeta.totalCount)
+        ) {
           paginationLock.current = true;
           setIsPageLoading(true);
           setPageNo((prev) => prev + 1);
@@ -80,10 +89,38 @@ export const usePaginatedList = <T>({
     ) {
       fetchDataApiCall({ pageNo, pageSize });
     }
-  }, [pageNo, ...combinedDeps]);
+  }, [pageNo]);
+
+  const checkAndLoadMoreData = () => {
+    const node = lastItemRef.current;
+    if (
+      node &&
+      !isLoading &&
+      !isPageLoading &&
+      !paginationLock.current &&
+      hasMoreDataRef.current &&
+      !fetchedPagesRef.current.has(pageNo + 1)
+    ) {
+      const rect = node.getBoundingClientRect();
+      const isContentBelowViewport = rect.bottom > window.innerHeight;
+
+      if (
+        !isContentBelowViewport ||
+        (pageSize !== DEFAULT_PAGE_SIZE &&
+          paginationMeta &&
+          paginationMeta.endRecord < paginationMeta.totalCount)
+      ) {
+        paginationLock.current = true;
+        setIsPageLoading(true);
+        setPageNo((prev) => prev + 1);
+      }
+    }
+  };
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
+      const currentPageItemCount = apiResponseData.length;
+
       setData((prevData) => {
         const merged =
           pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
@@ -91,13 +128,24 @@ export const usePaginatedList = <T>({
       });
 
       fetchedPagesRef.current.add(pageNo);
-      hasMoreDataRef.current = apiResponseData.length >= pageSize;
+
+      if (paginationMeta) {
+        const { endRecord, totalCount } = paginationMeta;
+        hasMoreDataRef.current = endRecord < totalCount;
+      } else {
+        hasMoreDataRef.current = currentPageItemCount === pageSize;
+      }
 
       setIsPageLoading(false);
       paginationLock.current = false;
+
+      setTimeout(() => {
+        checkAndLoadMoreData();
+      }, 100);
     } else if (isError) {
       setIsPageLoading(false);
       paginationLock.current = false;
+      hasMoreDataRef.current = false;
     }
   }, [apiResponseData, isLoading, isError, pageNo]);
 
@@ -116,5 +164,7 @@ export const usePaginatedList = <T>({
     onScroll,
     resetAll,
     isPageLoading,
+    hasMoreData: hasMoreDataRef.current,
+    isEndOfList: !hasMoreDataRef.current,
   };
 };

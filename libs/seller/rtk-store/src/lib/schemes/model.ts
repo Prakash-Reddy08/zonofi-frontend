@@ -349,3 +349,42 @@ export interface CreateTrailSchemeRequest {
 }
 
 export interface CreateTrailSchemeResponse {}
+
+export enum SchemeActionButtons {
+  RULEINFO = 'rule info',
+  CONDITIONS = 'conditions',
+  ACTIONS = 'actions',
+  CONTENT = 'content',
+}
+
+export enum SchemeTypes {
+  BUYXGETY = 'buy_x_get_y_free',
+  PRODUCTDISCOUNT = 'products_percentage_discount',
+}
+
+export interface UpdateTurnoverInvoiceStatusRequest {
+  invoiceId: string;
+  sellerWorkspaceId: string;
+  status: 'APPROVED' | 'REJECTED';
+  remarks: string;
+}
+
+export interface UpdateTurnoverInvoiceStatusResponse {
+  success: boolean;
+  message?: string;
+}
+
+export interface UpdateTurnoverSchemeSortOrderItem {
+  id: string;
+  sortOrder: number;
+}
+
+export interface UpdateTurnoverSchemeSortOrderRequest {
+  sellerWorkspaceId: string;
+  schemes: UpdateTurnoverSchemeSortOrderItem[];
+}
+
+export interface UpdateTurnoverSchemeSortOrderResponse {
+  success: boolean;
+  message?: string;
+}

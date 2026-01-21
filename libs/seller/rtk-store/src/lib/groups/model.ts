@@ -12,6 +12,8 @@ export enum TransitionRuleType {
   PREVENT_ALL_FROM = 'PREVENT_ALL_FROM', // Prevent movement from toGroup to all other groups
 }
 
+export type AlgorithmType = 'NEXT_ORDER_DATE' | 'NEXT_ORDER_DATE_FOR_PRODUCT';
+
 export interface CustomerGroupRules {
   id: string;
   createdDate: string;
@@ -38,6 +40,7 @@ export interface CustomerGroupListItem {
   parentId: null;
   emojiId: string;
   isActive: boolean;
+  isExistingChannel?: boolean;
   isAutomatic: boolean;
   isDefaultLifeCycle: boolean;
   customerCount: number;
@@ -45,7 +48,7 @@ export interface CustomerGroupListItem {
   customerGroupRules?: CustomerGroupRules[];
 }
 
-interface CustomerGroupItem {
+export interface CustomerGroupItem {
   name: string;
   description: string;
   customerGroupType: CustomerGroupType;
@@ -63,7 +66,7 @@ export interface FolderItem {
   subFolders: FolderItem[];
 }
 
-interface CustomerGroupMemberItem {
+export interface CustomerGroupMemberItem {
   id: string;
   createdDate: string;
   updatedDate: string;
@@ -119,7 +122,6 @@ export interface SegmentRule {
   valueFrom?: string;
   groupOperator: string;
 }
-
 export interface CreateGroupsRequest {
   sellerWorkspaceId: string;
   body: {
@@ -128,14 +130,16 @@ export interface CreateGroupsRequest {
     description?: string;
     isActive?: boolean;
     emojiId?: string;
+    automationType?: 'ALGO' | 'RULE';
     customerGroupType: CustomerGroupType;
+    algorithmType?: AlgorithmType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;
     customerGroupRules?: SegmentRule[];
   };
 }
 
-export interface UpdateGroupsResponse extends CustomerGroupItem {}
+export type UpdateGroupsResponse = CustomerGroupItem;
 
 export interface UpdateGroupsRequest {
   groupId: string;
@@ -146,6 +150,8 @@ export interface UpdateGroupsRequest {
     description?: string;
     parentId?: string | null;
     isActive?: boolean;
+    automationType?: 'ALGO' | 'RULE';
+    algorithmType?: AlgorithmType;
     emojiId?: string;
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
@@ -179,7 +185,7 @@ export interface RenameFolderRequest {
   };
 }
 
-export interface RenameFolderResponse extends CustomerGroupItem {}
+export type RenameFolderResponse = CustomerGroupItem;
 
 export interface DeleteFolderRequest {
   sellerWorkspaceId: string;
@@ -190,7 +196,7 @@ export interface DeleteFolderResponse {
   deleted: boolean;
 }
 
-export interface MoveFolderResponse extends CustomerGroupItem {}
+export type MoveFolderResponse = CustomerGroupItem;
 
 export interface MoveFolderRequest {
   sellerWorkspaceId: string;
@@ -318,7 +324,7 @@ export interface GetGroupMembersRequest {
   tag?: string;
 }
 
-export interface DeleteGroupMembersResponse extends CustomerGroupMemberItem {}
+export type DeleteGroupMembersResponse = CustomerGroupMemberItem;
 
 export interface DeleteGroupMembersRequest {
   groupId: string;
@@ -336,9 +342,9 @@ export interface AddGroupMembersRequest {
   };
 }
 
-export interface AddGroupMembersResponse extends CustomerGroupMemberItem {}
+export type AddGroupMembersResponse = CustomerGroupMemberItem;
 
-export interface MoveGroupsResponse extends CustomerGroupMemberItem {}
+export type MoveGroupsResponse = CustomerGroupMemberItem;
 
 export interface MoveGroupsRequest {
   sellerWorkspaceId: string;
@@ -371,6 +377,8 @@ export interface GetGroupByIdResponse {
   emojiId: string;
   isActive: boolean;
   isAutomatic: boolean;
+  automationType: 'ALGO' | 'RULE';
+  algorithmType?: AlgorithmType;
   isDefaultLifeCycle: boolean;
   customerGroupRules: CustomerGroupRules[];
 }
@@ -443,4 +451,8 @@ export interface MoveGroupMembersRequest {
     toGroupId: string;
     customerIds: string[];
   };
+}
+
+export interface GetAlgorithmTypesRequest {
+  sellerWorkspaceId: string;
 }

@@ -303,13 +303,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <TouchableOpacity
               onPress={() =>
                 Linking.openURL(
-                  `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(
-                    1
-                  )}&text=Hi`
+                  `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(1)}&text=Hi`
                 )
               }
             >
-              <SVGS.WhatsAppIcon />
+              <SVGS.WhatsAppIcon width={30} height={30} />
             </TouchableOpacity>
           )}
           <TouchableOpacity

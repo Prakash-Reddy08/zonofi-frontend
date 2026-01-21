@@ -1,6 +1,13 @@
-# Add files here to ignore them from prettier formatting
-
+# Ignore build outputs
 /dist
 /coverage
 
+# Nx cache
 /.nx/cache
+/.nx/workspace-data
+
+# React Native / Native builds
+**/ios/build
+**/ios/Pods
+**/android/build
+**/android/app/build

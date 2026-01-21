@@ -28,7 +28,7 @@ export enum MessageType {
   TRIAL = 'trial',
 }
 
-export const ImageFileExtentions = [
+export const ImageFileExtensions = [
   'svg',
   'gif',
   'jpeg',
@@ -82,6 +82,7 @@ export enum ChatActionType {
   PRODUCT_DETAILS = 'Product Details',
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
+  TRIGGER_BOT = 'Trigger Bot',
   SEND_CAMPAIGNS = 'Send Campaigns',
   VIEW_CAMPAIGN = 'View Campaign',
   CREATE_ORDER = 'Create Order',

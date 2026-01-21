@@ -7,6 +7,12 @@ export interface CustomerInviteResponse {
   waConfig?: WAConfig;
   isMember?: boolean;
   teamMemberId?: string;
+  workspaceConfig?: WorkspaceDefaults;
+}
+
+export interface WorkspaceDefaults {
+  currency: string;
+  timezone: string;
 }
 
 export interface Seller {
@@ -134,6 +140,8 @@ export interface CustomerInviteDetailsResponse {
     spaceName: string;
     location: string;
     address: string;
+    defaultCurrencyCode: string;
+    timezone: string;
   };
   priceLists: any[];
   routes: any[];

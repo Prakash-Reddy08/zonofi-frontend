@@ -16,10 +16,6 @@ export * from './lib/smart-filter/smart-filter';
 export * from './lib/custom-header/custom-header';
 export * from './lib/patterned-backdrop/patterned-backdrop';
 export * from './lib/drop-down-input/drop-down-input';
-export * from './lib/react-native-date-picker/react-native-date-picker';
-export * from './lib/date-picker-modal-data/date-picker-modal-data';
-export * from './lib/date-picker-modal/date-picker-modal';
-export * from './lib/date-picker/date-picker';
 export * from './lib/fab-group/fab-group';
 export * from './lib/toast-component/toast-component';
 export * from './lib/tag/Tag';
@@ -47,10 +43,6 @@ export * from './lib/customer-segments-drawer';
 export * from './lib/order-status-tags/order-status-tags';
 export * from './lib/payment-status-tags/payment-status-tags';
 export * from './lib/whatsapp-template-manager/WhatsappTemplateDetailsScreen';
-export * from './lib/send-payment-request/send-payment-request';
-export * from './lib/send-payment-request/qr-code-card';
-export * from './lib/send-payment-request/qr-image-list';
-export * from './lib/send-payment-request/request-payment-request';
 export * from './lib/custom-date-dropdown/custom-date-dropdown';
 export * from './lib/loading-spinner/loading-spinner';
 
@@ -70,8 +62,20 @@ export * from './lib/CampaignCustomerKebabMenu';
 export * from './lib/bulk-upload-success-modal/bulk-upload-success-modal';
 export * from './lib/upload-file/upload-file';
 export * from './lib/customer-segments-drawer/views/assign-segments-and-routes';
-
 export * from './lib/tool-tip/get-tool-tip';
 export * from './lib/border-dot-styles';
 export * from './lib/date-picker-with-defined-range';
 export * from './lib/order-note';
+
+export * from './lib/individual-product-customer-deletion';
+export * from './lib/whatsapp-template-manager/components/wabaDetailsDrawer';
+export * from './lib/individual-product-customer-deletion/components/individual-product-customer-deletion.footer';
+export * from './lib/trigger-toast-msg/triggr-toast-msg';
+
+export * from './lib/select-item-tag/select-item-tag';
+
+export * from './lib/customer-contact/customer-contact';
+
+export * from './lib/grow-customer-contacts';
+
+export * from './lib/select-customer-contact/search-select-customers-contact';

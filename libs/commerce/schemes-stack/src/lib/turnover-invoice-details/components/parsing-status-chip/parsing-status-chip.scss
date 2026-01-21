@@ -1,0 +1,17 @@
+.parsing-status-chip {
+  display: flex;
+  gap: 0px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: #262626;
+  font-size: 12px;
+  line-height: 16px;
+
+  &.unmapped {
+    background-color: #f7cfc5;
+  }
+
+  &.mapped {
+    background-color: #ccefe0;
+  }
+}

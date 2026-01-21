@@ -1,11 +1,11 @@
 import React from 'react';
 import {
   FilterButton,
-  ProductFilters,
   ProductList,
+  ShareProductAction,
   useProductList,
 } from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
   dispatch,
   ProductCardVariant,
@@ -20,9 +20,7 @@ import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 export const ProductAvailablityScreen: React.FC = () => {
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
     categoryTree,
     setSelectedCategories,
@@ -44,12 +42,17 @@ export const ProductAvailablityScreen: React.FC = () => {
     setSharing,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
+    showImage,
   } = useProductList();
 
   return (
     <BaseLayout
       headerProps={{
         title: sharing ? 'Share Availabilty' : 'Product Availability',
+        layout: {
+          usingBaseLayout: !sharing,
+        },
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
@@ -90,24 +93,12 @@ export const ProductAvailablityScreen: React.FC = () => {
           },
         },
       }}
-      screenProps={{ onScroll }}
-      filterProps={{
-        chipFilters: (
-          <ProductFilters
-            segments={segmentFilters}
-            categories={categoryTree as CategoryTreeItem}
-            updateSelectedCategories={setSelectedCategories}
-            updateSelectedSegments={setSelectedSegment}
-          />
-        ),
-      }}
+      screenProps={{ disableScroll: true }}
     >
       <ProductList
         data={productsData}
         onScroll={onScroll}
         lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
         variant={
           sharing ? ProductCardVariant.SHARE_PRODUCT : ProductCardVariant.STOCK
         }
@@ -121,6 +112,16 @@ export const ProductAvailablityScreen: React.FC = () => {
         showFilter={showFilter}
         selectedProducts={selectedProducts}
         onSelectProduct={onSelectProduct}
+        isEndOfList={isEndOfList}
+        segments={segmentFilters}
+        categories={categoryTree as CategoryTreeItem}
+        updateSelectedCategories={setSelectedCategories}
+        updateSelectedSegments={setSelectedSegment}
+      />
+      <ShareProductAction
+        selectedProducts={selectedProducts}
+        productsData={productsData}
+        showImage={showImage}
       />
     </BaseLayout>
   );

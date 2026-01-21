@@ -11,7 +11,7 @@
   &.internal-note {
     background-color: #fff7e6 !important;
   }
-  
+
   &.internal-notes-tab {
     border-radius: 6px;
     background-color: #f0f0f0 !important;
@@ -31,7 +31,7 @@
   .msg-contents {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     flex: 1;
 
     &-header {
@@ -59,8 +59,8 @@
           }
 
           .customer-tag {
-            background: #ecf0f5;
-            color: #595959;
+            background: #f4ecff;
+            color: #8c3cff;
             padding: 2px 6px;
             font-size: 12px;
             border-radius: 4px;
@@ -88,7 +88,7 @@
 
     &-node {
       &-body {
-        color: #595959;
+        color: #454545;
         font-size: 14px;
         white-space: pre-wrap;
         word-break: break-all;
@@ -96,9 +96,11 @@
       }
 
       img {
-        width: 100%; /* or 50%, or clamp(min, vw, max) */
+        width: 100%;
+        /* or 50%, or clamp(min, vw, max) */
         height: auto;
-        max-width: 300px; /* optional, to limit how big it can get */
+        max-width: 300px;
+        /* optional, to limit how big it can get */
         display: block;
       }
     }

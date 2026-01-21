@@ -23,6 +23,47 @@
     cursor: pointer;
     flex: 1;
 
+    .avatar-with-icon {
+      position: relative;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .avatar-icon-badge {
+      position: absolute;
+      bottom: 0px;
+      right: 5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &.waha {
+        position: absolute;
+        bottom: -8px;
+        right: -2px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .waha-icon {
+          width: 24px;
+          height: 24px;
+        }
+      }
+
+      img {
+        width: 12px;
+        height: 12px;
+        object-fit: contain;
+      }
+    }
+
     .channel-name {
       display: flex;
       align-items: center;
@@ -38,6 +79,21 @@
       &__button {
         margin: 0px 4px;
         cursor: pointer;
+      }
+
+      .hoverIcon {
+        border-radius: 4px;
+        margin: 0;
+        padding: 2px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        &:hover {
+          background-color: #E8F4FA;
+        }
       }
 
       &__action {

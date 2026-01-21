@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './connected-accounts-display.scss';
 import { theme } from '@zonofi/common';
 import { ChevronDown, ChevronUp } from 'lucide-react';
@@ -7,6 +7,7 @@ import RadiatingDot from './radiating-dot';
 import {
   dispatch,
   getAllConnectedWabaAccounts,
+  getCurrentChannel,
   getWaConfigId,
   getWorkspaceId,
   updateWaConfigId,
@@ -22,9 +23,11 @@ interface ConnectedAccountsDisplayProps {
 export const ConnectedAccountsDisplay: React.FC<
   ConnectedAccountsDisplayProps
 > = ({ variant }) => {
+  const channel = useAppSelector(getCurrentChannel);
   const [isExpanded, setIsExpanded] = useState(false);
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
   const [phones, setPhones] = useState<any>([]);
+  const [isWaha, setIsWaha] = useState<boolean>(false);
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     setAnchorEl(event.currentTarget);
     setIsExpanded(true);
@@ -60,7 +63,13 @@ export const ConnectedAccountsDisplay: React.FC<
 
   React.useEffect(() => {
     if (phones?.length > 0) {
-      if (phones.find((phone) => phone?.isDefault && phone?.provider)) {
+      if (isWaha) {
+        dispatch(
+          updateWaConfigId(
+            phones.find((phone) => phone?.provider === 'WAHA')?.id
+          )
+        );
+      } else if (phones.find((phone) => phone?.isDefault && phone?.provider)) {
         dispatch(
           updateWaConfigId(phones.find((phone) => phone?.isDefault)?.id)
         );
@@ -87,6 +96,26 @@ export const ConnectedAccountsDisplay: React.FC<
     );
   }
 
+  useEffect(() => {
+    if (channel?.channelType === 'WAHA') {
+      setIsWaha(true);
+      const id = getConnectedWabaWahaAccountsResponse?.find(
+        (item, i) => item?.provider === 'WAHA'
+      )?.id;
+      if (id) {
+        dispatch(updateWaConfigId(id));
+      }
+    } else {
+      setIsWaha(false);
+      const id = getConnectedWabaWahaAccountsResponse?.find(
+        (item, i) => item?.isDefault
+      )?.id;
+      if (id) {
+        dispatch(updateWaConfigId(id));
+      }
+    }
+  }, [channel, getConnectedWabaWahaAccountsResponse]);
+
   console.log(defaultPhone, 'this is the default phone');
 
   return (
@@ -99,39 +128,50 @@ export const ConnectedAccountsDisplay: React.FC<
     >
       {variant === 'input' ? (
         <div className="phone-connection">
-          <div className="connection-summary" onClick={handleClick}>
-            <div className="connection-info">
-              {defaultPhone?.displayName?.length &&
-              defaultPhone?.displayName?.length > 12
-                ? `${defaultPhone.displayName.slice(0, 12)}...`
-                : defaultPhone?.displayName}
+          {isWaha ? (
+            <div className="connection-summary">
+              <div className="connection-info">
+                {defaultPhone?.displayName?.length &&
+                defaultPhone?.displayName?.length > 12
+                  ? `${defaultPhone.displayName.slice(0, 12)}...`
+                  : defaultPhone?.displayName}
+              </div>
             </div>
-            {isExpanded ? (
-              <div
-                style={{
-                  display: 'flex',
-                  position: 'relative',
-                  bottom: '1px',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <ChevronUp className="chevron-icon" />
+          ) : (
+            <div className="connection-summary" onClick={handleClick}>
+              <div className="connection-info">
+                {defaultPhone?.displayName?.length &&
+                defaultPhone?.displayName?.length > 12
+                  ? `${defaultPhone.displayName.slice(0, 12)}...`
+                  : defaultPhone?.displayName}
               </div>
-            ) : (
-              <div
-                style={{
-                  display: 'flex',
-                  position: 'relative',
-                  bottom: '1px',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <ChevronDown className="chevron-icon" />
-              </div>
-            )}
-          </div>
+              {isExpanded ? (
+                <div
+                  style={{
+                    display: 'flex',
+                    position: 'relative',
+                    bottom: '1px',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <ChevronUp className="chevron-icon" />
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: 'flex',
+                    position: 'relative',
+                    bottom: '1px',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <ChevronDown className="chevron-icon" />
+                </div>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <div className="phone-connection-opened">

@@ -1,8 +1,7 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState } from 'react';
-import { PublishStatus } from '@zonofi/seller-rtk-store';
+import { PublishStatus, useGetIsUserPermitted } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface HeaderProps {
   onPublish: () => void;

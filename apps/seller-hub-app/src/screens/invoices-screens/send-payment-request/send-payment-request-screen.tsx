@@ -11,7 +11,7 @@ import {
   SuccessModal,
   useSendPaymentRequest,
 } from '@zonofi/seller-hub';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 
 export const SendPaymentRequestScreen: React.FC = () => {
   const navigate = useNavigate();

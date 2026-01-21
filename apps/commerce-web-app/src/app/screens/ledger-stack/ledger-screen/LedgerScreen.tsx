@@ -7,8 +7,15 @@ import {
   ThemeContext,
   EmptyViewNew,
   SHARED_PNGS,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import React, { useState, useEffect, useContext, useMemo } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useContext,
+  useMemo,
+  useCallback,
+} from 'react';
 import { LedgerList } from '@zonofi/commerce-ledger-stack';
 import { cloneDeep, isEmpty } from 'lodash';
 import {
@@ -42,7 +49,6 @@ import {
   getLedgerLastUpdatedDate,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
 import {
@@ -70,6 +76,7 @@ export const LedgerScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const customerLedgerCreditLimit = useAppSelector(getLedgerCreditLimit);
   const customerLedgerLastUpdateDate = useAppSelector(getLedgerLastUpdatedDate);
   const [fetchLedgerTransaction, ledgerTransactionResponse] =
@@ -197,9 +204,9 @@ export const LedgerScreen: React.FC = () => {
       principalWorkspaceDetails?.inviteId;
     const sellerWorkspaceId = workspaceId;
     const getFilters = (additional: any) =>
-      getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
+      getSelectedIds(ListInputItemOptions.ledgerTransactionType)?.length > 0
         ? JSON.stringify({
-            transactionType: getSelectedIds(
+            erpTransactionType: getSelectedIds(
               ListInputItemOptions.ledgerTransactionType
             ),
           })
@@ -302,12 +309,7 @@ export const LedgerScreen: React.FC = () => {
     setOpenModal(false);
   };
 
-  const connectedPOD = useGetConnectedPOD();
-
-  const isZonoIndiaV1 = useMemo(
-    () => connectedPOD.pod === 'zono-india',
-    [connectedPOD]
-  );
+  const isZonoIndiaV1 = false;
 
   const fetchV1Ledger = () => {
     fetchLedgerTransaction({
@@ -347,15 +349,12 @@ export const LedgerScreen: React.FC = () => {
   };
 
   const firstCardConfig = useMemo(() => {
-    let heading = summaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
-    let color =
-      heading === 'To Receive'
-        ? colors.middleGreen.color
-        : theme.orderStatusTags.cancelled.text;
+    // Rename to "Closing Balance" with DR/CR prefix (DR for positive, CR for negative)
+    const closingBalanceValue = summaryData?.closingBalance ?? 0;
     return {
-      heading,
-      value: Math.abs(summaryData?.outStandingBalance ?? 0),
-      color,
+      heading: 'Closing Balance',
+      value: closingBalanceValue, // Pass signed value to let SummaryCard handle DR/CR prefix
+      color: theme.text.primary,
       isButton: true,
       buttonAction: () => {
         dispatch(clearAppliedFilter());
@@ -418,7 +417,9 @@ export const LedgerScreen: React.FC = () => {
     if (Object.keys(appliedFilters)?.length > 0) {
       Object.keys(appliedFilters?.listInputItem ?? [])?.map((key) => {
         if (
-          appliedFilters?.listInputItem[key].every((x) => x?.selected === false)
+          appliedFilters?.listInputItem[key]?.every(
+            (x) => x?.selected === false
+          )
         ) {
           setSelected('');
         }
@@ -559,9 +560,13 @@ export const LedgerScreen: React.FC = () => {
 
   useEffect(() => {
     if (fetchLedgerSummaryAPIResponse?.isSuccess) {
+      // Keep original opening balance value - prefix logic in SummaryCard will handle the transformation
+      // API returns Credits - Debits, but we display as Debits - Credits with inverted prefix logic
+      const apiOpeningBalance =
+        fetchLedgerSummaryAPIResponse?.data?.openingBalance ?? 0;
       setSummaryData({
         creditLimit: customerLedgerCreditLimit,
-        openingBalance: fetchLedgerSummaryAPIResponse?.data?.openingBalance,
+        openingBalance: apiOpeningBalance, // Keep original value, prefix will be inverted in SummaryCard
         closingBalance: fetchLedgerSummaryAPIResponse?.data?.closingBalance,
         outStandingBalance: fetchLedgerSummaryAPIResponse?.data?.netBalance,
       });
@@ -581,13 +586,19 @@ export const LedgerScreen: React.FC = () => {
     return newLedgerConfig;
   };
 
+  const navLedger = useCallback(() => {
+    navigate(CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST);
+  }, []);
+
   return (
-    <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Ledger'}
+        description={selectedCustomerDetails?.name || ''}
         cards={cards}
         setSelected={setSelected}
         selected={selected}
+        onClose={navLedger}
       />
 
       <LinearGradientCard
@@ -616,14 +627,14 @@ export const LedgerScreen: React.FC = () => {
               }
               pagination={{
                 startRecord: isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.startRecord ?? 0
-                  : response?.data?.startRecord ?? 0,
+                  ? (ledgerTransactionResponse?.data?.startRecord ?? 0)
+                  : (response?.data?.startRecord ?? 0),
                 endRecord: isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.endRecord ?? 0
-                  : response?.data?.endRecord ?? 0,
+                  ? (ledgerTransactionResponse?.data?.endRecord ?? 0)
+                  : (response?.data?.endRecord ?? 0),
                 totalRecords: isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.totalCount ?? 0
-                  : response?.data?.totalPartyAccountBook ?? 0,
+                  ? (ledgerTransactionResponse?.data?.totalCount ?? 0)
+                  : (response?.data?.totalPartyAccountBook ?? 0),
                 setPageNo: setPageNo,
                 pageNo: pageNo,
                 lastPage: Math.ceil(

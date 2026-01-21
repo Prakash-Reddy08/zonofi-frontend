@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
 import {
-  PNGS,
   SVGS,
   SegmentTag,
   SegmentTagsPopup,
@@ -11,14 +10,13 @@ import {
   CatalogListData,
   CatalogueView,
   LineInOrder,
-  SchemeTypes,
   getCustomerInvite,
   ProductSegmentMetric,
 } from '@zonofi/zono-money-store';
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
-import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
-import { isNumber } from 'lodash';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { camelCase, isNumber, startCase } from 'lodash';
 import { MoqErrorSnackBar } from '../moq-error-snackbar/moq-error-snackbar';
 import { RenderAddButton } from '../catalog-list-add-to-cart-button/catalog-list-add-to-cart-button';
 
@@ -105,16 +103,16 @@ export const CatalogList: React.FC<CatalogListProps> = ({
       item?.pts && item?.mrp && item?.mrp > 0 && item?.mrp > item?.pts
     );
 
-    const segments =
-      item?.segments?.filter(
-        (x) =>
-          x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
-          x?.segmentName === ProductSegmentMetric.NEW_LAUNCH
-      ) || [];
+    // const segments =
+    //   item?.segments?.filter(
+    //     (x) =>
+    //       x?.segmentName === ProductSegmentMetric.FAST_MOVING ||
+    //       x?.segmentName === ProductSegmentMetric.NEW_LAUNCH
+    //   ) || [];
 
-    const visibleSegments = segments.slice(0, visibleTagsCount);
+    // const visibleSegments = segments.slice(0, visibleTagsCount);
 
-    const moreSegments = segments.slice(visibleTagsCount);
+    // const moreSegments = segments.slice(visibleTagsCount);
 
     // !isNaN(disc) &&
     // discType !== 'buy_x_get_y_free' &&
@@ -169,28 +167,15 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   src={updatedImageURL ? updatedImageURL : SVGS.DefaultProduct}
                   alt=""
                   className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
+                  onError={(e) => {
+                    e.currentTarget.src = SVGS.DefaultProduct;
+                  }}
                 />
                 {/* <img
                   src={selectedImage}
                   alt=""
                   className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
                 /> */}
-                {listView && (
-                  <RenderAddButton
-                    item={item}
-                    seller={seller}
-                    inviteId={inviteId}
-                    onDelete={onDelete}
-                    onIncrement={onIncrement}
-                    onDecrement={onDecrement}
-                    onChangeQuantity={onChangeQuantity}
-                    setQuantityMap={setQuantityMap}
-                    quantityMap={quantityMap}
-                    onAddToCart={onAddToCart}
-                    listView={listView}
-                    parentInfo={parentInfo}
-                  />
-                )}
               </div>
             )}
             <div
@@ -201,14 +186,53 @@ export const CatalogList: React.FC<CatalogListProps> = ({
               <div
                 className={`catalog-list-item${listView ? '-grid-' : '-'}info`}
               >
+                <div
+                  style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+                >
+                  {/* {visibleSegments?.length > 0 && (
+                    <div className="catalog-list-item-info-tags">
+                      {visibleSegments.map((item, index) =>
+                        item ? (
+                          <SegmentTag key={index} mainText={item.segmentName} />
+                        ) : null
+                      )}
+                      {moreSegments.length > 0 && (
+                        <SegmentTagsPopup tags={moreSegments} />
+                      )}
+                    </div>
+                  )} */}
+
+                  {sortedCategories && sortedCategories?.length !== 0 && (
+                    <div className="catalog-list-item-info-tags">
+                      {sortedCategories?.length !== 0 &&
+                        sortedCategories
+                          ?.slice(0, 2)
+                          ?.map((category, jindex) => {
+                            return (
+                              <CategoryTag category={category} key={jindex} />
+                            );
+                          })}
+                      {sortedCategories.slice(2)?.length > 0 && (
+                        <CategoryTag
+                          category={{
+                            categoryCode: '',
+                            categoryId: 0,
+                            categoryName:
+                              '+' + sortedCategories?.slice(2)?.length,
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
                 <span
                   className={`catalog-list-item${
                     listView ? '-grid-' : '-'
                   }info-name font-primary`}
                 >
-                  {item?.name}
+                  {startCase(camelCase(item?.name))}
                 </span>
-                {item?.pvIds?.length === 1 && (
+                {item?.pvIds?.length === 1 && item?.facets?.length !== 0 && (
                   <div className="catalog-list-item-facets">
                     {item?.facets?.map((f) => {
                       return (
@@ -239,51 +263,12 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       <>
                         <span> • </span>
                         <span className="catalog-list-item-info-price-container-margin font-primary">
-                          {`Margin: ₹${margin.toFixed(2)}`}
+                          {`Margin: ${getFormattedAmount(margin)}`}
                         </span>
                       </>
                     )}
                   </span>
                 )}
-                <div
-                  style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-                >
-                  {visibleSegments?.length > 0 && (
-                    <div className="catalog-list-item-info-tags">
-                      {visibleSegments.map((item, index) =>
-                        item ? (
-                          <SegmentTag key={index} mainText={item.segmentName} />
-                        ) : null
-                      )}
-                      {moreSegments.length > 0 && (
-                        <SegmentTagsPopup tags={moreSegments} />
-                      )}
-                    </div>
-                  )}
-
-                  {sortedCategories && sortedCategories?.length !== 0 && (
-                    <div className="catalog-list-item-info-tags">
-                      {sortedCategories?.length !== 0 &&
-                        sortedCategories
-                          ?.slice(0, 2)
-                          ?.map((category, jindex) => {
-                            return (
-                              <CategoryTag category={category} key={jindex} />
-                            );
-                          })}
-                      {sortedCategories.slice(2)?.length > 0 && (
-                        <CategoryTag
-                          category={{
-                            categoryCode: '',
-                            categoryId: 0,
-                            categoryName:
-                              '+' + sortedCategories?.slice(2)?.length,
-                          }}
-                        />
-                      )}
-                    </div>
-                  )}
-                </div>
 
                 {item?.promotions && item?.promotions?.length !== 0 && (
                   <div className="catalog-list-item-promotion">
@@ -318,6 +303,24 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 </div>
               )}
             </div>
+            {listView && (
+              <div className="catalog-list-item-grid-button-container">
+                <RenderAddButton
+                  item={item}
+                  seller={seller}
+                  inviteId={inviteId}
+                  onDelete={onDelete}
+                  onIncrement={onIncrement}
+                  onDecrement={onDecrement}
+                  onChangeQuantity={onChangeQuantity}
+                  setQuantityMap={setQuantityMap}
+                  quantityMap={quantityMap}
+                  onAddToCart={onAddToCart}
+                  listView={listView}
+                  parentInfo={parentInfo}
+                />
+              </div>
+            )}
           </div>
           {/* {item?.moqError && (
               <span className="catalog-list-item-container-moq-error font-primary">

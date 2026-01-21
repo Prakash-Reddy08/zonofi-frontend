@@ -16,12 +16,10 @@ import {
   useAppSelector,
   getSearchActive,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Image, Text, TouchableOpacity } from 'react-native';
 import moment from 'moment';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
@@ -29,6 +27,7 @@ import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -83,6 +82,23 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
   const [openPopupId, setOpenPopupId] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const handleMouseMove = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+
+      const isInsideDot = target.closest('.dots_icon');
+
+      if (!isInsideDot && openPopupId === null) {
+        setHoveredId(null);
+      }
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, [openPopupId]);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -282,8 +298,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         discount: isBuyXGetY
           ? '-'
           : item.discountPercentage
-          ? `${item.discountPercentage}%`
-          : '-',
+            ? `${item.discountPercentage}%`
+            : '-',
         addToCart: {
           keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },
           enabled:
@@ -292,17 +308,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           id: Number(
             JSON.parse(
               isBuyXGetY
-                ? item.variantIdsX ?? '[0]'
-                : item.productVariantIds ?? '[0]'
+                ? (item.variantIdsX ?? '[0]')
+                : (item.productVariantIds ?? '[0]')
             )[0]
           ),
           baseUom: item.baseUom ? item.baseUom : '-',
           minOrderQty: isBuyXGetY
             ? Number(item.qtyXFrom)
-            : item.minimumQty ?? 1,
+            : (item.minimumQty ?? 1),
           maxOrderQty: isBuyXGetY
             ? Number(item.qtyXTo)
-            : item.maximumQty ?? 100,
+            : (item.maximumQty ?? 100),
           packSize: item?.packSize ?? '1',
         },
         action: (
@@ -310,7 +326,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             <Popup
               open={openPopupId === item.id}
               onOpen={() => setOpenPopupId(item.id)}
-              onClose={() => setOpenPopupId(null)}
+              onClose={() => {
+                setOpenPopupId(null);
+                setHoveredId(null);
+              }}
               trigger={
                 <span
                   className="dots_icon"
@@ -331,7 +350,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                         : 'transparent',
                   }}
                   onMouseEnter={() => setHoveredId(item.id)}
-                  onMouseLeave={() => setHoveredId(null)}
+                  onMouseLeave={() => {
+                    if (openPopupId !== item.id) {
+                      setHoveredId(null);
+                    }
+                  }}
                 >
                   <img
                     src={
@@ -371,16 +394,16 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                           display: 'flex',
                           flexDirection: 'row',
                           alignItems: 'center',
-                          gap: 12,
+                          gap: 8,
                         },
                       ]}
                       onPress={() => onClickEdit && onClickEdit(item?.id)}
                     >
-                      <SHARED_SVGS.EditIcon
+                      <SHARED_SVGS.EditIconNew
                         color="black"
                         style={{
-                          height: 16,
-                          width: 16,
+                          height: 20,
+                          width: 20,
                         }}
                       />
                       <Text
@@ -389,6 +412,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                             fontSize: 16,
                             color: theme.text.primary,
                             ...theme.fontConfig.regular,
+                            fontWeight: 400,
                           },
                         ]}
                         nativeID="generic-table-cell-text"
@@ -404,10 +428,18 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                       <TouchableOpacity
                         style={[
                           {
-                            backgroundColor: hovered ? '#EBF6FD' : 'white',
+                            backgroundColor: hovered
+                              ? item?.enabled
+                                ? '#FCEBE7'
+                                : '#EBF6FD'
+                              : 'white',
                             paddingLeft: 16,
                             paddingVertical: 10,
                             paddingRight: 16,
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 8,
                           },
                         ]}
                         onPress={() =>
@@ -419,17 +451,27 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                           )
                         }
                       >
+                        <img
+                          src={
+                            item?.enabled
+                              ? SHARED_SVGS.ToggleOffDeActive
+                              : SHARED_SVGS.ToggleOnActive
+                          }
+                          alt="toggle-icon"
+                          style={{ width: 20, height: 20 }}
+                        />
                         <Text
                           style={[
                             {
                               fontSize: 16,
-                              color: theme.text.primary,
+                              color: item?.enabled ? '#DD360C' : '#414854',
                               ...theme.fontConfig.regular,
+                              fontWeight: 400,
                             },
                           ]}
-                          nativeID="generic-table-cell-text"
+                          // nativeID="generic-table-cell-text"
                         >
-                          {item?.enabled ? 'De-Activate' : 'Activate'}
+                          {item?.enabled ? 'Deactivate' : 'Activate'}
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -440,14 +482,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     <TouchableOpacity
                       style={[
                         {
-                          backgroundColor: hovered ? '#EBF6FD' : 'white',
+                          backgroundColor: hovered ? '#FCEBE7' : 'white',
                           paddingLeft: 16,
                           paddingVertical: 10,
                           paddingRight: 16,
                           display: 'flex',
                           flexDirection: 'row',
                           alignItems: 'center',
-                          gap: 12,
+                          gap: 8,
                         },
                       ]}
                       onPress={() =>
@@ -459,21 +501,22 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                         )
                       }
                     >
-                      <SHARED_SVGS.DeleteNewIcon
-                        color="black"
-                        style={{
-                          height: 20,
-                          width: 20,
-                        }}
+                      <img
+                        width={20}
+                        height={20}
+                        alt="trash"
+                        src={SHARED_SVGS.DeleteIconNew}
                       />
                       <Text
                         style={[
                           {
                             fontSize: 16,
-                            color: '#FF0000',
+                            color: '#DD360C',
+                            ...theme.fontConfig.regular,
+                            fontWeight: 400,
                           },
                         ]}
-                        nativeID="generic-table-cell-text"
+                        // nativeID="generic-table-cell-text"
                       >
                         Delete
                       </Text>
@@ -567,32 +610,32 @@ export const getToolTipMap = (scheme: Scheme) => {
   const text = isComingSoon
     ? 'Coming Soon'
     : isExpired
-    ? 'Expired'
-    : scheme?.enabled
-    ? 'Active'
-    : 'Inactive';
+      ? 'Expired'
+      : scheme?.enabled
+        ? 'Active'
+        : 'Inactive';
   const color = isComingSoon
     ? '#262626'
     : isExpired || !scheme?.enabled
-    ? '#631805'
-    : '#135439';
+      ? '#631805'
+      : '#135439';
   const image = isComingSoon
-    ? SVGS.CommingSoon
+    ? SHARED_SVGS.ComingSoon
     : isExpired
-    ? SVGS.Expired
-    : SVGS.Active;
+      ? SHARED_SVGS.Expired
+      : SHARED_SVGS.Active;
   const bgColor = isComingSoon
     ? '#c2dbff'
     : isExpired || !scheme?.enabled
-    ? '#fcebe7'
-    : '#ccefe0';
+      ? '#fcebe7'
+      : '#ccefe0';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
-        'Do MMMM YYYY'
-      )}`;
+      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+          'Do MMMM YYYY'
+        )}`;
   const className = 'primary-font-regular statusTag';
 
   const styles = {

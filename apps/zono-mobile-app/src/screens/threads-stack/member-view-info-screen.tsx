@@ -104,7 +104,7 @@ export const MemberViewInfoScreen: React.FC<
   ];
 
   const openDailPaid = () => {
-    Linking.openURL(`tel:${phone?.slice(3) || ''}`);
+    Linking.openURL(`tel:${phone || ''}`);
   };
 
   const onMessagePress = () => {};

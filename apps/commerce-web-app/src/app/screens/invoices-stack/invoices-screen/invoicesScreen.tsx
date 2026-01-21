@@ -50,6 +50,7 @@ import {
   updateActionToastDataVisibility,
   getActionToastData,
   clearAppliedFilter,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -108,8 +109,8 @@ export const InvoicesScreen: React.FC = () => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-      ? 'cfa'
-      : 'customer';
+        ? 'cfa'
+        : 'customer';
 
   useEffect(() => {
     if (publishToBotRes?.isSuccess) {
@@ -532,7 +533,7 @@ export const InvoicesScreen: React.FC = () => {
               marginRight: 8,
               backgroundColor: '#ffffff',
               borderRadius: 4,
-              zIndex: 999,
+              // zIndex: 999,
             }}
           >
             <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
@@ -555,8 +556,8 @@ export const InvoicesScreen: React.FC = () => {
                           ListInputItemOptions.invoiceStatus,
                           ListInputItemOptions.cfaPrincipalCustomers,
                         ],
-                  stringInputItemOptions: [],
                 }}
+                SiftScreenType={SiftScreenEnum.PRINCIPAL_INVOICE_SCREEN}
                 calendar={{
                   dateSelectionRange: dateSelectionRange,
                   setDateSelectionRange: setDateSelectionRange,

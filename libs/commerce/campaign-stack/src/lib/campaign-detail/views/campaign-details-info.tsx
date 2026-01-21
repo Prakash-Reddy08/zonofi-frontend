@@ -5,13 +5,16 @@ import {
   useAppSelector,
   getUserData,
   getWorkspaceId,
+  useGetIsUserPermitted,
+  AdSource,
 } from '@zonofi/seller-rtk-store';
-import { globalStyles } from '@zonofi/shared';
+import { Chips, ChipsListItem, globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
 import moment from 'moment';
 import React from 'react';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import _ from 'lodash';
+import { getStatusTag } from '../../create-campaigns/views/bot-list';
 
 interface CampaignInformationProps {
   campaginDetails: {
@@ -32,6 +35,22 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   ]);
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const teamMemberChips: ChipsListItem[] =
+    campaginDetails?.data?.teamMembers &&
+    campaginDetails?.data?.teamMembers.length > 0
+      ? campaginDetails?.data?.teamMembers?.map((item) => ({
+          backgroundColor: '#F5F5F5',
+          color: '#000',
+          text: item?.memberName,
+        }))
+      : [
+          {
+            backgroundColor: 'transparent',
+            color: '#000',
+            text: 'N.A',
+          },
+        ];
   return (
     <div className="campaign-detail-info">
       <div className="campaign-detail-info-desc">
@@ -46,13 +65,15 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         ) : (
           <GetString
             text={
-              campaginDetails?.data?.isCTWAEnabled
-                ? 'CTWA'
-                : campaginDetails?.data?.audienceType === 'static'
-                ? 'Standard'
-                : campaginDetails?.data?.audienceType === 'dynamic'
-                ? 'Segments'
-                : ''
+              !_.isNull(campaginDetails?.data?.eventTriggers)
+                ? 'Event'
+                : !_.isNull(campaginDetails?.data?.adSource)
+                  ? campaginDetails?.data?.adSource
+                  : campaginDetails?.data?.audienceType === 'static'
+                    ? 'Standard'
+                    : campaginDetails?.data?.audienceType === 'dynamic'
+                      ? 'Segments'
+                      : ''
             }
           />
         )}
@@ -99,14 +120,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           {isRefreshing ? (
             <Skeleton width={150} />
           ) : (
-            <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenter,
-              }}
-            >
-              <GetString text={'-'} />
-            </div>
+            <Chips tags={teamMemberChips} limit={2} fontSize="14px" />
           )}
         </div>
       </>
@@ -208,49 +222,76 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Team Member"
+          text="Bot Name"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
         />
         {isRefreshing ? (
           <Skeleton width={50} />
-        ) : campaginDetails?.data?.startDate ? (
-          <GetString
-            text={campaginDetails?.data?.teamMembers?.[0]?.memberName || '-'}
-          />
+        ) : campaginDetails?.data?.botDetails?.name &&
+          !_.isNull(campaginDetails?.data?.botDetails?.name) &&
+          !_.isEmpty(campaginDetails?.data?.botDetails?.name) ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
+            <GetString
+              text={campaginDetails?.data?.botDetails?.name || '-'}
+              style={{ ...globalStyles.mR4 }}
+            />
+
+            {campaginDetails?.data?.botDetails?.name &&
+              !_.isEmpty(campaginDetails?.data?.botDetails?.name) &&
+              getStatusTag(
+                campaginDetails?.data?.botDetails?.isEnabled ?? false
+              )}
+          </div>
         ) : (
           <GetString text="-" />
         )}
       </div>
 
-      <div className="campaign-detail-info-desc">
-        <GetString
-          text="Schedule From - To"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-        {isRefreshing ? (
-          <Skeleton width={50} />
-        ) : campaginDetails?.data?.startDate ? (
-          <GetString
-            text={`${moment(
-              campaginDetails?.data?.startDate,
-              'DD-MM-YYYY HH:mm:ss'
-            ).format('DD MMM, hh:mm A')} - ${
-              campaginDetails?.data?.endDate
-                ? moment(
-                    campaginDetails?.data?.endDate,
-                    'DD-MM-YYYY HH:mm:ss'
-                  ).format('DD MMM, hh:mm A')
-                : 'NA'
-            }`}
-          />
-        ) : (
-          <GetString text="-" />
+      {!campaginDetails?.data?.isCTWAEnabled &&
+        ![AdSource.CTWA, AdSource.INDIAMART].includes(
+          campaginDetails?.data?.adSource!
+        ) && (
+          <div className="campaign-detail-info-desc">
+            <GetString
+              text="Schedule From - To"
+              fontStyle="semibold"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+            {isRefreshing ? (
+              <Skeleton width={50} />
+            ) : campaginDetails?.data?.startDate ? (
+              <GetString
+                text={`${moment(
+                  moment
+                    .utc(campaginDetails?.data?.schedule?.startDate)
+                    .tz('Asia/Kolkata')
+                    .toDate(),
+                  'DD-MM-YYYY HH:mm:ss'
+                ).format('DD MMM, hh:mm A')} - ${
+                  campaginDetails?.data?.schedule?.endDate
+                    ? moment(
+                        moment
+                          .utc(campaginDetails?.data?.schedule?.endDate)
+                          .tz('Asia/Kolkata')
+                          .toDate(),
+                        'DD-MM-YYYY HH:mm:ss'
+                      ).format('DD MMM, hh:mm A')
+                    : 'NA'
+                }`}
+              />
+            ) : (
+              <GetString text="-" />
+            )}
+          </div>
         )}
-      </div>
     </div>
   );
 };

@@ -16,6 +16,7 @@ interface AddSalesTeamDrawerProps {
   setOpen: () => void;
   addSalesTeamDetails: SalesTeamDetailsList;
   setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void;
+  action?: string;
 }
 
 export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
@@ -23,6 +24,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
   setOpen,
   addSalesTeamDetails,
   setAddSalesTeamDetails,
+  action = 'commerce',
 }) => {
   const {
     teamMemberOptions,
@@ -30,10 +32,13 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
     teamMemberDataValidation,
     updateTeamMemberDataValidation,
     submitForm,
+    digitMaxCount,
+    teamMemberType,
   } = useAddSalesTeamDrawer(
     setOpen,
     addSalesTeamDetails,
-    setAddSalesTeamDetails
+    setAddSalesTeamDetails,
+    action
   );
   return (
     <Drawer
@@ -67,12 +72,15 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
         openMemberDrawer={openMemberDrawer}
         updateSalesTeamDetails={updateSalesTeamDetails}
         teamMemberDataValidation={teamMemberDataValidation}
+        digitMaxCount={digitMaxCount}
       />
       <AddSalesMemberRole
         teamMemberOptions={teamMemberOptions}
+        teamMemberType={teamMemberType}
         addSalesTeamDetails={addSalesTeamDetails}
         updateSalesTeamDetails={updateSalesTeamDetails}
         teamMemberDataValidation={teamMemberDataValidation}
+        action={action}
       />
       <AddSalesMemberFooter
         submitForm={submitForm}

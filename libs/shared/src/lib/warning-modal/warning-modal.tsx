@@ -5,6 +5,7 @@ import { Modal } from '../modal/modal';
 import _ from 'lodash';
 import React from 'react';
 import { globalStyles } from '../styles/global-style';
+import './warning-modal.scss';
 
 /* eslint-disable-next-line */
 export interface WarningModalProps {
@@ -24,6 +25,7 @@ export interface WarningModalProps {
   };
   primaryButtonColors?: string[];
   warningIcon?: string;
+  primaryButtonLoading?: boolean;
 }
 
 export const WarningModal: React.FC<WarningModalProps> = ({
@@ -37,6 +39,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
   cancelButton,
   primaryButton,
   primaryButtonColors,
+  primaryButtonLoading,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const primaryButtonColours =
@@ -139,17 +142,25 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                   cursor: 'pointer',
                   background: '#DD360C',
                 }}
-                onClick={primaryButton.onPress}
+                onClick={() => {
+                  if (!primaryButtonLoading && primaryButton.onPress) {
+                    primaryButton.onPress();
+                  }
+                }}
               >
-                <div
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    fontSize: 16,
-                    color: theme.primary,
-                  }}
-                >
-                  {primaryButton.text}
-                </div>
+                {primaryButtonLoading ? (
+                  <div className="loader" />
+                ) : (
+                  <div
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      fontSize: 16,
+                      color: theme.primary,
+                    }}
+                  >
+                    {primaryButton.text}
+                  </div>
+                )}
               </div>
             )}
           </div>

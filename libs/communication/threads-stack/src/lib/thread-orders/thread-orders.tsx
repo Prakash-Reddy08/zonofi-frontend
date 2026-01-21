@@ -138,9 +138,9 @@ export const getThreadOrderItem = (
           }}
         >
           <img
-            src={COMMS_SVGS.ChatAvatarOrder}
+            src={COMMS_SVGS.ChatAvatarOrderIcon}
             alt=""
-            style={{ height: 24, width: 24, ...globalStyles.mR8 }}
+            style={{ height: 36, width: 36, ...globalStyles.mR8 }}
           />
           <div
             style={{
@@ -149,23 +149,20 @@ export const getThreadOrderItem = (
             }}
           >
             <div
-              className="comms-font-size-regular thread-orders-items-font"
+              className="comms-font-size-regular thread-orders-items-font colorHover"
               style={{
                 ...theme.fontConfig.semiBold,
-                color: '#676769',
+                fontWeight: 500,
+                color: '#000',
               }}
-            >{`Order No: ${
-              order?.orderMetaData?.refOrderNumber ?? '<Not Available>'
-            }`}</div>
+            >{`Order No: ${order?.orderMetaData?.refOrderNumber ?? '<Not Available>'}`}</div>
             <div
               className="comms-font-size-semi-regular thread-orders-items-font"
               style={{
                 ...theme.fontConfig.regular,
-                color: '#676769',
+                color: '#595959',
               }}
-            >{`${moment(order.documentDate).format('Do MMM')} • SKU's: ${
-              order?.skucount
-            }`}</div>
+            >{`${moment(order.documentDate).format('Do MMM')} • SKU's: ${order?.skucount}`}</div>
           </div>
         </div>
 
@@ -184,8 +181,8 @@ export const getThreadOrderItem = (
             <div
               className="comms-font-size-regular thread-orders-items-font"
               style={{
-                ...theme.fontConfig.semiBold,
-                color: '#676769',
+                ...theme.fontConfig.regular,
+                color: '#262626',
               }}
             >
               {getFormattedAmount(Number(order?.totalWithTax))}
@@ -193,7 +190,7 @@ export const getThreadOrderItem = (
             <OrderStatusTags
               orderStatus={getStatus(order.status)}
               inList={true}
-              fontSize={10}
+              fontSize={12}
               isBold={true}
             />
           </div>
@@ -202,16 +199,16 @@ export const getThreadOrderItem = (
               <Icon
                 type="entypo"
                 name="chevron-thin-right"
-                size={24}
-                color={'#808285'}
+                size={20}
+                color={'#262626'}
               />
             </div>
           )}
         </div>
       </li>
-      {showHr && (
+      {/* {showHr && (
         <div className={showRight ? 'hr-line' : 'thread-order-hr-line'} />
-      )}
+      )} */}
     </>
   );
 };
@@ -327,7 +324,11 @@ export const ThreadOrders: React.FC<ThreadOrdersProps> = ({ goBack }) => {
             >
               <ul className="thread-orders-items-ul">
                 <p
-                  style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontWeight: 500,
+                    color: '#595959',
+                  }}
                   className="comms-font-size-regular thread-order-time-stamp-text thread-orders-items-font"
                 >
                   {x ?? ''}

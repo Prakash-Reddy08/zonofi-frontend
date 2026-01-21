@@ -5,8 +5,10 @@ import { ExpandableMenu, TagChip } from '../../components';
 import { View } from '../../common';
 import './conversation-tags.scss';
 import { ReactComponent as PlusCircle } from '@zonofi/svg-icons/plus-circle.svg';
+import { hash } from '@zonofi/common';
 
 interface ConversationTagsProps {
+  customerLifeCyclePaths: string[];
   tags: string[];
   findTagType: (tag: string) => TagsKey;
   visibleCount?: number;
@@ -14,6 +16,7 @@ interface ConversationTagsProps {
 }
 
 export const ConversationTags: React.FC<ConversationTagsProps> = ({
+  customerLifeCyclePaths,
   tags,
   findTagType,
   visibleCount = 2,
@@ -27,14 +30,29 @@ export const ConversationTags: React.FC<ConversationTagsProps> = ({
     return (
       <div
         className={`conversation-tags-each conversation-tags-${tagKey} font-semibold`}
-        key={idx}
+        key={`${idx}-${Math.random()}`}
       >
         {TagsIcon[tagKey]} {startCase(camelCase(tag))}
       </div>
     );
   }, []);
 
+  const renderLifeCycleItem = useCallback((lifecycle: string, idx: number) => {
+    const key = hash(lifecycle, 4);
+    return (
+      <div
+        className={`conversation-tags-each lifecycle-tag-${key} font-semibold`}
+        key={idx}
+      >
+        {startCase(camelCase(lifecycle))}
+      </div>
+    );
+  }, []);
+
   const mainContent = useMemo(() => {
+    const lifecycle = customerLifeCyclePaths.map((x, idx) =>
+      renderLifeCycleItem(x, idx)
+    );
     const tags = visibleTags.map((x, idx) => renderTagItem(x, idx));
     if (onAddTag && visibleCount === tags.length) {
       tags.push(
@@ -48,7 +66,7 @@ export const ConversationTags: React.FC<ConversationTagsProps> = ({
       );
     }
 
-    return tags;
+    return [...lifecycle, ...tags];
   }, [visibleCount, visibleTags]);
 
   const additionalItems = useMemo(() => {

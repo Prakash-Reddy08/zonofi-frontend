@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './create-order-workbook.scss';
 import { TailSpin } from 'react-loader-spinner';
-import { getFormattedAmount } from '@zonofi/common';
+import {
+  getFormattedAmount,
+  getMaxDecimalPlaces,
+  isValidCurrencyAmount,
+  toMajorCurrency,
+} from '@zonofi/common';
 import { TableSkeleton } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
@@ -10,8 +15,8 @@ import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
 import {
   ActionIntention,
-  cartSummary,
   DiscountType,
+  OtherAdditionState,
   POLineData,
   SelectedLine,
   UpdatedLine,
@@ -21,7 +26,6 @@ import {
   OrderNoteDisplay,
 } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
-import { i18nService } from '@zonofi/i18n';
 
 interface CreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -83,8 +87,11 @@ interface CreateOrderWorkbookProps {
   setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
   replaceUnmappedProductAPIResponse: any;
   orderNotes: Record<string, any>;
+
   setOrderNotes: (val: Record<string, any>) => void;
   shippingAddress: any;
+  otherDetails?: OtherAdditionState;
+  updateDetails: (key: string, value: string) => void;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -109,6 +116,8 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   orderNotes,
   setOrderNotes,
   shippingAddress,
+  otherDetails,
+  updateDetails,
 }) => {
   const {
     dataRows,
@@ -302,7 +311,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       isUserAllowedToEditPrice &&
                       row?.discountedPrice !== undefined ? (
                         <PriceInputField
-                          initialVal={i18nService.convertToMajorCurrency(
+                          initialVal={toMajorCurrency(
                             row?.discountedPrice || 0
                           )}
                           rowIndex={rowIndex}
@@ -537,8 +546,12 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                 quantity: line?.quantity,
                 productVariantId: line?.productVariantId,
                 unitPrice: line?.unitPrice,
-              } as UpdatedLine)
+                orderId: line?.orderId,
+                customerId: customerId,
+              }) as UpdatedLine
           )}
+          otherAdditionalState={otherDetails}
+          updateAdditionalSetting={updateDetails}
           shippingAddress={shippingAddress}
         />
       )}
@@ -814,12 +827,20 @@ const PriceInputField = ({
         }
       }}
       onChange={(e) => {
-        const newValue = e.target.value.replace(/[^0-9]/g, '');
-        if (Number(newValue) < 0) {
-          setVal(0);
-        } else {
-          setVal(Number(newValue));
+        let newValue = e.target.value;
+        console.log('newValBefore', newValue);
+        newValue = newValue.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+        console.log('newValMid', newValue);
+
+        if (!isValidCurrencyAmount(newValue)) {
+          const [intPart, decPart] = newValue.split('.');
+          const maxDecimals = getMaxDecimalPlaces();
+          if (decPart && decPart.length > maxDecimals) {
+            newValue = `${intPart}.${decPart.slice(0, maxDecimals)}`;
+          }
         }
+        console.log('newValAfter', newValue);
+        setVal(newValue);
         e.target.value = newValue;
         onChange(e);
       }}

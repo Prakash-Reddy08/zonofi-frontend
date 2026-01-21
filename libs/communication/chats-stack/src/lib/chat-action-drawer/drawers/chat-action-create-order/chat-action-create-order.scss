@@ -7,6 +7,7 @@
   border-left: 1px solid #8c8c8c;
 
   &-drawer {
+    position: relative;
     display: flex;
     height: 100vh;
   }
@@ -34,7 +35,7 @@
     .title {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 16px;
 
       .head {
         font-size: 16px;
@@ -809,7 +810,7 @@
     align-items: center;
     &-select {
       background-color: #ffffff;
-      height: 20px;
+      height: 36px;
       border: none;
       border-radius: 0;
       border-top-left-radius: 4px;
@@ -819,6 +820,10 @@
       .select-option {
         background-color: #ffffff;
         color: #000000;
+      }
+      &:focus {
+        box-shadow: none;
+        background-color: #e6f0ff;
       }
     }
   }
@@ -838,5 +843,48 @@
   &-btn {
     margin-left: 6px;
     height: auto;
+  }
+}
+
+.create-order-product-list-price-list {
+  max-width: 300px !important;
+  margin-left: 12px;
+}
+.workbook-shortcuts {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  &:hover,
+  &.active {
+    background: #ebf6fd;
+  }
+}
+.workbook-shortcuts-popup-content {
+  z-index: 1000 !important;
+  box-shadow: 0px 0px 12px 0px #00000040;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #fff;
+  &-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #000;
+  }
+  &-shortcut {
+    color: #454545;
+    display: flex;
+    align-items: center;
+    padding: 4px 8px;
+    gap: 4px;
+    border-radius: 2px;
+    background-color: #e6f0ff;
+    width: max-content;
   }
 }

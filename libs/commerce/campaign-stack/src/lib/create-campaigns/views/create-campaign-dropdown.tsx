@@ -8,18 +8,53 @@ import {
 import React, { useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 interface CreateCampaignDropdownProps {
-  setOpenUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  selectAndSearchClick: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenUploadDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  selectAndSearchClick?: React.Dispatch<React.SetStateAction<boolean>>;
   type: 'Customer' | 'Product' | 'Team Member';
+  isButton?: boolean;
 }
 export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
   setOpenUploadDrawer,
   selectAndSearchClick,
   type,
+  isButton = false,
 }) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  return (
+  return isButton ? (
+    <div
+      style={{
+        maxHeight: 32,
+        borderRadius: 4,
+        border: '1px solid #32A7E8',
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexRowAlCenter,
+        padding: '6px 12px',
+        margin: '0px, 4px',
+        cursor: 'pointer',
+      }}
+      onClick={() => {
+        selectAndSearchClick && selectAndSearchClick(true);
+      }}
+    >
+      <img
+        alt="add-circle"
+        src={SHARED_SVGS.AddCircle}
+        width="20px"
+        height="20px"
+        style={{ marginTop: '2px' }}
+      />
+      <div
+        style={{
+          color: '#32A7E8',
+          fontSize: 14,
+        }}
+        className="primary-font-bold"
+      >
+        &nbsp;&nbsp;Add&nbsp;&nbsp;{type}
+      </div>
+    </div>
+  ) : (
     <CustomPopUp
       icon={
         <div
@@ -102,7 +137,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
             <div
               className="select-customers-container"
               onClick={() => {
-                setOpenUploadDrawer(true);
+                setOpenUploadDrawer && setOpenUploadDrawer(true);
                 setIsOpen(false);
               }}
             >

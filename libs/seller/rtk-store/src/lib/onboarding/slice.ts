@@ -1,7 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { FormValue } from '../helpers';
-import { RootState } from '../root';
-import { onboardingApi } from './api';
+import { RootState } from '../root/root-types';
+import { FormValue } from '../utils/helpers/interfaces';
 
 const ONBOARDING_FEATURE_KEY = 'onboardingData';
 

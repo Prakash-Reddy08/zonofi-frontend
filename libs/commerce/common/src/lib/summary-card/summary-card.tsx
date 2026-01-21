@@ -12,6 +12,7 @@ export interface SummaryCardProps {
   color: string;
   fontSize?: number;
   containerStyles?: any;
+  module?: string;
 }
 
 export const SummaryCard: React.FC<SummaryCardProps> = ({
@@ -20,9 +21,20 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   color,
   fontSize,
   containerStyles,
+  module,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isNotCurrency = [
+    'Total Orders',
+    'Total Invoiced Qty',
+    'Mapping',
+    'Auto Mapping',
+    'Manual Mapping',
+  ].includes(heading);
+
+  const isMajorCurrency = module ? ['Ledger'].includes(module) : false;
+
   return (
     <View
       style={[
@@ -54,29 +66,38 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
               fontFamily: theme.fontConfig.bold.fontFamily,
               marginRight: 4,
               fontSize,
+              display: 'flex',
+              alignItems: 'center',
             },
           ]}
           nativeID="summary-card-value-text"
         >
-          {heading === 'Total Orders' ||
-          heading === 'Total Invoiced Qty' ||
-          heading === 'Mapping' ||
-          heading === 'Auto Mapping' ||
-          heading === 'Manual Mapping'
+          {isNotCurrency
             ? value
             : Number(value) < 0
-            ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
-            : getCalculatedAmount(value)}
-          {heading === 'Total Orders' ||
-            (heading === 'Total Invoiced Qty' ||
-            heading === 'Mapping' ||
-            heading === 'Auto Mapping' ||
-            heading === 'Manual Mapping' ? null : (
-              <TogglePopUp
-                heading={heading}
-                value={getFormattedAmount(Number(value))}
-              />
-            ))}
+              ? `${
+                  module === 'Ledger' && heading === 'Opening Balance'
+                    ? 'CR ' // For Opening Balance: API gives Credits-Debits (negative means Debits > Credits), show CR
+                    : module === 'Ledger' && heading === 'Closing Balance'
+                      ? 'CR '
+                      : ''
+                }${getCalculatedAmount(
+                  Math.abs(Number(value)).toString(),
+                  isMajorCurrency
+                )}`
+              : `${
+                  module === 'Ledger' && heading === 'Opening Balance'
+                    ? 'DR ' // For Opening Balance: API gives Credits-Debits (positive means Credits > Debits), but we interpret as Debits-Credits, so show DR
+                    : module === 'Ledger' && heading === 'Closing Balance'
+                      ? 'DR '
+                      : ''
+                }${getCalculatedAmount(Math.abs(Number(value)), isMajorCurrency)}`}
+          {isNotCurrency ? null : (
+            <TogglePopUp
+              heading={heading}
+              value={getFormattedAmount(Number(value), isMajorCurrency)}
+            />
+          )}
         </Text>
       </View>
     </View>

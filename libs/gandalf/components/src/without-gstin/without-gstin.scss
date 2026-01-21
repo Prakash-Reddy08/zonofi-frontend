@@ -84,7 +84,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    overflow: auto;
+    overflow: hidden;
   }
 
   .detailsTrade_sec_wrapper {
@@ -110,6 +110,62 @@
         display: flex;
         align-items: flex-start;
         margin: 0px;
+      }
+    }
+
+    .countryInfo {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+
+      label {
+        font-size: 14px;
+        color: #8c8c8c;
+      }
+
+      .country-wrapper {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid #d9d9d9;
+        padding: 10px 12px;
+
+        .country-container {
+          display: flex;
+          gap: 8px;
+          border-radius: 6px;
+          align-items: center;
+
+          .country-name {
+            color: #262626;
+            font-size: 16px;
+            line-height: 22px;
+          }
+        }
+      }
+
+      .prices-info {
+        color: #8c8c8c;
+        font-size: 14px;
+        line-height: 16px;
+      }
+    }
+  }
+
+  .international-info {
+    color: #262626;
+    font-size: 14px;
+    line-height: 20px;
+
+    &-btn {
+      color: #32a7e8;
+      text-decoration: underline;
+
+      &:hover {
+        color: #298abe;
       }
     }
   }

@@ -23,7 +23,11 @@ import {
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
-import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
+import {
+  useGetCategoriesMutation,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-rtk-store';
 import {
   CustomBeacon,
   CustomSvg,
@@ -31,13 +35,10 @@ import {
   Tooltip,
   globalStyles,
 } from '@zonofi/shared';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+import { SVGS } from '@zonofi/commerce-design-system';
 import { Spinner } from '@zonofi/commerce-common';
 import { FacetCreator } from './facet-creator';
-import { i18nService } from '@zonofi/i18n';
+import { isValidCurrencyAmount } from '@zonofi/common';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -97,10 +98,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [displayPTR, setDisplayPTR] = useState('');
 
   useEffect(() => {
-    if (displayPTR !== '') {
+    if (displayPTR === '') {
       setDisplayPTR(formData.ptr);
     }
-    if (displayPrice !== '') {
+    if (displayPrice === '') {
       setDisplayPrice(formData.price);
     }
   }, [formData.price, formData.ptr]);
@@ -478,7 +479,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     value: displayPrice,
                     onChange: (e: { target: { value: string } }) => {
                       const raw = e.target.value;
-                      if (i18nService.isValidDecimalCurrency(raw)) {
+                      if (isValidCurrencyAmount(raw)) {
                         setDisplayPrice(raw); // No formatting while typing
                         handleInputChange('price', raw); // Keep raw numeric string in formData
                       }
@@ -489,7 +490,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors.price}
                   showIcon
                   required={true}
-                  startAdornment={i18nService.getCurrencySymbol()}
+                  inputVariant="currency"
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="price"
@@ -503,7 +504,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     value: displayPTR,
                     onChange: (e: { target: { value: string } }) => {
                       const raw = e.target.value;
-                      if (i18nService.isValidDecimalCurrency(raw)) {
+                      if (isValidCurrencyAmount(raw)) {
                         setDisplayPTR(raw);
                         handleInputChange('ptr', raw);
                       }
@@ -514,7 +515,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors?.priceWithMargin}
                   onBlur={() => {}}
                   required={false}
-                  startAdornment={i18nService.getCurrencySymbol()}
+                  inputVariant="currency"
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="ptr"
@@ -675,7 +676,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         >
           <ZoButton
             className="font-semiBold add-product-cancel-button"
-            style={{ width: '40%', marginLeft: 24 }}
+            style={{ width: '48%' }}
             label="Cancel"
             variant="secondaryDanger"
             size="medium"
@@ -710,32 +711,32 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               }
             }}
           />
-          <div style={{ position: 'relative', flex: 1 }}>
-            <ZoButton
-              className="font-semiBold add-product-submit-button tour-product-add-button"
-              label={
-                isLoading
-                  ? 'Adding...'
-                  : isEdit
+
+          <ZoButton
+            className="font-semiBold add-product-submit-button tour-product-add-button"
+            style={{ width: '48%' }}
+            label={
+              isLoading
+                ? 'Adding...'
+                : isEdit
                   ? 'Update Product'
                   : 'Add Product'
+            }
+            variant="primary"
+            size="medium"
+            shape="squared"
+            startIcon={isLoading ? null : <Check size={20} />}
+            isLoading={isLoading}
+            // disabled={isLoading || isLoadingProduct}
+            onClick={() => {
+              if (validateForm()) {
+                onSubmit(formData);
               }
-              variant="primary"
-              size="medium"
-              shape="squared"
-              startIcon={isLoading ? null : <Check size={20} />}
-              isLoading={isLoading}
-              // disabled={isLoading || isLoadingProduct}
-              onClick={() => {
-                if (validateForm()) {
-                  onSubmit(formData);
-                }
-              }}
-            />
-            {[4, 10].includes(currentTourStepIndex) && isTourActive && (
-              <CustomBeacon style={{ top: '10%', left: '50%' }} />
-            )}
-          </div>
+            }}
+          />
+          {[4, 10].includes(currentTourStepIndex) && isTourActive && (
+            <CustomBeacon style={{ top: '10%', left: '50%' }} />
+          )}
         </div>
       </form>
     </div>

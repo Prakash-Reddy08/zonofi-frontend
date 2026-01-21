@@ -1,0 +1,196 @@
+@mixin flexGap($direction, $gap) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.product-details-pagev2 {
+  @include flexGap(column, 0px);
+  background-color: #f0f0f0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+
+  .product-details-loading {
+    @include flexGap(column, 0px);
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+  }
+
+  &-body {
+    @include flexGap(column, 0px);
+    overflow: auto;
+    padding-bottom: 70px;
+
+    &-images {
+      padding-top: 50px;
+    }
+
+    &-content {
+      @include flexGap(column, 12px);
+      padding: 16px 12px;
+      padding-top: 0px;
+
+      .content-description {
+        @include flexGap(column, 4px);
+        padding: 16px;
+        padding-left: 12px;
+        border-radius: 12px;
+        background-color: #ffffff;
+
+        &-title {
+          color: #091e42;
+          font-size: 10px;
+          text-transform: uppercase;
+        }
+
+        &-text {
+          color: #172b4d;
+          font-size: 14px;
+          line-height: 20px;
+        }
+      }
+
+      .product-variants {
+        @include flexGap(column, 10px);
+
+        &-header {
+          position: sticky;
+
+          &-text {
+            font-size: 10px;
+            color: #091e42;
+          }
+        }
+
+        &-body {
+          @include flexGap(column, 6px);
+
+          .product-variant-item {
+            @include flexGap(row, 10px);
+            padding: 10px 12px;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff;
+            border-radius: 8px;
+
+            &-left {
+              @include flexGap(row, 10px);
+              align-items: center;
+
+              .checkbox-icon {
+                width: 20px;
+                height: 20px;
+              }
+
+              &-text {
+                @include flexGap(column, 0px);
+                flex: 1;
+
+                &-name {
+                  font-size: 14px;
+                  line-height: 20px;
+                  color: #000000;
+                }
+
+                &-price {
+                  font-size: 14px;
+                  line-height: 20px;
+                  color: #000000;
+                }
+              }
+            }
+
+            &-right {
+              @include flexGap(row, 10px);
+              align-items: center;
+
+              &-button {
+                @include flexGap(row, 8px);
+                padding: 6px 12px;
+                border-radius: 6px;
+                border: 1px solid #0067ff;
+                border-bottom: 2px solid #0067ff;
+                background-color: #e6f0ff;
+                align-items: center;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  &-footer {
+    @include flexGap(row, 12px);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    background-color: white;
+    box-shadow: 0px -3px 4px 0px rgba(0, 0, 0, 0.25);
+    z-index: 1;
+    align-items: stretch;
+
+    &-query-button {
+      display: flex;
+      align-items: center;
+      background-color: #1dbe59;
+      color: #fff;
+      border: 1px solid #1c1e21;
+      border-bottom: 2px solid #1c1e21;
+      border-radius: 12px;
+      padding: 8px 12px;
+      gap: 6px;
+
+      &-text {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        white-space: nowrap;
+
+        &-small {
+          font-size: 10px;
+        }
+      }
+    }
+
+    &-add-to-cart-button {
+      display: flex;
+      align-items: center;
+      background-color: #000000;
+      color: #fff;
+      border-radius: 12px;
+      padding: 8px 12px;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+
+      &:disabled {
+        background-color: #8c8c8c !important;
+      }
+
+      .btn-text {
+        display: flex;
+        align-items: flex-start;
+        flex-direction: column;
+
+        &-small {
+          font-size: 10px;
+          font-weight: 400;
+        }
+
+        &-big {
+          font-size: 14px;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}
+
+button:disabled {
+  background-color: #8c8c8c;
+}
