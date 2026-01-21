@@ -25,7 +25,9 @@ export const useGetThreadsListFromPubnub = () => {
           ? `channel.custom.type LIKE "*thread"`
           : type === ChannelCustomType.Zoai
             ? `channel.custom.title == "zo.ai"`
-            : `channel.custom.type == "${type}" && channel.custom.cSubType != "CUST" && channel.custom.cSubType != "NONB"`;
+            : type === ChannelCustomType.GroupThread
+              ? `channel.custom.type == "${type}" && channel.custom.cSubType != "CUST" && channel.custom.cSubType != "NONB"`
+              : `channel.custom.type == "${type}"`;
       const channelIdFilter =
         channelIds && channelIds?.length > 0
           ? channelIds.map((x) => `channel.id == "${x}"`).join(' || ')
