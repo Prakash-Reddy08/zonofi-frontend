@@ -7,6 +7,7 @@ import {
   ChannelType,
   SharedIntent,
   SuccessOrderModal,
+  TurnoverInvoiceSuccessModal,
 } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
@@ -81,6 +82,11 @@ export const initialMiscellaneousState: Miscellaneous = {
   successOrderModal: {
     isOpen: false,
     type: null,
+  },
+  turnoverInvoiceSuccessModal: {
+    isOpen: false,
+    invoiceNumber: undefined,
+    contributionValue: undefined,
   },
 };
 
@@ -223,6 +229,12 @@ export const miscellaneousSlice = createSlice({
     updateSuccesOrderModal(state, action: PayloadAction<SuccessOrderModal>) {
       state.successOrderModal = action.payload;
     },
+    updateTurnoverInvoiceSuccessModal(
+      state,
+      action: PayloadAction<TurnoverInvoiceSuccessModal>
+    ) {
+      state.turnoverInvoiceSuccessModal = action.payload;
+    },
   },
 });
 
@@ -258,6 +270,7 @@ export const {
   updateSharedIntent,
   updateIsAssignTags,
   updateSuccesOrderModal,
+  updateTurnoverInvoiceSuccessModal,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -388,4 +401,9 @@ export const getIsAssignTags = createSelector(
 export const getSuccessOrderModal = createSelector(
   getMiscellaneousSliceState,
   (state) => state.successOrderModal
+);
+
+export const getTurnoverInvoiceSuccessModal = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.turnoverInvoiceSuccessModal
 );

@@ -10,6 +10,7 @@ import {
   updateSearchActive,
   updateSearchKey,
   getSearchActiveScreen,
+  updateTurnoverInvoiceSuccessModal,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
@@ -405,12 +406,37 @@ export const useTurnoverInvoiceDetails = () => {
       // Close confirmation dialog
       setApproveConfirmDialogOpen(false);
 
+      // Get current contribution amount before refetch
+      const currentContributionAmount =
+        getContributionAmountRes?.data?.turnoverinvoice?.[0]
+          ?.turnoverinvoice_detail?.turnoverinvoice
+          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ?? 0;
+
+      // Get invoice number from API response
+      const apiDetail =
+        getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice?.[0]
+          ?.turnoverinvoice_detail;
+      const apiInvoice = apiDetail?.turnoverinvoice;
+      const invoiceNumber =
+        apiInvoice?.invoice_number ||
+        apiInvoice?.id ||
+        (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
+
+      // Dispatch success modal to RTK store
+      dispatch(
+        updateTurnoverInvoiceSuccessModal({
+          isOpen: true,
+          invoiceNumber: invoiceNumber,
+          contributionValue: getFormattedAmount(
+            toMajorCurrency(currentContributionAmount)
+          ),
+        })
+      );
+
+      // Navigate back to TurnoverSchemesScreen
+      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
+
       // Refetch invoice details to get updated data
-      setToastObj({
-        displayToast: true,
-        toastMessage: 'Invoice Approved Successfully',
-        type: 'success',
-      });
       refetchInvoiceDetails();
     } catch (error) {
       console.error('Error approving invoice:', error);
@@ -425,6 +451,9 @@ export const useTurnoverInvoiceDetails = () => {
     workspaceId,
     updateTurnoverInvoiceStatus,
     refetchInvoiceDetails,
+    getContributionAmountRes,
+    getTurnoverInvoicesDetailsResponse,
+    navigate,
   ]);
 
   const handleApproveCancel = useCallback(() => {

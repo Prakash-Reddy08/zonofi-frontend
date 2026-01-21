@@ -1,0 +1,89 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.secondary-scheme-invoice-approved-modal {
+  @include flexGap(column, 20px);
+  padding: 24px;
+  box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.25);
+  background-color: #ffffff;
+  align-items: center;
+  border-radius: 8px;
+  min-width: 400px;
+
+  .success-icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+  }
+
+  .modal-text {
+    @include flexGap(column, 4px);
+    align-items: center;
+    text-align: center;
+    width: 100%;
+
+    &-heading {
+      font-size: 20px;
+      line-height: 28px;
+      color: #000000;
+      text-align: center;
+    }
+
+    &-description {
+      font-size: 14px;
+      line-height: 20px;
+      color: #595959;
+      text-align: center;
+    }
+  }
+
+  .contribution-value-banner {
+    background-color: #eaf8f2;
+    border: 1px solid #ccefe0;
+    border-radius: 6px;
+    padding: 8px 16px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .contribution-value-text {
+      font-size: 12px;
+      line-height: 16px;
+      color: #000000;
+
+      .primary-font-semibold {
+        font-size: 12px;
+        line-height: 16px;
+      }
+    }
+  }
+
+  .modal-buttons {
+    @include flexGap(row, 20px);
+    width: 100%;
+    justify-content: center;
+
+    .close-btn,
+    .next-invoice-btn {
+      width: 132px;
+      border: 1px solid #32a7e8;
+      color: #32a7e8;
+      background-color: transparent;
+
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
+  }
+}
+
+
+
+
+
