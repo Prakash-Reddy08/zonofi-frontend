@@ -226,9 +226,11 @@ export const useSegmentDetails = () => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title: 'Failed To Create Segment',
-          //@ts-ignore
-          description: createSegmentResponse?.error?.data?.message ?? '',
+          title:
+            //@ts-ignore
+            createSegmentResponse?.error?.data?.message ??
+            'Failed To Create Segment',
+          description: '',
           type: MultiToastType.ERROR,
         })
       );
