@@ -519,6 +519,7 @@ export enum GroupSubTypeEnum {
   MKTG = 'MKTG',
   CUST = 'CUST',
   INT = 'INT',
+  NONB = 'NONB',
 
   CAPI = 'CAPI',
   BRODCAST = 'BROD',
