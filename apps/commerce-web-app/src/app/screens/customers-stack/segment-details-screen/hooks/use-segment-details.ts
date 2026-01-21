@@ -454,6 +454,7 @@ export const useSegmentDetails = () => {
       },
     });
   };
+  console.log(selectedTab, 'check47');
 
   useEffect(() => {
     if (getSegmentByIdReponse?.data && getSegmentByIdReponse?.isSuccess) {
@@ -477,8 +478,9 @@ export const useSegmentDetails = () => {
           groupOperator: item?.groupOperator ?? 'AND',
         })
       );
+      console.log(getSegmentByIdReponse?.data?.automationType, 'check47');
       if (getSegmentByIdReponse?.data?.automationType) {
-        setSelectedAlgoType(
+        setSelectedTab(
           getSegmentByIdReponse?.data?.automationType === 'RULE'
             ? 'Create Rule'
             : 'Algorithm'

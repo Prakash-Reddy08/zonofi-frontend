@@ -1133,40 +1133,61 @@ export const SegmentDetailsScreen: React.FC = () => {
                 </>
               ) : (
                 <div className="segment-rule-text">
-                  {segmentDetailsState?.segmentRules?.map((rules, index) => (
-                    <>
-                      <GetString
-                        text={`${
-                          metricOptions?.metricNames?.find(
-                            (x) => x?.value === rules?.metricId
-                          )?.label
-                        } ${getMetricOperator(rules.operator)} ${
-                          rules.metricValue
-                        }${
-                          rules?.metricName ===
-                          'Number of days since last order'
-                            ? ''
-                            : `in Last ${rules.metricPeriod} days`
-                        }`}
-                        fontSize="14px"
-                        style={{
-                          backgroundColor: '#F5F5F5',
-                          border: '1px solid #D9D9D9',
-                          padding: '4px 8px',
-                          borderRadius: '4px',
-                        }}
-                      />
-                      {segmentDetailsState?.segmentRules?.length !==
-                        index + 1 && (
+                  {selectedTab === 'Create Rule' ? (
+                    segmentDetailsState?.segmentRules?.map((rules, index) => (
+                      <>
                         <GetString
-                          text={rules.groupOperator}
+                          text={`${
+                            metricOptions?.metricNames?.find(
+                              (x) => x?.value === rules?.metricId
+                            )?.label
+                          } ${getMetricOperator(rules.operator)} ${
+                            rules.metricValue
+                          }${
+                            rules?.metricName ===
+                            'Number of days since last order'
+                              ? ''
+                              : `in Last ${rules.metricPeriod} days`
+                          }`}
                           fontSize="14px"
-                          fontStyle="semibold"
-                          style={{ ...globalStyles.mL8 }}
+                          style={{
+                            backgroundColor: '#F5F5F5',
+                            border: '1px solid #D9D9D9',
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                          }}
                         />
-                      )}
-                    </>
-                  ))}
+                        {segmentDetailsState?.segmentRules?.length !==
+                          index + 1 && (
+                          <GetString
+                            text={rules.groupOperator}
+                            fontSize="14px"
+                            fontStyle="semibold"
+                            style={{ ...globalStyles.mL8 }}
+                          />
+                        )}
+                      </>
+                    ))
+                  ) : (
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexColumn,
+                      }}
+                    >
+                      <GetString
+                        text={`Algorithm Type`}
+                        fontSize="14px"
+                        fontStyle={'semibold'}
+                      />
+
+                      <GetString
+                        text={selectedAlgoType}
+                        fontSize="12px"
+                        fontColor="#8c8c8c"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
             </div>
