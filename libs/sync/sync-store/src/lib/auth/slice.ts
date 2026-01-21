@@ -70,6 +70,7 @@ export interface UserAuthState {
     companyNamePrev: string;
     totalBatches: string;
     uploadedBatches: string;
+    taxMapping: any;
   };
 }
 
@@ -145,6 +146,7 @@ export const initialUserAuthState: UserAuthState = {
     companyNamePrev: '',
     totalBatches: '0',
     uploadedBatches: '0',
+    taxMapping: '',
   },
 };
 
