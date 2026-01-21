@@ -11,7 +11,8 @@
         "outputPath": "dist/apps/zo-sync-electron",
         "main": "apps/zo-sync-electron/src/main.ts",
         "tsConfig": "apps/zo-sync-electron/tsconfig.app.json",
-        "assets": ["apps/zo-sync-electron/src/assets"]
+        "assets": ["apps/zo-sync-electron/src/assets"],
+        "generatePackageJson": false
       },
       "configurations": {
         "production": {
