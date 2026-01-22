@@ -4,18 +4,19 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { ProductImage, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { useProductRemapDrawer } from './hooks/use-product-remap-drawer';
 import './product-remap-drawer.scss';
-import { ProductTitleWithImage } from '@zonofi/commerce-common';
 
 interface ProductRemapDrawerProps {
-  drawerData: { open: boolean; id: string };
+  drawerData: { open: boolean; id: string; lineId: string };
   onClose: () => void;
   invoiceName: string;
+  onSuccess: () => void;
 }
 
 export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
   drawerData,
   onClose,
   invoiceName,
+  onSuccess,
 }) => {
   const {
     data,
@@ -24,9 +25,15 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
     pageNo,
     pageSize,
     pagination,
+    remapProduct,
     setPageNo,
     setPageSize,
-  } = useProductRemapDrawer();
+  } = useProductRemapDrawer({
+    invoiceId: drawerData?.id,
+    invoiceLineId: drawerData?.lineId,
+    onClose: onClose,
+    onSuccess: onSuccess,
+  });
 
   return (
     <Drawer
@@ -92,13 +99,35 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
                 return (
                   <div className="product-item">
                     <div className="product-item-left">
-                      <ProductTitleWithImage
-                        product={product?.productVariants?.[0]}
-                        onClick={() => {}}
+                      <ProductImage
+                        productImage={
+                          product?.productVariants?.[0]?.assets?.[0]
+                            ?.redirectUrl
+                        }
+                        size="600"
                       />
+                      <div className="product-item-left-text">
+                        <span className="product-item-left-text-title primary-font-semibold">
+                          {product?.productVariants?.[0]?.name}
+                        </span>
+                        <span className="product-item-left-text-sku primary-font-regular">
+                          SKU: {product?.productVariants?.[0]?.sku}
+                        </span>
+                      </div>
+                      {/* <ProductTitleWithImage
+                        product={product?.productVariants?.[0]}
+                        onClick={() => {
+                          remapProduct(product);
+                        }}
+                      /> */}
                     </div>
                     <div className="product-item-right">
-                      <span className="product-item-right-btn primary-font-semibold">
+                      <span
+                        className="product-item-right-btn primary-font-semibold"
+                        onClick={() => {
+                          remapProduct(product);
+                        }}
+                      >
                         Select
                       </span>
                     </div>
