@@ -247,6 +247,12 @@ const CustomerProductsListScreen = lazy(() =>
   }))
 );
 
+const CustomerCartScreen = lazy(() =>
+  import('../screens/cart-screen/customer-cart-screen').then((m) => ({
+    default: m.CustomerCartScreen,
+  }))
+);
+
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
   SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
@@ -532,6 +538,13 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.PRODUCTS_LIST}
               element={<CustomerProductsListScreen />}
             />
+
+            <Route
+              path={SELLER_WEBAPP_ROUTES.CART}
+              element={<CustomerCartScreen />}
+            >
+              <Route path=":customerId" element={<CustomerCartScreen />} />
+            </Route>
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

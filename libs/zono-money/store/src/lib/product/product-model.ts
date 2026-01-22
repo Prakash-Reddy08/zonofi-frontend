@@ -443,6 +443,7 @@ export enum ProductCardVariant {
   SHARE_PRODUCT = 'share-product',
   VIEW_PRODUCT = 'view-product',
   ADD_TO_OFFLINE_CART = 'add-to-offline-cart',
+  CUSTOMER_CART = 'customer-cart',
 }
 
 export interface CreateProductResponse {

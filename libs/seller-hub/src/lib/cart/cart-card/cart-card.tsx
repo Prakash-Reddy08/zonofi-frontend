@@ -1,23 +1,16 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useMemo } from 'react';
 import './cart-card.scss';
 import {
   CatalogueView,
-  dispatch,
   getCatalogConfig,
   ProductCardVariant,
   ProductVariant,
-  removeSelectedProducts,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ProductImage } from '../../components';
 import { CategoryTags } from '../../product/category-tags';
 import { OrderProductActionType } from '../../constants';
-import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
-import { StockToggle } from '../../product/product-card/stock-toggle';
-import { EditPriceFields } from '../../product/product-card/edit-price-fields';
-import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
-import { ShareProductCheckbox } from '../../product/product-card/share-product-checkbox';
-import { ReactComponent as DeleteIcon } from '@zonofi/svg-icons/delete.svg';
+import { ProductPriceUpdateMap } from '../../types';
 import { ProductFacets } from '../../product/product-facets/product-facets';
 import { ProductSegments } from '../../product/product-segments/product-segments';
 import { CartActions } from '../cart-actions/cart-actions';
@@ -33,11 +26,7 @@ interface CartCardProps {
     productVariant: ProductVariant,
     type?: OrderProductActionType
   ) => void;
-  toggleProductAvaiablity?: (val: ProductVariant) => Promise<boolean>;
   updatedProducts?: ProductPriceUpdateMap;
-  onUpdatePrice?: (item: PriceUpdatedProduct) => void;
-  selectedProducts?: Set<number>;
-  onSelectProduct?: (val: number) => void;
 }
 
 // Constants for better maintainability
@@ -54,17 +43,15 @@ const PRODUCT_LISTING_VARIANTS = [
   ProductCardVariant.VIEW_PRODUCT,
 ];
 
+const CREATE_ORDER_FLOW = [ProductCardVariant.CUSTOMER_CART];
+
 export const CartCard: React.FC<CartCardProps> = ({
   variant,
   product,
   onAddProductPress,
   onReplaceProductPress,
   onProductRemoveAndUpdate,
-  toggleProductAvaiablity,
   updatedProducts,
-  onUpdatePrice,
-  selectedProducts,
-  onSelectProduct,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
 
@@ -104,9 +91,10 @@ export const CartCard: React.FC<CartCardProps> = ({
     [isProductListing, variant]
   );
 
-  const handleDeleteProduct = useCallback(() => {
-    dispatch(removeSelectedProducts(product.id));
-  }, [product.id]);
+  const isCreateOrderFlow = useMemo(
+    () => CREATE_ORDER_FLOW.includes(variant),
+    [variant]
+  );
 
   // Simple render functions (keep these as they're short and tightly coupled)
   const renderOrderFlowContent = () => {
@@ -131,9 +119,20 @@ export const CartCard: React.FC<CartCardProps> = ({
           <span className="cart-details-view-title font-medium">
             {product?.name}
           </span>
-          {((product?.segments ?? [])?.length > 0 ||
+          {(product?.facets?.length > 0 ||
+            (product?.segments ?? [])?.length > 0 ||
             product?.categories?.length > 0) && (
             <div className="cart-meta-row">
+              {product?.facets?.length > 0 && (
+                <ProductFacets
+                  facets={product?.facets}
+                  isProductPricing={isProductPricing}
+                />
+              )}
+              {product?.facets?.length > 0 &&
+                (product?.segments ?? [])?.length > 0 && (
+                  <div className="cart-meta-divider" />
+                )}
               {(product?.segments ?? [])?.length > 0 && (
                 <ProductSegments segments={product.segments ?? []} />
               )}
@@ -147,10 +146,6 @@ export const CartCard: React.FC<CartCardProps> = ({
             </div>
           )}
           {renderOrderFlowContent()}
-          <ProductFacets
-            facets={product?.facets}
-            isProductPricing={isProductPricing}
-          />
         </div>
         {isOrderFlow && (
           <CartActions

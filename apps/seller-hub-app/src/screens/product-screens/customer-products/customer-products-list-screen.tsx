@@ -2,7 +2,7 @@ import React from 'react';
 import { ScreenWrapper } from '../../layout';
 import './customer-products-list-screen.scss';
 import { CategoryTreeItem } from '@zonofi/zono-money-store';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   CartIconButton,
   CustomerProductCard,
@@ -11,8 +11,10 @@ import {
   ListSkeleton,
   ProductFilters,
   SelectUOMDrawer,
+  SELLER_WEBAPP_ROUTES,
   SpinnerLoader,
   SVGS,
+  TouchableOpacity,
   useAddProductToCreateOrder,
   useProductByCustomerList,
 } from '@zonofi/seller-hub';
@@ -26,7 +28,7 @@ const formatValue = (value: number) => {
 
 export const CustomerProductsListScreen: React.FC = () => {
   const { customerId } = useParams();
-
+  const navigate = useNavigate();
   const {
     productsData,
     lastItemRef,
@@ -132,7 +134,12 @@ export const CustomerProductsListScreen: React.FC = () => {
         )}
       </ScreenWrapper>
       {cartLineByVariantId?.size > 0 && (
-        <div className="bottom-view-cart-button-view">
+        <TouchableOpacity
+          className="bottom-view-cart-button-view"
+          onPress={() =>
+            navigate(`${SELLER_WEBAPP_ROUTES.CART}/${customerId ?? ''}`)
+          }
+        >
           <div className="view-cart-button-view">
             <div>
               <span className="view-cart-button-view--left-text font-semibold">
@@ -146,7 +153,7 @@ export const CustomerProductsListScreen: React.FC = () => {
               <ArrowRight color="#ffffff" width={20} height={20} />
             </div>
           </div>
-        </div>
+        </TouchableOpacity>
       )}
       <SelectUOMDrawer
         open={uomModalState.open}
