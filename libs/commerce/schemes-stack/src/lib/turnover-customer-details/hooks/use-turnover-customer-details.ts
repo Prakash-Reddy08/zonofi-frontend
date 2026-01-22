@@ -13,6 +13,8 @@ import {
   useLazyGetTurnoverInvoicesQuery,
 } from '@zonofi/graph-ql-store';
 import moment from 'moment';
+import { TurnOverInvoiceValidationStatus } from '../../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
+import { mapValidationStatus } from '../../constants/turnover-validation-status';
 
 export type TurnOverCustomerDetailsSummary = {
   customerName: string;
@@ -60,6 +62,7 @@ export type TurnOverCustomerInvoice = {
   invoiceNumber: string;
   invoiceDate: string;
   status: TurnOverCustomerInvoiceStatus;
+  validationStatus: TurnOverInvoiceValidationStatus | null;
   appliedScheme: {
     schemeName: string;
     schemeCode: string;
@@ -743,11 +746,11 @@ export const useTurnoverCustomerDetails = () => {
           )
         : 'Active';
 
-      // Map status to invoice status
-      let invoiceStatus: TurnOverCustomerInvoiceStatus = 'Pending';
+      // Map status to invoice status (optimized)
       const upperStatus = (inv.status || '').toUpperCase();
       const upperValidationStatus = (inv.validationStatus || '').toUpperCase();
 
+      let invoiceStatus: TurnOverCustomerInvoiceStatus = 'Pending';
       if (
         upperValidationStatus === 'SUCCESSFUL' ||
         upperStatus === 'APPROVED'
@@ -777,11 +780,15 @@ export const useTurnoverCustomerDetails = () => {
         inv.turnoverinvoice_lines_aggregate?.aggregate?.count ||
         invoiceLines.length;
 
+      // Map validation status enum to display name (optimized)
+      const validationStatusDisplay = mapValidationStatus(inv.validationStatus);
+
       return {
         id: inv.id,
         invoiceNumber: inv.invoice_number || '-',
         invoiceDate: formatDate(inv.invoice_date),
         status: invoiceStatus,
+        validationStatus: validationStatusDisplay,
         appliedScheme: {
           schemeName: scheme?.name || '-',
           schemeCode: scheme?.code || '-',
