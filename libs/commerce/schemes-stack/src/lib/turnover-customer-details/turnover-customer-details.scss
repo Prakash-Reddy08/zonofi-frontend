@@ -280,32 +280,42 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
   }
 
-  .turnover-customer-details-applied-scheme-name {
+  .turnover-customer-details-applied-scheme-content {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
+  }
+
+  .turnover-customer-details-applied-scheme-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
 
   .turnover-customer-details-mini-tag {
     display: inline-flex;
-    padding: 2px 6px;
-    border-radius: 4px;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 4px;
+    border-radius: 2px;
     line-height: 1;
-    border: 1px solid transparent;
-    font-size: 12px;
+    font-size: 10px;
+    font-weight: normal;
+    white-space: nowrap;
   }
 
   .turnover-customer-details-mini-tag--active {
     background: #d6f5e8;
     color: #135439;
+    border: 0.5px solid transparent;
   }
 
   .turnover-customer-details-mini-tag--expired {
-    background: #ffe8e5;
-    color: #631805;
+    background: #f7cfc5;
+    color: #000000;
+    border: 0.5px solid #ffebc2;
   }
 
   .turnover-customer-details-submitted-by {
