@@ -98,7 +98,7 @@ export const CartCard: React.FC<CartCardProps> = ({
 
   // Simple render functions (keep these as they're short and tightly coupled)
   const renderOrderFlowContent = () => {
-    if (!isOrderFlow) return null;
+    if (!isOrderFlow && !isCreateOrderFlow) return null;
 
     return (
       <>

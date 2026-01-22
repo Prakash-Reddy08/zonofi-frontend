@@ -38,17 +38,17 @@ export const CartIconButton: React.FC<CartIconButtonProps> = ({
     }
   };
 
+  const count = cartCount !== '' ? cartCount : customerCart?.lines?.length;
+
   return (
     <TouchableOpacity
       className={`cart-icon ${cartStyle}`}
       onPress={onCartPress}
     >
       <CartIcon color={color} />
-      {(cartCount || customerCart?.lines?.length) && (
-        <div className="cart-icon-count font-regular">
-          {cartCount ?? customerCart?.lines?.length}
-        </div>
-      )}
+      {count ? (
+        <div className="cart-icon-count font-regular">{count}</div>
+      ) : null}
     </TouchableOpacity>
   );
 };
