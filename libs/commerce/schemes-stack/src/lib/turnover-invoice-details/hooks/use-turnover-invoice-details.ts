@@ -10,6 +10,11 @@ import {
   updateSearchActive,
   updateSearchKey,
   getSearchActiveScreen,
+  updateTurnoverInvoiceSuccessModal,
+  getAppliedFilters,
+  ListInputItemOptions,
+  getSelectedFilterIds,
+  addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
@@ -19,7 +24,7 @@ import {
 } from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
-import { toMajorCurrency } from '@zonofi/common';
+import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 
 type UiInvoiceObj = {
   name: string;
@@ -68,6 +73,10 @@ export const useTurnoverInvoiceDetails = () => {
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
     useLazyGetTurnoverInvoicesDetailsQuery();
+  const [getProductsAmountReq, getProductsAmountRes] =
+    useLazyGetTurnoverInvoicesDetailsQuery();
+  const [getContributionAmountReq, getContributionAmountRes] =
+    useLazyGetTurnoverInvoicesDetailsQuery();
   const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
     useUpdateTurnoverInvoiceMutation();
   const [updateTurnoverInvoiceStatus, updateTurnoverInvoiceStatusResponse] =
@@ -79,6 +88,7 @@ export const useTurnoverInvoiceDetails = () => {
 
   const searchText = useAppSelector(getSearchKey);
   const searchActiveScreen = useAppSelector(getSearchActiveScreen);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -213,6 +223,9 @@ export const useTurnoverInvoiceDetails = () => {
             turnoverinvoice_lines_aggregate: {
               aggregate: {
                 count: true,
+                sum: {
+                  total_amount: true,
+                },
               },
             },
           },
@@ -245,6 +258,99 @@ export const useTurnoverInvoiceDetails = () => {
     };
   }, [invoiceId, searchText, pageNo, pageSize]);
 
+  const totalAmountQuery = useCallback(() => {
+    return {
+      turnoverinvoice: {
+        turnoverinvoice_detail: {
+          id: true,
+          turnoverinvoice: {
+            id: true,
+            turnoverinvoice_lines_aggregate: {
+              aggregate: {
+                count: true,
+                sum: {
+                  total_amount: true,
+                },
+              },
+              __args: {
+                where: {
+                  status: {
+                    _eq: 'MAPPED',
+                  },
+                },
+              },
+            },
+          },
+        },
+        __args: {
+          where: {
+            id: {
+              _eq: invoiceId,
+            },
+          },
+        },
+      },
+      turnoverinvoice_details: {
+        id: true,
+        __args: {
+          where: {
+            invoice_id: {
+              _eq: invoiceId,
+            },
+          },
+          limit: 1,
+        },
+      },
+    };
+  }, [invoiceId]);
+
+  const contributionAmountQquery = useCallback(() => {
+    return {
+      turnoverinvoice: {
+        turnoverinvoice_detail: {
+          id: true,
+          turnoverinvoice: {
+            id: true,
+            turnoverinvoice_lines_aggregate: {
+              aggregate: {
+                count: true,
+                sum: {
+                  total_amount: true,
+                },
+              },
+              __args: {
+                where: {
+                  status: {
+                    _eq: 'MAPPED',
+                  },
+                  scheme_id: { _is_null: false },
+                },
+              },
+            },
+          },
+        },
+        __args: {
+          where: {
+            id: {
+              _eq: invoiceId,
+            },
+          },
+        },
+      },
+      turnoverinvoice_details: {
+        id: true,
+        __args: {
+          where: {
+            invoice_id: {
+              _eq: invoiceId,
+            },
+          },
+          limit: 1,
+        },
+      },
+    };
+  }, [invoiceId]);
+
   // Helper function to refetch invoice details
   const refetchInvoiceDetails = useCallback(() => {
     if (!workspaceId || !invoiceId) return;
@@ -259,6 +365,22 @@ export const useTurnoverInvoiceDetails = () => {
     buildInvoiceDetailsQuery,
   ]);
 
+  const getProductsAmount = useCallback(() => {
+    if (!workspaceId || !invoiceId) return;
+    getProductsAmountReq({
+      sellerWorkspaceId: workspaceId,
+      query: totalAmountQuery(),
+    });
+  }, [invoiceId, workspaceId]);
+
+  const getContributionAmount = useCallback(() => {
+    if (!workspaceId || !invoiceId) return;
+    getContributionAmountReq({
+      sellerWorkspaceId: workspaceId,
+      query: contributionAmountQquery(),
+    });
+  }, [invoiceId, workspaceId]);
+
   const openRejectPopup = (event: React.MouseEvent<HTMLElement>) => {
     setPopupAnchor(event.currentTarget);
   };
@@ -267,6 +389,19 @@ export const useTurnoverInvoiceDetails = () => {
     setPopupAnchor(null);
     setRejectReason('');
   };
+
+  // Helper function to get invoice details
+  const getInvoiceDetails = useCallback(() => {
+    const apiDetail =
+      getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice?.[0]
+        ?.turnoverinvoice_detail;
+    const apiInvoice = apiDetail?.turnoverinvoice;
+    const invoiceNumber =
+      apiInvoice?.invoice_number ||
+      apiInvoice?.id ||
+      (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
+    return { apiDetail, apiInvoice, invoiceNumber };
+  }, [getTurnoverInvoicesDetailsResponse, invoiceId]);
 
   const handleApproveClick = useCallback(() => {
     setApproveConfirmDialogOpen(true);
@@ -289,12 +424,31 @@ export const useTurnoverInvoiceDetails = () => {
       // Close confirmation dialog
       setApproveConfirmDialogOpen(false);
 
+      // Get current contribution amount before refetch
+      const currentContributionAmount =
+        getContributionAmountRes?.data?.turnoverinvoice?.[0]
+          ?.turnoverinvoice_detail?.turnoverinvoice
+          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ?? 0;
+
+      // Get invoice number using helper
+      const { invoiceNumber } = getInvoiceDetails();
+
+      // Dispatch success modal to RTK store
+      dispatch(
+        updateTurnoverInvoiceSuccessModal({
+          isOpen: true,
+          invoiceNumber,
+          contributionValue: getFormattedAmount(
+            toMajorCurrency(currentContributionAmount)
+          ),
+          status: 'APPROVED',
+        })
+      );
+
+      // Navigate back to TurnoverSchemesScreen
+      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
+
       // Refetch invoice details to get updated data
-      setToastObj({
-        displayToast: true,
-        toastMessage: 'Invoice Approved Successfully',
-        type: 'success',
-      });
       refetchInvoiceDetails();
     } catch (error) {
       console.error('Error approving invoice:', error);
@@ -309,6 +463,9 @@ export const useTurnoverInvoiceDetails = () => {
     workspaceId,
     updateTurnoverInvoiceStatus,
     refetchInvoiceDetails,
+    getContributionAmountRes,
+    getTurnoverInvoicesDetailsResponse,
+    navigate,
   ]);
 
   const handleApproveCancel = useCallback(() => {
@@ -331,7 +488,6 @@ export const useTurnoverInvoiceDetails = () => {
     }
 
     if (!rejectReason.trim()) {
-      // You might want to show an error message here
       console.error('Reject reason is required');
       return;
     }
@@ -348,12 +504,23 @@ export const useTurnoverInvoiceDetails = () => {
       closeRejectPopup();
       setRejectConfirmDialogOpen(false);
 
+      // Get invoice number using helper
+      const { invoiceNumber } = getInvoiceDetails();
+
+      // Dispatch rejection modal to RTK store
+      dispatch(
+        updateTurnoverInvoiceSuccessModal({
+          isOpen: true,
+          invoiceNumber,
+          status: 'REJECTED',
+          rejectionReason: rejectReason.trim(),
+        })
+      );
+
+      // Navigate back to TurnoverSchemesScreen
+      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
+
       // Refetch invoice details to get updated data
-      setToastObj({
-        displayToast: true,
-        toastMessage: 'Invoice Rejected Successfully',
-        type: 'success',
-      });
       refetchInvoiceDetails();
     } catch (error) {
       console.error('Error rejecting invoice:', error);
@@ -370,6 +537,8 @@ export const useTurnoverInvoiceDetails = () => {
     updateTurnoverInvoiceStatus,
     refetchInvoiceDetails,
     closeRejectPopup,
+    getTurnoverInvoicesDetailsResponse,
+    navigate,
   ]);
 
   const handleRejectCancel = useCallback(() => {
@@ -378,6 +547,8 @@ export const useTurnoverInvoiceDetails = () => {
 
   useEffect(() => {
     refetchInvoiceDetails();
+    getProductsAmount();
+    getContributionAmount();
   }, [
     refetchInvoiceDetails,
     invoiceId,
@@ -415,7 +586,7 @@ export const useTurnoverInvoiceDetails = () => {
       price: toMajorCurrency(Number(line?.unit_price ?? 0)),
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
-      totalAmount: toMajorCurrency(Number(line?.total_amount ?? 0)),
+      totalAmount: getFormattedAmount(Number(line?.total_amount ?? 0)),
       parsingStatus: line?.status,
       remarks: line?.remark ?? '-',
       cgst: line?.cgst ?? null,
@@ -451,6 +622,21 @@ export const useTurnoverInvoiceDetails = () => {
       lastPage,
     });
   }, [apiInvoice, apiLines, pageNo, pageSize]);
+
+  useEffect(() => {
+    const statusInputItems = [
+      { id: 'MAPPED', value: 'Mapped', selected: false },
+      { id: 'UNMAPPED', value: 'Unmapped', selected: false },
+    ];
+
+    // Always initialize with correct options to override any previous values
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.turnoverInvoiceStatus,
+        inputItems: statusInputItems,
+      })
+    );
+  }, []);
 
   useEffect(() => {
     if (!apiInvoice?.invoice_file) return;
@@ -583,26 +769,50 @@ export const useTurnoverInvoiceDetails = () => {
 
   const summary: UiSummary = useMemo(() => {
     const invoiceAmount = Number(apiInvoice?.invoice_amount ?? 0);
-    const productsAmount = apiLines
-      .filter((line) => line.status === 'MAPPED')
-      .reduce((sum, line) => sum + Number(line?.total_amount ?? 0), 0);
-    const contributedAmount = apiLines
-      ?.filter((line) => line.status === 'MAPPED' && line.scheme_id)
-      .reduce((sum, line) => sum + Number(line?.discount ?? 0), 0);
+    const productsAmount =
+      getProductsAmountRes?.data?.turnoverinvoice?.[0]?.turnoverinvoice_detail
+        ?.turnoverinvoice?.turnoverinvoice_lines_aggregate?.aggregate?.sum
+        ?.total_amount ?? 0;
+    const contributedAmount =
+      getContributionAmountRes?.data?.turnoverinvoice?.[0]
+        ?.turnoverinvoice_detail?.turnoverinvoice
+        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ?? 0;
 
     return {
       totalAmount: String(invoiceAmount),
       productsAmount: String(toMajorCurrency(productsAmount)),
-      contributedAmount: String(contributedAmount),
+      contributedAmount: String(toMajorCurrency(contributedAmount)),
     };
-  }, [apiInvoice, apiLines]);
+  }, [apiInvoice, apiLines, getProductsAmountRes, getContributionAmountRes]);
+
+  // Get selected status filter IDs
+  const getSelectedStatusFilter = useCallback(() => {
+    return getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverInvoiceStatus
+    );
+  }, [appliedFilters]);
 
   const currentInvoicedItems = useMemo(() => {
-    return invoicedItems?.map((item) => ({
+    const items = invoicedItems?.map((item) => ({
       ...item,
       ...localItems[item?.rowId],
     }));
-  }, [invoicedItems, localItems]);
+
+    // Apply status filter if any status is selected
+    const selectedStatusIds = getSelectedStatusFilter();
+
+    if (selectedStatusIds.length === 0) {
+      // No filter selected, return all items
+      return items;
+    }
+
+    // Filter items based on parsingStatus matching selected filter IDs
+    return items?.filter((item) => {
+      // parsingStatus is 'MAPPED' or 'UNMAPPED', which should match the filter IDs
+      return selectedStatusIds.includes(item.parsingStatus);
+    });
+  }, [invoicedItems, localItems, getSelectedStatusFilter]);
 
   const updateItem = useCallback(
     (id: string, field: keyof InvoiceItem, value: any) => {

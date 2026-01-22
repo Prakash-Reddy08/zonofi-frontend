@@ -304,11 +304,11 @@ export const useCustomerContactDrawer = ({
       // For Comms
       addCustomerContact({
         body: {
-          mobile: customerContact?.mobile,
+          mobile: customerContact?.mobile ?? '',
           workspaceId: workspaceId,
           ...(customerContact?.email ? { email: customerContact?.email } : {}),
-          displayName: customerContact?.displayName,
-          profileName: customerContact?.profileName,
+          displayName: customerContact?.displayName ?? '',
+          profileName: customerContact?.profileName ?? '',
           communicationPreferences: communicationPreferences,
           inviteId: customerSelection?.id,
         },
@@ -380,7 +380,7 @@ export const useCustomerContactDrawer = ({
   );
 
   // ✅ Toggle communication tag status
-  const toggleCommunicationTag = useCallback((index) => {
+  const toggleCommunicationTag = useCallback((index: number) => {
     setCommunicationTags((prev) =>
       prev.map((tag, i) =>
         i === index ? { ...tag, status: !tag.status } : tag
@@ -407,12 +407,16 @@ export const useCustomerContactDrawer = ({
     if (module === 'CustomerasContact') {
       console.log('module contact trigger');
       try {
-        customerAsContactReq({
+        const communicationPreferences = communicationTags
+          .filter((tag) => tag?.status)
+          .map((tag) => tag?.text);
+
+        await customerAsContactReq({
           body: {
             targetCustomerInviteId: activecustomerContactDetails?.customerId,
             sourceCustomerInviteId: activecustomerContactDetails?.id,
-            communicationPreferences:
-              activecustomerContactDetails?.communicationPreferences,
+            // Always send as array (API expects this key when provided)
+            communicationPreferences,
             isActive: true,
             profileName: activecustomerContactDetails?.profileName,
             ...(activecustomerContactDetails?.email
@@ -422,15 +426,17 @@ export const useCustomerContactDrawer = ({
           params: {
             sellerWorkspaceId: workspaceId,
           },
-        });
+        }).unwrap();
         triggerToastMessage({
           message: `${activecustomerContactDetails?.profileName} added as contact`,
           type: 'success',
         });
         onClose();
-      } catch {
+      } catch (error: any) {
         triggerToastMessage({
-          message: `${activecustomerContactDetails?.profileName}Failed to added as contact`,
+          message:
+            error?.data?.message ||
+            `${activecustomerContactDetails?.profileName} failed to add as contact`,
           type: 'error',
         });
       }

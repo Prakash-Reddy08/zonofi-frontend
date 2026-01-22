@@ -348,15 +348,13 @@ export const BodyComponentWithMarkdown: React.FC<{
   // Hydrate the markdown value once from the fetched template body.
   useEffect(() => {
     const shouldHydrate =
-      (screen === 'edit' || screen === 'view' || screen === 'add') &&
-      markdownValue?.length === 0 &&
-      foundComponentBody &&
-      'text' in foundComponentBody;
+      screen === 'edit' || screen === 'view' || screen === 'add';
 
     if (shouldHydrate) {
       setMarkdownValue(foundComponentBody.text);
+      isInitialMount.current = false;
     }
-  }, [screen, foundComponentBody]);
+  }, [screen, foundComponentBody?.text]);
 
   useEffect(() => {
     const variables = examples.map((ex) => {
