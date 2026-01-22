@@ -112,6 +112,8 @@ export const Campaign: React.FC<CampaignProps> = ({
     />
   );
 
+  console.log('check47', campaignData?.selectedTab, campaignData?.audienceType);
+
   const renderProductsList = () => (
     <ProductsList
       campaignData={campaignData}
@@ -239,7 +241,8 @@ export const Campaign: React.FC<CampaignProps> = ({
           {campaignData?.audienceType === 'static' && renderCustomerList()}
 
           {campaignData?.audienceType === 'dynamic' &&
-            campaignData?.selectedTab === 0 && (
+            (campaignData?.selectedTab === 0 ||
+              campaignData?.selectedTab === 1) && (
               <DynamicSegmentsScreen
                 dynamicSegmentIds={campaignData?.dynamicSegmentIds}
                 onChange={onChange}
@@ -248,9 +251,9 @@ export const Campaign: React.FC<CampaignProps> = ({
             )}
 
           {campaignData?.audienceType === 'dynamic' &&
-            (campaignData?.selectedTab === 1 ||
-              campaignData?.selectedTab === 2 ||
-              campaignData?.selectedTab === 3) && (
+            (campaignData?.selectedTab === 2 ||
+              campaignData?.selectedTab === 3 ||
+              campaignData?.selectedTab === 4) && (
               <GroupsScreen
                 customerSegmentIds={campaignData?.customerSegmentIds}
                 routeIds={campaignData?.routeIds}

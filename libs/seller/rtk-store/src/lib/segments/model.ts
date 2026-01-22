@@ -8,6 +8,7 @@ export interface GetSegmentListRequest {
   startDate?: string;
   endDate?: string;
 }
+type AlgorithmType = 'NEXT_ORDER_DATE' | 'NEXT_ORDER_DATE_FOR_PRODUCT';
 
 export interface SegmentRules {
   id: string;
@@ -163,17 +164,19 @@ export interface GetSegmentFilterdCustomersResponse {
     segments: string;
   }[];
 }
+
 export interface GetSegmentFilterdCustomersRequest {
   sellerWorkspaceId: string;
   pageNo: number;
   pageSize: number;
-  rules: {
+  rules?: {
     groupOperator?: string;
     sourceColumn: string;
     operator: string;
     value: number[] | number;
     period?: number;
   }[];
+  algorithmType?: AlgorithmType;
   filters?: {
     routes?: string[];
     segments?: string[];
@@ -192,13 +195,14 @@ export interface GetSegmentCustomersFiltersResponse {
 export interface GetSegmentCustomersFiltersRequest {
   sellerWorkspaceId: string;
   filterScreen: SiftScreenEnum;
-  rules: {
+  rules?: {
     groupOperator?: string;
     sourceColumn: string;
     operator: string;
     value: number[] | number;
     period?: number;
   }[];
+  algorithmType?: AlgorithmType;
 }
 
 export interface GetSegmentCustomerFiltersResponse {

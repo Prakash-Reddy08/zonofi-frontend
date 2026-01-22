@@ -26,10 +26,11 @@ import { SVGS } from '@zonofi/commerce-design-system';
 interface DynamicSegmentsProps {
   onChange: (key: string, val: any) => void;
   dynamicSegmentIds?: string[];
+  selectedTab?: number;
 }
 
 export const useDynamicSegments = (props: DynamicSegmentsProps) => {
-  const { onChange, dynamicSegmentIds } = props;
+  const { onChange, dynamicSegmentIds, selectedTab } = props;
   const {
     userViewPreference,
     updatePreferences,
@@ -43,6 +44,11 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
       tabName: 'Dynamic Segments',
       tabIcon: SHARED_SVGS.dynamicSegment,
       tabWidth: 195,
+    },
+    {
+      tabName: 'Algorithm',
+      tabIcon: SHARED_SVGS.AlgorithmIconComponent,
+      tabWidth: 148,
     },
     {
       tabName: 'Segments',
@@ -109,6 +115,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
       pageNo: pageNo,
       pageSize: pageSize,
       customerGroupTypes: ['DYNAMIC_SEGMENT'],
+      automationType: selectedTab === 0 ? 'RULE' : 'ALGO',
       ...(dateRange?.startDate
         ? {
             startDate: `${moment(dateRange?.startDate).format(

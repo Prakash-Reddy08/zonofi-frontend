@@ -1,8 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect, useState, useRef } from 'react';
 import Drawer from '@mui/material/Drawer';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { InvoiceStatusChip } from '../invoice-status-chip/invoice-status-chip';
+import { useLazyGetTurnoverInvoiceActivityLogsQuery } from '@zonofi/seller-rtk-store';
+import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import './activity-log-drawer.scss';
 
 type ActivityLogType =
@@ -36,6 +39,7 @@ interface ActivityLogDrawerProps {
   invoiceStatus?: 'APPROVED' | 'REJECTED' | 'PENDING';
   submittedBy?: string | null;
   submittedDate?: string | null;
+  invoiceId?: string;
 }
 
 export const ActivityLogDrawer: React.FC<ActivityLogDrawerProps> = ({
@@ -45,101 +49,113 @@ export const ActivityLogDrawer: React.FC<ActivityLogDrawerProps> = ({
   invoiceStatus,
   submittedBy,
   submittedDate,
+  invoiceId,
 }) => {
-  const activities = useMemo<ActivityLog[]>(() => {
-    return [
-      {
-        id: '1',
-        type: 'rejected',
-        title: 'Invoice Rejected',
-        description:
-          'Your team member @Ankit Kumar have rejected this invoice INV001 (Reason: Duplicate Invoice)',
-        timestamp: '19/08/25, 2:00AM',
-      },
-      {
-        id: '2',
-        type: 'approved',
-        title: 'Invoice Approved',
-        description: 'You have approved this invoice INV001',
-        timestamp: '19/08/25, 2:00AM',
-      },
-      {
-        id: '3',
-        type: 'distributor-remapped',
-        title: 'Distributor/CFA Remapped',
-        description:
-          'You remapped Distributor/CFA from Structure Tone to SV Enterprises',
-        timestamp: '19/08/25, 2:00AM',
-        clickableLinks: [
-          { text: 'Structure Tone' },
-          { text: 'SV Enterprises' },
-        ],
-      },
-      {
-        id: '4',
-        type: 'product-replaced',
-        title: 'Product Replaced',
-        description:
-          'You replaced product from Fiber Cement Roofs to Aerocon Wall Panels',
-        timestamp: '19/08/25, 2:00AM',
-        clickableLinks: [
-          { text: 'Fiber Cement Roofs' },
-          { text: 'Aerocon Wall Panels' },
-        ],
-      },
-      {
-        id: '5',
-        type: 'hsn-updated',
-        title: 'HSN Code Updated',
-        description:
-          'You have updated HSN Code of Fibre cement roofs from 497432671 to 497432670',
-        timestamp: '19/08/25, 2:00AM',
-        clickableLinks: [{ text: 'Fibre cement roofs' }],
-      },
-      {
-        id: '6',
-        type: 'price-updated',
-        title: 'Price Updated',
-        description:
-          'You have updated price of Fibre cement roofs from ₹20 to ₹40',
-        timestamp: '19/08/25, 2:00AM',
-        clickableLinks: [{ text: 'Fibre cement roofs' }],
-      },
-      {
-        id: '7',
-        type: 'qty-updated',
-        title: 'Qty Updated',
-        description: 'You have updated qty of Fibre cement roofs from 20 to 40',
-        timestamp: '19/08/25, 2:00AM',
-        clickableLinks: [{ text: 'Fibre cement roofs' }],
-      },
-      {
-        id: '8',
-        type: 'discount-updated',
-        title: 'Discount Updated',
-        description:
-          'You have updated discount of Fibre cement roofs from ₹20 (0.1%) to ₹20 (0.2%)',
-        timestamp: '19/08/25, 2:00AM',
-        clickableLinks: [{ text: 'Fibre cement roofs' }],
-      },
-      {
-        id: '9',
-        type: 'total-amount-updated',
-        title: 'Total Amount Updated',
-        description:
-          'You have updated total amount of Fibre cement roofs from ₹240 to ₹210',
-        timestamp: '19/08/25, 2:00AM',
-        clickableLinks: [{ text: 'Fibre cement roofs' }],
-      },
-      {
-        id: '10',
-        type: 'submitted',
-        title: 'Invoice Submitted',
-        description: 'ABC Suppliers has Submitted the Invoice',
-        timestamp: '19/08/25, 2:00AM',
-      },
-    ];
-  }, []);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [
+    fetchActivityLogs,
+    { data: activityLogsData, isLoading: isLoadingLogs, error },
+  ] = useLazyGetTurnoverInvoiceActivityLogsQuery();
+  const [activities, setActivities] = useState<ActivityLog[]>([]);
+  const lastOpenStateRef = useRef(false);
+
+  // Reset activities when drawer closes
+  useEffect(() => {
+    if (!open) {
+      setActivities([]);
+    }
+  }, [open]);
+
+  // Fetch activity logs when drawer opens and we have required IDs
+  useEffect(() => {
+    // Only fetch when drawer transitions from closed to open
+    const drawerJustOpened = open && !lastOpenStateRef.current;
+    lastOpenStateRef.current = open;
+
+    if (drawerJustOpened && invoiceId && workspaceId) {
+      console.log('Fetching activity logs:', { invoiceId, workspaceId });
+      fetchActivityLogs({
+        invoiceId,
+        sellerWorkspaceId: workspaceId,
+      }).catch((err) => {
+        console.error('Error fetching activity logs:', err);
+      });
+    } else if (drawerJustOpened) {
+      console.log('Not fetching - missing required values:', {
+        open,
+        invoiceId,
+        workspaceId,
+      });
+    }
+  }, [open, invoiceId, workspaceId, fetchActivityLogs]);
+
+  // Transform API response to ActivityLog format
+  useEffect(() => {
+    if (activityLogsData) {
+      console.log('Activity logs data received:', activityLogsData);
+      // TODO: Update this transformation once we receive the sample response
+      // For now, keeping the mock data structure as fallback
+      const transformedActivities =
+        transformActivityLogsResponse(activityLogsData);
+      setActivities(transformedActivities);
+    } else if (error) {
+      console.error('Error loading activity logs:', error);
+      setActivities([]);
+    } else if (!isLoadingLogs && !activityLogsData) {
+      // Fallback to empty array if no data
+      setActivities([]);
+    }
+  }, [activityLogsData, isLoadingLogs, error]);
+
+  // Transform API response to ActivityLog format
+  const transformActivityLogsResponse = (data: any): ActivityLog[] => {
+    // TODO: Update this function once we receive the sample response structure
+    // This is a placeholder that will be updated based on the actual API response
+    if (!data || !Array.isArray(data)) {
+      return [];
+    }
+
+    return data.map((item: any, index: number) => {
+      // Placeholder transformation - will be updated with actual response structure
+      return {
+        id: item.id || String(index + 1),
+        type: mapActivityType(item.type || item.action || 'submitted'),
+        title: item.title || 'Activity',
+        description: item.description || item.message || '',
+        timestamp: item.timestamp
+          ? formatTimestamp(item.timestamp)
+          : moment().format('DD/MM/YY, hh:mm A'),
+        clickableLinks: item.clickableLinks || [],
+      };
+    });
+  };
+
+  // Map API activity type to component ActivityLogType
+  const mapActivityType = (apiType: string): ActivityLogType => {
+    const typeMap: Record<string, ActivityLogType> = {
+      rejected: 'rejected',
+      approved: 'approved',
+      'distributor-remapped': 'distributor-remapped',
+      'product-replaced': 'product-replaced',
+      'hsn-updated': 'hsn-updated',
+      'price-updated': 'price-updated',
+      'qty-updated': 'qty-updated',
+      'discount-updated': 'discount-updated',
+      'total-amount-updated': 'total-amount-updated',
+      submitted: 'submitted',
+    };
+
+    return typeMap[apiType.toLowerCase()] || 'submitted';
+  };
+
+  // Format timestamp from API to display format
+  const formatTimestamp = (timestamp: string): string => {
+    try {
+      return moment(timestamp).format('DD/MM/YY, hh:mm A');
+    } catch {
+      return timestamp;
+    }
+  };
 
   const groupedActivities = useMemo(() => {
     return activities.reduce<Record<string, ActivityLog[]>>((acc, curr) => {
@@ -302,21 +318,31 @@ export const ActivityLogDrawer: React.FC<ActivityLogDrawerProps> = ({
             Activity timeline
           </div>
           <div className="activity-log-drawer-timeline">
-            {Object.keys(groupedActivities).map((dateKey) => {
-              const items = groupedActivities[dateKey];
-              return (
-                <div className="activity-log-group" key={dateKey}>
-                  <div className="activity-log-group-date primary-font-semibold">
-                    {dateKey}
+            {isLoadingLogs ? (
+              <div className="activity-log-loading primary-font-regular">
+                Loading activity logs...
+              </div>
+            ) : Object.keys(groupedActivities).length === 0 ? (
+              <div className="activity-log-empty primary-font-regular">
+                No activity logs found
+              </div>
+            ) : (
+              Object.keys(groupedActivities).map((dateKey) => {
+                const items = groupedActivities[dateKey];
+                return (
+                  <div className="activity-log-group" key={dateKey}>
+                    <div className="activity-log-group-date primary-font-semibold">
+                      {dateKey}
+                    </div>
+                    <div className="activity-log-group-items">
+                      {items.map((activity, index) =>
+                        renderActivityItem(activity, index === items.length - 1)
+                      )}
+                    </div>
                   </div>
-                  <div className="activity-log-group-items">
-                    {items.map((activity, index) =>
-                      renderActivityItem(activity, index === items.length - 1)
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
       </div>

@@ -563,12 +563,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           ? {
               selectedTab:
                 data_?.customerGroups?.[0]?.customerGroupType === 'routes'
-                  ? 2
+                  ? 3
                   : data_?.customerGroups?.[0]?.customerGroupType === 'segments'
-                    ? 1
+                    ? 2
                     : data_?.customerGroups?.[0]?.customerGroupType ===
                         'life_cycle'
-                      ? 3
+                      ? 4
                       : 0,
             }
           : {}),
@@ -1036,16 +1036,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
         if (campaignData?.audienceType === 'dynamic') {
           campaignData?.audienceType &&
-            formData.append('audienceType', campaignData?.audienceType);
+            formData.append(
+              'audienceType',
+              campaignData?.selectedTab === 0
+                ? 'dynamic_rule'
+                : campaignData?.selectedTab === 1
+                  ? 'dynamic_algo'
+                  : campaignData?.audienceType
+            );
           //@ts-ignore
           formData.append('isCTWAEnabled', false);
-          if (campaignData?.selectedTab === 0) {
+          if (
+            campaignData?.selectedTab === 0 ||
+            campaignData?.selectedTab === 1
+          ) {
             campaignData?.dynamicSegmentIds?.map((id) => {
               formData.append('dynamicSegmentIds[]', id);
             });
           }
 
-          if (campaignData?.selectedTab === 1) {
+          if (campaignData?.selectedTab === 2) {
             campaignData?.customerSegmentIds?.map((id) => {
               formData.append(
                 'customerGroups[]',
@@ -1054,7 +1064,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             });
           }
 
-          if (campaignData?.selectedTab === 2) {
+          if (campaignData?.selectedTab === 3) {
             campaignData?.routeIds?.map((id) => {
               formData.append(
                 'customerGroups[]',
@@ -1062,7 +1072,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               );
             });
           }
-          if (campaignData?.selectedTab === 3) {
+          if (campaignData?.selectedTab === 4) {
             campaignData?.lifecycleIds?.map((id) => {
               formData.append(
                 'customerGroups[]',

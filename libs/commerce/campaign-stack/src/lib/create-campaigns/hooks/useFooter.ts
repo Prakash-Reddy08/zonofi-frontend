@@ -87,11 +87,11 @@ export const useFooter = (props: FooterProps) => {
         return campaignData?.audienceType === 'static'
           ? !_.isEmpty(customersIds)
           : campaignData?.audienceType === 'dynamic'
-            ? campaignData?.selectedTab === 0
+            ? campaignData?.selectedTab === 0 || campaignData?.selectedTab === 1
               ? !_.isEmpty(campaignData?.dynamicSegmentIds)
-              : campaignData?.selectedTab === 1
+              : campaignData?.selectedTab === 2
                 ? !_.isEmpty(campaignData?.customerSegmentIds)
-                : campaignData?.selectedTab === 2
+                : campaignData?.selectedTab === 3
                   ? !_.isEmpty(campaignData?.routeIds)
                   : !_.isEmpty(campaignData?.lifecycleIds)
             : campaignData?.adSource === AdSource.INDIAMART ||

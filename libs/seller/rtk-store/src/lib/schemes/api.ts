@@ -23,6 +23,8 @@ import {
   UpdateTurnoverInvoiceStatusResponse,
   UpdateTurnoverSchemeSortOrderRequest,
   UpdateTurnoverSchemeSortOrderResponse,
+  GetTurnoverInvoiceActivityLogsRequest,
+  TurnoverInvoiceActivityLogResponse,
 } from './model';
 
 export const schemesApi = Api.injectEndpoints({
@@ -214,6 +216,18 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
+    getTurnoverInvoiceActivityLogs: builder.query<
+      TurnoverInvoiceActivityLogResponse,
+      GetTurnoverInvoiceActivityLogsRequest
+    >({
+      query(arg) {
+        const { invoiceId, sellerWorkspaceId } = arg;
+        return {
+          url: `hub/proxy/api/turnover-invoices/${sellerWorkspaceId}/${invoiceId}/activity-logs?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -226,4 +240,5 @@ export const {
   useUpdateProductSchemeMutation,
   useUpdateTurnoverInvoiceStatusMutation,
   useUpdateTurnoverSchemeSortOrderMutation,
+  useLazyGetTurnoverInvoiceActivityLogsQuery,
 } = schemesApi;
