@@ -31,6 +31,9 @@ export const CustomerProductsListScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [addingProductId, setAddingProductId] = useState<number | null>(null);
+  const [cartLineByVariantId, setCartLineByVariantId] = useState<
+    Map<number, any>
+  >(new Map());
 
   const [addItemToActiveOrderAPI, addItemToActiveOrderAPIResponse] =
     useAddItemToActiveOrderMutation();
@@ -52,6 +55,47 @@ export const CustomerProductsListScreen: React.FC = () => {
     onScroll,
   } = useProductByCustomerList();
 
+  const fetchCartApi = () => {
+    fetchCart({
+      workspaceId,
+      params: {
+        customerId: customerId || '',
+        sellerWorkspaceId: workspaceId,
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (!workspaceId || !customerId) return;
+    fetchCartApi();
+  }, [workspaceId, customerId]);
+
+  useEffect(() => {
+    if (
+      addItemToActiveOrderAPIResponse.isSuccess &&
+      addItemToActiveOrderAPIResponse?.data?.orders
+    ) {
+      setAddingProductId(null);
+      fetchCartApi();
+    }
+  }, [addItemToActiveOrderAPIResponse]);
+
+  useEffect(() => {
+    if (fetchCartRes.isSuccess && fetchCartRes.data) {
+      const cartLines = fetchCartRes?.data?.files?.[0]?.lines ?? [];
+      const cartLineByVariantId = new Map<number, any>();
+      cartLines.forEach((line) => {
+        if (line?.productVariantId) {
+          cartLineByVariantId.set(line.productVariantId, line);
+        }
+      });
+
+      setCartLineByVariantId(cartLineByVariantId);
+    }
+  }, [fetchCartRes]);
+
   const onAddProduct = (item: ProductVariant) => {
     if (!item?.productVariantId) return;
     setAddingProductId(item.productVariantId);
@@ -69,42 +113,19 @@ export const CustomerProductsListScreen: React.FC = () => {
     });
   };
 
-  const fetchCartApi = () => {
-    fetchCart({
-      workspaceId: workspaceId,
-      params: {
-        customerId: customerId || '',
-        sellerWorkspaceId: workspaceId,
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
+  const handleUpdate = (item: ProductVariant) => {
+    addItemToActiveOrderAPI({
+      customerId: customerId || '',
+      sellerWorkspaceId: workspaceId,
+      lines: [
+        {
+          operator: 'add',
+          productVariantId: item?.productVariantId,
+          quantity: item?.newQty || 1,
+        },
+      ],
     });
   };
-
-  useEffect(() => {
-    fetchCartApi();
-  }, []);
-
-  // const cartLines = fetchCartRes?.data?.files?.[0]?.lines ?? [];
-
-  // const cartLineByVariantId = useMemo(() => {
-  //   const map = new Map<number, any>();
-  //   cartLines.forEach((line) => {
-  //     if (line?.productVariantId) {
-  //       map.set(line.productVariantId, line);
-  //     }
-  //   });
-  //   return map;
-  // }, [cartLines]);
-
-  useEffect(() => {
-    if (
-      addItemToActiveOrderAPIResponse.isSuccess &&
-      addItemToActiveOrderAPIResponse?.data?.orders
-    ) {
-      fetchCartApi();
-    }
-  }, [addItemToActiveOrderAPIResponse]);
 
   return (
     <ScreenWrapper
@@ -121,6 +142,11 @@ export const CustomerProductsListScreen: React.FC = () => {
               <CartIconButton
                 customerId={customerId}
                 cartStyle={'cart-view-style'}
+                cartCount={
+                  cartLineByVariantId?.size > 0
+                    ? cartLineByVariantId?.size?.toString()
+                    : ''
+                }
               />
             ),
             allowCustomStyle: true,
@@ -152,14 +178,23 @@ export const CustomerProductsListScreen: React.FC = () => {
             {searchKey && searchKey?.length > 0 && total > 0 && (
               <div className="product-list-search-text font-semibold">{`${total} Products Found`}</div>
             )}
-            {productsData?.map((item, index) => (
-              <CustomerProductCard
-                key={`${item?.id}-${index}`}
-                data={item}
-                onAddProduct={onAddProduct}
-                isAdding={addingProductId === item?.productVariantId}
-              />
-            ))}
+            {productsData?.map((item, index) => {
+              const cartLine = cartLineByVariantId.get(item.productVariantId);
+
+              return (
+                <CustomerProductCard
+                  key={`${item?.id}-${index}`}
+                  data={{
+                    ...item,
+                    quantity: cartLine?.quantity ?? item.quantity,
+                  }}
+                  onAddProduct={onAddProduct}
+                  isAdding={addingProductId === item?.productVariantId}
+                  handleUpdate={handleUpdate}
+                  isInCart={!!cartLine}
+                />
+              );
+            })}
           </div>
           <div ref={lastItemRef} className="product-last-item" />
           {!isEndOfList && <SpinnerLoader />}

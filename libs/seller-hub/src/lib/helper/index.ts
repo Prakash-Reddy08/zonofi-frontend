@@ -14,3 +14,4 @@ export * from './get-sanitize-value';
 export * from './get-logged-in-user-type';
 export * from './custom-request-enqueuer';
 export * from './custom-navigate';
+export * from './map-product-variant-to-order-product';

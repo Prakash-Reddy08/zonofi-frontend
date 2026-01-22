@@ -15,12 +15,14 @@ interface CartIconButtonProps {
   customerId?: string;
   color?: string;
   cartStyle?: string;
+  cartCount?: string;
 }
 
 export const CartIconButton: React.FC<CartIconButtonProps> = ({
   customerId,
   color = '#ffffff',
   cartStyle = '',
+  cartCount = '',
 }) => {
   const navigate = useNavigate();
   const appType = useAppSelector(getAppType);
@@ -41,9 +43,9 @@ export const CartIconButton: React.FC<CartIconButtonProps> = ({
       onPress={onCartPress}
     >
       <CartIcon color={color} />
-      {customerCart?.lines && customerCart.lines.length > 0 && (
+      {(cartCount || customerCart?.lines?.length) && (
         <div className="cart-icon-count font-regular">
-          {customerCart.lines.length}
+          {cartCount ?? customerCart?.lines?.length}
         </div>
       )}
     </TouchableOpacity>
