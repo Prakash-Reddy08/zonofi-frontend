@@ -14,6 +14,21 @@ directive @cached(
 ) on QUERY
 
 """
+Boolean expression to compare columns of type "Boolean". All fields are combined with logical 'AND'.
+"""
+input Boolean_comparison_exp {
+  _eq: Boolean
+  _gt: Boolean
+  _gte: Boolean
+  _in: [Boolean!]
+  _is_null: Boolean
+  _lt: Boolean
+  _lte: Boolean
+  _neq: Boolean
+  _nin: [Boolean!]
+}
+
+"""
 Boolean expression to compare columns of type "Int". All fields are combined with logical 'AND'.
 """
 input Int_comparison_exp {
@@ -3105,7 +3120,7 @@ type turnover_scheme {
     """JSON select path"""
     path: String
   ): jsonb
-  sort_order: Int!
+  sort_order: Int
   start_date: date!
 
   """An array relationship"""
@@ -3949,6 +3964,7 @@ columns and relationships of "turnoverinvoice"
 """
 type turnoverinvoice {
   approved_rejected_by: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -3958,6 +3974,7 @@ type turnoverinvoice {
   customerId: String
   discount: numeric
   discount_amount: numeric
+  evaluate_status: Boolean!
   gst_amount: numeric
   gst_percentage: numeric
   id: uuid!
@@ -4073,6 +4090,7 @@ input turnoverinvoice_bool_exp {
   _not: turnoverinvoice_bool_exp
   _or: [turnoverinvoice_bool_exp!]
   approved_rejected_by: String_comparison_exp
+  approved_rejected_date: date_comparison_exp
   buyername: String_comparison_exp
   cess: Int_comparison_exp
   cfa_id: String_comparison_exp
@@ -4082,6 +4100,7 @@ input turnoverinvoice_bool_exp {
   customerId: String_comparison_exp
   discount: numeric_comparison_exp
   discount_amount: numeric_comparison_exp
+  evaluate_status: Boolean_comparison_exp
   gst_amount: numeric_comparison_exp
   gst_percentage: numeric_comparison_exp
   id: uuid_comparison_exp
@@ -4816,6 +4835,7 @@ input type for inserting data into table "turnoverinvoice"
 """
 input turnoverinvoice_insert_input {
   approved_rejected_by: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -4825,6 +4845,7 @@ input turnoverinvoice_insert_input {
   customerId: String
   discount: numeric
   discount_amount: numeric
+  evaluate_status: Boolean
   gst_amount: numeric
   gst_percentage: numeric
   id: uuid
@@ -4878,11 +4899,12 @@ type turnoverinvoice_line {
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
   taxable_value: numeric
-  total_amount: numeric!
+  total_amount: numeric
   total_amount_with_tax: numeric
 
   """An object relationship"""
@@ -4890,7 +4912,7 @@ type turnoverinvoice_line {
 
   """An object relationship"""
   turnoverinvoice: turnoverinvoice!
-  unit_price: numeric!
+  unit_price: numeric
   unit_price_with_tax: numeric
   uom: String
   updated_at: timestamp
@@ -4972,6 +4994,7 @@ type turnoverinvoice_line_avg_fields {
   igst: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
   taxable_value: Float
   total_amount: Float
@@ -4995,6 +5018,7 @@ input turnoverinvoice_line_avg_order_by {
   igst: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   taxable_value: order_by
   total_amount: order_by
@@ -5031,6 +5055,7 @@ input turnoverinvoice_line_bool_exp {
   remark: String_comparison_exp
   scheme_id: uuid_comparison_exp
   secondary_discount: numeric_comparison_exp
+  serial_no: Int_comparison_exp
   sgst: numeric_comparison_exp
   sku_code: String_comparison_exp
   status: String_comparison_exp
@@ -5070,6 +5095,7 @@ input turnoverinvoice_line_inc_input {
   igst: numeric
   quantity: Int
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   taxable_value: numeric
   total_amount: numeric
@@ -5103,6 +5129,7 @@ input turnoverinvoice_line_insert_input {
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
@@ -5139,6 +5166,7 @@ type turnoverinvoice_line_max_fields {
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
@@ -5175,6 +5203,7 @@ input turnoverinvoice_line_max_order_by {
   remark: order_by
   scheme_id: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   sku_code: order_by
   status: order_by
@@ -5209,6 +5238,7 @@ type turnoverinvoice_line_min_fields {
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
@@ -5245,6 +5275,7 @@ input turnoverinvoice_line_min_order_by {
   remark: order_by
   scheme_id: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   sku_code: order_by
   status: order_by
@@ -5300,6 +5331,7 @@ input turnoverinvoice_line_order_by {
   remark: order_by
   scheme_id: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   sku_code: order_by
   status: order_by
@@ -5387,6 +5419,9 @@ enum turnoverinvoice_line_select_column {
   secondary_discount
 
   """column name"""
+  serial_no
+
+  """column name"""
   sgst
 
   """column name"""
@@ -5442,6 +5477,7 @@ input turnoverinvoice_line_set_input {
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
@@ -5467,6 +5503,7 @@ type turnoverinvoice_line_stddev_fields {
   igst: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
   taxable_value: Float
   total_amount: Float
@@ -5490,6 +5527,7 @@ input turnoverinvoice_line_stddev_order_by {
   igst: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   taxable_value: order_by
   total_amount: order_by
@@ -5511,6 +5549,7 @@ type turnoverinvoice_line_stddev_pop_fields {
   igst: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
   taxable_value: Float
   total_amount: Float
@@ -5534,6 +5573,7 @@ input turnoverinvoice_line_stddev_pop_order_by {
   igst: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   taxable_value: order_by
   total_amount: order_by
@@ -5555,6 +5595,7 @@ type turnoverinvoice_line_stddev_samp_fields {
   igst: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
   taxable_value: Float
   total_amount: Float
@@ -5578,6 +5619,7 @@ input turnoverinvoice_line_stddev_samp_order_by {
   igst: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   taxable_value: order_by
   total_amount: order_by
@@ -5620,6 +5662,7 @@ input turnoverinvoice_line_stream_cursor_value_input {
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
@@ -5645,6 +5688,7 @@ type turnoverinvoice_line_sum_fields {
   igst: numeric
   quantity: Int
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   taxable_value: numeric
   total_amount: numeric
@@ -5668,6 +5712,7 @@ input turnoverinvoice_line_sum_order_by {
   igst: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   taxable_value: order_by
   total_amount: order_by
@@ -5744,6 +5789,9 @@ enum turnoverinvoice_line_update_column {
   secondary_discount
 
   """column name"""
+  serial_no
+
+  """column name"""
   sgst
 
   """column name"""
@@ -5798,6 +5846,7 @@ type turnoverinvoice_line_var_pop_fields {
   igst: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
   taxable_value: Float
   total_amount: Float
@@ -5821,6 +5870,7 @@ input turnoverinvoice_line_var_pop_order_by {
   igst: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   taxable_value: order_by
   total_amount: order_by
@@ -5842,6 +5892,7 @@ type turnoverinvoice_line_var_samp_fields {
   igst: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
   taxable_value: Float
   total_amount: Float
@@ -5865,6 +5916,7 @@ input turnoverinvoice_line_var_samp_order_by {
   igst: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   taxable_value: order_by
   total_amount: order_by
@@ -5886,6 +5938,7 @@ type turnoverinvoice_line_variance_fields {
   igst: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
   taxable_value: Float
   total_amount: Float
@@ -5909,6 +5962,7 @@ input turnoverinvoice_line_variance_order_by {
   igst: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   taxable_value: order_by
   total_amount: order_by
@@ -5920,6 +5974,7 @@ input turnoverinvoice_line_variance_order_by {
 """aggregate max on columns"""
 type turnoverinvoice_max_fields {
   approved_rejected_by: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -5953,6 +6008,7 @@ type turnoverinvoice_max_fields {
 """aggregate min on columns"""
 type turnoverinvoice_min_fields {
   approved_rejected_by: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -6016,6 +6072,7 @@ input turnoverinvoice_on_conflict {
 """Ordering options when selecting data from "turnoverinvoice"."""
 input turnoverinvoice_order_by {
   approved_rejected_by: order_by
+  approved_rejected_date: order_by
   buyername: order_by
   cess: order_by
   cfa_id: order_by
@@ -6025,6 +6082,7 @@ input turnoverinvoice_order_by {
   customerId: order_by
   discount: order_by
   discount_amount: order_by
+  evaluate_status: order_by
   gst_amount: order_by
   gst_percentage: order_by
   id: order_by
@@ -6063,6 +6121,9 @@ enum turnoverinvoice_select_column {
   approved_rejected_by
 
   """column name"""
+  approved_rejected_date
+
+  """column name"""
   buyername
 
   """column name"""
@@ -6088,6 +6149,9 @@ enum turnoverinvoice_select_column {
 
   """column name"""
   discount_amount
+
+  """column name"""
+  evaluate_status
 
   """column name"""
   gst_amount
@@ -6158,6 +6222,7 @@ input type for updating data in table "turnoverinvoice"
 """
 input turnoverinvoice_set_input {
   approved_rejected_by: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -6167,6 +6232,7 @@ input turnoverinvoice_set_input {
   customerId: String
   discount: numeric
   discount_amount: numeric
+  evaluate_status: Boolean
   gst_amount: numeric
   gst_percentage: numeric
   id: uuid
@@ -6255,6 +6321,7 @@ input turnoverinvoice_stream_cursor_input {
 """Initial value of the column from where the streaming should start"""
 input turnoverinvoice_stream_cursor_value_input {
   approved_rejected_by: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -6264,6 +6331,7 @@ input turnoverinvoice_stream_cursor_value_input {
   customerId: String
   discount: numeric
   discount_amount: numeric
+  evaluate_status: Boolean
   gst_amount: numeric
   gst_percentage: numeric
   id: uuid
@@ -6312,6 +6380,9 @@ enum turnoverinvoice_update_column {
   approved_rejected_by
 
   """column name"""
+  approved_rejected_date
+
+  """column name"""
   buyername
 
   """column name"""
@@ -6337,6 +6408,9 @@ enum turnoverinvoice_update_column {
 
   """column name"""
   discount_amount
+
+  """column name"""
+  evaluate_status
 
   """column name"""
   gst_amount

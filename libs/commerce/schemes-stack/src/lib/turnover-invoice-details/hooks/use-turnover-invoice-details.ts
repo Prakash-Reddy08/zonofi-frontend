@@ -31,6 +31,7 @@ type UiInvoiceObj = {
   status: 'APPROVED' | 'REJECTED' | 'PENDING';
   submittedBy: string;
   submittedDate: string;
+  invoiceDate?: string;
   approvedBy?: string;
   approvedDate?: string;
   rejectedBy?: string;
@@ -99,7 +100,10 @@ export const useTurnoverInvoiceDetails = () => {
     Record<string, Partial<InvoiceItem>>
   >({});
   const [rejectReason, setRejectReason] = useState<string>('');
-
+  const [productRemapDrawerData, setProductRemapDrawerData] = useState<{
+    open: boolean;
+    id: string;
+  }>({ open: false, id: '' });
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
   const [pagination, setPagination] = useState<{
@@ -270,6 +274,7 @@ export const useTurnoverInvoiceDetails = () => {
                 count: true,
                 sum: {
                   total_amount: true,
+                  total_amount_with_tax: true,
                 },
               },
               __args: {
@@ -316,6 +321,7 @@ export const useTurnoverInvoiceDetails = () => {
                 count: true,
                 sum: {
                   total_amount: true,
+                  total_amount_with_tax: true,
                 },
               },
               __args: {
@@ -364,6 +370,20 @@ export const useTurnoverInvoiceDetails = () => {
     getTurnoverInvoicesDetails,
     buildInvoiceDetailsQuery,
   ]);
+
+  const onOpenProductRemapDrawer = useCallback((id: string) => {
+    setProductRemapDrawerData({
+      open: true,
+      id: id,
+    });
+  }, []);
+
+  const onCloseProductRemapDrawer = useCallback(() => {
+    setProductRemapDrawerData({
+      open: false,
+      id: '',
+    });
+  }, []);
 
   const getProductsAmount = useCallback(() => {
     if (!workspaceId || !invoiceId) return;
@@ -669,6 +689,7 @@ export const useTurnoverInvoiceDetails = () => {
 
     const approvedRejectedBy = apiInvoice?.approved_rejected_by ?? undefined;
     const approvedRejectedDate = apiInvoice?.invoice_date ?? undefined;
+    const invoiceDate = apiInvoice?.invoice_date ?? undefined;
 
     if (apiInvoice?.status === 'APPROVED') {
       return {
@@ -676,6 +697,7 @@ export const useTurnoverInvoiceDetails = () => {
         status,
         submittedBy,
         submittedDate,
+        invoiceDate,
         approvedBy: approvedRejectedBy,
         approvedDate: approvedRejectedDate,
       };
@@ -687,6 +709,7 @@ export const useTurnoverInvoiceDetails = () => {
         status,
         submittedBy,
         submittedDate,
+        invoiceDate,
         rejectedBy: approvedRejectedBy,
         rejectedDate: approvedRejectedDate,
       };
@@ -697,6 +720,7 @@ export const useTurnoverInvoiceDetails = () => {
       status,
       submittedBy,
       submittedDate,
+      invoiceDate,
     };
   }, [apiInvoice, invoiceId]);
 
@@ -772,11 +796,20 @@ export const useTurnoverInvoiceDetails = () => {
     const productsAmount =
       getProductsAmountRes?.data?.turnoverinvoice?.[0]?.turnoverinvoice_detail
         ?.turnoverinvoice?.turnoverinvoice_lines_aggregate?.aggregate?.sum
-        ?.total_amount ?? 0;
+        ?.total_amount_with_tax ??
+      getProductsAmountRes?.data?.turnoverinvoice?.[0]?.turnoverinvoice_detail
+        ?.turnoverinvoice?.turnoverinvoice_lines_aggregate?.aggregate?.sum
+        ?.total_amount ??
+      0;
     const contributedAmount =
       getContributionAmountRes?.data?.turnoverinvoice?.[0]
         ?.turnoverinvoice_detail?.turnoverinvoice
-        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ?? 0;
+        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
+        ?.total_amount_with_tax ??
+      getContributionAmountRes?.data?.turnoverinvoice?.[0]
+        ?.turnoverinvoice_detail?.turnoverinvoice
+        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ??
+      0;
 
     return {
       totalAmount: String(invoiceAmount),
@@ -878,6 +911,9 @@ export const useTurnoverInvoiceDetails = () => {
       updateTurnoverInvoiceResponse.isLoading ||
       updateTurnoverInvoiceStatusResponse.isLoading,
     getWorkspaceDocumentAPIResponse,
+    onOpenProductRemapDrawer,
+    onCloseProductRemapDrawer,
+    productRemapDrawerData,
     openDistributorRemapDrawer,
     openBuyerRemapDrawer,
     onDistributorRemapClick,
