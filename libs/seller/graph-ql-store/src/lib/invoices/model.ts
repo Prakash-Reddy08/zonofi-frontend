@@ -117,6 +117,7 @@ export interface TurnoverInvoiceDetail {
     invoice_amount: number;
     invoice_date: string; // YYYY-MM-DD
     invoice_number: string;
+    cfa_id?: string;
     sellername: string;
     status: 'PENDING' | 'APPROVED' | 'REJECTED';
     submittedby: string;
@@ -126,6 +127,7 @@ export interface TurnoverInvoiceDetail {
     lastUpdatedBy: string | null;
     turnoverinvoice_lines: TurnoverInvoiceLine[];
     invoice_file?: string | null;
+    evaluate_status?: boolean | null;
     turnoverinvoice_lines_aggregate: {
       aggregate: {
         count: number;

@@ -17,6 +17,8 @@ import {
   useAppSelector,
   getWorkspaceId,
   getTurnoverInvoiceSuccessModal,
+  dispatch,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 
 type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
@@ -46,6 +48,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
   }, [location.pathname, location.search]);
 
   const handleFilterChange = (filter: ChipFilterType) => {
+    dispatch(clearAppliedFilter());
     switch (filter) {
       case 'pending-invoices':
         navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);

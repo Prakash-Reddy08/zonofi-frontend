@@ -100,6 +100,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     navigateBack,
     setToastObj,
     toastObj,
+    evaluationStatus,
+    onEvaluateClick,
   } = useTurnoverInvoiceDetails();
 
   const [openActivityLogDrawer, setOpenActivityLogDrawer] = useState(false);
@@ -370,7 +372,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   ✅ Approved by:
                 </span>
                 <span className="approved-by-name primary-font-regular">
-                  {invoiceObj?.submittedBy ?? '-'},{' '}
+                  {invoiceObj?.submittedBy ?? '-'}
+                  {' on '}
                   {invoiceObj?.submittedDate
                     ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                     : '-'}
@@ -386,7 +389,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     ❌ Rejected by:
                   </span>
                   <span className="rejected-by-name primary-font-regular">
-                    {invoiceObj?.submittedBy ?? '-'},{' '}
+                    {invoiceObj?.submittedBy ?? '-'}
+                    {' on '}
                     {invoiceObj?.submittedDate
                       ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                       : '-'}
@@ -401,7 +405,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               Submitted by:
             </span>
             <span className="submitted-by-name primary-font-regular">
-              {invoiceObj?.submittedBy ?? '-'},{' '}
+              {invoiceObj?.submittedBy ?? '-'}
+              {' on '}
               {invoiceObj?.submittedDate
                 ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                 : '-'}
@@ -467,7 +472,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                       <span className="reject-popup-header-text primary-font-semibold">
                         Reason for Rejection
                       </span>
-                      <img src="" alt="" />
                     </div>
                     <div className="reject-popup-body">
                       <ZoInputTextArea
@@ -749,7 +753,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {invoiceObj?.status === 'PENDING' && (
+      {!evaluationStatus && invoiceObj?.status !== 'PENDING' && (
         <div className="turnover-invoice-details-footer">
           <span className="turnover-invoice-details-footer-text primary-font-regular">
             <img src={SHARED_SVGS.InfoNew} alt="" />
@@ -757,7 +761,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             changes
           </span>
           <ZoButton
-            onClick={() => {}}
+            onClick={() => {
+              onEvaluateClick(invoiceObj?.name);
+            }}
             label={'Evaluate'}
             className="evaluate-btn"
           />
@@ -1003,6 +1009,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         drawerData={productRemapDrawerData}
         onClose={onCloseProductRemapDrawer}
         invoiceName={invoiceObj?.name ?? ''}
+        onSuccess={() => {
+          setToastObj({
+            displayToast: true,
+            toastMessage: 'Product Remapped Successfully',
+            type: 'success',
+          });
+          refetchInvoiceDetails();
+        }}
       />
     </div>
   );
