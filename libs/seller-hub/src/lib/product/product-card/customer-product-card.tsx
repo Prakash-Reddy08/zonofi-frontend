@@ -12,7 +12,7 @@ import './customer-product-card.scss';
 import { ProductImage, SpinnerLoader } from '../../components';
 import { ProductSegments } from '../product-segments/product-segments';
 import { CategoryTags } from '../category-tags';
-import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import { TouchableOpacity } from '@zonofi/seller-hub/common';
 import { QuantityEditorCard } from '../../order/quantity-editor/quantity-editor';
 import { mapProductVariantToOrderProduct } from '../../helper';
