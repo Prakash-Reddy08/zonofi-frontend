@@ -23,15 +23,16 @@ module.exports = (options, context) => {
   const baseConfig = commonConfig(options, context);
 
   return {
-    mode: options.mode,
     ...baseConfig,
+    mode: 'production',
+    devtool: 'source-map',
     output: {
       ...baseConfig.output,
       uniqueName: 'commerce',
     },
     plugins: [
       new webpack.DefinePlugin({
-        __DEV__: true,
+        __DEV__: false,
         ...Object.keys(envObject).reduce((acc, key) => {
           acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
           return acc;
@@ -49,8 +50,6 @@ module.exports = (options, context) => {
           return false;
         },
       }),
-      // new webpack.HotModuleReplacementPlugin(),
-      new ReactRefreshWebpackPlugin(),
       new webpack.ProgressPlugin({
         percentBy: 'entries',
         handler(percentage, message, ...args) {
@@ -97,16 +96,6 @@ module.exports = (options, context) => {
       splitChunks: {
         chunks: 'async',
         maxSize: 400000,
-      },
-    },
-
-    devServer: {
-      historyApiFallback: true,
-      hot: true,
-      port: 4201,
-      liveReload: false, // 🔴 disable full reload fallback
-      client: {
-        overlay: false,
       },
     },
   };

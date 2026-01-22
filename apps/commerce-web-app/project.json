@@ -11,15 +11,25 @@
       "options": {
         "main": "apps/commerce-web-app/src/main.ts",
         "outputPath": "dist/apps/commerce",
-        "webpackConfig": "apps/commerce-web-app/webpack.config.js",
         "tsConfig": "apps/commerce-web-app/tsconfig.app.json",
-        "mode": "development"
+        "webpackConfig": "apps/commerce-web-app/webpack.config.prod.js"
+      },
+      "configurations": {
+        "development": {
+          "webpackConfig": "apps/commerce-web-app/webpack.config.dev.js"
+        },
+        "qa": {
+          "webpackConfig": "apps/commerce-web-app/webpack.config.qa.js"
+        },
+        "production": {
+          "webpackConfig": "apps/commerce-web-app/webpack.config.prod.js"
+        }
       }
     },
     "serve": {
       "executor": "my-plugin:webpack-serve",
       "options": {
-        "webpackConfig": "apps/commerce-web-app/webpack.config.js",
+        "webpackConfig": "apps/commerce-web-app/webpack.config.dev.js",
         "port": 4201
       }
     },

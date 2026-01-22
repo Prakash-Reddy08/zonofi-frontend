@@ -21,11 +21,10 @@ const envObject = Object.keys(process.env)
  * @param {import('@nx/devkit').ExecutorContext} context
  */
 module.exports = (options, context) => ({
-  mode: 'production',
-  devtool: 'source-map',
-
   ...commonConfig(options, context),
 
+  mode: 'production',
+  devtool: 'source-map',
   plugins: [
     new webpack.DefinePlugin({
       __DEV__: false,
