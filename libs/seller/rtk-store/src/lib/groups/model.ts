@@ -290,8 +290,8 @@ export interface CustomerGroupMember {
   averageItemsPerOrder: string;
   averageOrderValue: string;
   averageInvoiceValue: string;
-  routes: string;
-  segments: string;
+  routes: string[];
+  segments: string[];
   mobileNumber: string;
   totalPaymentValue: string;
   nextOrderDate: string;
