@@ -269,15 +269,6 @@ export interface GroupCustomer {
   };
 }
 
-export interface GetGroupMembersResponse {
-  customerGroupMembers: CustomerGroupMember[];
-  totalCount: number;
-  startRecord: number;
-  endRecord: number;
-  totalPages: number;
-  totalRecords: number;
-}
-
 export interface CustomerGroupMember {
   id: string;
   name: string;
@@ -302,9 +293,20 @@ export interface CustomerGroupMember {
   segments: string;
   mobileNumber: string;
   totalPaymentValue: string;
+  nextOrderDate: string;
   daysSinceLastOrder: string;
   conversations: CustomerGroupConversations;
 }
+
+export interface GetGroupMembersResponse {
+  customerGroupMembers: CustomerGroupMember[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+  totalRecords: number;
+}
+
 export interface CustomerGroupConversations {
   success: boolean;
   data: ConversationData[];
