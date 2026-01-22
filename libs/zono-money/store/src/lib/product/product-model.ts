@@ -166,6 +166,7 @@ export interface ProductVariant {
   upcCode: string;
   baseUom: string;
   additionalUom?: string;
+  additionalUOM?: string;
   warrentyInformation: string;
   condition: string;
   packSize: number;

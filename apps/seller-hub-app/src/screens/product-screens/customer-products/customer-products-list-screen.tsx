@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScreenWrapper } from '../../layout';
 import './customer-products-list-screen.scss';
 import {
   CategoryTreeItem,
   getExtraDetails,
   getWorkspaceId,
+  POLine,
   ProductVariant,
+  UOM,
   useAddItemToActiveOrderMutation,
   useAppSelector,
   useLazyGetCartQuery,
@@ -18,12 +20,18 @@ import {
   EndListView,
   ListSkeleton,
   ProductFilters,
+  SelectUOMDrawer,
   SpinnerLoader,
   SVGS,
   useProductByCustomerList,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
+import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { isEmpty } from 'lodash';
+
+const formatValue = (value: number) => {
+  return value < 10 ? `0${value}` : `${value}`;
+};
 
 export const CustomerProductsListScreen: React.FC = () => {
   const { customerId } = useParams();
@@ -34,6 +42,13 @@ export const CustomerProductsListScreen: React.FC = () => {
   const [cartLineByVariantId, setCartLineByVariantId] = useState<
     Map<number, any>
   >(new Map());
+  const [uomModalState, setUomModalState] = useState<{
+    open: boolean;
+    line?: POLine;
+  }>({
+    open: false,
+    line: undefined,
+  });
 
   const [addItemToActiveOrderAPI, addItemToActiveOrderAPIResponse] =
     useAddItemToActiveOrderMutation();
@@ -79,6 +94,7 @@ export const CustomerProductsListScreen: React.FC = () => {
     ) {
       setAddingProductId(null);
       fetchCartApi();
+      onCloseUomModal();
     }
   }, [addItemToActiveOrderAPIResponse]);
 
@@ -127,53 +143,81 @@ export const CustomerProductsListScreen: React.FC = () => {
     });
   };
 
-  return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Select Products',
-        subtitle: customerDetails?.customerName,
-        rightIcons: [
+  const onUomChange = (uom: UOM) => {
+    const lineItem = uomModalState.line;
+    if (lineItem) {
+      addItemToActiveOrderAPI({
+        customerId: customerId || '',
+        sellerWorkspaceId: workspaceId,
+        lines: [
           {
-            icon: <SearchIcon color="#ffffff" />,
-            onPress: () => setShowSearch(true),
-          },
-          {
-            icon: (
-              <CartIconButton
-                customerId={customerId}
-                cartStyle={'cart-view-style'}
-                cartCount={
-                  cartLineByVariantId?.size > 0
-                    ? cartLineByVariantId?.size?.toString()
-                    : ''
-                }
-              />
-            ),
-            allowCustomStyle: true,
+            operator: 'add',
+            productVariantId: lineItem?.productVariantId,
+            quantity: Number(lineItem.quantity) * uom.packSize,
           },
         ],
-        search: {
-          enabled: showSearch,
-          onSearchAction: () => setShowSearch(false),
-        },
-      }}
-      onScroll={onScroll}
-    >
-      <ProductFilters
-        segments={segmentFilters}
-        categories={categoryTree as CategoryTreeItem}
-        updateSelectedCategories={setSelectedCategories}
-        updateSelectedSegments={setSelectedSegment}
-      />
-      {isLoading ? (
-        <ListSkeleton />
-      ) : isEmpty(productsData) ? (
-        <EmptyStateView
-          imageSrc={SVGS.NoProductIcon}
-          message={'No products found'}
+      });
+    }
+  };
+
+  const onCloseUomModal = () => {
+    setUomModalState({ open: false, line: undefined });
+  };
+
+  const totalCartQuantity = useMemo(() => {
+    return Array.from(cartLineByVariantId.values()).reduce(
+      (sum, line) => sum + (line?.quantity || 0),
+      0
+    );
+  }, [cartLineByVariantId]);
+
+  return (
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Select Products',
+          subtitle: customerDetails?.customerName,
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
+            {
+              icon: (
+                <CartIconButton
+                  customerId={customerId}
+                  cartStyle={'cart-view-style'}
+                  cartCount={
+                    cartLineByVariantId?.size > 0
+                      ? cartLineByVariantId?.size?.toString()
+                      : ''
+                  }
+                />
+              ),
+              allowCustomStyle: true,
+            },
+          ],
+          search: {
+            enabled: showSearch,
+            onSearchAction: () => setShowSearch(false),
+          },
+        }}
+        onScroll={onScroll}
+      >
+        <ProductFilters
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
         />
-      ) : (
-        <>
+        {isLoading ? (
+          <ListSkeleton />
+        ) : isEmpty(productsData) ? (
+          <EmptyStateView
+            imageSrc={SVGS.NoProductIcon}
+            message={'No products found'}
+          />
+        ) : (
           <div className="customer-products-list-view">
             {searchKey && searchKey?.length > 0 && total > 0 && (
               <div className="product-list-search-text font-semibold">{`${total} Products Found`}</div>
@@ -192,15 +236,41 @@ export const CustomerProductsListScreen: React.FC = () => {
                   isAdding={addingProductId === item?.productVariantId}
                   handleUpdate={handleUpdate}
                   isInCart={!!cartLine}
+                  openUomModal={() =>
+                    setUomModalState({ open: true, line: cartLine })
+                  }
                 />
               );
             })}
+            <div ref={lastItemRef} />
+            {!isEndOfList && <SpinnerLoader />}
+            {isEndOfList && <EndListView />}
           </div>
-          <div ref={lastItemRef} className="product-last-item" />
-          {!isEndOfList && <SpinnerLoader />}
-          {isEndOfList && <EndListView />}
-        </>
+        )}
+      </ScreenWrapper>
+      {cartLineByVariantId?.size > 0 && (
+        <div className="bottom-view-cart-button-view">
+          <div className="view-cart-button-view">
+            <div>
+              <span className="view-cart-button-view--left-text font-semibold">
+                {`${formatValue(cartLineByVariantId?.size)} Items • ${formatValue(totalCartQuantity)} Qty`}
+              </span>
+            </div>
+            <div className="view-cart-button-view--right">
+              <span className="view-cart-button-view--right-text font-semibold">
+                {'View Cart'}
+              </span>
+              <ArrowRight color="#ffffff" width={20} height={20} />
+            </div>
+          </div>
+        </div>
       )}
-    </ScreenWrapper>
+      <SelectUOMDrawer
+        open={uomModalState.open}
+        onClose={onCloseUomModal}
+        onUomChange={onUomChange}
+        currentLine={uomModalState.line}
+      />
+    </>
   );
 };

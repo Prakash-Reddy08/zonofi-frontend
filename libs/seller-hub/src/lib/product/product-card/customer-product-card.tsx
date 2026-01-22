@@ -16,6 +16,7 @@ import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import { TouchableOpacity } from '@zonofi/seller-hub/common';
 import { QuantityEditorCard } from '../../order/quantity-editor/quantity-editor';
 import { mapProductVariantToOrderProduct } from '../../helper';
+import { ProductFacets } from '../product-facets/product-facets';
 
 interface CustomerProductCardProps {
   data: ProductVariant;
@@ -23,6 +24,7 @@ interface CustomerProductCardProps {
   isAdding?: boolean;
   isInCart?: boolean;
   handleUpdate: (updatedLine: ProductVariant) => void;
+  openUomModal?: () => void;
 }
 
 export const CustomerProductCard: React.FC<CustomerProductCardProps> = ({
@@ -31,6 +33,7 @@ export const CustomerProductCard: React.FC<CustomerProductCardProps> = ({
   isAdding,
   isInCart,
   handleUpdate,
+  openUomModal,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
   const showImage = useMemo(
@@ -99,9 +102,17 @@ export const CustomerProductCard: React.FC<CustomerProductCardProps> = ({
           <div className="customer-product-card-name font-semibold">
             {data?.name}
           </div>
-          {((data?.segments ?? [])?.length > 0 ||
+          {(data?.facets?.length > 0 ||
+            (data?.segments ?? [])?.length > 0 ||
             data?.categories?.length > 0) && (
             <div className="customer-product-meta-row">
+              {data?.facets?.length > 0 && (
+                <ProductFacets facets={data?.facets} isProductPricing={true} />
+              )}
+              {data?.facets?.length > 0 &&
+                (data?.segments ?? [])?.length > 0 && (
+                  <div className="customer-product-meta-divider" />
+                )}
               {(data?.segments ?? [])?.length > 0 && (
                 <ProductSegments segments={data.segments ?? []} />
               )}
@@ -133,7 +144,7 @@ export const CustomerProductCard: React.FC<CustomerProductCardProps> = ({
             price={
               (editState.quantity
                 ? inputState.quantity
-                : Number(data?.quantity)) * toMajorCurrency(Number(data?.price))
+                : Number(data?.quantity)) * Number(data?.price)
             }
             onQuantityChange={(val) => {
               setEditState((prev) => ({ ...prev, quantity: true }));
@@ -151,7 +162,7 @@ export const CustomerProductCard: React.FC<CustomerProductCardProps> = ({
                 : Number(data?.quantity)) <= productMOQ
             }
             showRemoveLine={false}
-            // openUomModal={() => setUomModalState({ open: true, line: data })}
+            openUomModal={openUomModal}
             product={orderProduct}
           />
         </div>

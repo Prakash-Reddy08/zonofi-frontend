@@ -10,3 +10,4 @@ export * from './order-search-result';
 export * from './constants';
 export * from './order-list-screen-content';
 export * from './order-note';
+export * from './order-details-modal-group/select-uom-drawer/select-uom-drawer';

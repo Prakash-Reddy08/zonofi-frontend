@@ -11,7 +11,7 @@ export const mapProductVariantToOrderProduct = (
     packSize: data?.packSize ?? 1,
     productVariantId: data?.productVariantId ?? data?.id,
     assetUrl: data?.assets?.[0]?.redirectUrl ?? '',
-    additionalUOM: data?.additionalUom ?? '',
+    additionalUOM: data?.additionalUOM ?? data?.additionalUom ?? '',
     baseUOM: data?.baseUom ?? '',
     facetValues:
       data?.facets?.flatMap((facet) =>

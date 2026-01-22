@@ -148,7 +148,7 @@ export const CartCard: React.FC<CartCardProps> = ({
           )}
           {renderOrderFlowContent()}
           <ProductFacets
-            product={product}
+            facets={product?.facets}
             isProductPricing={isProductPricing}
           />
         </div>
