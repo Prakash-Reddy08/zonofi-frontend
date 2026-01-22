@@ -1,3 +1,6 @@
+// Reuse styles from turnover-pending-invoices for validation status
+@import '../turnover-pending-invoices/turnover-pending-invoices.scss';
+
 .turnover-customer-details {
   display: flex;
   flex-direction: column;
