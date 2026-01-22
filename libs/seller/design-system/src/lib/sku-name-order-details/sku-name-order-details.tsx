@@ -117,24 +117,38 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
           </span>
         }
         arrow={true}
-        color={'#9399B0'}
+        // color={'#FFFFFF'}
         event={'hover'}
+        padding="0px"
+        // border={{
+        //   borderRadius: 6,
+        // }}
         content={
-          <span
+          <div
             style={{
-              color: colors.white.color,
-              ...theme.fontConfig.regular,
+              maxWidth: 220,
+              padding: '8px 10px',
+              borderRadius: 6,
+              backgroundColor: '#FFF',
+              border: '1px solid #f9f9f9',
+              boxSizing: 'border-box',
+              boxShadow: 'rgba(0, 0, 0, 0.1) 0px 2px 4px',
             }}
-            id="generic-table-cell-text"
-            className="comms-font-size-regular"
           >
-            {text}
-          </span>
+            <span
+              // id="generic-table-cell-text"
+              className="comms-font-size-regular"
+              style={{
+                color: colors.black.color,
+                ...theme.fontConfig.regular,
+                fontSize: '12px',
+                whiteSpace: 'normal',
+              }}
+            >
+              {text}
+            </span>
+          </div>
         }
-        padding={'10px'}
-        border={{
-          borderRadius: 3,
-        }}
       />
     ) : (
       <span
@@ -238,15 +252,16 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
           whiteSpace: 'nowrap',
           display: 'flex',
           alignItems: 'center',
+          marginRight: 4,
         }}
         className="comms-font-size-small"
       >
         <img
           src={SHARED_SVGS.PromotionPurplePath}
           style={{
-            height: 10,
+            height: 14,
             color: '#5B3EF4',
-            width: 10,
+            width: 14,
             marginRight: 4,
             transform: 'translateY(1px)',
           }}
@@ -275,7 +290,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     //   <div>
     //     <ProductImage productImage={assets?.[0]?.redirectUrl} />
     //   </div>
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
       {productVariantId ? productName() : productNameUnmapped()}
 
       {uploadedProductName && parsedText()}
@@ -291,27 +306,35 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         </span>
       </Tooltip>
 
-      {promotionName && promotionNameRender()}
-
       <div
         style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.alignItemsCenter,
-          gap: '6px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0,
         }}
       >
-        {segments?.map((item, index) => (
-          <SegmentTag key={index} mainText={item.segmentName} />
-        ))}
-      </div>
+        {promotionName && promotionNameRender()}
 
-      {discountDetails && isUserAllowedToEditDiscount && (
-        <DiscountDetailsBelowSKU
-          handleApplyDiscount={handleApplyDiscount}
-          handleRemoveDiscount={handleRemoveDiscount} // Added prop to pass handleRemoveDiscount
-          discountDetails={discountDetails}
-        />
-      )}
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.alignItemsCenter,
+            gap: '6px',
+          }}
+        >
+          {segments?.map((item, index) => (
+            <SegmentTag key={index} mainText={item.segmentName} />
+          ))}
+        </div>
+
+        {discountDetails && isUserAllowedToEditDiscount && (
+          <DiscountDetailsBelowSKU
+            handleApplyDiscount={handleApplyDiscount}
+            handleRemoveDiscount={handleRemoveDiscount} // Added prop to pass handleRemoveDiscount
+            discountDetails={discountDetails}
+          />
+        )}
+      </div>
     </div>
     // </div>
   );
