@@ -1,10 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScreenWrapper } from '../../layout';
 import './customer-products-list-screen.scss';
 import {
   CategoryTreeItem,
   getExtraDetails,
+  getWorkspaceId,
+  ProductVariant,
+  useAddItemToActiveOrderMutation,
   useAppSelector,
+  useLazyGetCartQuery,
 } from '@zonofi/zono-money-store';
 import { useParams } from 'react-router-dom';
 import {
@@ -24,6 +28,13 @@ import { isEmpty } from 'lodash';
 export const CustomerProductsListScreen: React.FC = () => {
   const { customerId } = useParams();
   const customerDetails = useAppSelector(getExtraDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [addingProductId, setAddingProductId] = useState<number | null>(null);
+
+  const [addItemToActiveOrderAPI, addItemToActiveOrderAPIResponse] =
+    useAddItemToActiveOrderMutation();
+  const [fetchCart, fetchCartRes] = useLazyGetCartQuery();
 
   const {
     productsData,
@@ -40,6 +51,60 @@ export const CustomerProductsListScreen: React.FC = () => {
     isEndOfList,
     onScroll,
   } = useProductByCustomerList();
+
+  const onAddProduct = (item: ProductVariant) => {
+    if (!item?.productVariantId) return;
+    setAddingProductId(item.productVariantId);
+
+    addItemToActiveOrderAPI({
+      customerId: customerId || '',
+      sellerWorkspaceId: workspaceId,
+      lines: [
+        {
+          operator: 'add',
+          productVariantId: item?.productVariantId,
+          quantity: item?.quantity || 1,
+        },
+      ],
+    });
+  };
+
+  const fetchCartApi = () => {
+    fetchCart({
+      workspaceId: workspaceId,
+      params: {
+        customerId: customerId || '',
+        sellerWorkspaceId: workspaceId,
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
+    });
+  };
+
+  useEffect(() => {
+    fetchCartApi();
+  }, []);
+
+  // const cartLines = fetchCartRes?.data?.files?.[0]?.lines ?? [];
+
+  // const cartLineByVariantId = useMemo(() => {
+  //   const map = new Map<number, any>();
+  //   cartLines.forEach((line) => {
+  //     if (line?.productVariantId) {
+  //       map.set(line.productVariantId, line);
+  //     }
+  //   });
+  //   return map;
+  // }, [cartLines]);
+
+  useEffect(() => {
+    if (
+      addItemToActiveOrderAPIResponse.isSuccess &&
+      addItemToActiveOrderAPIResponse?.data?.orders
+    ) {
+      fetchCartApi();
+    }
+  }, [addItemToActiveOrderAPIResponse]);
 
   return (
     <ScreenWrapper
@@ -88,7 +153,12 @@ export const CustomerProductsListScreen: React.FC = () => {
               <div className="product-list-search-text font-semibold">{`${total} Products Found`}</div>
             )}
             {productsData?.map((item, index) => (
-              <CustomerProductCard key={`${item?.id}-${index}`} data={item} />
+              <CustomerProductCard
+                key={`${item?.id}-${index}`}
+                data={item}
+                onAddProduct={onAddProduct}
+                isAdding={addingProductId === item?.productVariantId}
+              />
             ))}
           </div>
           <div ref={lastItemRef} className="product-last-item" />

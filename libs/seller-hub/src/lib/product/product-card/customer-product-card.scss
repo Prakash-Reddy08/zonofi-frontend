@@ -48,15 +48,19 @@
 }
 
 .customer-product-card-add-button {
-  padding: 8px 36px;
+  padding: 8px 30px;
   background-color: #fff;
-  border-radius: 8px;
+  border-radius: 6px;
   border: 1px solid #000;
-  border-bottom: 4px solid #000;
+  border-bottom: 2px solid #000;
   align-self: flex-end;
 
   &-text {
     font-size: 16px;
     color: #000;
   }
+}
+
+.spinner-loader-view {
+  padding: 1px 5px;
 }

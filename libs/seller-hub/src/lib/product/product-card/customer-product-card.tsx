@@ -6,18 +6,25 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import './customer-product-card.scss';
-import { ProductImage } from '../../components';
+import { ProductImage, SpinnerLoader } from '../../components';
 import { ProductSegments } from '../product-segments/product-segments';
 import { CategoryTags } from '../category-tags';
 import { getFormattedAmount } from '@zonofi/common';
 import { TouchableOpacity } from '@zonofi/seller-hub/common';
+import { QuantityEditorCard } from '../../order/quantity-editor/quantity-editor';
 
 interface CustomerProductCardProps {
   data: ProductVariant;
+  onAddProduct?: (item: ProductVariant) => void;
+  isAdding?: boolean;
+  isInCart?: boolean;
 }
 
 export const CustomerProductCard: React.FC<CustomerProductCardProps> = ({
   data,
+  onAddProduct,
+  isAdding,
+  isInCart,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
   const showImage = useMemo(
@@ -61,11 +68,26 @@ export const CustomerProductCard: React.FC<CustomerProductCardProps> = ({
         </div>
       </div>
 
-      <TouchableOpacity className="customer-product-card-add-button">
-        <div className="customer-product-card-add-button-text font-semibold">
-          {'Add'}
-        </div>
-      </TouchableOpacity>
+      {isInCart ? (
+        <></>
+      ) : (
+        <TouchableOpacity
+          className="customer-product-card-add-button"
+          onPress={() => onAddProduct?.(data)}
+        >
+          {isAdding ? (
+            <SpinnerLoader
+              className="spinner-loader-view"
+              color={'#000'}
+              size={20}
+            />
+          ) : (
+            <div className="customer-product-card-add-button-text font-medium">
+              {'Add'}
+            </div>
+          )}
+        </TouchableOpacity>
+      )}
     </div>
   );
 };
