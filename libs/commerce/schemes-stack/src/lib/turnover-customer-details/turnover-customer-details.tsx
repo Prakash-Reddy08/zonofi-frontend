@@ -171,6 +171,13 @@ export const TurnoverCustomerDetails: React.FC = () => {
           ? 'turnover-customer-details-mini-tag turnover-customer-details-mini-tag--expired'
           : 'turnover-customer-details-mini-tag turnover-customer-details-mini-tag--active';
 
+      const schemeName = inv.appliedScheme.schemeName?.trim();
+      const schemeCode = inv.appliedScheme.schemeCode?.trim();
+      const hasSchemeName = schemeName && schemeName !== '-';
+      const hasSchemeCode = schemeCode && schemeCode !== '-';
+      const shouldShowStatus =
+        hasSchemeName && hasSchemeCode && inv.appliedScheme.status;
+
       return {
         id: inv.id,
         invoiceNumber: (
@@ -196,15 +203,27 @@ export const TurnoverCustomerDetails: React.FC = () => {
         ),
         appliedScheme: (
           <div className="turnover-customer-details-applied-scheme">
-            <div className="turnover-customer-details-applied-scheme-name">
-              <GetString text={inv.appliedScheme.schemeName} fontSize="14px" />
-              <GetString
-                text={inv.appliedScheme.schemeCode}
-                fontSize="12px"
-                fontColor="#8C8C8C"
-              />
+            <div className="turnover-customer-details-applied-scheme-content">
+              <div className="turnover-customer-details-applied-scheme-row">
+                <GetString
+                  text={schemeName || '-'}
+                  fontSize="14px"
+                  fontColor="#595959"
+                />
+                {shouldShowStatus && (
+                  <span className={miniTagClass}>
+                    {inv.appliedScheme.status}
+                  </span>
+                )}
+              </div>
+              <div className="turnover-customer-details-applied-scheme-row">
+                <GetString
+                  text={schemeCode || '-'}
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+              </div>
             </div>
-            <span className={miniTagClass}>{inv.appliedScheme.status}</span>
           </div>
         ),
         invoiceSKUs: String(inv.invoiceSKUs),
@@ -258,15 +277,6 @@ export const TurnoverCustomerDetails: React.FC = () => {
                 text={customerSummaryDetails.customerName}
                 fontSize="18px"
                 fontStyle="semibold"
-              />
-            </div>
-
-            <div className="turnover-customer-details-subtitle-row">
-              <GetString
-                text={`${customerSummaryDetails.contactName} • ${customerSummaryDetails.customerCode}`}
-                fontSize="12px"
-                fontStyle="regular"
-                fontColor="#8C8C8C"
               />
             </div>
           </div>
