@@ -208,6 +208,7 @@ export const OfflineCartScreenContent: React.FC = () => {
           {cartData?.lines?.length || 0 > 1 ? 's' : ''}
         </span>
       </div>
+
       <div className="offline-cart-content-wrapper">
         <div className="offline-cart-content-wrapper-products">
           {cartData?.lines?.map((productInCart) => {
