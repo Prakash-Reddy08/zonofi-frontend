@@ -98,6 +98,7 @@ export interface GetAllGroupsResponse {
 export interface GetAllGroupsRequest {
   sellerWorkspaceId: string;
   customerGroupTypes: CustomerGroupType[];
+  automationType?: 'RULE' | 'ALGO';
   searchKey?: string;
   pageSize?: number;
   pageNo?: number;
@@ -269,15 +270,6 @@ export interface GroupCustomer {
   };
 }
 
-export interface GetGroupMembersResponse {
-  customerGroupMembers: CustomerGroupMember[];
-  totalCount: number;
-  startRecord: number;
-  endRecord: number;
-  totalPages: number;
-  totalRecords: number;
-}
-
 export interface CustomerGroupMember {
   id: string;
   name: string;
@@ -298,13 +290,24 @@ export interface CustomerGroupMember {
   averageItemsPerOrder: string;
   averageOrderValue: string;
   averageInvoiceValue: string;
-  routes: string;
-  segments: string;
+  routes: string[];
+  segments: string[];
   mobileNumber: string;
   totalPaymentValue: string;
+  nextOrderDate: string;
   daysSinceLastOrder: string;
   conversations: CustomerGroupConversations;
 }
+
+export interface GetGroupMembersResponse {
+  customerGroupMembers: CustomerGroupMember[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+  totalRecords: number;
+}
+
 export interface CustomerGroupConversations {
   success: boolean;
   data: ConversationData[];

@@ -71,7 +71,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
     setWarningModal,
     updatePreferences,
     getUserViewPreferenceResponse,
-  } = useDynamicSegments({ onChange, dynamicSegmentIds });
+  } = useDynamicSegments({ onChange, dynamicSegmentIds, selectedTab });
 
   const renderColseIcon = () => (
     <div
@@ -225,7 +225,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
               paddingBottom: 0,
             },
             tabTextStyle: {
-              fontSize: '16px',
+              fontSize: '14px',
               lineHeight: '22px',
             },
             tabButtonStyle: {
