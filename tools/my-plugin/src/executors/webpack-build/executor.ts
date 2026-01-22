@@ -23,6 +23,8 @@ export default async function runExecutor(
       ? configFactory(options, context)
       : configFactory;
 
+  console.log('config: ', config);
+
   const compiler = webpack(config);
 
   return new Promise<{ success: boolean }>((resolve) => {

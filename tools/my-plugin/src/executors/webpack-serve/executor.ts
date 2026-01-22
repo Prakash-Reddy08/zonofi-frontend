@@ -21,15 +21,10 @@ export default async function serveExecutor(
   // 👇 IMPORTANT: pass BUILD options to webpack config
   const config: webpack.Configuration =
     typeof configFactory === 'function'
-      ? configFactory(
-          {
-            ...buildOptions,
-            mode: 'development',
-            watch: true,
-          },
-          context
-        )
+      ? configFactory(buildOptions, context)
       : configFactory;
+
+  console.log('config: ', config);
 
   const compiler = webpack(config);
 

@@ -21,12 +21,14 @@ const envObject = Object.keys(process.env)
  * @param {import('@nx/devkit').ExecutorContext} context
  */
 module.exports = (options, context) => ({
-  mode: options.mode,
+  mode: 'production',
+  devtool: false,
+
   ...commonConfig(options, context),
 
   plugins: [
     new webpack.DefinePlugin({
-      __DEV__: true,
+      __DEV__: false,
       ...Object.keys(envObject).reduce((acc, key) => {
         acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
         return acc;
@@ -44,8 +46,6 @@ module.exports = (options, context) => ({
         return false;
       },
     }),
-    new webpack.HotModuleReplacementPlugin(),
-    new ReactRefreshWebpackPlugin(),
     new webpack.ProgressPlugin({
       percentBy: 'entries',
       handler(percentage, message, ...args) {
@@ -86,16 +86,6 @@ module.exports = (options, context) => ({
     splitChunks: {
       chunks: 'all',
       maxSize: 200000,
-    },
-  },
-
-  devServer: {
-    historyApiFallback: true,
-    hot: true,
-    port: 4200,
-    liveReload: false, // 🔴 disable full reload fallback
-    client: {
-      overlay: false,
     },
   },
 });
