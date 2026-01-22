@@ -429,7 +429,7 @@
         font-size: 12px;
         line-height: 16px;
         border-radius: 4px;
-        padding: 1px;
+        padding: 2px 6px;
         cursor: pointer;
 
         &:hover {
@@ -441,7 +441,7 @@
 
   &-footer {
     @include flexGap(row, 16px);
-    justify-content: flex-end;
+    justify-content: space-between;
     align-items: center;
     position: sticky;
     bottom: 0;
@@ -453,6 +453,13 @@
     padding: 12px 16px;
     z-index: 999;
 
+    &-text {
+      @include flexGap(row, 8px);
+      font-size: 16px;
+      line-height: 22px;
+      color: #ffffff;
+    }
+
     .reject-btn {
       background-color: #dd360c;
       width: fit-content;
@@ -461,6 +468,10 @@
     .approve-btn {
       background-color: #2abb7f;
       width: fit-content;
+    }
+
+    .evaluate-btn {
+      width: 120px;
     }
   }
 }

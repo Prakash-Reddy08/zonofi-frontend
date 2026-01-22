@@ -28,6 +28,7 @@ import {
   EditableCell,
   InvoiceStatusChip,
   ParsingStatusChip,
+  ProductRemapDrawer,
 } from './components';
 import Menu from '@mui/material/Menu';
 import { Dialog, Button } from '@mui/material';
@@ -80,6 +81,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     setRejectReason,
     isUpdating,
     getWorkspaceDocumentAPIResponse,
+    onOpenProductRemapDrawer,
+    onCloseProductRemapDrawer,
+    productRemapDrawerData,
     openDistributorRemapDrawer,
     openBuyerRemapDrawer,
     onDistributorRemapClick,
@@ -195,11 +199,18 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 {item?.productName}
               </span>
             </ZoTooltip>
-            {/* {isEditable && (
-              <span className="text-btn primary-font-semibold">
-                Replace Product
+            {isEditable && (
+              <span
+                className="text-btn primary-font-semibold"
+                onClick={() => {
+                  onOpenProductRemapDrawer(item?.id ?? '');
+                }}
+              >
+                {item?.parsingStatus === 'MAPPED'
+                  ? 'Replace Product'
+                  : 'Find Product'}
               </span>
-            )} */}
+            )}
           </div>
         ),
         hsn: isEditable ? (
@@ -245,7 +256,16 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : (
           `${item?.discount} %`
         ),
-        totalAmount: `${item?.totalAmount}`,
+        totalAmount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'totalAmount'}
+            value={item?.totalAmount}
+            updateItem={updateItem}
+          />
+        ) : (
+          `${item?.totalAmount}`
+        ),
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
         cgst:
@@ -330,8 +350,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
             <span className="invoice-date primary-font-regular">
               Inv Date:{' '}
-              {invoiceObj?.submittedDate
-                ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+              {invoiceObj?.invoiceDate
+                ? moment(invoiceObj?.invoiceDate).format('DD/MM/YY')
                 : '-'}
             </span>
           </div>
@@ -653,7 +673,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </div>
           {invoiceObj?.status !== 'REJECTED' ? (
             <div className="contribution-amount">
-              <span className="contribution-amount-header primary-font-semibold">
+              <span className="c primary-font-semibold">
                 Contribution Amount
               </span>
               <div className="contribution-amount-content primary-font-bold">
@@ -711,15 +731,26 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             }}
             heading={{
               text: `Invoice Items (${pagination.totalRecords})`,
-              fontSize: 12,
+              fontSize: 14,
             }}
           />
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {/* {invoiceObj?.status === 'PENDING' && (
-        <div className="turnover-invoice-details-footer"></div>
-      )} */}
+      {invoiceObj?.status === 'PENDING' && (
+        <div className="turnover-invoice-details-footer">
+          <span className="turnover-invoice-details-footer-text primary-font-regular">
+            <img src={SHARED_SVGS.InfoNew} alt="" />
+            Some details are updated but not evaluated. Please Evaluate the
+            changes
+          </span>
+          <ZoButton
+            onClick={() => {}}
+            label={'Evaluate'}
+            className="evaluate-btn"
+          />
+        </div>
+      )}
 
       {/* Approve Confirmation Dialog */}
       <Dialog
@@ -954,6 +985,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             <SHARED_SVGS.ErrorInfoComponent />
           )
         }
+      />
+      <ProductRemapDrawer
+        drawerData={productRemapDrawerData}
+        onClose={onCloseProductRemapDrawer}
+        invoiceName={invoiceObj?.name ?? ''}
       />
     </div>
   );

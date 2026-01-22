@@ -131,6 +131,7 @@ export interface TurnoverInvoiceDetail {
         count: number;
         sum?: {
           total_amount?: number | null;
+          total_amount_with_tax?: number | null;
         };
       };
     };
