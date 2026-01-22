@@ -248,6 +248,7 @@ import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
 import ScheduleIcon from './svgs/schedule.svg';
 import SchedulerIcon from './svgs/scheduler.svg?component';
+import AddCircleBlueOutlinedComp from './svgs/add-circle-blue-outlined.svg?component';
 import DownloadHistoryIcon from './svgs/download-history-icon.svg?component';
 import Assets from './svgs/assets.svg';
 import Weight from './svgs/weight.svg';
@@ -1520,6 +1521,7 @@ export const SHARED_SVGS = {
   iconInfo,
   InfoIconBlue,
   SchedulerIcon,
+  AddCircleBlueOutlinedComp,
   DeactivateIcon,
   ExecuteIcon,
   Notification,
