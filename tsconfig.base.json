@@ -169,14 +169,14 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "commerce/Module": ["apps/commerce-web-app/src/remote-entry.ts"],
-      "comms/Module": ["apps/comms-web-app/src/remote-entry.ts"],
-      "my-plugin": ["tools/my-plugin/src/index.ts"],
-      "super_admin/Module": ["apps/super-admin-web-app/src/remote-entry.ts"],
-      "support/Module": ["apps/support-web-app/src/remote-entry.ts"],
-      "turnover_schemes/Module": [
-        "apps/turnover-schemes-web-app/src/remote-entry.ts"
-      ]
+      // "commerce/Module": ["apps/commerce-web-app/src/remote-entry.ts"],
+      // "comms/Module": ["apps/comms-web-app/src/remote-entry.ts"],
+      "my-plugin": ["tools/my-plugin/src/index.ts"]
+      // "super_admin/Module": ["apps/super-admin-web-app/src/remote-entry.ts"],
+      // "support/Module": ["apps/support-web-app/src/remote-entry.ts"],
+      // "turnover_schemes/Module": [
+      //   "apps/turnover-schemes-web-app/src/remote-entry.ts"
+      // ]
     }
   },
   "exclude": [
