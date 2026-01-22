@@ -773,6 +773,9 @@ export interface GetSalesOrderResponse {
   discount: number;
   customerPhoneNumber: string;
   poNumber: string;
+  priceListCode: string;
+  shippingAddress: { state: string };
+  country: string;
   lines: Line[];
 }
 
@@ -789,7 +792,12 @@ export interface Line {
   proratedUnitPriceWithTax: string;
   proratedLineTax: string;
   linePrice: string;
+  discountedUnitPrice?: string;
+  discountPercent?: string;
   uom: string;
+  discountedLinePrice?: string;
+  unitPrice?: string;
+  unitePrice?: string;
 }
 
 export interface GetErpColumnMappingResponse {
@@ -1015,4 +1023,5 @@ export interface GetSyncWorkspaceResponse {
   invoiceInboundAlterId: string | null;
   ledgerDetailsAlterId: string | null;
   deletionStatus: string;
+  tax_mapping: any;
 }

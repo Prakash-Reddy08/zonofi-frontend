@@ -176,6 +176,7 @@ export const ProductDetailsPageV2: React.FC = () => {
               <button
                 className="product-details-footer-add-to-cart-button"
                 onClick={() => onAddToCart()}
+                disabled={true}
               >
                 <img src={SVGS.CartIconWhite} alt="" />
                 {isLoading ? (

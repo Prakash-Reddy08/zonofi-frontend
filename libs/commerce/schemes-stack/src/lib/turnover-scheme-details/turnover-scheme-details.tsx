@@ -7,6 +7,7 @@ import {
   SHARED_SVGS,
   CFA_COMMERCE_APP_ROUTES,
   SHARED_PNGS,
+  EmptyViewNew,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
@@ -54,8 +55,7 @@ const getCustomerSlabRingClass = (slabName: string) => {
 };
 
 export const TurnoverSchemeDetails: React.FC = () => {
-  // TODO: Set to false once backend APIs are ready
-  const SHOW_EMPTY_STATE = true;
+  const SHOW_EMPTY_STATE = false;
 
   const {
     turnOverSchemeSummaryDetails,
@@ -141,6 +141,30 @@ export const TurnoverSchemeDetails: React.FC = () => {
   };
 
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
+    // #region agent log
+    console.log(
+      '[DEBUG] getCustomersTableData - input customers:',
+      customers,
+      'length:',
+      customers.length
+    );
+    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        location: 'turnover-scheme-details.tsx:144',
+        message: 'getCustomersTableData called',
+        data: {
+          customersLength: customers.length,
+          customers: JSON.stringify(customers),
+        },
+        timestamp: Date.now(),
+        sessionId: 'debug-session',
+        runId: 'run1',
+        hypothesisId: 'D',
+      }),
+    }).catch(() => {});
+    // #endregion
     return customers.map((cust) => {
       const progress = Math.min(
         100,
@@ -270,10 +294,67 @@ export const TurnoverSchemeDetails: React.FC = () => {
     });
   };
 
+  // #region agent log
+  console.log(
+    '[DEBUG] tableData - paginatedList:',
+    paginatedList,
+    'length:',
+    paginatedList.length,
+    'selectedTab:',
+    selectedTab
+  );
+  const paginatedListSummary = Array.isArray(paginatedList)
+    ? paginatedList.map((item: any) => ({
+        id: item?.id,
+        customerName: item?.customerName || item?.invoiceNumber,
+      }))
+    : [];
+  fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      location: 'turnover-scheme-details.tsx:273',
+      message: 'before tableData computation',
+      data: {
+        paginatedListLength: paginatedList.length,
+        selectedTab,
+        paginatedListSummary,
+      },
+      timestamp: Date.now(),
+      sessionId: 'debug-session',
+      runId: 'run1',
+      hypothesisId: 'C',
+    }),
+  }).catch(() => {});
+  // #endregion
   const tableData =
     selectedTab === 'customers'
       ? getCustomersTableData(paginatedList as TurnOverSchemeCustomer[])
       : getInvoicesTableData(paginatedList as TurnOverSchemeInvoice[]);
+  // #region agent log
+  console.log(
+    '[DEBUG] tableData - computed tableData length:',
+    tableData?.length,
+    'first item keys:',
+    tableData?.[0] ? Object.keys(tableData[0]) : 'no items'
+  );
+  fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      location: 'turnover-scheme-details.tsx:277',
+      message: 'tableData computed',
+      data: {
+        tableDataLength: tableData?.length,
+        firstItemKeys: tableData?.[0] ? Object.keys(tableData[0]) : null,
+      },
+      timestamp: Date.now(),
+      sessionId: 'debug-session',
+      runId: 'run1',
+      hypothesisId: 'C',
+    }),
+  }).catch(() => {});
+  // #endregion
 
   return (
     <div className="turnover-scheme-details">
@@ -518,45 +599,18 @@ export const TurnoverSchemeDetails: React.FC = () => {
 
       <div className="turnover-scheme-details-table-card">
         {SHOW_EMPTY_STATE ? (
-          <div
-            className="turnover-scheme-details-empty-state"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '80px 24px',
-              minHeight: '400px',
-            }}
-          >
-            <img
-              src={
-                selectedTab === 'customers'
-                  ? SHARED_PNGS.NoCustomers
-                  : SHARED_PNGS.NoInvoicesImage
-              }
-              alt=""
-              style={{ marginBottom: '16px' }}
-            />
-            <GetString
-              text={
-                selectedTab === 'customers'
-                  ? 'No customers found'
-                  : 'No invoices available yet'
-              }
-              fontSize="16px"
-              fontStyle="semibold"
-              fontColor="#595959"
-            />
-            <div style={{ marginTop: '8px' }}>
-              {/* <GetString
-                text="Data will be displayed here once the backend is ready."
-                fontSize="14px"
-                fontStyle="regular"
-                fontColor="#8C8C8C"
-              /> */}
-            </div>
-          </div>
+          <EmptyViewNew
+            imageUrl={
+              selectedTab === 'customers'
+                ? SHARED_PNGS.NoCustomersImage
+                : SHARED_PNGS.NoSchemesImage
+            }
+            text={
+              selectedTab === 'customers'
+                ? 'No Customers Found'
+                : 'No Schemes Found'
+            }
+          />
         ) : (
           <>
             <div className="turnover-scheme-details-table-header">
@@ -682,7 +736,31 @@ export const TurnoverSchemeDetails: React.FC = () => {
             <div className="turnover-scheme-details-table-wrapper">
               <AllInclusiveTable
                 columns={columns}
-                data={tableData || []}
+                data={(() => {
+                  // #region agent log
+                  console.log(
+                    '[DEBUG] AllInclusiveTable - final tableData length:',
+                    tableData?.length
+                  );
+                  fetch(
+                    'http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95',
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        location: 'turnover-scheme-details.tsx:670',
+                        message: 'AllInclusiveTable data prop',
+                        data: { tableDataLength: tableData?.length },
+                        timestamp: Date.now(),
+                        sessionId: 'debug-session',
+                        runId: 'run1',
+                        hypothesisId: 'E',
+                      }),
+                    }
+                  ).catch(() => {});
+                  // #endregion
+                  return tableData || [];
+                })()}
                 overrideCellWidth={true}
                 customStyles={{
                   borderTop: '1px solid #EEEFF2',

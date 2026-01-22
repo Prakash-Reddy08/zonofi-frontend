@@ -13,7 +13,7 @@ export enum ListInputItemOptions {
   products = 'products',
   teamMembers = 'teamMembers',
   threadTeamMembers = 'Team Members',
-  schemeActiveStatus = 'status ',
+  schemeActiveStatus = 'Status     ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
   headDivision = 'Head Divisions',
@@ -115,7 +115,7 @@ export enum ListInputItemOptions {
   pendingInvoiceStatus = 'Pending Invoice Status',
   turnoverInvoiceStatus = 'Status',
   turnoverInvoiceValidationStatus = 'Validation Status',
-  turnoverInvoiceSeller = 'Seller',
+  turnoverInvoiceSeller = 'Distributor / CFA',
   turnoverInvoiceBuyer = 'Buyer',
 }
 

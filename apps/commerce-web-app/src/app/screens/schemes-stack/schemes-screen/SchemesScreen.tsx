@@ -668,7 +668,7 @@ export const SchemesScreen: React.FC = () => {
 
   const handleTabChange = (tab: number) => {
     if (tab === 1) {
-      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST);
+      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
     }
   };
 

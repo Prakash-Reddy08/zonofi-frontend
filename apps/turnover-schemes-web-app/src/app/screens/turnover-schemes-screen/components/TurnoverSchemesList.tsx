@@ -9,6 +9,8 @@ import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -50,6 +52,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
@@ -307,6 +310,51 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       }
     }
 
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+      : [];
+
+    // Check if calendarInputItem has valid (non-empty) values
+    // When calendar is cleared, calendarInputItem values are set to empty strings
+    // selectedDateFilters will be the key (date string) or empty string when cleared
+    const hasValidDateFilter =
+      !_.isEmpty(selectedDateFilters) &&
+      typeof selectedDateFilters === 'string' &&
+      selectedDateFilters.trim() !== '';
+
+    // Only apply date filter if user has explicitly selected dates from calendar
+    // When cleared, show all records (no date filter)
+    // Use dateSelectionRange for the actual date values
+    if (hasValidDateFilter && dateSelectionRange) {
+      let startDate: string;
+      let endDate: string;
+
+      // Use dates from dateSelectionRange state (the actual date range)
+      startDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
+      endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
+
+      // Filter by created_at (submitted date) instead of invoice_date
+      // Add one day to endDate and use _lt to include the entire end date
+      const endDateExclusive = moment(endDate)
+        .add(1, 'day')
+        .format('YYYY-MM-DD');
+      const dateCondition = {
+        created_at: {
+          _gte: startDate,
+          _lt: endDateExclusive,
+        },
+      };
+
+      if (where._and) {
+        where._and.push(dateCondition);
+      } else if (where._or) {
+        where._and = [{ _or: where._or }, dateCondition];
+        delete where._or;
+      } else {
+        Object.assign(where, dateCondition);
+      }
+    }
+
     return where;
   }, [workspaceId, searchKey, getSelectedStatusFilter]);
 
@@ -369,19 +417,14 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
 
   // Fetch schemes on mount and when dependencies change
   useEffect(() => {
+    if (searchKey) return;
     fetchSchemesData();
-  }, [workspaceId, pageNo, pageSize]);
+  }, [workspaceId, pageNo, pageSize, searchKey]);
 
   // Re-fetch when filters change
   useEffect(() => {
     fetchSchemesData(true);
   }, [appliedFilters]);
-
-  // Re-fetch when search key changes (including when cleared)
-  useEffect(() => {
-    if (searchKey) return;
-    fetchSchemesData(true);
-  }, [fetchSchemesData, searchKey]);
 
   // Fetch all schemes for sort order modal (without pagination)
   const fetchAllSchemesForSortOrder = useCallback(() => {
@@ -568,7 +611,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
-              {item.schemeCode}
+              {item.schemeName}
             </div>
             <div
               style={{
@@ -577,7 +620,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {item.schemeName}
+              {item.schemeCode}
             </div>
           </div>
         ),
@@ -850,7 +893,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         />
         <AppliedSmartFilterView />
       </div>
-      <div style={{ flex: 1, overflow: 'auto' }}>
+      <div style={{ display: 'flex', flex: 1, overflow: 'auto' }}>
         {isLoading || isFetching ? (
           <div
             style={{
@@ -858,21 +901,16 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               justifyContent: 'center',
               alignItems: 'center',
               height: '200px',
+              flex: 1,
             }}
           >
             <span>Loading schemes...</span>
           </div>
         ) : schemes.length === 0 ? (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              height: '200px',
-            }}
-          >
-            <span>No schemes found</span>
-          </div>
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoSchemesImage}
+            text={'No Schemes Available to Show'}
+          />
         ) : (
           <AllInclusiveTable
             columns={columns}

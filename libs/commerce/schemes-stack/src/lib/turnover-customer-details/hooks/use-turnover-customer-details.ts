@@ -9,6 +9,8 @@ import {
   useLazyGetTurnoverCustomerDetailsQuery,
   useLazyGetTurnoverCustomerSchemesQuery,
   useLazyGetTurnoverCustomerInvoicesQuery,
+  useLazyGetTurnoverCustomersQuery,
+  useLazyGetTurnoverInvoicesQuery,
 } from '@zonofi/graph-ql-store';
 import moment from 'moment';
 
@@ -111,14 +113,36 @@ const getDurationLabel = (startDate: string, endDate: string): string => {
   return `(${days} days)`;
 };
 
-const getSlabName = (
-  slabValue: number | null
-): 'Slab 1' | 'Slab 2' | 'Slab 3' => {
-  // This is a placeholder - you may need to adjust based on actual slab logic
-  if (!slabValue) return 'Slab 1';
-  if (slabValue <= 40000) return 'Slab 1';
-  if (slabValue <= 60000) return 'Slab 2';
-  return 'Slab 3';
+// Helper to determine which slab a customer belongs to based on contribution amount
+const getCustomerSlab = (
+  contributionAmount: number,
+  slabs: Array<{ value: number }>
+): { slabName: 'Slab 1' | 'Slab 2' | 'Slab 3'; slabTargetAmount: number } => {
+  if (!slabs || slabs.length === 0) {
+    return { slabName: 'Slab 1', slabTargetAmount: 0 };
+  }
+
+  // Sort slabs by value in ascending order
+  const sortedSlabs = [...slabs].sort((a, b) => a.value - b.value);
+
+  // Find the highest slab the customer has reached
+  // Slab target amount is value * 100 (as seen in scheme details component)
+  for (let i = sortedSlabs.length - 1; i >= 0; i--) {
+    const slabTargetAmount = sortedSlabs[i].value * 100;
+    if (contributionAmount >= slabTargetAmount) {
+      return {
+        slabName: `Slab ${i + 1}` as 'Slab 1' | 'Slab 2' | 'Slab 3',
+        slabTargetAmount,
+      };
+    }
+  }
+
+  // If customer hasn't reached any slab, they're in the first slab
+  const firstSlab = sortedSlabs[0];
+  return {
+    slabName: 'Slab 1',
+    slabTargetAmount: firstSlab.value * 100,
+  };
 };
 
 export const useTurnoverCustomerDetails = () => {
@@ -147,6 +171,19 @@ export const useTurnoverCustomerDetails = () => {
     useLazyGetTurnoverCustomerSchemesQuery();
   const [getCustomerInvoices, customerInvoicesResponse] =
     useLazyGetTurnoverCustomerInvoicesQuery();
+  const [
+    fetchContributions,
+    { data: contributionsData, isLoading: isContributionsLoading },
+  ] = useLazyGetTurnoverCustomersQuery();
+  const [
+    fetchSchemeDetails,
+    { data: schemeDetailsData, isLoading: isSchemeDetailsLoading },
+  ] = useLazyGetTurnoverCustomerSchemesQuery();
+  const [fetchInvoicesForSchemes, { data: invoicesForSchemesData }] =
+    useLazyGetTurnoverInvoicesQuery();
+
+  // State for scheme IDs from contributions
+  const [schemeIds, setSchemeIds] = useState<string[]>([]);
 
   // Fetch customer details
   useEffect(() => {
@@ -175,44 +212,139 @@ export const useTurnoverCustomerDetails = () => {
     });
   }, [customerId, workspaceId, getCustomerDetails]);
 
-  // Build where clause for schemes query - get schemes through invoice lines
-  const buildSchemesWhereClause = useCallback(() => {
-    const where: Record<string, any> = {
-      workspace_id: { _eq: workspaceId },
-      // Filter schemes that have invoice lines for this customer
-      turnoverinvoice_lines: {
-        turnoverinvoice: {
-          customerId: { _eq: customerId },
-          workspaceId: { _eq: workspaceId },
+  // Extract customer_id (text field) from customer details
+  const customerIdText = useMemo(() => {
+    const data =
+      (customerDetailsResponse as any)?.data || customerDetailsResponse;
+    const customer = data?.turnover_customer_by_pk;
+    return customer?.customer_id || null;
+  }, [customerDetailsResponse]);
+
+  // Fetch customer_scheme_contribution to get scheme IDs
+  useEffect(() => {
+    if (!customerIdText || !workspaceId || selectedTab !== 'schemes') return;
+
+    // First, fetch contributions to get distinct scheme_ids using customer_id (text field)
+    fetchContributions({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        customer_scheme_contribution: {
+          __args: {
+            where: {
+              customer_id: { _eq: customerIdText },
+              workspaceId: { _eq: workspaceId },
+            },
+            distinct_on: ['scheme_id'],
+            order_by: [{ scheme_id: 'asc' }],
+          },
+          scheme_id: true,
         },
       },
-    };
+    });
+  }, [customerIdText, workspaceId, selectedTab, fetchContributions]);
+
+  // Extract scheme IDs from contributions
+  useEffect(() => {
+    const data = (contributionsData as any)?.data || contributionsData;
+    if (data?.customer_scheme_contribution) {
+      const ids: string[] = Array.from(
+        new Set<string>(
+          data.customer_scheme_contribution
+            .map((c: any) => c.scheme_id as string | null)
+            .filter((id: string | null): id is string => Boolean(id))
+        )
+      );
+      setSchemeIds(ids);
+    } else {
+      setSchemeIds([]);
+    }
+  }, [contributionsData]);
+
+  // Memoize schemeIds as string to avoid unnecessary re-renders
+  const schemeIdsString = useMemo(
+    () => schemeIds.sort().join(','),
+    [schemeIds]
+  );
+
+  // Build where clause for schemes query
+  const buildSchemesWhereClause = useCallback(() => {
+    const where: Record<string, any> = {};
+
+    // Filter by workspace
+    if (workspaceId) {
+      where.workspace_id = { _eq: workspaceId };
+    }
+
+    // Filter by scheme_ids from contributions
+    if (schemeIds.length > 0) {
+      const schemeIdFilter = { id: { _in: schemeIds } };
+
+      if (where.workspace_id) {
+        where._and = [
+          { workspace_id: { ...where.workspace_id } },
+          schemeIdFilter,
+        ];
+        delete where.workspace_id;
+      } else {
+        Object.assign(where, schemeIdFilter);
+      }
+    } else {
+      // If no scheme IDs yet, return empty result
+      return { id: { _in: [] } };
+    }
 
     // Add search filter
     if (appliedSearch && appliedSearch.trim()) {
-      where._or = [
-        { name: { _ilike: `%${appliedSearch.trim()}%` } },
-        { code: { _ilike: `%${appliedSearch.trim()}%` } },
-      ];
+      const searchCondition = {
+        _or: [
+          { name: { _ilike: `%${appliedSearch.trim()}%` } },
+          { code: { _ilike: `%${appliedSearch.trim()}%` } },
+        ],
+      };
+
+      if (where._and) {
+        where._and.push(searchCondition);
+      } else if (where.id) {
+        where._and = [{ id: { ...where.id } }, searchCondition];
+        delete where.id;
+      } else {
+        Object.assign(where, searchCondition);
+      }
     }
 
     // Add date filter
     if (dateRange.startDate && dateRange.endDate) {
       const startDate = moment(dateRange.startDate).format('YYYY-MM-DD');
       const endDate = moment(dateRange.endDate).format('YYYY-MM-DD');
-      where._and = [
-        { start_date: { _gte: startDate } },
-        { end_date: { _lte: endDate } },
-      ];
+      const dateCondition = {
+        _and: [
+          { start_date: { _lte: endDate } },
+          {
+            _or: [
+              { end_date: { _gte: startDate } },
+              { end_date: { _is_null: true } },
+            ],
+          },
+        ],
+      };
+
+      if (where._and) {
+        where._and.push(dateCondition);
+      } else if (where.id) {
+        where._and = [{ id: { ...where.id } }, dateCondition];
+        delete where.id;
+      } else {
+        Object.assign(where, dateCondition);
+      }
     }
 
-    return where;
-  }, [workspaceId, customerId, appliedSearch, dateRange]);
+    return Object.keys(where).length > 0 ? where : undefined;
+  }, [workspaceId, schemeIds, appliedSearch, dateRange]);
 
   // Build where clause for invoices query
   const buildInvoicesWhereClause = useCallback(() => {
     const where: Record<string, any> = {
-      customerId: { _eq: customerId },
+      customerId: { _eq: customerIdText || customerId },
       workspaceId: { _eq: workspaceId },
     };
 
@@ -242,22 +374,67 @@ export const useTurnoverCustomerDetails = () => {
     }
 
     return where;
-  }, [customerId, workspaceId, invoiceFilter, appliedSearch, dateRange]);
+  }, [
+    customerIdText,
+    customerId,
+    workspaceId,
+    invoiceFilter,
+    appliedSearch,
+    dateRange,
+  ]);
 
-  // Fetch schemes - also need invoices to aggregate stats
+  // Fetch all contributions for aggregation
   useEffect(() => {
-    if (!customerId || !workspaceId || selectedTab !== 'schemes') return;
+    if (
+      !customerIdText ||
+      !workspaceId ||
+      selectedTab !== 'schemes' ||
+      schemeIds.length === 0
+    )
+      return;
+
+    // Fetch all contributions to aggregate in JavaScript using customer_id (text field)
+    fetchContributions({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        customer_scheme_contribution: {
+          __args: {
+            where: {
+              customer_id: { _eq: customerIdText },
+              workspaceId: { _eq: workspaceId },
+              scheme_id: { _in: schemeIds },
+            },
+          },
+          scheme_id: true,
+          contribution: true,
+          contribution_sku: true,
+          id: true,
+        },
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    customerIdText,
+    workspaceId,
+    selectedTab,
+    schemeIdsString /* fetchContributions removed - lazy query functions are stable */,
+  ]);
+
+  // Fetch scheme details
+  useEffect(() => {
+    if (!workspaceId || selectedTab !== 'schemes' || schemeIds.length === 0)
+      return;
 
     const whereClause = buildSchemesWhereClause();
     const offset = (pageNo - 1) * pageSize;
 
-    // Fetch schemes
-    getCustomerSchemes({
+    // Fetch schemes with pagination
+    fetchSchemeDetails({
       sellerWorkspaceId: workspaceId,
       query: {
         turnover_scheme: {
           __args: {
-            where: whereClause,
+            ...(whereClause && { where: whereClause }),
             order_by: [{ created_at: 'desc' }],
             limit: pageSize,
             offset: offset,
@@ -276,7 +453,7 @@ export const useTurnoverCustomerDetails = () => {
         },
         turnover_scheme_aggregate: {
           __args: {
-            where: whereClause,
+            ...(whereClause && { where: whereClause }),
           },
           aggregate: {
             count: true,
@@ -284,16 +461,38 @@ export const useTurnoverCustomerDetails = () => {
         },
       },
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    workspaceId,
+    selectedTab,
+    schemeIdsString, // Use stringified version instead of array
+    pageNo,
+    pageSize,
+    appliedSearch,
+    dateRange.startDate?.getTime(),
+    dateRange.endDate?.getTime(),
+    // buildSchemesWhereClause removed - call it inside effect instead
+    // fetchSchemeDetails removed - lazy query functions are stable
+  ]);
 
-    // Also fetch all invoices for this customer to aggregate scheme stats
-    // We'll fetch without pagination limit to get all invoices for aggregation
-    getCustomerInvoices({
+  // Fetch invoices separately for aggregation - only when on schemes tab and we have schemeIds
+  useEffect(() => {
+    if (
+      !workspaceId ||
+      selectedTab !== 'schemes' ||
+      !customerIdText ||
+      schemeIds.length === 0
+    )
+      return;
+
+    // Fetch invoices to calculate totalInvoicesAmount per scheme
+    fetchInvoicesForSchemes({
       sellerWorkspaceId: workspaceId,
       query: {
         turnoverinvoice: {
           __args: {
             where: {
-              customerId: { _eq: customerId },
+              customerId: { _eq: customerIdText },
               workspaceId: { _eq: workspaceId },
             },
             limit: 1000, // Fetch up to 1000 invoices for aggregation
@@ -303,28 +502,22 @@ export const useTurnoverCustomerDetails = () => {
           turnoverinvoice_lines: {
             id: true,
             scheme_id: true,
-            total_amount: true,
-            turnover_scheme: {
-              id: true,
-            },
           },
         },
       },
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    customerId,
     workspaceId,
     selectedTab,
-    pageNo,
-    pageSize,
-    buildSchemesWhereClause,
-    getCustomerSchemes,
-    getCustomerInvoices,
+    customerIdText,
+    schemeIdsString, // Use stringified version to avoid re-fetching when array reference changes
+    // fetchInvoicesForSchemes removed - lazy query functions are stable
   ]);
 
   // Fetch invoices
   useEffect(() => {
-    if (!customerId || !workspaceId || selectedTab !== 'invoices') return;
+    if (!customerIdText || !workspaceId || selectedTab !== 'invoices') return;
 
     const whereClause = buildInvoicesWhereClause();
     const offset = (pageNo - 1) * pageSize;
@@ -375,15 +568,19 @@ export const useTurnoverCustomerDetails = () => {
         },
       },
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    customerId,
+    customerIdText,
     workspaceId,
     selectedTab,
     pageNo,
     pageSize,
     invoiceFilter,
-    buildInvoicesWhereClause,
-    getCustomerInvoices,
+    appliedSearch,
+    dateRange.startDate?.getTime(),
+    dateRange.endDate?.getTime(),
+    // buildInvoicesWhereClause removed - call it inside effect instead
+    // getCustomerInvoices removed - lazy query functions are stable
   ]);
 
   // Transform customer details
@@ -420,105 +617,165 @@ export const useTurnoverCustomerDetails = () => {
     };
   }, [customerDetailsResponse?.data, customerId]);
 
-  // Transform schemes data - aggregate from invoices
+  // Transform schemes data - aggregate from customer_scheme_contribution
   const customerSchemes: TurnOverCustomerScheme[] = useMemo(() => {
-    const schemes = customerSchemesResponse?.data?.turnover_scheme || [];
-    const invoices = customerInvoicesResponse?.data?.turnoverinvoice || [];
+    const schemesResponseData =
+      (schemeDetailsData as any)?.data || schemeDetailsData;
+    const schemes = schemesResponseData?.turnover_scheme || [];
+    const contributionsResponseData =
+      (contributionsData as any)?.data || contributionsData;
+    const contributions =
+      contributionsResponseData?.customer_scheme_contribution || [];
+    const invoicesResponseData =
+      (invoicesForSchemesData as any)?.data || invoicesForSchemesData;
+    const invoices = invoicesResponseData?.turnoverinvoice || [];
 
-    // Aggregate scheme statistics from invoices
-    const schemeStats = new Map<
+    // Aggregate contributions per scheme
+    const contributionStats = new Map<
       string,
       {
-        totalInvoices: number;
-        totalInvoicesAmount: number;
-        contributionSKUs: number;
         contributionAmount: number;
+        contributionSKUs: number;
+        totalInvoices: number;
       }
     >();
 
-    invoices.forEach((inv) => {
-      inv.turnoverinvoice_lines?.forEach((line) => {
-        if (line.scheme_id && line.turnover_scheme) {
-          const schemeId = line.scheme_id;
-          const stats = schemeStats.get(schemeId) || {
-            totalInvoices: 0,
-            totalInvoicesAmount: 0,
-            contributionSKUs: 0,
-            contributionAmount: 0,
-          };
+    // Aggregate contributions by scheme_id
+    contributions.forEach((contrib: any) => {
+      const schemeId = contrib.scheme_id;
+      if (!schemeId) return;
 
-          // Count unique invoices per scheme
-          if (!stats.totalInvoices) {
-            stats.totalInvoices = 1;
-          }
-          stats.totalInvoicesAmount += Number(inv.invoice_amount) || 0;
-          stats.contributionSKUs += 1; // Count invoice lines with this scheme
-          // contributionAmount calculated from line totals
-          stats.contributionAmount += Number(line.total_amount || 0);
+      const stats = contributionStats.get(schemeId) || {
+        contributionAmount: 0,
+        contributionSKUs: 0,
+        totalInvoices: 0,
+      };
 
-          schemeStats.set(schemeId, stats);
+      stats.contributionAmount += Number(contrib.contribution) || 0;
+      stats.contributionSKUs += Number(contrib.contribution_sku) || 0;
+      stats.totalInvoices += 1; // Each contribution record = 1 invoice
+
+      contributionStats.set(schemeId, stats);
+    });
+
+    // Calculate totalInvoicesAmount per scheme from invoices
+    // Map invoice ID to scheme IDs to avoid double counting
+    const invoiceSchemeMap = new Map<string, Set<string>>(); // invoiceId -> Set of schemeIds
+    const invoiceAmountMap = new Map<string, number>(); // invoiceId -> invoice_amount
+
+    invoices.forEach((inv: any) => {
+      const invoiceId = inv.id;
+      const invoiceAmount = Number(inv.invoice_amount) || 0;
+      invoiceAmountMap.set(invoiceId, invoiceAmount);
+
+      // Track which schemes this invoice contributes to
+      const schemeIdsForInvoice = new Set<string>();
+      inv.turnoverinvoice_lines?.forEach((line: any) => {
+        if (line.scheme_id) {
+          schemeIdsForInvoice.add(line.scheme_id);
         }
+      });
+      invoiceSchemeMap.set(invoiceId, schemeIdsForInvoice);
+    });
+
+    // Sum invoice amounts per scheme (each invoice counted once per scheme)
+    const invoiceAmountStats = new Map<string, number>();
+    invoiceSchemeMap.forEach((schemeIds, invoiceId) => {
+      const invoiceAmount = invoiceAmountMap.get(invoiceId) || 0;
+      schemeIds.forEach((schemeId) => {
+        const currentAmount = invoiceAmountStats.get(schemeId) || 0;
+        invoiceAmountStats.set(schemeId, currentAmount + invoiceAmount);
       });
     });
 
-    return schemes.map((scheme) => {
-      const status = getSchemeStatus(scheme.start_date, scheme.end_date);
-      const slab = scheme.turnover_scheme_slabs?.[0] || null;
-      const slabName = slab ? getSlabName(slab.value) : 'Slab 1';
-      const stats = schemeStats.get(scheme.id) || {
-        totalInvoices: 0,
-        totalInvoicesAmount: 0,
-        contributionSKUs: 0,
+    return schemes.map((scheme: any) => {
+      const status = getSchemeStatus(
+        scheme.start_date,
+        scheme.end_date || scheme.start_date
+      );
+      const stats = contributionStats.get(scheme.id) || {
         contributionAmount: 0,
+        contributionSKUs: 0,
+        totalInvoices: 0,
       };
+
+      const totalInvoicesAmount = invoiceAmountStats.get(scheme.id) || 0;
+      const slabs = scheme.turnover_scheme_slabs || [];
+      const slab = getCustomerSlab(stats.contributionAmount, slabs);
 
       return {
         id: scheme.id,
         schemeName: scheme.name,
         schemeCode: scheme.code,
         startDate: formatDate(scheme.start_date),
-        endDate: formatDate(scheme.end_date),
-        durationLabel: getDurationLabel(scheme.start_date, scheme.end_date),
+        endDate: scheme.end_date ? formatDate(scheme.end_date) : '-',
+        durationLabel: scheme.end_date
+          ? getDurationLabel(scheme.start_date, scheme.end_date)
+          : '',
         status,
         totalInvoices: stats.totalInvoices,
-        totalInvoicesAmount: stats.totalInvoicesAmount,
+        totalInvoicesAmount,
         contributionSKUs: stats.contributionSKUs,
         contributionAmount: stats.contributionAmount,
-        slab: {
-          slabName,
-          slabTargetAmount: slab?.value || 0,
-        },
-        actionLabel: 'View',
+        slab,
+        actionLabel: 'View' as const,
       };
     });
-  }, [customerSchemesResponse?.data, customerInvoicesResponse?.data]);
+  }, [schemeDetailsData, contributionsData, invoicesForSchemesData]);
 
   // Transform invoices data
   const customerInvoices: TurnOverCustomerInvoice[] = useMemo(() => {
-    const invoices = customerInvoicesResponse?.data?.turnoverinvoice || [];
-    return invoices.map((inv) => {
-      // Get the first scheme from invoice lines (or use the most common one)
-      const invoiceLine = inv.turnoverinvoice_lines?.[0];
-      const scheme = invoiceLine?.turnover_scheme;
+    const responseData =
+      (customerInvoicesResponse as any)?.data || customerInvoicesResponse;
+    const invoices = responseData?.turnoverinvoice || [];
+
+    return invoices.map((inv: any) => {
+      // Get the first scheme from invoice lines that has a scheme_id
+      const invoiceLines = inv.turnoverinvoice_lines || [];
+      const schemeLine = invoiceLines.find(
+        (line: any) => line.scheme_id && line.turnover_scheme
+      );
+      const scheme = schemeLine?.turnover_scheme;
       const schemeStatus = scheme
-        ? getSchemeStatus(scheme.start_date, scheme.end_date)
+        ? getSchemeStatus(
+            scheme.start_date,
+            scheme.end_date || scheme.start_date
+          )
         : 'Active';
 
-      // Map validationStatus to invoice status
+      // Map status to invoice status
       let invoiceStatus: TurnOverCustomerInvoiceStatus = 'Pending';
-      if (inv.validationStatus === 'Approved') {
+      const upperStatus = (inv.status || '').toUpperCase();
+      const upperValidationStatus = (inv.validationStatus || '').toUpperCase();
+
+      if (
+        upperValidationStatus === 'SUCCESSFUL' ||
+        upperStatus === 'APPROVED'
+      ) {
         invoiceStatus = 'Approved';
-      } else if (inv.validationStatus === 'Rejected') {
+      } else if (upperStatus === 'REJECTED') {
         invoiceStatus = 'Rejected';
-      } else if (inv.status === 'Duplicate') {
+      } else if (
+        upperStatus.includes('DUPLICATE') ||
+        upperValidationStatus === 'DUPLICATE_INVOICE'
+      ) {
         invoiceStatus = 'Duplicate';
       }
 
-      // Calculate contribution SKUs and amount from invoice lines
-      // This is a placeholder - you may need to adjust based on actual data structure
-      const contributionSKUs =
-        inv.turnoverinvoice_lines_aggregate?.aggregate?.count || 0;
-      const contributionAmount = 0; // TODO: Calculate from invoice lines
+      // Calculate contribution SKUs (lines with scheme_id) and contribution amount
+      const contributionLines = invoiceLines.filter(
+        (line: any) => line.scheme_id
+      );
+      const contributionSKUs = contributionLines.length;
+      const contributionAmount = contributionLines.reduce(
+        (sum: number, line: any) => sum + (Number(line.total_amount) || 0),
+        0
+      );
+
+      // Total invoice SKUs (all lines)
+      const invoiceSKUs =
+        inv.turnoverinvoice_lines_aggregate?.aggregate?.count ||
+        invoiceLines.length;
 
       return {
         id: inv.id,
@@ -530,7 +787,7 @@ export const useTurnoverCustomerDetails = () => {
           schemeCode: scheme?.code || '-',
           status: schemeStatus,
         },
-        invoiceSKUs: contributionSKUs,
+        invoiceSKUs,
         invoiceAmount: Number(inv.invoice_amount) || 0,
         contributionSKUs,
         contributionAmount,
@@ -540,37 +797,7 @@ export const useTurnoverCustomerDetails = () => {
         },
       };
     });
-  }, [customerInvoicesResponse?.data]);
-
-  // Re-fetch invoices when tab changes to schemes (for aggregation)
-  useEffect(() => {
-    if (selectedTab === 'schemes' && customerId && workspaceId) {
-      getCustomerInvoices({
-        sellerWorkspaceId: workspaceId,
-        query: {
-          turnoverinvoice: {
-            __args: {
-              where: {
-                customerId: { _eq: customerId },
-                workspaceId: { _eq: workspaceId },
-              },
-              limit: 1000,
-            },
-            id: true,
-            invoice_amount: true,
-            turnoverinvoice_lines: {
-              id: true,
-              scheme_id: true,
-              total_amount: true,
-              turnover_scheme: {
-                id: true,
-              },
-            },
-          },
-        },
-      });
-    }
-  }, [selectedTab, customerId, workspaceId, getCustomerInvoices]);
+  }, [customerInvoicesResponse]);
 
   const filteredInvoices = useMemo(() => {
     // Filtering is already done in the query, so return as is
@@ -583,17 +810,15 @@ export const useTurnoverCustomerDetails = () => {
   // Get total count from API response
   const totalCount = useMemo(() => {
     if (selectedTab === 'schemes') {
-      return (
-        customerSchemesResponse?.data?.turnover_scheme_aggregate?.aggregate
-          ?.count || 0
-      );
+      const responseData =
+        (schemeDetailsData as any)?.data || schemeDetailsData;
+      return responseData?.turnover_scheme_aggregate?.aggregate?.count || 0;
     } else {
-      return (
-        customerInvoicesResponse?.data?.turnoverinvoice_aggregate?.aggregate
-          ?.count || 0
-      );
+      const responseData =
+        (customerInvoicesResponse as any)?.data || customerInvoicesResponse;
+      return responseData?.turnoverinvoice_aggregate?.aggregate?.count || 0;
     }
-  }, [selectedTab, customerSchemesResponse, customerInvoicesResponse]);
+  }, [selectedTab, schemeDetailsData, customerInvoicesResponse]);
 
   const lastPage = Math.max(1, Math.ceil(totalCount / pageSize));
   const safePageNo = Math.min(pageNo, lastPage);

@@ -7,3 +7,4 @@ export * from './daybook-screen-send-payment-request';
 export * from './daybook-screen-invoice-handle-send-requests';
 export * from './daybook-screen-dispatch-note-details';
 export * from './daybook-screen-payment-edit';
+export * from './daybook-screen-payment-selected';

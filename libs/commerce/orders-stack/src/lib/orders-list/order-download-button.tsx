@@ -101,7 +101,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             border: '1px solid #d9d9d9',
           }}
         >
-          <Text
+          {/* <Text
             style={{
               color: '#808285',
               letterSpacing: 0.5,
@@ -111,7 +111,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             }}
           >
             Download
-          </Text>
+          </Text> */}
           <div
             onMouseEnter={() => setHoveredItem('receipt')}
             onMouseLeave={() => setHoveredItem(null)}
@@ -211,7 +211,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             }}
           >
             <img
-              src={SVGS.DownloadPath}
+              src={SHARED_SVGS.Download}
               style={{
                 width: 20,
                 height: 20,
@@ -250,7 +250,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             }}
           >
             <img
-              src={SVGS.DownloadPath}
+              src={SHARED_SVGS.Download}
               style={{
                 width: 20,
                 height: 20,
@@ -274,6 +274,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
                 style={{
                   backgroundColor: colors.chineseWhite.color,
                   height: 1,
+                  width: '100%',
                 }}
               />
 

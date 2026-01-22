@@ -3,6 +3,7 @@ import {
   ThemeContext,
   LinearGradientCard,
   CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import { TurnoverSchemesList } from './components/TurnoverSchemesList';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -11,9 +12,12 @@ import {
   TurnoverPendingInvoices,
   TurnoverInvoices,
 } from '@zonofi/commerce-schemes-stack';
-import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
 import './turnover-schemes-screen.scss';
-import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getWorkspaceId,
+  getTurnoverInvoiceSuccessModal,
+} from '@zonofi/seller-rtk-store';
 
 type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
@@ -23,6 +27,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
   const navigate = useNavigate();
+  const successModal = useAppSelector(getTurnoverInvoiceSuccessModal);
 
   const selectedChipFilter = useMemo<ChipFilterType>(() => {
     const path = location.pathname;
@@ -97,7 +102,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
         );
       default:
         return (
-          <TurnoverSchemesList
+          <TurnoverPendingInvoices
             selectedFilter={selectedChipFilter}
             onFilterChange={handleFilterChange}
           />
@@ -114,9 +119,9 @@ export const TurnoverSchemesScreen: React.FC = () => {
         flex: 1,
       }}
     >
-      <div className="invoice-header">
+      <div className="schemes-header">
         <div
-          className="invoice-tab"
+          className="schemes-tab"
           onClick={() => handleTabChange(0)}
           style={{ cursor: 'pointer' }}
         >
@@ -131,7 +136,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
           </span>
         </div>
         <div
-          className="invoice-tab"
+          className="schemes-tab"
           style={{
             borderBottom: '2px solid #2C9AD9',
             cursor: 'pointer',

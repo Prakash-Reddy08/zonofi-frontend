@@ -204,7 +204,8 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       !schemeData.schemeName ||
       !schemeData.schemeCode ||
       !schemeData.fromDate ||
-      !schemeData.toDate
+      !schemeData.toDate ||
+      !schemeData.sortOrder
     ) {
       console.log('❌ FAILED: Basic fields validation');
       console.log('=== isFormValid Debug End ===');
@@ -397,7 +398,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         ) {
           return {
             fact: 'categories',
-            operator: 'in',
+            operator: 'intersects',
             value: rule.selectedCategories.map((id: any) => String(id)),
           };
         } else if (
@@ -406,7 +407,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         ) {
           return {
             fact: 'customerSegmentIds',
-            operator: 'in',
+            operator: 'intersects',
             value: rule.selectedSegments.map((id: any) => String(id)),
           };
         } else if (
