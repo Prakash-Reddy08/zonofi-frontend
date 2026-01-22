@@ -98,6 +98,7 @@ export interface GetAllGroupsResponse {
 export interface GetAllGroupsRequest {
   sellerWorkspaceId: string;
   customerGroupTypes: CustomerGroupType[];
+  automationType?: 'RULE' | 'ALGO';
   searchKey?: string;
   pageSize?: number;
   pageNo?: number;
