@@ -45,6 +45,7 @@ type UiInvoiceObj = {
 };
 
 type UiPartyDetails = {
+  id: string;
   name: string;
   address: string;
   phone: string;
@@ -173,6 +174,7 @@ export const useTurnoverInvoiceDetails = () => {
             invoice_number: true,
             sellername: true,
             status: true,
+            cfa_id: true,
             submittedby: true,
             invoice_file: true,
             remark: true,
@@ -771,6 +773,7 @@ export const useTurnoverInvoiceDetails = () => {
       | undefined;
 
     return {
+      id: apiInvoice?.cfa_id ?? '',
       name:
         distributorData?.name ??
         apiInvoice?.sellername ??
@@ -799,6 +802,7 @@ export const useTurnoverInvoiceDetails = () => {
       | undefined;
 
     return {
+      id: apiInvoice?.customerId ?? '',
       name:
         buyerDataFromDetails?.name ??
         apiDetail?.buyerdetails?.name ??

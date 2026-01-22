@@ -472,7 +472,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                       <span className="reject-popup-header-text primary-font-semibold">
                         Reason for Rejection
                       </span>
-                      <img src="" alt="" />
                     </div>
                     <div className="reject-popup-body">
                       <ZoInputTextArea
@@ -754,7 +753,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {!evaluationStatus && (
+      {!evaluationStatus && invoiceObj?.status !== 'PENDING' && (
         <div className="turnover-invoice-details-footer">
           <span className="turnover-invoice-details-footer-text primary-font-regular">
             <img src={SHARED_SVGS.InfoNew} alt="" />
