@@ -24,6 +24,11 @@ export const useGroups = (props: GroupsProps) => {
       tabWidth: 195,
     },
     {
+      tabName: 'Algorithm',
+      tabIcon: SHARED_SVGS.AlgorithmIconComponent,
+      tabWidth: 148,
+    },
+    {
       tabName: 'Segments',
       tabIcon: SHARED_SVGS.SegmentsTabIcon,
       tabWidth: 145,

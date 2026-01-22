@@ -14,6 +14,10 @@ import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
+import {
+  VALIDATION_STATUS_MAP,
+  VALIDATION_STATUS_REVERSE_MAP,
+} from '../../constants/turnover-validation-status';
 
 export type TurnOverInvoiceStatus = 'Pending' | 'Approved' | 'Rejected';
 
@@ -40,34 +44,6 @@ const INVOICE_STATUS_REVERSE_MAP: Record<TurnOverInvoiceStatus, string> = {
   Pending: 'PENDING',
   Approved: 'APPROVED',
   Rejected: 'REJECTED',
-};
-
-// Map GraphQL enum values to display names
-const VALIDATION_STATUS_MAP: Record<string, TurnOverInvoiceValidationStatus> = {
-  PARSING_FAILED: 'Parsing Failed',
-  DISTRIBUTOR_NOT_FOUND: 'Distributor Not Found',
-  BUYER_NOT_FOUND: 'Buyer Not Found',
-  INCOMPLETE_DATA: 'Invoice Data Incomplete',
-  UNMAPPED_PRODUCT: 'Products Unmapped',
-  PARTIALLY_MAPPED: 'Partially Mapped',
-  DUPLICATE_INVOICE: 'Duplicate Invoice',
-  SUCCESSFUL: 'Successful',
-};
-
-// Reverse map for filtering
-const VALIDATION_STATUS_REVERSE_MAP: Record<
-  TurnOverInvoiceValidationStatus,
-  string
-> = {
-  'Parsing the invoice': '', // This might not be in enum, handle separately
-  'Parsing Failed': 'PARSING_FAILED',
-  'Distributor Not Found': 'DISTRIBUTOR_NOT_FOUND',
-  'Buyer Not Found': 'BUYER_NOT_FOUND',
-  'Invoice Data Incomplete': 'INCOMPLETE_DATA',
-  'Duplicate Invoice': 'DUPLICATE_INVOICE',
-  'Products Unmapped': 'UNMAPPED_PRODUCT',
-  'Partially Mapped': 'PARTIALLY_MAPPED',
-  Successful: 'SUCCESSFUL',
 };
 
 export type TurnOverPendingInvoiceListItem = {

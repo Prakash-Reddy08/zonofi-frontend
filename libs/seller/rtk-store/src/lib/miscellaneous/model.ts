@@ -52,6 +52,7 @@ export interface Miscellaneous {
   fromSellerAction: boolean;
   isAssignTags: boolean;
   successOrderModal: SuccessOrderModal;
+  turnoverInvoiceSuccessModal: TurnoverInvoiceSuccessModal;
 }
 
 export interface AppParams {
@@ -113,4 +114,12 @@ export interface SuccessOrderModal {
     orderNo?: string;
     customerName?: string;
   };
+}
+
+export interface TurnoverInvoiceSuccessModal {
+  isOpen: boolean;
+  invoiceNumber?: string;
+  contributionValue?: string;
+  status?: 'APPROVED' | 'REJECTED';
+  rejectionReason?: string;
 }

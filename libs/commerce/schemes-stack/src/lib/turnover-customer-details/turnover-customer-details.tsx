@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useCallback } from 'react';
 import './turnover-customer-details.scss';
 
 import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
@@ -15,6 +15,7 @@ import {
   TurnOverCustomerSchemeStatus,
   useTurnoverCustomerDetails,
 } from './hooks/use-turnover-customer-details';
+import { TurnOverInvoiceValidationStatus } from '../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
 import { turnoverCustomerSchemesConfig } from './configs/turnover-customer-schemes';
 import { turnoverCustomerInvoicesConfig } from './configs/turnover-customer-invoices';
 
@@ -41,6 +42,31 @@ const getInvoiceStatusTagClass = (status: TurnOverCustomerInvoiceStatus) => {
     case 'Pending':
     default:
       return 'turnover-customer-details-invoice-status turnover-customer-details-invoice-status--pending';
+  }
+};
+
+const getValidationStatusClass = (
+  validationStatus: TurnOverInvoiceValidationStatus | null
+) => {
+  if (!validationStatus) {
+    return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
+  }
+  switch (validationStatus) {
+    case 'Successful':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success approved-chip';
+    case 'Parsing Failed':
+    case 'Distributor Not Found':
+    case 'Buyer Not Found':
+    case 'Invoice Data Incomplete':
+    case 'Products Unmapped':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
+    case 'Duplicate Invoice':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
+    case 'Partially Mapped':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
+    case 'Parsing the invoice':
+    default:
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
   }
 };
 
@@ -84,157 +110,197 @@ export const TurnoverCustomerDetails: React.FC = () => {
       : (turnoverCustomerInvoicesConfig as any)) as any
   );
 
-  const getSchemesTableData = (schemes: TurnOverCustomerScheme[]) => {
-    return schemes.map((scheme) => {
-      const progress = Math.min(
-        100,
-        Math.round(
-          (scheme.contributionAmount / (scheme.slab.slabTargetAmount || 1)) *
-            100
-        )
-      );
+  // Memoized table data functions for better performance
+  const getSchemesTableData = useCallback(
+    (schemes: TurnOverCustomerScheme[]) => {
+      return schemes.map((scheme) => {
+        const slabTarget = scheme.slab.slabTargetAmount || 1;
+        const progress = Math.min(
+          100,
+          Math.round((scheme.contributionAmount / slabTarget) * 100)
+        );
 
-      return {
-        id: scheme.id,
-        schemeNameCode: (
-          <div className="turnover-customer-details-scheme-name">
-            <GetString
-              text={scheme.schemeName}
-              fontSize="14px"
-              fontColor="#32A7E8"
-            />
-            <GetString
-              text={scheme.schemeCode}
-              fontSize="12px"
-              fontColor="#8C8C8C"
-            />
-          </div>
-        ),
-        schemeValidity: (
-          <div className="turnover-customer-details-scheme-validity">
-            <GetString text={scheme.startDate} fontSize="14px" />
-            <GetString
-              text={`to ${scheme.endDate} ${scheme.durationLabel}`}
-              fontSize="12px"
-              fontColor="#8C8C8C"
-            />
-          </div>
-        ),
-        status: (
-          <span className={getSchemeStatusTagClass(scheme.status)}>
-            <span className="primary-font-regular" style={{ fontSize: '12px' }}>
-              {scheme.status}
-            </span>
-          </span>
-        ),
-        totalInvoices: String(scheme.totalInvoices),
-        totalInvoicesAmount: getFormattedAmount(scheme.totalInvoicesAmount),
-        contributionSKUs: String(scheme.contributionSKUs),
-        contributionAmount: getFormattedAmount(scheme.contributionAmount),
-        slab: (
-          <div className="turnover-customer-details-slab-cell">
-            <div
-              className={`turnover-customer-details-slab-ring ${getSlabRingClass(
-                scheme.slab.slabName
-              )}`}
-              style={
-                {
-                  ['--turnover-customer-details-progress' as any]: `${progress}%`,
-                } as React.CSSProperties
-              }
-            >
-              <div className="turnover-customer-details-slab-ring-inner" />
-            </div>
-          </div>
-        ),
-        action: (
-          <button
-            type="button"
-            className="turnover-customer-details-action-link"
-          >
-            <GetString
-              text={scheme.actionLabel}
-              fontSize="14px"
-              fontStyle="semibold"
-              fontColor="#32A7E8"
-            />
-          </button>
-        ),
-      };
-    });
-  };
-
-  const getInvoicesTableData = (invoices: TurnOverCustomerInvoice[]) => {
-    return invoices.map((inv) => {
-      const miniTagClass =
-        inv.appliedScheme.status === 'Expired'
-          ? 'turnover-customer-details-mini-tag turnover-customer-details-mini-tag--expired'
-          : 'turnover-customer-details-mini-tag turnover-customer-details-mini-tag--active';
-
-      return {
-        id: inv.id,
-        invoiceNumber: (
-          <div>
-            <GetString
-              text={inv.invoiceNumber}
-              fontSize="14px"
-              fontColor="#32A7E8"
-            />
-            <GetString
-              text={inv.invoiceDate}
-              fontSize="12px"
-              fontColor="#8C8C8C"
-            />
-          </div>
-        ),
-        status: (
-          <span className={getInvoiceStatusTagClass(inv.status)}>
-            <span className="primary-font-regular" style={{ fontSize: '12px' }}>
-              {inv.status}
-            </span>
-          </span>
-        ),
-        appliedScheme: (
-          <div className="turnover-customer-details-applied-scheme">
-            <div className="turnover-customer-details-applied-scheme-name">
-              <GetString text={inv.appliedScheme.schemeName} fontSize="14px" />
+        return {
+          id: scheme.id,
+          schemeNameCode: (
+            <div className="turnover-customer-details-scheme-name">
               <GetString
-                text={inv.appliedScheme.schemeCode}
+                text={scheme.schemeName}
+                fontSize="14px"
+                fontColor="#32A7E8"
+              />
+              <GetString
+                text={scheme.schemeCode}
                 fontSize="12px"
                 fontColor="#8C8C8C"
               />
             </div>
-            <span className={miniTagClass}>{inv.appliedScheme.status}</span>
-          </div>
-        ),
-        invoiceSKUs: String(inv.invoiceSKUs),
-        invoiceAmount: getFormattedAmount(inv.invoiceAmount),
-        contributionSKUs: String(inv.contributionSKUs),
-        contributionAmount: getFormattedAmount(inv.contributionAmount),
-        submittedBy: (
-          <div className="turnover-customer-details-submitted-by">
-            <GetString text={inv.submittedBy.name} fontSize="14px" />
-            <GetString
-              text={inv.submittedBy.date}
-              fontSize="12px"
-              fontColor="#8C8C8C"
-            />
-          </div>
-        ),
-        action: <KebabMenu options={[]} />,
-      };
-    });
-  };
+          ),
+          schemeValidity: (
+            <div className="turnover-customer-details-scheme-validity">
+              <GetString text={scheme.startDate} fontSize="14px" />
+              <GetString
+                text={`to ${scheme.endDate} ${scheme.durationLabel}`}
+                fontSize="12px"
+                fontColor="#8C8C8C"
+              />
+            </div>
+          ),
+          status: (
+            <span className={getSchemeStatusTagClass(scheme.status)}>
+              <span
+                className="primary-font-regular"
+                style={{ fontSize: '12px' }}
+              >
+                {scheme.status}
+              </span>
+            </span>
+          ),
+          totalInvoices: String(scheme.totalInvoices),
+          totalInvoicesAmount: getFormattedAmount(scheme.totalInvoicesAmount),
+          contributionSKUs: String(scheme.contributionSKUs),
+          contributionAmount: getFormattedAmount(scheme.contributionAmount),
+          slab: (
+            <div className="turnover-customer-details-slab-cell">
+              <div
+                className={`turnover-customer-details-slab-ring ${getSlabRingClass(
+                  scheme.slab.slabName
+                )}`}
+                style={
+                  {
+                    ['--turnover-customer-details-progress' as any]: `${progress}%`,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="turnover-customer-details-slab-ring-inner" />
+              </div>
+            </div>
+          ),
+          action: (
+            <button
+              type="button"
+              className="turnover-customer-details-action-link"
+            >
+              <GetString
+                text={scheme.actionLabel}
+                fontSize="14px"
+                fontStyle="semibold"
+                fontColor="#32A7E8"
+              />
+            </button>
+          ),
+        };
+      });
+    },
+    []
+  );
 
-  const tableData =
-    selectedTab === 'schemes'
-      ? getSchemesTableData(paginatedList as TurnOverCustomerScheme[])
-      : getInvoicesTableData(paginatedList as TurnOverCustomerInvoice[]);
+  const getInvoicesTableData = useCallback(
+    (invoices: TurnOverCustomerInvoice[]) => {
+      return invoices.map((inv) => {
+        const isExpired = inv.appliedScheme.status === 'Expired';
+        const miniTagClass = isExpired
+          ? 'turnover-customer-details-mini-tag turnover-customer-details-mini-tag--expired'
+          : 'turnover-customer-details-mini-tag turnover-customer-details-mini-tag--active';
 
-  const headerHeading =
-    selectedTab === 'schemes'
-      ? `Applied Schemes(${customerSummaryDetails.kpis.totalSchemes})`
-      : '';
+        const schemeName = inv.appliedScheme.schemeName?.trim() || '-';
+        const schemeCode = inv.appliedScheme.schemeCode?.trim() || '-';
+        const hasValidScheme =
+          schemeName !== '-' && schemeCode !== '-' && inv.appliedScheme.status;
+
+        return {
+          id: inv.id,
+          invoiceNumber: (
+            <div>
+              <GetString
+                text={inv.invoiceNumber}
+                fontSize="14px"
+                fontColor="#32A7E8"
+              />
+              <GetString
+                text={inv.invoiceDate}
+                fontSize="12px"
+                fontColor="#8C8C8C"
+              />
+            </div>
+          ),
+          status: (
+            <span className={getInvoiceStatusTagClass(inv.status)}>
+              <span
+                className="primary-font-regular"
+                style={{ fontSize: '12px' }}
+              >
+                {inv.status}
+              </span>
+            </span>
+          ),
+          validationStatus: (
+            <span className={getValidationStatusClass(inv.validationStatus)}>
+              <GetString text={inv.validationStatus || '-'} fontSize="12px" />
+            </span>
+          ),
+          appliedScheme: (
+            <div className="turnover-customer-details-applied-scheme">
+              <div className="turnover-customer-details-applied-scheme-content">
+                <div className="turnover-customer-details-applied-scheme-row">
+                  <GetString
+                    text={schemeName}
+                    fontSize="14px"
+                    fontColor="#595959"
+                  />
+                  {hasValidScheme && (
+                    <span className={miniTagClass}>
+                      {inv.appliedScheme.status}
+                    </span>
+                  )}
+                </div>
+                <div className="turnover-customer-details-applied-scheme-row">
+                  <GetString
+                    text={schemeCode}
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
+                </div>
+              </div>
+            </div>
+          ),
+          invoiceSKUs: String(inv.invoiceSKUs),
+          invoiceAmount: getFormattedAmount(inv.invoiceAmount),
+          contributionSKUs: String(inv.contributionSKUs),
+          contributionAmount: getFormattedAmount(inv.contributionAmount),
+          submittedBy: (
+            <div className="turnover-customer-details-submitted-by">
+              <GetString text={inv.submittedBy.name} fontSize="14px" />
+              <GetString
+                text={inv.submittedBy.date}
+                fontSize="12px"
+                fontColor="#8C8C8C"
+              />
+            </div>
+          ),
+          action: <KebabMenu options={[]} />,
+        };
+      });
+    },
+    []
+  );
+
+  // Memoize table data to avoid unnecessary recalculations
+  const tableData = useMemo(() => {
+    if (selectedTab === 'schemes') {
+      return getSchemesTableData(paginatedList as TurnOverCustomerScheme[]);
+    }
+    return getInvoicesTableData(paginatedList as TurnOverCustomerInvoice[]);
+  }, [selectedTab, paginatedList, getSchemesTableData, getInvoicesTableData]);
+
+  // Memoize header heading to avoid string concatenation on every render
+  const headerHeading = useMemo(
+    () =>
+      selectedTab === 'schemes'
+        ? `Applied Schemes(${customerSummaryDetails.kpis.totalSchemes})`
+        : '',
+    [selectedTab, customerSummaryDetails.kpis.totalSchemes]
+  );
 
   return (
     <div className="turnover-customer-details">
@@ -258,15 +324,6 @@ export const TurnoverCustomerDetails: React.FC = () => {
                 text={customerSummaryDetails.customerName}
                 fontSize="18px"
                 fontStyle="semibold"
-              />
-            </div>
-
-            <div className="turnover-customer-details-subtitle-row">
-              <GetString
-                text={`${customerSummaryDetails.contactName} • ${customerSummaryDetails.customerCode}`}
-                fontSize="12px"
-                fontStyle="regular"
-                fontColor="#8C8C8C"
               />
             </div>
           </div>
