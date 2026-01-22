@@ -62,6 +62,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     distributorDetails,
     invoiceObj,
     invoiceId,
+    schemeId,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -985,6 +986,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             ? moment(invoiceObj?.submittedDate).format('DD/MM/YY, hh:mm A')
             : '-'
         }
+        invoiceId={invoiceId}
       />
       <ZoToast
         displayToast={toastObj.displayToast}

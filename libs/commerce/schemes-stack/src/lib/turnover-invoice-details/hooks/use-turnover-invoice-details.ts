@@ -24,7 +24,11 @@ import {
 } from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
-import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
+import {
+  getFormattedAmount,
+  toMajorCurrency,
+  toMinorCurrency,
+} from '@zonofi/common';
 
 type UiInvoiceObj = {
   name: string;
@@ -848,7 +852,8 @@ export const useTurnoverInvoiceDetails = () => {
   }, [invoicedItems, localItems, getSelectedStatusFilter]);
 
   const updateItem = useCallback(
-    (id: string, field: keyof InvoiceItem, value: any) => {
+    async (id: string, field: keyof InvoiceItem, value: any) => {
+      // Update local state immediately for responsive UI
       setLocalItems((prev) => ({
         ...prev,
         [id]: {
@@ -856,8 +861,169 @@ export const useTurnoverInvoiceDetails = () => {
           [field]: value,
         },
       }));
+
+      // Find the original item to get current values
+      const originalItem = invoicedItems.find((item) => item.rowId === id);
+      if (!originalItem || !workspaceId || !isEditable) {
+        return;
+      }
+
+      // Get the merged item (original + local changes)
+      const currentLocalItem = localItems[id] || {};
+      const mergedItem = {
+        ...originalItem,
+        ...currentLocalItem,
+        [field]: value,
+      };
+
+      // Map UI field names to database column names and prepare update payload
+      const updatePayload: Record<string, any> = {};
+      let needsUpdate = false;
+
+      // Handle each editable field
+      if (field === 'hsn') {
+        updatePayload.hsn_code = value || null;
+        needsUpdate = true;
+      } else if (field === 'price') {
+        // Convert price from major currency to minor currency
+        const priceValue =
+          typeof value === 'string' ? parseFloat(value) : value;
+        if (!isNaN(priceValue) && priceValue >= 0) {
+          updatePayload.unit_price = toMinorCurrency(priceValue);
+          needsUpdate = true;
+        }
+      } else if (field === 'qty') {
+        const qtyValue =
+          typeof value === 'string' ? parseInt(value, 10) : value;
+        if (!isNaN(qtyValue) && qtyValue >= 0) {
+          updatePayload.quantity = qtyValue;
+          needsUpdate = true;
+        }
+      } else if (field === 'discount') {
+        const discountValue =
+          typeof value === 'string' ? parseFloat(value) : value;
+        if (!isNaN(discountValue) && discountValue >= 0) {
+          updatePayload.discount = discountValue;
+          needsUpdate = true;
+        }
+      } else if (field === 'totalAmount') {
+        // Parse value, handling formatted strings with commas
+        const cleanedValue =
+          typeof value === 'string' ? value.replace(/,/g, '') : String(value);
+        const totalAmountValue = parseFloat(cleanedValue);
+        if (!isNaN(totalAmountValue) && totalAmountValue >= 0) {
+          updatePayload.total_amount = toMinorCurrency(totalAmountValue);
+          needsUpdate = true;
+        }
+      }
+
+      // Calculate total_amount if price, qty, or discount changed
+      if (field === 'price' || field === 'qty' || field === 'discount') {
+        const price =
+          field === 'price'
+            ? typeof value === 'string'
+              ? parseFloat(value)
+              : value
+            : typeof mergedItem.price === 'string'
+              ? parseFloat(mergedItem.price)
+              : mergedItem.price;
+        const qty =
+          field === 'qty'
+            ? typeof value === 'string'
+              ? parseInt(value, 10)
+              : value
+            : mergedItem.qty;
+        const discount =
+          field === 'discount'
+            ? typeof value === 'string'
+              ? parseFloat(value)
+              : value
+            : mergedItem.discount;
+
+        if (!isNaN(price) && !isNaN(qty) && !isNaN(discount)) {
+          // Calculate: total = (price * qty) * (1 - discount/100)
+          const subtotal = price * qty;
+          const discountAmount = (subtotal * discount) / 100;
+          const total = subtotal - discountAmount;
+          updatePayload.total_amount = toMinorCurrency(total);
+        }
+      }
+
+      // Set lastUpdatedBy if user data is available
+      if (userData) {
+        const userName =
+          userData.email ||
+          (userData.firstName
+            ? userData.lastName
+              ? `${userData.firstName} ${userData.lastName}`
+              : userData.firstName
+            : null);
+        if (userName) {
+          updatePayload.lastUpdatedBy = userName;
+        }
+      }
+
+      // Only make API call if there's something to update
+      if (!needsUpdate || Object.keys(updatePayload).length === 0) {
+        return;
+      }
+
+      try {
+        // Build the mutation query
+        const mutationQuery = {
+          update_turnoverinvoice_line_by_pk: {
+            __args: {
+              pk_columns: {
+                id: id,
+              },
+              _set: updatePayload,
+            },
+            id: true,
+            hsn_code: true,
+            unit_price: true,
+            quantity: true,
+            discount: true,
+            total_amount: true,
+            lastUpdatedBy: true,
+          },
+        };
+
+        await updateTurnoverInvoice({
+          sellerWorkspaceId: workspaceId,
+          query: mutationQuery,
+        }).unwrap();
+
+        // Refetch invoice details to get updated data
+        refetchInvoiceDetails();
+        getProductsAmount();
+        getContributionAmount();
+      } catch (error) {
+        console.error('Error updating invoice line item:', error);
+        // Revert local state on error
+        setLocalItems((prev) => {
+          const updated = { ...prev };
+          delete updated[id];
+          return updated;
+        });
+        setToastObj({
+          displayToast: true,
+          toastMessage: 'Failed to update invoice line item',
+          type: 'error',
+        });
+      }
     },
-    []
+    [
+      invoicedItems,
+      localItems,
+      workspaceId,
+      isEditable,
+      userData,
+      updateTurnoverInvoice,
+      refetchInvoiceDetails,
+      getProductsAmount,
+      getContributionAmount,
+      setToastObj,
+    ]
   );
 
   const data = {
@@ -876,6 +1042,14 @@ export const useTurnoverInvoiceDetails = () => {
     }
   }, [toastObj]);
 
+  // Get the first schemeId from invoice lines
+  const schemeId = useMemo(() => {
+    const lineWithScheme = apiLines.find((line: any) => line?.scheme_id);
+    return lineWithScheme?.scheme_id
+      ? String(lineWithScheme.scheme_id)
+      : undefined;
+  }, [apiLines]);
+
   return {
     buyerDetails,
     closeRejectPopup,
@@ -884,6 +1058,7 @@ export const useTurnoverInvoiceDetails = () => {
     invoicedItems,
     invoiceObj,
     invoiceId,
+    schemeId,
     openRejectPopup,
     pageNo,
     pageSize,
