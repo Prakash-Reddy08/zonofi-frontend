@@ -735,70 +735,8 @@ export const useTurnoverSchemeDetails = () => {
 
   // Transform customers data
   const turnOverSchemeCustomers: TurnOverSchemeCustomer[] = useMemo(() => {
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - customersData:',
-      customersData
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:625',
-        message: 'customersData received',
-        data: { customersData: JSON.stringify(customersData) },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     const responseData = (customersData as any)?.data || customersData;
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - responseData:',
-      responseData
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:627',
-        message: 'responseData extracted',
-        data: { responseData: JSON.stringify(responseData) },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     const customers = responseData?.turnover_customer || [];
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - customers array:',
-      customers,
-      'length:',
-      customers.length
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:630',
-        message: 'customers extracted',
-        data: {
-          customersCount: customers.length,
-          customers: JSON.stringify(customers),
-        },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     const slabs = turnOverSchemeSummaryDetails.slabs;
 
     const transformed = customers.map((customer: any) => {
@@ -817,30 +755,6 @@ export const useTurnoverSchemeDetails = () => {
         actionLabel: 'View' as const,
       };
     });
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - transformed customers:',
-      transformed,
-      'length:',
-      transformed.length
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:645',
-        message: 'customers transformed',
-        data: {
-          transformedCount: transformed.length,
-          transformed: JSON.stringify(transformed),
-        },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     return transformed;
   }, [customersData, turnOverSchemeSummaryDetails.slabs]);
 
@@ -1001,33 +915,6 @@ export const useTurnoverSchemeDetails = () => {
 
   // For both customers and invoices, pagination is handled by API
   const paginatedList = useMemo(() => {
-    // #region agent log
-    console.log(
-      '[DEBUG] paginatedList - activeList:',
-      activeList,
-      'length:',
-      activeList.length,
-      'selectedTab:',
-      selectedTab
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:803',
-        message: 'paginatedList computed',
-        data: {
-          activeListLength: activeList.length,
-          selectedTab,
-          activeList: JSON.stringify(activeList),
-        },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'B',
-      }),
-    }).catch(() => {});
-    // #endregion
     // API already handles pagination, return full list
     return activeList;
   }, [activeList, selectedTab]);

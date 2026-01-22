@@ -753,6 +753,14 @@ export const useTurnoverInvoiceDetails = () => {
     }
   }, [toastObj]);
 
+  // Get the first schemeId from invoice lines
+  const schemeId = useMemo(() => {
+    const lineWithScheme = apiLines.find((line: any) => line?.scheme_id);
+    return lineWithScheme?.scheme_id
+      ? String(lineWithScheme.scheme_id)
+      : undefined;
+  }, [apiLines]);
+
   return {
     buyerDetails,
     closeRejectPopup,
@@ -761,6 +769,7 @@ export const useTurnoverInvoiceDetails = () => {
     invoicedItems,
     invoiceObj,
     invoiceId,
+    schemeId,
     openRejectPopup,
     pageNo,
     pageSize,

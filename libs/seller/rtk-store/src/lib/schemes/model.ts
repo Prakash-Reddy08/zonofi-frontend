@@ -388,3 +388,13 @@ export interface UpdateTurnoverSchemeSortOrderResponse {
   success: boolean;
   message?: string;
 }
+
+export interface GetTurnoverInvoiceActivityLogsRequest {
+  invoiceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface TurnoverInvoiceActivityLogResponse {
+  // This will be updated once we receive the sample response
+  [key: string]: any;
+}
