@@ -12,7 +12,10 @@ import {
   ZoTooltip,
 } from '@zonofi/zo-components';
 import './turnover-invoice-details.scss';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   InvoiceStatusEnum,
   useAppSelector,
@@ -20,6 +23,7 @@ import {
   dispatch,
   updateColumnToggleState,
   ColumnKey,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -725,6 +729,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               handleKeyEnter: () => {},
               showEnterIcon: true,
             }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.turnoverInvoiceStatus,
+                // ListInputItemOptions.schemeType,
+              ],
+            }}
             columnsFilter={{
               columns: additionalColumns,
               setColumns: handleSetColumns,
@@ -734,6 +744,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               fontSize: 14,
             }}
           />
+          <AppliedSmartFilterView />
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>

@@ -96,8 +96,8 @@ export const SegmentDetailsScreen: React.FC = () => {
   const getColumnData = () => {
     return segmentCustomersData?.data?.map((item, index) => {
       const segmentsChips: ChipsListItem[] =
-        item.segments && item.segments?.split(',')?.length > 0
-          ? item.segments?.split(',')?.map((segment) => ({
+        item.segments && item.segments?.length > 0
+          ? item.segments?.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
               text: segment,
@@ -111,8 +111,8 @@ export const SegmentDetailsScreen: React.FC = () => {
             ];
 
       const routeChips: ChipsListItem[] =
-        item?.routes && item?.routes?.split(',')?.length > 0
-          ? item?.routes?.split(',')?.map((route) => ({
+        item?.routes && item?.routes?.length > 0
+          ? item?.routes?.map((route) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
               text: route,

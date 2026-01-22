@@ -113,7 +113,7 @@ export enum ListInputItemOptions {
   botTypeList = 'Bot Name',
   accountStatus = 'Account Status',
   pendingInvoiceStatus = 'Pending Invoice Status',
-  turnoverInvoiceStatus = 'Status    ',
+  turnoverInvoiceStatus = 'Status',
   turnoverInvoiceValidationStatus = 'Validation Status',
   turnoverInvoiceSeller = 'Distributor / CFA',
   turnoverInvoiceBuyer = 'Buyer',
