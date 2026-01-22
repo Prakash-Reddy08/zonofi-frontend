@@ -106,23 +106,51 @@ const calculateValidityDays = (
 const transformSchemeData = (
   schemes: TurnoverSchemeData[]
 ): TurnoverScheme[] => {
-  return schemes.map((scheme) => ({
-    id: scheme.id,
-    schemeCode: scheme.code,
-    schemeName: scheme.name,
-    startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
-    endDate: scheme.end_date
-      ? moment(scheme.end_date).format('DD/MM/YYYY')
-      : '-',
-    status: getSchemeStatus(scheme.start_date, scheme.end_date),
-    validityDays: calculateValidityDays(scheme.start_date, scheme.end_date),
-    // These fields need to come from aggregated data or related tables
-    customers: 0,
-    totalInvoices: 0,
-    invoicesAmount: 0,
-    contributionSKUs: scheme.turnover_scheme_slabs?.length || 0,
-    contributionAmount: 0,
-  }));
+  return schemes.map((scheme) => {
+    // Get aggregated data from customer_scheme_contributions
+    const schemeWithAggregates = scheme as any;
+    const contributionsAggregate =
+      schemeWithAggregates.customer_scheme_contributions_aggregate?.aggregate;
+    // Total invoices: count from contribution aggregate (each contribution = 1 invoice)
+    // This matches the scheme details page logic
+    const totalInvoices = contributionsAggregate?.count || 0;
+    const contributionAmount =
+      Number(contributionsAggregate?.sum?.contribution) || 0;
+    const contributionSKUs =
+      Number(contributionsAggregate?.sum?.contribution_sku) || 0;
+
+    // Get distinct customer count
+    const distinctCustomers =
+      schemeWithAggregates.customer_scheme_contributions?.length || 0;
+
+    // Get invoice data from turnoverinvoice_lines
+    // Get distinct invoices and sum their invoice_amount (matching scheme details logic)
+    const distinctInvoiceLines =
+      schemeWithAggregates.turnoverinvoice_lines || [];
+    // Sum invoice_amount from distinct invoices
+    const invoicesAmount =
+      distinctInvoiceLines.reduce((sum: number, line: any) => {
+        const invoiceAmount = Number(line.turnoverinvoice?.invoice_amount) || 0;
+        return sum + invoiceAmount;
+      }, 0) || 0;
+
+    return {
+      id: scheme.id,
+      schemeCode: scheme.code,
+      schemeName: scheme.name,
+      startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
+      endDate: scheme.end_date
+        ? moment(scheme.end_date).format('DD/MM/YYYY')
+        : '-',
+      status: getSchemeStatus(scheme.start_date, scheme.end_date),
+      validityDays: calculateValidityDays(scheme.start_date, scheme.end_date),
+      customers: distinctCustomers,
+      totalInvoices: totalInvoices,
+      invoicesAmount: invoicesAmount,
+      contributionSKUs: contributionSKUs,
+      contributionAmount: contributionAmount,
+    };
+  });
 };
 
 // Transform scheme data for sort order modal
@@ -399,6 +427,30 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               id: true,
               value: true,
               reward: true,
+            },
+            customer_scheme_contributions_aggregate: {
+              aggregate: {
+                count: true,
+                sum: {
+                  contribution: true,
+                  contribution_sku: true,
+                },
+              },
+            },
+            customer_scheme_contributions: {
+              __args: {
+                distinct_on: ['customer_id'],
+              },
+              customer_id: true,
+            },
+            turnoverinvoice_lines: {
+              __args: {
+                distinct_on: ['invoice_id'],
+              },
+              invoice_id: true,
+              turnoverinvoice: {
+                invoice_amount: true,
+              },
             },
           },
           turnover_scheme_aggregate: {
@@ -722,7 +774,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            0
+            {item.contributionSKUs}
           </span>
         ),
         contributionAmount: (
@@ -733,7 +785,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            {getFormattedAmount(item.contributionAmount * 100)}
+            {getFormattedAmount(item.contributionAmount)}
           </span>
         ),
         actions: (
