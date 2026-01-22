@@ -33,6 +33,7 @@ export interface BottomModalProps {
   showSearch?: boolean;
   searchPlaceholder?: string;
   isDisabled?: boolean;
+  clearSearchOnClose?: boolean;
 }
 
 export const BottomModal: React.FC<BottomModalProps> = ({
@@ -54,17 +55,26 @@ export const BottomModal: React.FC<BottomModalProps> = ({
   showSearch = false,
   searchPlaceholder = 'Search',
   isDisabled = false,
+  clearSearchOnClose = true,
 }) => {
   const searchKey = useAppSelector(getSearchKey);
+
+  const clearSearchIfNeeded = () => {
+    if (clearSearchOnClose) {
+      dispatch(removeSearchKey());
+    }
+  };
+
+  const handleClose = () => {
+    clearSearchIfNeeded();
+    onLeftAction?.();
+  };
 
   return (
     <SwipeableDrawer
       anchor="bottom"
       open={isVisible}
-      onClose={() => {
-        dispatch(removeSearchKey());
-        onLeftAction?.();
-      }}
+      onClose={handleClose}
       onOpen={() => {}}
       disableSwipeToOpen
       PaperProps={{
@@ -74,23 +84,12 @@ export const BottomModal: React.FC<BottomModalProps> = ({
     >
       <Box className="bottom-modal__container">
         {/* Drag handle */}
-        <div
-          className="bottom-modal__handle"
-          onClick={() => {
-            dispatch(removeSearchKey());
-            onLeftAction?.();
-          }}
-        />
+        <div className="bottom-modal__handle" onClick={handleClose} />
 
         {/* Header */}
         {showHeader && (
           <div className="bottom-modal__header">
-            <TouchableOpacity
-              onPress={() => {
-                dispatch(removeSearchKey());
-                onLeftAction?.();
-              }}
-            >
+            <TouchableOpacity onPress={handleClose}>
               <span className="bottom-modal__header-text font-semibold">
                 {leftText}
               </span>
@@ -103,7 +102,7 @@ export const BottomModal: React.FC<BottomModalProps> = ({
             {rightText ? (
               <TouchableOpacity
                 onPress={() => {
-                  dispatch(removeSearchKey());
+                  clearSearchIfNeeded();
                   onRightAction?.();
                 }}
               >

@@ -46,6 +46,7 @@ export const SelectUOMDrawer: React.FC<{
           onUomChange(currentUOM);
         }
       }}
+      clearSearchOnClose={false}
     >
       <SelectUOMDrawerContent
         onUomChange={setCurrentUOM}

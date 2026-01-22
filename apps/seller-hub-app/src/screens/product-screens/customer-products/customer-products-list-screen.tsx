@@ -1,17 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import { ScreenWrapper } from '../../layout';
 import './customer-products-list-screen.scss';
-import {
-  CategoryTreeItem,
-  getExtraDetails,
-  getWorkspaceId,
-  POLine,
-  ProductVariant,
-  UOM,
-  useAddItemToActiveOrderMutation,
-  useAppSelector,
-  useLazyGetCartQuery,
-} from '@zonofi/zono-money-store';
+import { CategoryTreeItem } from '@zonofi/zono-money-store';
 import { useParams } from 'react-router-dom';
 import {
   CartIconButton,
@@ -23,6 +13,7 @@ import {
   SelectUOMDrawer,
   SpinnerLoader,
   SVGS,
+  useAddProductToCreateOrder,
   useProductByCustomerList,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
@@ -35,24 +26,6 @@ const formatValue = (value: number) => {
 
 export const CustomerProductsListScreen: React.FC = () => {
   const { customerId } = useParams();
-  const customerDetails = useAppSelector(getExtraDetails);
-  const workspaceId = useAppSelector(getWorkspaceId);
-
-  const [addingProductId, setAddingProductId] = useState<number | null>(null);
-  const [cartLineByVariantId, setCartLineByVariantId] = useState<
-    Map<number, any>
-  >(new Map());
-  const [uomModalState, setUomModalState] = useState<{
-    open: boolean;
-    line?: POLine;
-  }>({
-    open: false,
-    line: undefined,
-  });
-
-  const [addItemToActiveOrderAPI, addItemToActiveOrderAPIResponse] =
-    useAddItemToActiveOrderMutation();
-  const [fetchCart, fetchCartRes] = useLazyGetCartQuery();
 
   const {
     productsData,
@@ -70,113 +43,25 @@ export const CustomerProductsListScreen: React.FC = () => {
     onScroll,
   } = useProductByCustomerList();
 
-  const fetchCartApi = () => {
-    fetchCart({
-      workspaceId,
-      params: {
-        customerId: customerId || '',
-        sellerWorkspaceId: workspaceId,
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
-    });
-  };
-
-  useEffect(() => {
-    if (!workspaceId || !customerId) return;
-    fetchCartApi();
-  }, [workspaceId, customerId]);
-
-  useEffect(() => {
-    if (
-      addItemToActiveOrderAPIResponse.isSuccess &&
-      addItemToActiveOrderAPIResponse?.data?.orders
-    ) {
-      setAddingProductId(null);
-      fetchCartApi();
-      onCloseUomModal();
-    }
-  }, [addItemToActiveOrderAPIResponse]);
-
-  useEffect(() => {
-    if (fetchCartRes.isSuccess && fetchCartRes.data) {
-      const cartLines = fetchCartRes?.data?.files?.[0]?.lines ?? [];
-      const cartLineByVariantId = new Map<number, any>();
-      cartLines.forEach((line) => {
-        if (line?.productVariantId) {
-          cartLineByVariantId.set(line.productVariantId, line);
-        }
-      });
-
-      setCartLineByVariantId(cartLineByVariantId);
-    }
-  }, [fetchCartRes]);
-
-  const onAddProduct = (item: ProductVariant) => {
-    if (!item?.productVariantId) return;
-    setAddingProductId(item.productVariantId);
-
-    addItemToActiveOrderAPI({
-      customerId: customerId || '',
-      sellerWorkspaceId: workspaceId,
-      lines: [
-        {
-          operator: 'add',
-          productVariantId: item?.productVariantId,
-          quantity: item?.quantity || 1,
-        },
-      ],
-    });
-  };
-
-  const handleUpdate = (item: ProductVariant) => {
-    addItemToActiveOrderAPI({
-      customerId: customerId || '',
-      sellerWorkspaceId: workspaceId,
-      lines: [
-        {
-          operator: 'add',
-          productVariantId: item?.productVariantId,
-          quantity: item?.newQty || 1,
-        },
-      ],
-    });
-  };
-
-  const onUomChange = (uom: UOM) => {
-    const lineItem = uomModalState.line;
-    if (lineItem) {
-      addItemToActiveOrderAPI({
-        customerId: customerId || '',
-        sellerWorkspaceId: workspaceId,
-        lines: [
-          {
-            operator: 'add',
-            productVariantId: lineItem?.productVariantId,
-            quantity: Number(lineItem.quantity) * uom.packSize,
-          },
-        ],
-      });
-    }
-  };
-
-  const onCloseUomModal = () => {
-    setUomModalState({ open: false, line: undefined });
-  };
-
-  const totalCartQuantity = useMemo(() => {
-    return Array.from(cartLineByVariantId.values()).reduce(
-      (sum, line) => sum + (line?.quantity || 0),
-      0
-    );
-  }, [cartLineByVariantId]);
+  const {
+    customerName,
+    addingProductId,
+    cartLineByVariantId,
+    uomModalState,
+    totalCartQuantity,
+    onUomChange,
+    handleUpdate,
+    onAddProduct,
+    onOpenUomModal,
+    onCloseUomModal,
+  } = useAddProductToCreateOrder(String(customerId));
 
   return (
     <>
       <ScreenWrapper
         headerProps={{
           title: 'Select Products',
-          subtitle: customerDetails?.customerName,
+          subtitle: customerName,
           rightIcons: [
             {
               icon: <SearchIcon color="#ffffff" />,
@@ -236,9 +121,7 @@ export const CustomerProductsListScreen: React.FC = () => {
                   isAdding={addingProductId === item?.productVariantId}
                   handleUpdate={handleUpdate}
                   isInCart={!!cartLine}
-                  openUomModal={() =>
-                    setUomModalState({ open: true, line: cartLine })
-                  }
+                  openUomModal={() => onOpenUomModal(cartLine)}
                 />
               );
             })}
