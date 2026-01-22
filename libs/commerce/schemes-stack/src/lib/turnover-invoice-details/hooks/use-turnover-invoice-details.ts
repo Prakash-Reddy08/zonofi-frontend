@@ -11,6 +11,10 @@ import {
   updateSearchKey,
   getSearchActiveScreen,
   updateTurnoverInvoiceSuccessModal,
+  getAppliedFilters,
+  ListInputItemOptions,
+  getSelectedFilterIds,
+  addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
@@ -84,6 +88,7 @@ export const useTurnoverInvoiceDetails = () => {
 
   const searchText = useAppSelector(getSearchKey);
   const searchActiveScreen = useAppSelector(getSearchActiveScreen);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -385,6 +390,19 @@ export const useTurnoverInvoiceDetails = () => {
     setRejectReason('');
   };
 
+  // Helper function to get invoice details
+  const getInvoiceDetails = useCallback(() => {
+    const apiDetail =
+      getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice?.[0]
+        ?.turnoverinvoice_detail;
+    const apiInvoice = apiDetail?.turnoverinvoice;
+    const invoiceNumber =
+      apiInvoice?.invoice_number ||
+      apiInvoice?.id ||
+      (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
+    return { apiDetail, apiInvoice, invoiceNumber };
+  }, [getTurnoverInvoicesDetailsResponse, invoiceId]);
+
   const handleApproveClick = useCallback(() => {
     setApproveConfirmDialogOpen(true);
   }, []);
@@ -412,24 +430,18 @@ export const useTurnoverInvoiceDetails = () => {
           ?.turnoverinvoice_detail?.turnoverinvoice
           ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ?? 0;
 
-      // Get invoice number from API response
-      const apiDetail =
-        getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice?.[0]
-          ?.turnoverinvoice_detail;
-      const apiInvoice = apiDetail?.turnoverinvoice;
-      const invoiceNumber =
-        apiInvoice?.invoice_number ||
-        apiInvoice?.id ||
-        (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
+      // Get invoice number using helper
+      const { invoiceNumber } = getInvoiceDetails();
 
       // Dispatch success modal to RTK store
       dispatch(
         updateTurnoverInvoiceSuccessModal({
           isOpen: true,
-          invoiceNumber: invoiceNumber,
+          invoiceNumber,
           contributionValue: getFormattedAmount(
             toMajorCurrency(currentContributionAmount)
           ),
+          status: 'APPROVED',
         })
       );
 
@@ -476,7 +488,6 @@ export const useTurnoverInvoiceDetails = () => {
     }
 
     if (!rejectReason.trim()) {
-      // You might want to show an error message here
       console.error('Reject reason is required');
       return;
     }
@@ -493,12 +504,23 @@ export const useTurnoverInvoiceDetails = () => {
       closeRejectPopup();
       setRejectConfirmDialogOpen(false);
 
+      // Get invoice number using helper
+      const { invoiceNumber } = getInvoiceDetails();
+
+      // Dispatch rejection modal to RTK store
+      dispatch(
+        updateTurnoverInvoiceSuccessModal({
+          isOpen: true,
+          invoiceNumber,
+          status: 'REJECTED',
+          rejectionReason: rejectReason.trim(),
+        })
+      );
+
+      // Navigate back to TurnoverSchemesScreen
+      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
+
       // Refetch invoice details to get updated data
-      setToastObj({
-        displayToast: true,
-        toastMessage: 'Invoice Rejected Successfully',
-        type: 'success',
-      });
       refetchInvoiceDetails();
     } catch (error) {
       console.error('Error rejecting invoice:', error);
@@ -515,6 +537,8 @@ export const useTurnoverInvoiceDetails = () => {
     updateTurnoverInvoiceStatus,
     refetchInvoiceDetails,
     closeRejectPopup,
+    getTurnoverInvoicesDetailsResponse,
+    navigate,
   ]);
 
   const handleRejectCancel = useCallback(() => {
@@ -598,6 +622,21 @@ export const useTurnoverInvoiceDetails = () => {
       lastPage,
     });
   }, [apiInvoice, apiLines, pageNo, pageSize]);
+
+  useEffect(() => {
+    const statusInputItems = [
+      { id: 'MAPPED', value: 'Mapped', selected: false },
+      { id: 'UNMAPPED', value: 'Unmapped', selected: false },
+    ];
+
+    // Always initialize with correct options to override any previous values
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.turnoverInvoiceStatus,
+        inputItems: statusInputItems,
+      })
+    );
+  }, []);
 
   useEffect(() => {
     if (!apiInvoice?.invoice_file) return;
@@ -746,12 +785,34 @@ export const useTurnoverInvoiceDetails = () => {
     };
   }, [apiInvoice, apiLines, getProductsAmountRes, getContributionAmountRes]);
 
+  // Get selected status filter IDs
+  const getSelectedStatusFilter = useCallback(() => {
+    return getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverInvoiceStatus
+    );
+  }, [appliedFilters]);
+
   const currentInvoicedItems = useMemo(() => {
-    return invoicedItems?.map((item) => ({
+    const items = invoicedItems?.map((item) => ({
       ...item,
       ...localItems[item?.rowId],
     }));
-  }, [invoicedItems, localItems]);
+
+    // Apply status filter if any status is selected
+    const selectedStatusIds = getSelectedStatusFilter();
+
+    if (selectedStatusIds.length === 0) {
+      // No filter selected, return all items
+      return items;
+    }
+
+    // Filter items based on parsingStatus matching selected filter IDs
+    return items?.filter((item) => {
+      // parsingStatus is 'MAPPED' or 'UNMAPPED', which should match the filter IDs
+      return selectedStatusIds.includes(item.parsingStatus);
+    });
+  }, [invoicedItems, localItems, getSelectedStatusFilter]);
 
   const updateItem = useCallback(
     (id: string, field: keyof InvoiceItem, value: any) => {
