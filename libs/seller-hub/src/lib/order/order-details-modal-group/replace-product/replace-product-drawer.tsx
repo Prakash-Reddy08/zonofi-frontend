@@ -1,11 +1,14 @@
 import React from 'react';
 import { BottomModal } from '../../../components';
 import { ReplaceProductScreenContent } from './replace-product-screen-content';
+import { AddLineItems, ProductVariant } from '@zonofi/zono-money-store';
 
 export const ReplaceProductDrawer: React.FC<{
   open: boolean;
   onClose: () => void;
-}> = ({ open, onClose }) => {
+  lineItems?: AddLineItems[];
+  onReplaceProduct?: (product: ProductVariant) => void;
+}> = ({ open, onClose, lineItems, onReplaceProduct }) => {
   return (
     <BottomModal
       onLeftAction={() => {
@@ -20,7 +23,13 @@ export const ReplaceProductDrawer: React.FC<{
         height: '90vh',
       }}
     >
-      {open && <ReplaceProductScreenContent onClose={onClose} />}
+      {open && (
+        <ReplaceProductScreenContent
+          onClose={onClose}
+          lineItems={lineItems}
+          onReplaceProduct={onReplaceProduct}
+        />
+      )}
     </BottomModal>
   );
 };

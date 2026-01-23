@@ -34,7 +34,9 @@ export const CartIconButton: React.FC<CartIconButtonProps> = ({
     if (appType === APP_TYPE.FIELDS_OPS) {
       navigate(`${FIELD_OPS_ROUTES.OFFLINE_CART_LIST}/${customerId ?? ''}`);
     } else if (appType === APP_TYPE.SELLER_HUB) {
-      navigate(`${SELLER_WEBAPP_ROUTES.CART}/${customerId ?? ''}`);
+      navigate(
+        SELLER_WEBAPP_ROUTES.CART.replace(':customerId', customerId ?? '')
+      );
     }
   };
 
