@@ -68,6 +68,7 @@ export type TurnOverPendingInvoiceListItem = {
   discount_amount: number | null;
   cess: number | null;
   approved_rejected_by: string | null;
+  remark: string | null;
 };
 
 // Status filter options (only Pending/Approved/Rejected)
@@ -540,6 +541,7 @@ export const useTurnoverPendingInvoices = (
             discount_amount: true,
             cess: true,
             approved_rejected_by: true,
+            remark: true,
             turnoverinvoice_lines_aggregate: {
               aggregate: {
                 count: true,
@@ -836,6 +838,7 @@ export const useTurnoverPendingInvoices = (
           discount_amount: inv.discount_amount ?? null,
           cess: inv.cess ?? null,
           approved_rejected_by: inv.approved_rejected_by ?? null,
+          remark: inv.remark ?? null,
         };
       }
     );

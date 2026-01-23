@@ -121,7 +121,7 @@ export const SegmentsScreen: React.FC = () => {
           )}
         </div>
       ),
-
+      type: item?.automationType === 'ALGO' ? 'Algorithum' : 'Custom Rule',
       totalCustomers: item?.customerCount ?? '-',
       createdOn: item?.createdDate
         ? moment(convertUTCtoISTISOString(item?.createdDate))

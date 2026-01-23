@@ -13,7 +13,7 @@
   overflow: hidden;
 
   &-header {
-    @include flexGap(row, 4px);
+    @include flexGap(row, 0px);
     align-items: center;
     background-color: #ffffff;
     padding: 5px 16px;
@@ -90,6 +90,7 @@
           @include flexGap(row, 16px);
           align-items: flex-start;
           flex: 1;
+          padding: 12px 16px;
 
           &-frame {
             width: 60px;
@@ -98,6 +99,22 @@
             border: 1px solid #f0f0f0;
             border-radius: 6px;
             background-color: #ffffff;
+          }
+
+          &-text {
+            @include flexGap(column, 4px);
+
+            &-title {
+              font-size: 14px;
+              line-height: 20px;
+              color: #262626;
+            }
+
+            &-sku {
+              font-size: 14px;
+              line-height: 20px;
+              color: #8c8c8c;
+            }
           }
         }
 

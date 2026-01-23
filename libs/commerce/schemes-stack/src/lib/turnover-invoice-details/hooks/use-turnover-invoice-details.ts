@@ -15,6 +15,7 @@ import {
   ListInputItemOptions,
   getSelectedFilterIds,
   addListInputItems,
+  useEvaluateTurnoverInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
@@ -44,6 +45,7 @@ type UiInvoiceObj = {
 };
 
 type UiPartyDetails = {
+  id: string;
   name: string;
   address: string;
   phone: string;
@@ -88,6 +90,8 @@ export const useTurnoverInvoiceDetails = () => {
     useUpdateTurnoverInvoiceStatusMutation();
   const [getWorkspaceDocumentAPI, getWorkspaceDocumentAPIResponse] =
     useLazyGetWorkspaceDocumentQuery();
+  const [evaluateTurnoverInvoiceReq, evaluateTurnoverInvoiceRes] =
+    useEvaluateTurnoverInvoiceMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
 
@@ -107,7 +111,8 @@ export const useTurnoverInvoiceDetails = () => {
   const [productRemapDrawerData, setProductRemapDrawerData] = useState<{
     open: boolean;
     id: string;
-  }>({ open: false, id: '' });
+    lineId: string;
+  }>({ open: false, id: '', lineId: '' });
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
   const [pagination, setPagination] = useState<{
@@ -169,12 +174,14 @@ export const useTurnoverInvoiceDetails = () => {
             invoice_number: true,
             sellername: true,
             status: true,
+            cfa_id: true,
             submittedby: true,
             invoice_file: true,
             remark: true,
-            // remarks: true,
+            approved_rejected_date: true,
             issues: true,
             lastUpdatedBy: true,
+            evaluate_status: true,
             turnoverinvoice_lines: {
               created_at: true,
               discount: true,
@@ -223,7 +230,7 @@ export const useTurnoverInvoiceDetails = () => {
                       }
                     : {}),
                 },
-                order_by: [{ created_at: 'desc' as const }],
+                order_by: [{ serial_no: 'asc' as const }],
                 limit: pageSize,
                 offset: (pageNo - 1) * pageSize,
               },
@@ -375,17 +382,11 @@ export const useTurnoverInvoiceDetails = () => {
     buildInvoiceDetailsQuery,
   ]);
 
-  const onOpenProductRemapDrawer = useCallback((id: string) => {
-    setProductRemapDrawerData({
-      open: true,
-      id: id,
-    });
-  }, []);
-
   const onCloseProductRemapDrawer = useCallback(() => {
     setProductRemapDrawerData({
       open: false,
       id: '',
+      lineId: '',
     });
   }, []);
 
@@ -594,6 +595,28 @@ export const useTurnoverInvoiceDetails = () => {
   const turnoverInvoiceDetails =
     getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice_details?.[0];
 
+  const onOpenProductRemapDrawer = useCallback(
+    (id: string) => {
+      setProductRemapDrawerData({
+        open: true,
+        id: apiInvoice?.id ?? '',
+        lineId: id,
+      });
+    },
+    [apiInvoice]
+  );
+
+  const onEvaluateClick = useCallback((invNo: string) => {
+    evaluateTurnoverInvoiceReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        invoiceNumber: invNo,
+      },
+    });
+  }, []);
+
   useEffect(() => {
     // When API updates, replace the base data; keep edits in `localItems` layered on top via `currentInvoicedItems`.
     const mapped: InvoiceItem[] = apiLines.map((line) => ({
@@ -692,8 +715,10 @@ export const useTurnoverInvoiceDetails = () => {
     const submittedDate = apiInvoice?.created_at ?? '-';
 
     const approvedRejectedBy = apiInvoice?.approved_rejected_by ?? undefined;
-    const approvedRejectedDate = apiInvoice?.invoice_date ?? undefined;
+    const approvedRejectedDate =
+      apiInvoice?.approved_rejected_date ?? undefined;
     const invoiceDate = apiInvoice?.invoice_date ?? undefined;
+    const remarks = apiInvoice?.remark ?? '-';
 
     if (apiInvoice?.status === 'APPROVED') {
       return {
@@ -716,6 +741,7 @@ export const useTurnoverInvoiceDetails = () => {
         invoiceDate,
         rejectedBy: approvedRejectedBy,
         rejectedDate: approvedRejectedDate,
+        remarks,
       };
     }
 
@@ -725,6 +751,7 @@ export const useTurnoverInvoiceDetails = () => {
       submittedBy,
       submittedDate,
       invoiceDate,
+      remarks,
     };
   }, [apiInvoice, invoiceId]);
 
@@ -750,6 +777,7 @@ export const useTurnoverInvoiceDetails = () => {
       | undefined;
 
     return {
+      id: apiInvoice?.cfa_id ?? '',
       name:
         distributorData?.name ??
         apiInvoice?.sellername ??
@@ -778,6 +806,7 @@ export const useTurnoverInvoiceDetails = () => {
       | undefined;
 
     return {
+      id: apiInvoice?.customerId ?? '',
       name:
         buyerDataFromDetails?.name ??
         apiDetail?.buyerdetails?.name ??
@@ -988,9 +1017,28 @@ export const useTurnoverInvoiceDetails = () => {
           },
         };
 
+        const query = {
+          update_turnoverinvoice_by_pk: {
+            __args: {
+              pk_columns: {
+                id: invoiceId,
+              },
+              _set: {
+                evaluate_status: false,
+              },
+            },
+            evaluate_status: true,
+          },
+        };
+
         await updateTurnoverInvoice({
           sellerWorkspaceId: workspaceId,
           query: mutationQuery,
+        }).unwrap();
+
+        await updateTurnoverInvoice({
+          sellerWorkspaceId: workspaceId,
+          query: query,
         }).unwrap();
 
         // Refetch invoice details to get updated data
@@ -1050,6 +1098,17 @@ export const useTurnoverInvoiceDetails = () => {
       : undefined;
   }, [apiLines]);
 
+  useEffect(() => {
+    if (evaluateTurnoverInvoiceRes?.isSuccess) {
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Evaluated Successfully',
+        type: 'success',
+      });
+      refetchInvoiceDetails();
+    }
+  }, [evaluateTurnoverInvoiceRes]);
+
   return {
     buyerDetails,
     closeRejectPopup,
@@ -1100,5 +1159,7 @@ export const useTurnoverInvoiceDetails = () => {
     navigateBack,
     setToastObj,
     toastObj,
+    evaluationStatus: apiInvoice?.evaluate_status ?? false,
+    onEvaluateClick,
   };
 };

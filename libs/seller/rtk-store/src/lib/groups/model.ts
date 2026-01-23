@@ -45,6 +45,8 @@ export interface CustomerGroupListItem {
   isDefaultLifeCycle: boolean;
   customerCount: number;
   segmentLastRefreshedAt: string;
+  automationType: 'RULE' | 'ALGO';
+  algorithmType?: AlgorithmType;
   customerGroupRules?: CustomerGroupRules[];
 }
 

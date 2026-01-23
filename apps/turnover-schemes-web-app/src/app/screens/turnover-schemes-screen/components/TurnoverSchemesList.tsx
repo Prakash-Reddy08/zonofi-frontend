@@ -551,14 +551,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       if (sortOrderA <= 0 && sortOrderB > 0) {
         return 1;
       }
-      // Both have 0/null, sort by created_at desc
-      const createdA = schemeA?.created_at
-        ? new Date(schemeA.created_at).getTime()
-        : 0;
-      const createdB = schemeB?.created_at
-        ? new Date(schemeB.created_at).getTime()
-        : 0;
-      return createdB - createdA;
     });
   }, [schemesResponse]);
 

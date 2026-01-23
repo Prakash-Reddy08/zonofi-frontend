@@ -299,6 +299,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
             : '-',
         cess: inv.cess !== null ? String(inv.cess) : '-',
         approved_rejected_by: inv.approved_rejected_by || '-',
+        remarks: inv.remark || '-',
       };
     });
   }, [invoices, navigate]);

@@ -408,3 +408,14 @@ export interface TurnoverInvoiceActivityLogResponse {
   success: boolean;
   data: TurnoverInvoiceActivityLogItem[];
 }
+
+export interface EvaluateTurnoverInvoiceRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    invoiceNumber: string;
+  };
+}
+
+export interface EvaluateTurnoverInvoiceResponse {}

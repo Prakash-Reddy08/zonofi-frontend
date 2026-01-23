@@ -3,37 +3,52 @@ import './select-customer-action-screen.scss';
 import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
+  CustomerListActionType,
   CustomersList,
   HeaderCard,
-  useScroll,
+  SelectionModeType,
   useSelectCustomerList,
 } from '@zonofi/seller-hub';
 import { CustomerData } from '@zonofi/zono-money-store';
 
-export type SelectCustomerListAction = 'null' | 'send-ledger';
-
 interface SelectCustomerListActionScreenProps {
   title?: string;
-  type?: SelectCustomerListAction;
+  type?: CustomerListActionType;
   onSelectCustomer?: (customer: any) => void;
 }
 
 export const SelectCustomerListActionScreen: React.FC<
   SelectCustomerListActionScreenProps
-> = ({ title = 'Select Customers', type = 'null', onSelectCustomer }) => {
+> = ({
+  title = 'Select Customers',
+  type = CustomerListActionType.NO_TYPE,
+  onSelectCustomer,
+}) => {
   const [showSearch, setShowSearch] = useState(false);
   const [selectedItems, setSelectedItems] = useState<any>();
 
   const { customerData, lastItemRef, onScroll, isloading, isEndOfList } =
     useSelectCustomerList();
 
-  const { handleTouchEnd, handleTouchMove, handleTouchStart, scrollRef } =
-    useScroll();
-
   const onCustomerSelect = (item: CustomerData) => {
     if (onSelectCustomer) onSelectCustomer(item);
     else {
       setSelectedItems(item);
+    }
+  };
+
+  const getSelectionModeByAction = (
+    type: CustomerListActionType
+  ): SelectionModeType => {
+    switch (type) {
+      case CustomerListActionType.CREATE_ORDER:
+      case CustomerListActionType.SEND_LEDGER:
+        return 'null';
+      case CustomerListActionType.COLLECT_PAYMENT:
+        return 'single';
+      case CustomerListActionType.NO_TYPE:
+      default:
+        return 'null';
     }
   };
 
@@ -55,17 +70,12 @@ export const SelectCustomerListActionScreen: React.FC<
           },
         },
       }}
-      screenProps={{ disableScroll: true }}
+      screenProps={{ onScroll }}
     >
       <div
         className={`select-customer-list-container ${
           selectedItems ? 'with-padding-bottom' : ''
         }`}
-        onScroll={onScroll}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        ref={scrollRef}
       >
         <HeaderCard
           title={'SELECT A CUSTOMER'}
@@ -75,7 +85,7 @@ export const SelectCustomerListActionScreen: React.FC<
           customerData={customerData}
           onCheckboxToggle={setSelectedItems}
           onCustomerSelect={onCustomerSelect}
-          selectionMode={['send-ledger'].includes(type) ? 'null' : 'single'}
+          selectionMode={getSelectionModeByAction(type)}
           selectedItem={selectedItems}
           lastItemRef={lastItemRef}
           isEndOfList={isEndOfList}
