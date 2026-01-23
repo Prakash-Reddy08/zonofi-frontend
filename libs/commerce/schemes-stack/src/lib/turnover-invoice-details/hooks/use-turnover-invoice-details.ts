@@ -157,6 +157,11 @@ export const useTurnoverInvoiceDetails = () => {
 
   // Helper function to build the invoice details query
   const buildInvoiceDetailsQuery = useCallback(() => {
+    const selectedStatusIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverInvoiceStatus
+    );
+
     return {
       turnoverinvoice: {
         turnoverinvoice_detail: {
@@ -229,6 +234,13 @@ export const useTurnoverInvoiceDetails = () => {
                         },
                       }
                     : {}),
+                  ...(selectedStatusIds.length > 0
+                    ? {
+                        status: {
+                          _in: selectedStatusIds,
+                        },
+                      }
+                    : {}),
                 },
                 order_by: [{ serial_no: 'asc' as const }],
                 limit: pageSize,
@@ -271,7 +283,7 @@ export const useTurnoverInvoiceDetails = () => {
         },
       },
     };
-  }, [invoiceId, searchText, pageNo, pageSize]);
+  }, [invoiceId, searchText, pageNo, pageSize, appliedFilters]);
 
   const totalAmountQuery = useCallback(() => {
     return {
@@ -851,34 +863,14 @@ export const useTurnoverInvoiceDetails = () => {
     };
   }, [apiInvoice, apiLines, getProductsAmountRes, getContributionAmountRes]);
 
-  // Get selected status filter IDs
-  const getSelectedStatusFilter = useCallback(() => {
-    return getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.turnoverInvoiceStatus
-    );
-  }, [appliedFilters]);
-
   const currentInvoicedItems = useMemo(() => {
     const items = invoicedItems?.map((item) => ({
       ...item,
       ...localItems[item?.rowId],
     }));
 
-    // Apply status filter if any status is selected
-    const selectedStatusIds = getSelectedStatusFilter();
-
-    if (selectedStatusIds.length === 0) {
-      // No filter selected, return all items
-      return items;
-    }
-
-    // Filter items based on parsingStatus matching selected filter IDs
-    return items?.filter((item) => {
-      // parsingStatus is 'MAPPED' or 'UNMAPPED', which should match the filter IDs
-      return selectedStatusIds.includes(item.parsingStatus);
-    });
-  }, [invoicedItems, localItems, getSelectedStatusFilter]);
+    return items;
+  }, [invoicedItems, localItems]);
 
   const updateItem = useCallback(
     async (id: string, field: keyof InvoiceItem, value: any) => {
