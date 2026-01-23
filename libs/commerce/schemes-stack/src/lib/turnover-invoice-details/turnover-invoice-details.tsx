@@ -430,7 +430,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </button>
             <ZoTooltip
               title={
-                <ul className="view-invoice-tooltip-list">
+                <ul
+                  className="view-invoice-tooltip-list"
+                  style={{ padding: 0, paddingLeft: '20px', margin: 0 }}
+                >
                   <li className="primary-font-regular">
                     Opens in a new tab with a click.
                   </li>
@@ -441,8 +444,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               }
               hideIcon={true}
               arrowDirection="bottom"
-              theme="light"
-              tooltipStyle={{ maxWidth: '320px' }}
+              theme="dark"
+              tooltipStyle={{ maxWidth: '400px' }}
+              buttonStyle={{ padding: '8px 16px' }}
             >
               <a
                 className="view-invoice-btn"
