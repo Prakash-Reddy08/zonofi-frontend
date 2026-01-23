@@ -260,16 +260,14 @@ export const CustomerCartScreen: React.FC = () => {
               <>
                 <span className="order-details-bottom-container-discount font-medium">
                   <img src={SVGS.DiscountIcon} />
-                  {`${getFormattedAmount(orderDiscount)} Discount Applied`}
+                  {`${getFormattedAmount(Number(orderDiscount))} Discount Applied`}
                 </span>
                 <div className="order-details-bottom-container-border" />
               </>
             )}
             <TouchableOpacity onPress={onAddOrderLevelDiscount}>
               <span className="order-details-bottom-container-text font-medium">
-                {orderDiscount?.discountType
-                  ? 'Edit Discount'
-                  : '+ Add Discount'}
+                {orderDiscount ? 'Edit Discount' : '+ Add Discount'}
               </span>
             </TouchableOpacity>
           </div>
