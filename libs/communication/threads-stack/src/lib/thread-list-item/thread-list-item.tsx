@@ -389,7 +389,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             size={28}
           /> */}
           <ZoAvatar
-            title={teamMember?.name}
+            title={teamMember?.name ?? 'NA'}
             shape="round"
             variant={AvatarSizeVariants.LARGE}
           />
@@ -423,7 +423,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const getSortedData = (data: teamsSearchResponse[]) => {
     return data?.map((x) => ({
       id: x?.id,
-      mobile: x?.mobile ?? '-',
+      mobile: x?.phone ?? '-',
       userRole: x?.userType,
       name: x?.name,
       profilePic: x?.profilePic,
