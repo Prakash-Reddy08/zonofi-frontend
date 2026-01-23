@@ -3,24 +3,38 @@ import { ScreenWrapper } from '../layout';
 import {
   getExtraDetails,
   getWorkspaceId,
-  ProductCardVariant,
-  ProductVariant,
+  POLine,
   useAppSelector,
-  useLazyGetCartQuery,
-  useLazyGetCartSummaryQuery,
+  OrderDataLine,
+  OrderDataSummary,
+  ProductCardVariant,
+  dispatch,
+  updateExtraDetails,
+  updateSearchKey,
+  UOM,
 } from '@zonofi/zono-money-store';
 import './customer-cart-screen.scss';
 import { useParams } from 'react-router-dom';
 import { ReactComponent as CartProductIcon } from '@zonofi/svg-icons/cart-product.svg';
 import { isEmpty } from 'lodash';
 import {
-  CartCard,
   EmptyStateView,
-  mapCartLineToProductVariant,
+  OrderLineCard,
   OrderSummary,
   OrderSummaryCard,
+  OrderDetailsModalGroup,
   SVGS,
+  OrderDiscountLevel,
+  useSellerHubCart,
+  OrderProductUpdateType,
+  TouchableOpacity,
 } from '@zonofi/seller-hub';
+import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
+import { getFormattedAmount } from '@zonofi/common';
+
+const formatValue = (value: number) => {
+  return value < 10 ? `0${value}` : `${value}`;
+};
 
 export const CustomerCartScreen: React.FC = () => {
   const { customerId } = useParams();
@@ -28,42 +42,71 @@ export const CustomerCartScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerDetails = useAppSelector(getExtraDetails);
 
-  const [fetchCart, fetchCartRes] = useLazyGetCartQuery();
-  const [getCartSummaryAPI, cartSummaryRes] = useLazyGetCartSummaryQuery();
+  const {
+    callCartAPI,
+    productsInCart,
+    handleUpdate,
+    cartSummaryAPIResponse: cartSummaryRes,
+    onRemovePress,
+    onLineDiscountRemove,
+    onApplyDiscount,
+    orderDiscount,
+    onCartCheckout,
+    checkoutApiResponse,
+    onReplaceProduct,
+  } = useSellerHubCart({
+    sellerWorkspaceId: workspaceId,
+    customerId: customerId ?? '',
+  });
 
-  const [cartData, setCartData] = useState<ProductVariant[]>([]);
   const [orderSummary, setOrderSummary] = useState<OrderSummary>();
+
+  const [showDiscountModal, setShowDiscountModal] = useState(false);
+  const [showOrderSummary, setShowOrderSummary] = useState(false);
+
+  const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
+  const [orderLineDiscountData, setOrderLineDiscountData] =
+    useState<OrderDataSummary>();
+
+  const [orderDiscountType, setOrderDiscountType] =
+    useState<OrderDiscountLevel>();
+
+  const [openReplaceProductDrawer, setOpenReplaceProductDrawer] = useState<{
+    open: boolean;
+    line?: POLine;
+  }>({
+    open: false,
+    line: undefined,
+  });
+  const [openCheckoutSuccess, setOpenCheckoutSuccess] = useState<{
+    open: boolean;
+    message: string;
+    description: string;
+  }>({
+    open: false,
+    message: '',
+    description: '',
+  });
+
+  const [uomModalState, setUomModalState] = useState<{
+    open: boolean;
+    line?: POLine;
+  }>({
+    open: false,
+    line: undefined,
+  });
+
+  /* ---------- existing effects ---------- */
 
   useEffect(() => {
     if (!workspaceId || !customerId) return;
-
-    fetchCart({
-      workspaceId,
-      params: {
-        customerId,
-        sellerWorkspaceId: workspaceId,
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
-    });
-
-    getCartSummaryAPI({
-      customerId,
-      sellerWorkspaceId: workspaceId,
-    });
+    callCartAPI();
   }, [workspaceId, customerId]);
-
-  useEffect(() => {
-    if (fetchCartRes.isSuccess && fetchCartRes.data) {
-      const cartLines = fetchCartRes.data?.files?.[0]?.lines || [];
-      setCartData(cartLines.map(mapCartLineToProductVariant));
-    }
-  }, [fetchCartRes]);
 
   useEffect(() => {
     if (cartSummaryRes.isSuccess && cartSummaryRes.data) {
       const summary = cartSummaryRes.data;
-      const mappedSummary: OrderSummary = {
+      setOrderSummary({
         skuCount: summary?.totalSKUCount,
         quantity: summary?.totalItemsCount,
         orderAmount: summary?.totalOrderValue,
@@ -71,11 +114,87 @@ export const CustomerCartScreen: React.FC = () => {
         grossAmount: summary?.grossOrderNumber,
         tax: summary?.totalTax,
         orderValue: summary?.grossOrderValue,
-      };
-
-      setOrderSummary(mappedSummary);
+      });
     }
   }, [cartSummaryRes]);
+
+  const onReplacePress = (lineItem: POLine, type: ProductCardVariant) => {
+    dispatch(
+      updateExtraDetails({
+        ...customerDetails,
+        productVariantId: lineItem?.productVariantId,
+        variantType: type,
+        poFileId: lineItem?.poFileId,
+        poFileLineId: lineItem?.poFileLineId,
+        orderLineId: lineItem?.orderLineId,
+        orderId: lineItem?.orderId?.toString(),
+      })
+    );
+    setOpenReplaceProductDrawer({ open: true, line: lineItem });
+  };
+
+  const onCloseReplace = () => {
+    callCartAPI();
+    dispatch(updateSearchKey(''));
+    setOpenReplaceProductDrawer({ open: false, line: undefined });
+  };
+
+  const openUomModal = (line: POLine) => {
+    setUomModalState({ open: true, line });
+  };
+
+  const closeUomModal = () => {
+    setUomModalState({ open: false, line: undefined });
+  };
+
+  const onChangeUom = (uom: UOM) => {
+    const lineItem = uomModalState.line;
+    if (lineItem) {
+      handleUpdate(
+        {
+          ...lineItem,
+          newQnty: Number(lineItem.quantity) * uom.packSize,
+        },
+        OrderProductUpdateType.QUANTITY
+      );
+    }
+    closeUomModal();
+  };
+
+  const onAddOrderLevelDiscount = () => {
+    if (orderSummary)
+      setOrderLineDiscountData({
+        total: orderSummary.grossAmount,
+        discount: orderSummary.schemeSaving,
+        totalWithTax: orderSummary.orderValue,
+        tax: orderSummary.tax,
+        lines: productsInCart.map((lineItem) => ({
+          productVariantId: lineItem?.productVariantId,
+          price: Number(lineItem?.unitPrice),
+          newQty: Number(lineItem?.quantity),
+          quantity: Number(lineItem?.quantity),
+          title: lineItem.productVariant?.translations?.[0]?.name,
+          orderId: lineItem?.orderId,
+        })),
+      });
+
+    setOrderDiscountType('order');
+    setShowOrderSummary(false);
+    setShowDiscountModal(true);
+  };
+
+  useEffect(() => {
+    if (checkoutApiResponse.isSuccess) {
+      const orders = checkoutApiResponse.data.orders;
+      setOpenCheckoutSuccess({
+        open: true,
+        message: 'Checkout Successful',
+        description: `${orders?.length} Order(s) placed!
+        Order Number: ${orders?.map((x) => x?.refOrderNumber).join(', ')}`,
+      });
+      callCartAPI();
+    }
+  }, [checkoutApiResponse]);
 
   return (
     <ScreenWrapper
@@ -89,25 +208,39 @@ export const CustomerCartScreen: React.FC = () => {
         <div className="cart-products-view--count-view">
           <CartProductIcon />
           <span className="cart-products-view--count-view-text font-semibold">
-            {`${cartData.length} items`}
+            {`${productsInCart.length} items`}
           </span>
         </div>
 
         <div className="cart-products-view--wrapper">
-          {isEmpty(cartData) ? (
+          {isEmpty(productsInCart) ? (
             <EmptyStateView
               imageSrc={SVGS.NoProductIcon}
               message="No Products found"
             />
           ) : (
             <div className="cart-products-view--wrapper-products">
-              {cartData.map((product) => (
-                <CartCard
-                  key={product.id}
-                  variant={ProductCardVariant.CUSTOMER_CART}
-                  product={product}
-                />
-              ))}
+              {productsInCart.map((lineItem, index) => {
+                return (
+                  <OrderLineCard
+                    key={`${lineItem.productVariantId}-${index}`}
+                    lineItem={lineItem}
+                    onRemovePress={onRemovePress}
+                    handleUpdate={handleUpdate}
+                    onLineDiscountRemove={() => onLineDiscountRemove(lineItem)}
+                    showRemoveLine={true}
+                    onAddingLineDiscount={(data, discountType) => {
+                      setLineDiscountData(data);
+                      setShowDiscountModal(true);
+                      setShowOrderSummary(false);
+                      setOrderDiscountType(discountType);
+                    }}
+                    onReplacePress={onReplacePress}
+                    openUomModal={openUomModal}
+                    isCart={true}
+                  />
+                );
+              })}
             </div>
           )}
         </div>
@@ -117,6 +250,88 @@ export const CustomerCartScreen: React.FC = () => {
           title="Bill Summary"
         />
       </div>
+      {productsInCart.length > 0 && (
+        <TouchableOpacity
+          className="cart-products-view--button-view-container"
+          onPress={() => {}}
+        >
+          <div className="order-details-bottom-container-view">
+            {orderDiscount && (
+              <>
+                <span className="order-details-bottom-container-discount font-medium">
+                  <img src={SVGS.DiscountIcon} />
+                  {`${getFormattedAmount(orderDiscount)} Discount Applied`}
+                </span>
+                <div className="order-details-bottom-container-border" />
+              </>
+            )}
+            <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+              <span className="order-details-bottom-container-text font-medium">
+                {orderDiscount?.discountType
+                  ? 'Edit Discount'
+                  : '+ Add Discount'}
+              </span>
+            </TouchableOpacity>
+          </div>
+          <div className="cart-products-view--button-view">
+            <div>
+              <span className="cart-products-view--button-view--left-text font-semibold">
+                {`${formatValue(productsInCart.length)} Items • ${formatValue(orderSummary?.quantity ?? 0)} Qty`}
+              </span>
+            </div>
+            <div
+              className="cart-products-view--button-view--right"
+              onClick={onCartCheckout}
+            >
+              <span className="cart-products-view--button-view--right-text font-semibold">
+                {'Check out'}
+              </span>
+              <ArrowRight color="#ffffff" width={20} height={20} />
+            </div>
+          </div>
+        </TouchableOpacity>
+      )}
+      <OrderDetailsModalGroup
+        discount={{
+          open: showDiscountModal,
+          onClose: () => setShowDiscountModal(false),
+          onApply: onApplyDiscount,
+          data: lineDiscountData as OrderDataLine,
+          orderDiscountType: orderDiscountType as OrderDiscountLevel,
+          orderSummary: orderLineDiscountData,
+          orderLevelDiscount: undefined,
+          isOrderSummary: showOrderSummary,
+        }}
+        replaceProduct={{
+          open: openReplaceProductDrawer.open,
+          onClose: onCloseReplace,
+          lineItems: productsInCart.map((line) => ({
+            productVariantId: line.productVariantId,
+            quantity: line.quantity ?? 0,
+            productMOQ: line.MOQ,
+          })),
+          onReplaceProduct: (pv) => {
+            if (openReplaceProductDrawer.line)
+              onReplaceProduct(pv, openReplaceProductDrawer.line);
+          },
+        }}
+        success={{
+          ...openCheckoutSuccess,
+          onClose: () =>
+            setOpenCheckoutSuccess({
+              open: false,
+              message: '',
+              description: '',
+            }),
+          phone: customerDetails.mobile,
+        }}
+        uom={{
+          open: uomModalState.open,
+          onClose: closeUomModal,
+          onUomChange: onChangeUom,
+          currentLine: uomModalState.line,
+        }}
+      />
     </ScreenWrapper>
   );
 };
