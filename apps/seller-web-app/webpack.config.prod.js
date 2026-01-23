@@ -56,7 +56,7 @@ module.exports = (options, context) => ({
     }),
     new ModuleFederationPlugin({
       name: 'seller-web-app',
-      remotes: cdnUrls.local,
+      remotes: cdnUrls.qa,
       shared: {
         react: { singleton: true, eager: false, requiredVersion: false },
         'react-dom': {
