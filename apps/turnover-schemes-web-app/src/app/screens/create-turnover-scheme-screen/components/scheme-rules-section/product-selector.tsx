@@ -25,11 +25,22 @@ const TagItem: React.FC<{ mainText: string; onDelete: () => void }> = ({
   mainText,
   onDelete,
 }) => {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
   const backGrounds = colors.productTagColors;
   const bgColor =
     backGrounds && backGrounds.length > 0
       ? backGrounds[mainText.length % backGrounds.length]
       : undefined;
+
+  useEffect(() => {
+    if (textRef.current) {
+      setIsOverflowing(
+        textRef.current.scrollWidth > textRef.current.clientWidth
+      );
+    }
+  }, [mainText]);
 
   return (
     <div
@@ -43,10 +54,13 @@ const TagItem: React.FC<{ mainText: string; onDelete: () => void }> = ({
       }}
     >
       <span
+        ref={textRef}
+        title={isOverflowing ? mainText : undefined}
         style={{
           color: bgColor?.color ?? colors.white.color,
           fontSize: 12,
           fontFamily: 'Segoe-UI-VF',
+          cursor: isOverflowing ? 'pointer' : 'default',
         }}
       >
         {mainText}
