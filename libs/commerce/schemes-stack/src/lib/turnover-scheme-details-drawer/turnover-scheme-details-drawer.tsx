@@ -51,7 +51,7 @@ const ValueChip: React.FC<{
 }> = ({ text, variant = 'default', ellipsis = false }) => {
   return (
     <span
-      className={`turnover-scheme-details-drawer__value-chip turnover-scheme-details-drawer__value-chip--${variant} ${
+      className={`turnover-scheme-details-drawer__value-chip primary-font-regular turnover-scheme-details-drawer__value-chip--${variant} ${
         ellipsis ? 'turnover-scheme-details-drawer__value-chip--ellipsis' : ''
       }`}
       title={text}
