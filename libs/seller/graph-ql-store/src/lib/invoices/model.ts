@@ -34,6 +34,7 @@ export interface Turnoverinvoice {
   discount_amount?: number | null;
   cess?: number | null;
   approved_rejected_by?: string | null;
+  remark?: string | null;
 }
 
 export type TurnoverInvoicesResponse = {
