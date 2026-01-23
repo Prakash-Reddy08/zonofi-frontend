@@ -173,6 +173,8 @@ export interface PoProduct {
   packSize?: number;
   productVariantId?: number;
   dtProductName?: string;
+  additionalUOM?: string;
+  baseUOM?: string;
 }
 
 export interface POLineData {

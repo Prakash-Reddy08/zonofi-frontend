@@ -41,7 +41,7 @@ export const ConversationTags: React.FC<ConversationTagsProps> = ({
     const key = hash(lifecycle, 4);
     return (
       <div
-        className={`conversation-tags-each lifecycle-tag-${key} font-semibold`}
+        className={`conversation-tags-each lifecycle-tag-${key} font-medium`}
         key={idx}
       >
         {startCase(camelCase(lifecycle))}
@@ -57,7 +57,7 @@ export const ConversationTags: React.FC<ConversationTagsProps> = ({
     if (onAddTag && visibleCount === tags.length) {
       tags.push(
         <span
-          className="conversation-tags-each conversation-tags-add font-semibold"
+          className="conversation-tags-each conversation-tags-add font-medium"
           onClick={onAddTag}
         >
           <PlusCircle />

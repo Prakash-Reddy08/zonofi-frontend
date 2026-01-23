@@ -1,0 +1,36 @@
+.cart-products-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background-color: #f0f0f0;
+  overflow: auto;
+
+  &--count-view {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 12px;
+    box-sizing: border-box;
+    background-color: #fff;
+
+    &-text {
+      font-size: 16px;
+      color: #000;
+    }
+  }
+
+  &--wrapper {
+    display: flex;
+    width: 100%;
+    overflow-y: hidden;
+    flex: 0.5;
+
+    &-products {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: auto;
+      width: 100%;
+    }
+  }
+}

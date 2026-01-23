@@ -27,7 +27,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
   search,
   styles = {} as React.CSSProperties,
 }) => {
-  console.log('searchProp', search);
   const [selectedFilterType, setSelectedFilterType] =
     useState<ProductFilterType>('');
   const [showBack, setShowBack] = useState(false);

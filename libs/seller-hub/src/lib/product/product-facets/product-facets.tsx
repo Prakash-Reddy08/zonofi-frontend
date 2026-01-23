@@ -1,24 +1,26 @@
-import { ProductVariant } from '@zonofi/zono-money-store';
-import { ExpandableMenu, ExpandableMenuItem } from '../../components';
+import { Facets } from '@zonofi/zono-money-store';
+import { ExpandableMenu, ExpandableMenuItem, TagChip } from '../../components';
 import './product-facets.scss';
+import { camelCase, startCase } from 'lodash';
 
 interface ProductFacetsProps {
-  product: ProductVariant;
-  isProductPricing: boolean;
+  facets: Facets[];
+  isProductPricing?: boolean;
 }
 
 export const ProductFacets: React.FC<ProductFacetsProps> = ({
-  product,
+  facets,
   isProductPricing,
 }) => {
-  const isVisible = !!product?.facets?.length;
-  const firstFacet = product.facets[0];
-  const additionalFacets = product.facets.slice(1);
+  const isVisible = !!facets?.length;
+  const firstFacet = facets[0];
+  const additionalFacets = facets.slice(1);
+  if (!isProductPricing || !isVisible) return null;
 
   const mainContent = (
-    <span className="facet font-semibold">
-      {firstFacet?.name}:{' '}
-      <span className="facet value font-semibold">
+    <span className="facet font-regular">
+      {startCase(camelCase(firstFacet?.name))}:{' '}
+      <span className="facet font-regular">
         {firstFacet?.values?.[0]?.facetValue}
       </span>
     </span>
@@ -28,9 +30,9 @@ export const ProductFacets: React.FC<ProductFacetsProps> = ({
     (facet) => ({
       id: facet?.code || `facet-${Math.random()}`,
       content: (
-        <span className="additional-facets-item-name font-semibold">
-          {facet?.name}:{' '}
-          <span className="additional-facets-item-name-value font-medium">
+        <span className="additional-facets-item-name font-regular">
+          {startCase(camelCase(facet?.name))}:{' '}
+          <span className="additional-facets-item-name-value font-regular">
             {facet.values?.[0]?.facetValue}
           </span>
         </span>
@@ -38,16 +40,18 @@ export const ProductFacets: React.FC<ProductFacetsProps> = ({
     })
   );
 
-  if (!isProductPricing || !isVisible) return null;
-
   return (
     <ExpandableMenu
       mainContent={mainContent}
       additionalItems={additionalItems}
+      triggerComponent={(count, onToggle) => (
+        <div onClick={onToggle}>
+          <TagChip tagName={`+${count}`} needTagIcon={false} variant="gray" />
+        </div>
+      )}
       className="product-facets"
       popupClassName="additional-facets"
       popupItemClassName="additional-facets-item"
-      uniqueKey={product?.productVariantId}
     />
   );
 };

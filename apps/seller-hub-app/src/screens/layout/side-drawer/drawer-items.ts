@@ -68,10 +68,6 @@ export const DRAWER_ITEMS: DrawerItems[] = [
         route: `${SELLER_WEBAPP_ROUTES.ORDERS_LIST}?startDate=${week}&endDate=${today}`,
         fullMatch: true,
       },
-      {
-        label: 'Create Order',
-        route: SELLER_WEBAPP_ROUTES.CREATE_ORDER,
-      },
     ],
   },
   {
@@ -116,6 +112,11 @@ export const DRAWER_ITEMS: DrawerItems[] = [
     label: 'Dispatch Notes',
     icon: DispatchNote,
     route: SELLER_WEBAPP_ROUTES.DISPATCH_NOTES,
+  },
+  {
+    label: 'Create Order',
+    icon: OrdersIcon,
+    route: SELLER_WEBAPP_ROUTES.CREATE_ORDER,
   },
 ];
 
