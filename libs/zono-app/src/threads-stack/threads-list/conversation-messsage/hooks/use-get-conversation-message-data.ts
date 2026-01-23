@@ -166,6 +166,6 @@ export const useGetConversationMessageData = ({
     msgType,
     locationData,
     ...template,
-    msgId: pubnubMessage._id,
+    msgId: pubnubMessage?._id ?? '',
   };
 };
