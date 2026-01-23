@@ -1,0 +1,52 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.subtype-confirmation-modal {
+  @include flexGap(column, 20px);
+  padding: 44px;
+  box-shadow: 0px 0px 12px 0px #00000040;
+  background-color: #ffffff;
+  align-items: center;
+
+  &-text {
+    @include flexGap(column, 4px);
+    align-items: center;
+
+    &-heading {
+      font-size: 20px;
+      line-height: 28px;
+      color: #262626;
+      text-align: center;
+    }
+
+    &-description {
+      font-size: 14px;
+      line-height: 20px;
+      color: #000000;
+      text-align: center;
+    }
+  }
+
+  &-buttons {
+    @include flexGap(row, 12px);
+    width: 275px;
+
+    .cancel-btn {
+      color: #000000;
+      flex: 1;
+      background-color: transparent;
+      border: 1px solid #32a7e8;
+
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
+
+    .confirm-btn {
+      flex: 1;
+    }
+  }
+}

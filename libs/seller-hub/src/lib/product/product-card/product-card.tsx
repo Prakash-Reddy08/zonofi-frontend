@@ -205,9 +205,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             />
           )}
         </div>
-
         {renderOrderFlowContent()}
-        <ProductFacets product={product} isProductPricing={isProductPricing} />
+        <ProductFacets
+          facets={product?.facets}
+          isProductPricing={isProductPricing}
+        />
         {renderPriceDisplay()}
         {((product?.segments ?? [])?.length > 0 ||
           product?.categories?.length > 0) && (

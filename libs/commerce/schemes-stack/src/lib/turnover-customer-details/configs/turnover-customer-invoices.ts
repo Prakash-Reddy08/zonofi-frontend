@@ -9,6 +9,10 @@ export const turnoverCustomerInvoicesConfig: Record<any, ColumnConfig> = {
     name: 'Status',
     isComponent: true,
   },
+  validationStatus: {
+    name: 'Validation Status',
+    isComponent: true,
+  },
   appliedScheme: {
     name: 'Applied Schemes',
     isComponent: true,

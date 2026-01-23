@@ -8,11 +8,15 @@ export const EditableCell = React.memo(
     field,
     value,
     updateItem,
+    startAdornment,
+    endAdornment,
   }: {
     rowId: string;
     field: keyof InvoiceItem;
     value: any;
     updateItem: (id: string, field: keyof InvoiceItem, value: any) => void;
+    startAdornment?: React.JSX.Element | any;
+    endAdornment?: React.JSX.Element | any;
   }) => {
     const [localVal, setLocalVal] = useState(value);
 
@@ -33,6 +37,8 @@ export const EditableCell = React.memo(
             setLocalVal(inputValue);
           },
         }}
+        {...(startAdornment && { startAdornment: startAdornment })}
+        {...(endAdornment && { endAdornment: endAdornment })}
       />
     );
   }

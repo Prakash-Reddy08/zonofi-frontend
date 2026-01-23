@@ -65,7 +65,6 @@ export const CustomerProfileDispatchNoteScreen = () => {
       <DispatchNoteListContent
         searchConfig={searchProps}
         setShowSearch={setShowSearch}
-        setShowFilter={setShowFilter}
       />
       <FilterModal
         route={FilterRoute.Dispatch}

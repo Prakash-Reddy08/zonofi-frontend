@@ -98,6 +98,14 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
               />
             </View>
           </View>
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <DetailsItem
+                heading={'Shelf-life in days'}
+                value={productDetails?.minRemShelfLife?.toString()}
+              />
+            </View>
+          </View>
         </View>
       ),
       divider: true,

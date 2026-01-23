@@ -34,6 +34,7 @@ export interface Turnoverinvoice {
   discount_amount?: number | null;
   cess?: number | null;
   approved_rejected_by?: string | null;
+  remark?: string | null;
 }
 
 export type TurnoverInvoicesResponse = {
@@ -117,6 +118,7 @@ export interface TurnoverInvoiceDetail {
     invoice_amount: number;
     invoice_date: string; // YYYY-MM-DD
     invoice_number: string;
+    cfa_id?: string;
     sellername: string;
     status: 'PENDING' | 'APPROVED' | 'REJECTED';
     submittedby: string;
@@ -126,9 +128,14 @@ export interface TurnoverInvoiceDetail {
     lastUpdatedBy: string | null;
     turnoverinvoice_lines: TurnoverInvoiceLine[];
     invoice_file?: string | null;
+    evaluate_status?: boolean | null;
     turnoverinvoice_lines_aggregate: {
       aggregate: {
         count: number;
+        sum?: {
+          total_amount?: number | null;
+          total_amount_with_tax?: number | null;
+        };
       };
     };
   };

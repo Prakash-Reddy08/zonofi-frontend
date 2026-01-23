@@ -105,7 +105,8 @@ main.order-container {
         border-radius: 4px;
         padding: 4px 10px;
         align-items: center;
-        min-width: 330px;
+
+        // min-width: 330px;
         .search-replace-text-container {
           border: 1px solid #efefef;
           margin-right: 4px;
@@ -267,6 +268,7 @@ main.order-container {
             }
           }
         }
+
         .action-section {
           display: flex;
           gap: 12px;
@@ -362,4 +364,53 @@ main.order-container {
 
 #total_del_replace_sec:hover {
   background: #dcf0fb;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr th:last-child {
+  min-width: 30px !important;
+  padding-right: 4px !important;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr td:last-child {
+  min-width: 30px !important;
+  padding-right: 4px !important;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr td {
+  background-color: transparent !important;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr:has(td[style*="rgb(225, 249, 220)"]) td {
+  background-color: #E1F9DC !important;
+  box-shadow: none !important;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr:has(td[style*="rgb(225, 249, 220)"]) td>* {
+  background-color: transparent !important;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr:not(:has(td[style*="rgb(225, 249, 220)"])):hover td {
+  background-color: #EBF6FD !important;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr td:first-child {
+  background-color: #fff !important;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr td:last-child {
+  background-color: #fff !important;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr:hover td:first-child {
+  background-color: #ebf6fd !important;
+}
+
+.fixActionColumn.view-order-data-table .generic-table.table tr:hover td:last-child {
+  background-color: #ebf6fd !important;
+}
+
+/* Active FIRST & LAST cells */
+.fixActionColumn.view-order-data-table .generic-table.table tr:has(td[style*="rgb(225, 249, 220)"]) td:first-child,
+.fixActionColumn.view-order-data-table .generic-table.table tr:has(td[style*="rgb(225, 249, 220)"]) td:last-child {
+  background-color: #E1F9DC !important;
 }

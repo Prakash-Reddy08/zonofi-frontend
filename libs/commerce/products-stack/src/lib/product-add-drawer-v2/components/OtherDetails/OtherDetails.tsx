@@ -1170,7 +1170,25 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               />
             </div>
           </div>
-
+          <div className="product-form-row">
+            <div className="form-field">
+              <ZoInputText
+                title="Shelf-life in days"
+                placeholder="Enter days"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'shelfLife',
+                  value: formData.shelfLife || '',
+                  onChange: (e) =>
+                    handleInputChange('shelfLife', e.target.value),
+                  type: 'number',
+                }}
+                required={false} // Optional, adjust based on requirements
+                name={''}
+              />
+            </div>
+          </div>
           {/* <div className="product-form-row two-columns"> */}
           {/* <div className="form-field"> */}
           {/* <label>Product Expiry</label> */}

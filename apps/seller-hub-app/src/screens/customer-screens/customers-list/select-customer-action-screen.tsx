@@ -1,42 +1,59 @@
 import { useState } from 'react';
 import './select-customer-action-screen.scss';
-import { BaseLayout, ScreenWrapper } from '../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { isEmpty } from 'lodash';
 import {
-  CustomerCard,
-  CustomerSkeleton,
-  EmptyStateView,
-  EndListView,
-  getTextFromRange,
+  CustomerListActionType,
+  CustomersList,
   HeaderCard,
-  SELLER_WEBAPP_ROUTES,
-  SpinnerLoader,
-  SVGS,
-  useScroll,
+  SelectionModeType,
   useSelectCustomerList,
 } from '@zonofi/seller-hub';
-import { useNavigate } from 'react-router-dom';
-import { dispatch, updateExtraDetails } from '@zonofi/zono-money-store';
+import { CustomerData } from '@zonofi/zono-money-store';
 
-export const SelectCustomerListActionScreen: React.FC<{
+interface SelectCustomerListActionScreenProps {
   title?: string;
-  sendLedger?: boolean;
+  type?: CustomerListActionType;
   onSelectCustomer?: (customer: any) => void;
-}> = ({ title = 'Select Customers', sendLedger = false, onSelectCustomer }) => {
-  const navigate = useNavigate();
+}
 
+export const SelectCustomerListActionScreen: React.FC<
+  SelectCustomerListActionScreenProps
+> = ({
+  title = 'Select Customers',
+  type = CustomerListActionType.NO_TYPE,
+  onSelectCustomer,
+}) => {
   const [showSearch, setShowSearch] = useState(false);
   const [selectedItems, setSelectedItems] = useState<any>();
 
   const { customerData, lastItemRef, onScroll, isloading, isEndOfList } =
     useSelectCustomerList();
 
-  const { handleTouchEnd, handleTouchMove, handleTouchStart, scrollRef } =
-    useScroll();
+  const onCustomerSelect = (item: CustomerData) => {
+    if (onSelectCustomer) onSelectCustomer(item);
+    else {
+      setSelectedItems(item);
+    }
+  };
+
+  const getSelectionModeByAction = (
+    type: CustomerListActionType
+  ): SelectionModeType => {
+    switch (type) {
+      case CustomerListActionType.CREATE_ORDER:
+      case CustomerListActionType.SEND_LEDGER:
+        return 'null';
+      case CustomerListActionType.COLLECT_PAYMENT:
+        return 'single';
+      case CustomerListActionType.NO_TYPE:
+      default:
+        return 'null';
+    }
+  };
 
   return (
-    <ScreenWrapper
+    <BaseLayout
       headerProps={{
         title: title,
         rightIcons: [
@@ -53,79 +70,28 @@ export const SelectCustomerListActionScreen: React.FC<{
           },
         },
       }}
-      disableScroll
+      screenProps={{ onScroll }}
     >
       <div
         className={`select-customer-list-container ${
           selectedItems ? 'with-padding-bottom' : ''
         }`}
-        onScroll={onScroll}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        ref={scrollRef}
       >
         <HeaderCard
           title={'SELECT A CUSTOMER'}
-          subtitle={'Select a customer to collect payment'}
+          subtitle={`Select a customer to ${type.split('-').join(' ')}`}
         />
-
-        {isloading ? (
-          <CustomerSkeleton className="select-customer-list-skeleton-view" />
-        ) : (
-          <div className="select-customer-list-customer-container">
-            {isEmpty(customerData) ? (
-              <EmptyStateView imageSrc={SVGS.NoCustomer} message={''} />
-            ) : (
-              <>
-                {customerData.map((item, index) => (
-                  <CustomerCard
-                    key={item.id}
-                    customer={item}
-                    onCheckboxToggle={() => setSelectedItems(item)}
-                    onCustomerSelect={
-                      sendLedger
-                        ? () => {
-                            dispatch(
-                              updateExtraDetails({
-                                customerId: item?.id,
-                                customerName:
-                                  item?.name ?? item?.companyName ?? '',
-                                mobile: item?.mobile ?? '',
-                              })
-                            );
-                            navigate(
-                              SELLER_WEBAPP_ROUTES.LEDGER_LIST.replace(
-                                ':customerId',
-                                item?.id
-                              )
-                            );
-                          }
-                        : onSelectCustomer
-                          ? onSelectCustomer
-                          : () => {
-                              setSelectedItems(item);
-                            }
-                    }
-                    isFirst={index === 0}
-                    isLast={index === customerData.length - 1}
-                    selectionMode={sendLedger ? 'null' : 'single'}
-                    selectedItem={selectedItems?.id === item.id}
-                    titleKey="companyName"
-                    fallbackKeys={['supplierName']}
-                  />
-                ))}
-                <div
-                  ref={lastItemRef}
-                  className="select-customer-list-last-item"
-                />
-                {!isEndOfList && <SpinnerLoader />}
-                {isEndOfList && <EndListView />}
-              </>
-            )}
-          </div>
-        )}
+        <CustomersList
+          customerData={customerData}
+          onCheckboxToggle={setSelectedItems}
+          onCustomerSelect={onCustomerSelect}
+          selectionMode={getSelectionModeByAction(type)}
+          selectedItem={selectedItems}
+          lastItemRef={lastItemRef}
+          isEndOfList={isEndOfList}
+          isloading={isloading}
+        />
       </div>
-    </ScreenWrapper>
+    </BaseLayout>
   );
 };

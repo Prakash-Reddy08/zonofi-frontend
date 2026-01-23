@@ -419,7 +419,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             );
             break;
           case ListInputItemOptions.turnoverInvoiceStatus:
-            // Don't initialize here - let the hook handle it to support different options per page
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.turnoverInvoiceStatus,
+                inputItems: [
+                  { id: 'MAPPED', value: 'Mapped', selected: false },
+                  { id: 'UNMAPPED', value: 'Unmapped', selected: false },
+                ],
+              })
+            );
             // This case exists to prevent it from falling back to customerStatus
             break;
           case ListInputItemOptions.onboardingStatus:
@@ -572,6 +580,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+
           case ListInputItemOptions.cfaInventory:
             dispatch(
               addListInputItems({

@@ -34,14 +34,12 @@ import {
   ProductPriceUpdateMap,
 } from '../../types';
 import moment from 'moment';
-import { useCustomNavigate } from '../../helper';
 
 export const useProductByCustomerList = (props?: {
   onReplaceSuccess?: () => void;
 }) => {
   const { onReplaceSuccess = () => {} } = props || {};
   const { orderId } = useParams();
-  const { onBack } = useCustomNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
