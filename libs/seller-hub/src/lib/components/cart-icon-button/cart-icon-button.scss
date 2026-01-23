@@ -16,16 +16,15 @@
     justify-content: center;
     display: flex;
     align-items: center;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     color: #ffffff;
     border-radius: 50%;
     position: absolute;
-    top: 0;
+    top: 5;
     right: 0;
     background-color: #dd360c;
     transform: translateX(50%) translateY(-50%);
     z-index: 1;
   }
 }
-

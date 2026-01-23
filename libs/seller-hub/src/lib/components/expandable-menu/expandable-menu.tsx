@@ -138,7 +138,7 @@ export const ExpandableMenu: React.FC<ExpandableMenuProps> = ({
 
       {hasAdditionalItems && (
         <>
-          <span className="separator font-semibold">•</span>
+          {/* <span className="separator font-semibold">•</span> */}
           <div className="menu-wrapper">
             <div ref={triggerRef}>
               {renderTrigger(additionalItems.length, handleToggle)}

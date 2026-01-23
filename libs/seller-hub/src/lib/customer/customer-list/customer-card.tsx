@@ -5,7 +5,7 @@ import { TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
 import { Avatar, Divider } from '../../components';
 import { DividerColorVariant, SelectionModeType } from '../../constants';
-import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
+import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 
 interface CustomerCardProps {
   customer: any;
@@ -17,9 +17,7 @@ interface CustomerCardProps {
   selectedItem?: boolean;
   titleKey?: string;
   fallbackKeys?: string[];
-  needCheckBoxSelection?: boolean;
   dividerStyle?: string;
-  showCountryCode?: boolean;
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
@@ -32,9 +30,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   selectedItem = false,
   titleKey = '',
   fallbackKeys = [''],
-  needCheckBoxSelection = false,
   dividerStyle,
-  showCountryCode = false,
 }) => {
   const getDisplayTitle = (data: any): string => {
     if (data[titleKey]) return data[titleKey];
@@ -119,8 +115,8 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
               {customer?.phone ? `+${customer?.phone}` : 'N/A'}
             </span>
           </div>
-          <ArrowLeft color="#ffffff" width={20} height={20} />
         </TouchableOpacity>
+        <ArrowRight width={20} height={20} />
       </div>
 
       {!isLast && (

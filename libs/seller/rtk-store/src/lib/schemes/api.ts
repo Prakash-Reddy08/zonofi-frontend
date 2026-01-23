@@ -25,6 +25,8 @@ import {
   UpdateTurnoverSchemeSortOrderResponse,
   GetTurnoverInvoiceActivityLogsRequest,
   TurnoverInvoiceActivityLogResponse,
+  EvaluateTurnoverInvoiceResponse,
+  EvaluateTurnoverInvoiceRequest,
 } from './model';
 
 export const schemesApi = Api.injectEndpoints({
@@ -228,6 +230,19 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
+    evaluateTurnoverInvoice: builder.mutation<
+      EvaluateTurnoverInvoiceResponse,
+      EvaluateTurnoverInvoiceRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/proxy/api/turnover-invoices/evaluate`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -241,4 +256,5 @@ export const {
   useUpdateTurnoverInvoiceStatusMutation,
   useUpdateTurnoverSchemeSortOrderMutation,
   useLazyGetTurnoverInvoiceActivityLogsQuery,
+  useEvaluateTurnoverInvoiceMutation,
 } = schemesApi;

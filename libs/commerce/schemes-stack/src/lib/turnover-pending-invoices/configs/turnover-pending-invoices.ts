@@ -85,4 +85,7 @@ export const turnOverPendingConfig: Record<any, ColumnConfig> = {
     isVisible: false,
     isAdditional: true,
   },
+  remarks: {
+    name: 'Remarks',
+  },
 };
