@@ -1121,7 +1121,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           );
         }
       } else {
-        if (!campaignData?.campaignFrequencyEnable) {
+        if (
+          !campaignData?.campaignFrequencyEnable &&
+          campaignData?.selectedTab !== 1
+        ) {
           //@ts-ignore
           formData.append('isRecurring', false);
         }
