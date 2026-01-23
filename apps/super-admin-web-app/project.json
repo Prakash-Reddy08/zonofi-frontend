@@ -11,15 +11,25 @@
       "options": {
         "main": "apps/super-admin-web-app/src/main.ts",
         "outputPath": "dist/apps/super_admin",
-        "webpackConfig": "apps/super-admin-web-app/webpack.config.js",
         "tsConfig": "apps/super-admin-web-app/tsconfig.app.json",
-        "mode": "development"
+        "webpackConfig": "apps/super-admin-web-app/webpack.config.prod.js"
+      },
+      "configurations": {
+        "development": {
+          "webpackConfig": "apps/super-admin-web-app/webpack.config.dev.js"
+        },
+        "qa": {
+          "webpackConfig": "apps/super-admin-web-app/webpack.config.prod.js"
+        },
+        "production": {
+          "webpackConfig": "apps/super-admin-web-app/webpack.config.prod.js"
+        }
       }
     },
     "serve": {
       "executor": "my-plugin:webpack-serve",
       "options": {
-        "webpackConfig": "apps/super-admin-web-app/webpack.config.js",
+        "webpackConfig": "apps/super-admin-web-app/webpack.config.dev.js",
         "port": 4204
       }
     },

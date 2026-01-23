@@ -21,12 +21,16 @@ const envObject = Object.keys(process.env)
  */
 module.exports = (options, context) => {
   const baseConfig = commonConfig(options, context);
+
   return {
-    mode: options.mode,
     ...baseConfig,
+
+    mode: 'production',
+    devtool: options?.configuration === 'qa' ? 'source-map' : false,
+
     output: {
       ...baseConfig.output,
-      uniqueName: 'turnover-schemes',
+      uniqueName: 'super-admin',
     },
     plugins: [
       new webpack.DefinePlugin({
@@ -40,7 +44,7 @@ module.exports = (options, context) => {
       new HtmlWebpackPlugin({
         template: path.resolve(
           context.root,
-          'apps/turnover-schemes-web-app/src/index.html'
+          'apps/super-admin-web-app/src/index.html'
         ),
       }),
       new webpack.IgnorePlugin({
@@ -48,8 +52,6 @@ module.exports = (options, context) => {
           return false;
         },
       }),
-      // new webpack.HotModuleReplacementPlugin(),
-      new ReactRefreshWebpackPlugin(),
       new webpack.ProgressPlugin({
         percentBy: 'entries',
         handler(percentage, message, ...args) {
@@ -60,12 +62,12 @@ module.exports = (options, context) => {
         },
       }),
       new ModuleFederationPlugin({
-        name: 'turnover_schemes',
+        name: 'super_admin',
         filename: 'remoteEntry.js',
         exposes: {
           './Module': path.resolve(
             context.root,
-            'apps/turnover-schemes-web-app/src/remote-entry.ts'
+            'apps/super-admin-web-app/src/remote-entry.ts'
           ),
         },
         shared: {
@@ -96,16 +98,6 @@ module.exports = (options, context) => {
       splitChunks: {
         chunks: 'async',
         maxSize: 400000,
-      },
-    },
-
-    devServer: {
-      historyApiFallback: true,
-      hot: true,
-      port: 4205,
-      liveReload: false, // 🔴 disable full reload fallback
-      client: {
-        overlay: false,
       },
     },
   };

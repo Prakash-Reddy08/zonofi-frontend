@@ -23,7 +23,7 @@ const envObject = Object.keys(process.env)
 module.exports = (options, context) => ({
   ...commonConfig(options, context),
   mode: 'production',
-  devtool: false,
+  devtool: options?.configuration === 'qa' ? 'source-map' : false,
 
   plugins: [
     new webpack.DefinePlugin({

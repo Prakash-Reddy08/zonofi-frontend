@@ -21,13 +21,15 @@ const envObject = Object.keys(process.env)
  */
 module.exports = (options, context) => {
   const baseConfig = commonConfig(options, context);
-
   return {
-    mode: options.mode,
     ...baseConfig,
+
+    mode: 'production',
+    devtool: options?.configuration === 'qa' ? 'source-map' : false,
+
     output: {
       ...baseConfig.output,
-      uniqueName: 'support',
+      uniqueName: 'turnover-schemes',
     },
     plugins: [
       new webpack.DefinePlugin({
@@ -41,7 +43,7 @@ module.exports = (options, context) => {
       new HtmlWebpackPlugin({
         template: path.resolve(
           context.root,
-          'apps/support-web-app/src/index.html'
+          'apps/turnover-schemes-web-app/src/index.html'
         ),
       }),
       new webpack.IgnorePlugin({
@@ -49,8 +51,6 @@ module.exports = (options, context) => {
           return false;
         },
       }),
-      // new webpack.HotModuleReplacementPlugin(),
-      new ReactRefreshWebpackPlugin(),
       new webpack.ProgressPlugin({
         percentBy: 'entries',
         handler(percentage, message, ...args) {
@@ -61,12 +61,12 @@ module.exports = (options, context) => {
         },
       }),
       new ModuleFederationPlugin({
-        name: 'support',
+        name: 'turnover_schemes',
         filename: 'remoteEntry.js',
         exposes: {
           './Module': path.resolve(
             context.root,
-            'apps/support-web-app/src/remote-entry.ts'
+            'apps/turnover-schemes-web-app/src/remote-entry.ts'
           ),
         },
         shared: {
@@ -97,16 +97,6 @@ module.exports = (options, context) => {
       splitChunks: {
         chunks: 'async',
         maxSize: 400000,
-      },
-    },
-
-    devServer: {
-      historyApiFallback: true,
-      hot: true,
-      port: 4203,
-      liveReload: false, // 🔴 disable full reload fallback
-      client: {
-        overlay: false,
       },
     },
   };

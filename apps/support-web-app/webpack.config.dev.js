@@ -5,7 +5,6 @@ const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin'
 const { ModuleFederationPlugin } = require('webpack').container;
 const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 const commonConfig = require('../../tools/webpack/webpack.common.v2');
-const { output } = require('@nx/devkit');
 
 const envObject = Object.keys(process.env)
   .filter((k) => k !== 'NX_MF_DEV_REMOTES')
@@ -22,18 +21,20 @@ const envObject = Object.keys(process.env)
  */
 module.exports = (options, context) => {
   const baseConfig = commonConfig(options, context);
+
   return {
     ...baseConfig,
 
-    mode: 'production',
+    mode: 'development',
     devtool: 'source-map',
+
     output: {
       ...baseConfig.output,
-      uniqueName: 'comms',
+      uniqueName: 'support',
     },
     plugins: [
       new webpack.DefinePlugin({
-        __DEV__: false,
+        __DEV__: true,
         ...Object.keys(envObject).reduce((acc, key) => {
           acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
           return acc;
@@ -43,7 +44,7 @@ module.exports = (options, context) => {
       new HtmlWebpackPlugin({
         template: path.resolve(
           context.root,
-          'apps/comms-web-app/src/index.html'
+          'apps/support-web-app/src/index.html'
         ),
       }),
       new webpack.IgnorePlugin({
@@ -51,6 +52,8 @@ module.exports = (options, context) => {
           return false;
         },
       }),
+      // new webpack.HotModuleReplacementPlugin(),
+      new ReactRefreshWebpackPlugin(),
       new webpack.ProgressPlugin({
         percentBy: 'entries',
         handler(percentage, message, ...args) {
@@ -61,12 +64,12 @@ module.exports = (options, context) => {
         },
       }),
       new ModuleFederationPlugin({
-        name: 'comms',
+        name: 'support',
         filename: 'remoteEntry.js',
         exposes: {
           './Module': path.resolve(
             context.root,
-            'apps/comms-web-app/src/remote-entry.ts'
+            'apps/support-web-app/src/remote-entry.ts'
           ),
         },
         shared: {
@@ -97,6 +100,16 @@ module.exports = (options, context) => {
       splitChunks: {
         chunks: 'async',
         maxSize: 400000,
+      },
+    },
+
+    devServer: {
+      historyApiFallback: true,
+      hot: true,
+      port: 4203,
+      liveReload: false, // 🔴 disable full reload fallback
+      client: {
+        overlay: false,
       },
     },
   };

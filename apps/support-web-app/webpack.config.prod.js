@@ -24,15 +24,17 @@ module.exports = (options, context) => {
 
   return {
     ...baseConfig,
+
     mode: 'production',
-    devtool: 'source-map',
+    devtool: options?.configuration === 'qa' ? 'source-map' : false,
+
     output: {
       ...baseConfig.output,
-      uniqueName: 'commerce',
+      uniqueName: 'support',
     },
     plugins: [
       new webpack.DefinePlugin({
-        __DEV__: false,
+        __DEV__: true,
         ...Object.keys(envObject).reduce((acc, key) => {
           acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
           return acc;
@@ -42,7 +44,7 @@ module.exports = (options, context) => {
       new HtmlWebpackPlugin({
         template: path.resolve(
           context.root,
-          'apps/commerce-web-app/src/index.html'
+          'apps/support-web-app/src/index.html'
         ),
       }),
       new webpack.IgnorePlugin({
@@ -60,12 +62,12 @@ module.exports = (options, context) => {
         },
       }),
       new ModuleFederationPlugin({
-        name: 'commerce',
+        name: 'support',
         filename: 'remoteEntry.js',
         exposes: {
           './Module': path.resolve(
             context.root,
-            'apps/commerce-web-app/src/remote-entry.ts'
+            'apps/support-web-app/src/remote-entry.ts'
           ),
         },
         shared: {

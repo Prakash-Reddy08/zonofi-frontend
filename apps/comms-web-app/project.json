@@ -19,7 +19,7 @@
           "webpackConfig": "apps/comms-web-app/webpack.config.dev.js"
         },
         "qa": {
-          "webpackConfig": "apps/comms-web-app/webpack.config.qa.js"
+          "webpackConfig": "apps/comms-web-app/webpack.config.prod.js"
         },
         "production": {
           "webpackConfig": "apps/comms-web-app/webpack.config.prod.js"

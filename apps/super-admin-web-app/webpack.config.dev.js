@@ -23,8 +23,11 @@ module.exports = (options, context) => {
   const baseConfig = commonConfig(options, context);
 
   return {
-    mode: options.mode,
     ...baseConfig,
+
+    mode: 'development',
+    devtool: 'source-map',
+
     output: {
       ...baseConfig.output,
       uniqueName: 'super-admin',

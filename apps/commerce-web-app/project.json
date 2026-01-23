@@ -19,7 +19,7 @@
           "webpackConfig": "apps/commerce-web-app/webpack.config.dev.js"
         },
         "qa": {
-          "webpackConfig": "apps/commerce-web-app/webpack.config.qa.js"
+          "webpackConfig": "apps/commerce-web-app/webpack.config.prod.js"
         },
         "production": {
           "webpackConfig": "apps/commerce-web-app/webpack.config.prod.js"

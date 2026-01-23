@@ -25,7 +25,8 @@ module.exports = (options, context) => {
   return {
     ...baseConfig,
     mode: 'production',
-    devtool: false,
+    devtool: options?.configuration === 'qa' ? 'source-map' : false,
+
     output: {
       ...baseConfig.output,
       uniqueName: 'commerce',
