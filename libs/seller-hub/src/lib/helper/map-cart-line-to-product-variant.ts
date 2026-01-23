@@ -42,6 +42,7 @@ export function mapPOLineDataToPOLine(data: POLineData): POLine {
     ),
     orderLineId: data.orderLineId ?? 0,
     productVariant: {
+      id: Number(data?.productVariantId ?? 0),
       productVariantId: Number(data?.productVariantId ?? 0),
       sku: String(data.product?.sku),
       MOQ: data.product?.MOQ ?? 1,
@@ -49,15 +50,13 @@ export function mapPOLineDataToPOLine(data: POLineData): POLine {
       assetUrl: '',
       translations: [
         {
-          name: data.product?.name,
-          description: data.product?.description ?? '',
-          languageCode: 'en',
+          name: data.product?.name ?? data.product?.description ?? '',
         },
       ],
       additionalUOM: data.product?.additionalUOM,
       baseUOM: data.product?.baseUOM,
       facetValues: [],
-    } as unknown as OrderProduct,
+    },
     packSize: data.product?.packSize ?? 0,
     unitPriceWithTaxChangeSinceAdded: 0,
     totalLi: data.linePriceWithTax,
