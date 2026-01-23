@@ -23,7 +23,7 @@ const envObject = Object.keys(process.env)
 module.exports = (options, context) => ({
   ...commonConfig(options, context),
   mode: 'production',
-  devtool: options?.configuration === 'qa' ? 'source-map' : false,
+  devtool: context.configurationName === 'qa' ? 'source-map' : false,
 
   plugins: [
     new webpack.DefinePlugin({
@@ -56,7 +56,7 @@ module.exports = (options, context) => ({
     }),
     new ModuleFederationPlugin({
       name: 'seller-web-app',
-      remotes: cdnUrls.qa,
+      remotes: cdnUrls.local,
       shared: {
         react: { singleton: true, eager: false, requiredVersion: false },
         'react-dom': {

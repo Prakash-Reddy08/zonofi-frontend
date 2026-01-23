@@ -26,7 +26,7 @@ module.exports = (options, context) => {
     ...baseConfig,
 
     mode: 'production',
-    devtool: options?.configuration === 'qa' ? 'source-map' : false,
+    devtool: context.configurationName === 'qa' ? 'source-map' : false,
 
     output: {
       ...baseConfig.output,
