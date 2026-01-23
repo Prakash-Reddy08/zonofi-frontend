@@ -13,6 +13,7 @@ import {
 } from '@zonofi/zo-components';
 import {
   ALL_ROUTES,
+  CustomSvg,
   globalStyles,
   SHARED_SVGS,
   ToastNew,
@@ -123,12 +124,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     setAgentSettings,
     isValidIntent,
     actionToastData,
-    enableBotInactivityNudge,
-    setEnableBotInactivityNudge,
-    botInactivityNudgeBody,
-    setBotInactivityNudgeBody,
-    enableAIForNudge,
-    setEnableAIForNudge,
+    inactivityNudgeData,
+    updateInactivityNudgeData,
+    handleBotInactivityNudgeBodyChange,
   } = useMessageBotsDefaultSettings({ isPlatFormBot });
 
   const sensors = useSensors(
@@ -376,12 +374,16 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   title="Bot Inactivity Nudge"
                   description="Configure a nudge message to notify users when the bot is about to expire. Sending this message will extend the bot session by 10 minutes."
                   showSwitchButton={true}
-                  switchButtonCurrentState={enableBotInactivityNudge}
+                  switchButtonCurrentState={
+                    inactivityNudgeData.enableBotInactivityNudge
+                  }
                   onToggleSwitchButton={(val) =>
-                    setEnableBotInactivityNudge(val)
+                    updateInactivityNudgeData({
+                      enableBotInactivityNudge: val,
+                    })
                   }
                 >
-                  {enableBotInactivityNudge && (
+                  {inactivityNudgeData.enableBotInactivityNudge && (
                     <div className="bot-inactivity-nudge-body-container">
                       <div className="bot-inactivity-nudge-body-header">
                         <div className="bot-inactivity-nudge-body-label">
@@ -403,27 +405,29 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             >
                               Enable AI
                             </span>
-                            <img
-                              src={SHARED_SVGS.InfoIcon}
-                              alt=""
-                              style={{
-                                width: '8px',
-                                height: '8px',
-                                marginLeft: '4px',
+                            <CustomSvg
+                              svg={SHARED_SVGS.ZoaiIcon}
+                              colors={{
+                                fill: '#8C3CFF',
                               }}
+                              width={20}
+                              height={20}
+                              className="thread-left-panel-zoey-icon-new"
                             />
                           </div>
                           <IOSSwitch
-                            checked={enableAIForNudge}
+                            checked={inactivityNudgeData.enableAIForNudge}
                             onChange={(e) =>
-                              setEnableAIForNudge(e.target.checked)
+                              updateInactivityNudgeData({
+                                enableAIForNudge: e.target.checked,
+                              })
                             }
                             className="bot-inactivity-nudge-ai-toggle-small"
                           />
                         </div>
                       </div>
                       <div className="bot-inactivity-nudge-input-wrapper">
-                        {!enableAIForNudge ? (
+                        {!inactivityNudgeData.enableAIForNudge ? (
                           <>
                             <div className="bot-inactivity-nudge-toolbar">
                               <div className="formatting-buttons-container">
@@ -438,22 +442,26 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       const start = textarea.selectionStart;
                                       const end = textarea.selectionEnd;
                                       const selectedText =
-                                        botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
                                           start,
                                           end
                                         );
                                       const beforeText =
-                                        botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
                                           0,
                                           start
                                         );
                                       const afterText =
-                                        botInactivityNudgeBody.substring(end);
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                          end
+                                        );
                                       const newText =
                                         beforeText +
                                         `*${selectedText || 'bold'}*` +
                                         afterText;
-                                      setBotInactivityNudgeBody(newText);
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText
+                                      );
                                       setTimeout(() => {
                                         textarea.focus();
                                         textarea.setSelectionRange(
@@ -483,22 +491,26 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       const start = textarea.selectionStart;
                                       const end = textarea.selectionEnd;
                                       const selectedText =
-                                        botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
                                           start,
                                           end
                                         );
                                       const beforeText =
-                                        botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
                                           0,
                                           start
                                         );
                                       const afterText =
-                                        botInactivityNudgeBody.substring(end);
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                          end
+                                        );
                                       const newText =
                                         beforeText +
                                         `_${selectedText || 'italic'}_` +
                                         afterText;
-                                      setBotInactivityNudgeBody(newText);
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText
+                                      );
                                       setTimeout(() => {
                                         textarea.focus();
                                         textarea.setSelectionRange(
@@ -528,22 +540,26 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       const start = textarea.selectionStart;
                                       const end = textarea.selectionEnd;
                                       const selectedText =
-                                        botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
                                           start,
                                           end
                                         );
                                       const beforeText =
-                                        botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
                                           0,
                                           start
                                         );
                                       const afterText =
-                                        botInactivityNudgeBody.substring(end);
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                          end
+                                        );
                                       const newText =
                                         beforeText +
                                         `~${selectedText || 'strikethrough'}~` +
                                         afterText;
-                                      setBotInactivityNudgeBody(newText);
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText
+                                      );
                                       setTimeout(() => {
                                         textarea.focus();
                                         textarea.setSelectionRange(
@@ -574,22 +590,26 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       const start = textarea.selectionStart;
                                       const end = textarea.selectionEnd;
                                       const selectedText =
-                                        botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
                                           start,
                                           end
                                         );
                                       const beforeText =
-                                        botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
                                           0,
                                           start
                                         );
                                       const afterText =
-                                        botInactivityNudgeBody.substring(end);
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                          end
+                                        );
                                       const newText =
                                         beforeText +
                                         `\`${selectedText || 'code'}\`` +
                                         afterText;
-                                      setBotInactivityNudgeBody(newText);
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText
+                                      );
                                       setTimeout(() => {
                                         textarea.focus();
                                         textarea.setSelectionRange(
@@ -608,6 +628,61 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                     style={{ width: '16px', height: '16px' }}
                                   />
                                 </div>
+
+                                <div
+                                  className="formatting-buttons clickable"
+                                  onClick={() => {
+                                    const textarea =
+                                      nudgeTextareaContainerRef.current?.querySelector(
+                                        'textarea'
+                                      ) as HTMLTextAreaElement;
+                                    if (textarea) {
+                                      const start = textarea.selectionStart;
+                                      const end = textarea.selectionEnd;
+                                      const selectedText =
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                          start,
+                                          end
+                                        );
+                                      const beforeText =
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                          0,
+                                          start
+                                        );
+                                      const afterText =
+                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                          end
+                                        );
+                                      const newText =
+                                        beforeText +
+                                        `{{${selectedText || 'input'}}}` +
+                                        afterText;
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText
+                                      );
+                                      setTimeout(() => {
+                                        textarea.focus();
+                                        textarea.setSelectionRange(
+                                          start + 2,
+                                          start +
+                                            2 +
+                                            (selectedText || 'input').length
+                                        );
+                                      }, 0);
+                                    }
+                                  }}
+                                  title="Double Curly Braces"
+                                >
+                                  <span
+                                    style={{
+                                      fontSize: '14px',
+                                      fontWeight: '600',
+                                      color: '#000000',
+                                    }}
+                                  >
+                                    {'{{}}'}
+                                  </span>
+                                </div>
                               </div>
                             </div>
                             <div
@@ -616,11 +691,13 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             >
                               <ZoInputTextArea
                                 placeholder="Enter body message..."
-                                value={botInactivityNudgeBody}
+                                value={
+                                  inactivityNudgeData.botInactivityNudgeBody
+                                }
                                 onChange={(e) => {
-                                  if (e.target.value.length <= 1024) {
-                                    setBotInactivityNudgeBody(e.target.value);
-                                  }
+                                  handleBotInactivityNudgeBodyChange(
+                                    e.target.value
+                                  );
                                 }}
                                 minRows={5}
                                 inputFieldProps={{
@@ -638,7 +715,11 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                 }}
                               />
                               <div className="bot-inactivity-nudge-char-count">
-                                {botInactivityNudgeBody.length}/1024
+                                {
+                                  inactivityNudgeData.botInactivityNudgeBody
+                                    .length
+                                }
+                                /1024
                               </div>
                             </div>
                           </>
@@ -649,11 +730,11 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                           >
                             <ZoInputTextArea
                               placeholder="Enter body message..."
-                              value={botInactivityNudgeBody}
+                              value={inactivityNudgeData.botInactivityNudgeBody}
                               onChange={(e) => {
-                                if (e.target.value.length <= 1024) {
-                                  setBotInactivityNudgeBody(e.target.value);
-                                }
+                                handleBotInactivityNudgeBodyChange(
+                                  e.target.value
+                                );
                               }}
                               minRows={5}
                               inputFieldProps={{
@@ -670,7 +751,11 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                               }}
                             />
                             <div className="bot-inactivity-nudge-char-count">
-                              {botInactivityNudgeBody.length}/1024
+                              {
+                                inactivityNudgeData.botInactivityNudgeBody
+                                  .length
+                              }
+                              /1024
                             </div>
                           </div>
                         )}
@@ -1104,7 +1189,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                 ...(recurringData.weekDays?.includes(
                                   item?.value
                                 )
-                                  ? {}
+                                  ? undefined
                                   : { border: '1px solid #D9D9D9' }),
                               }}
                               fontColor={
