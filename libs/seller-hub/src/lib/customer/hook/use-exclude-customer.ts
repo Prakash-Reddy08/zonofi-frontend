@@ -23,7 +23,6 @@ interface UseExcludeCustomersOptions {
   onErrorCall?: () => void;
   successMessage?: string;
   errorMessage?: string;
-  sendLedger?: boolean;
 }
 
 export const useExcludeCustomers = ({
@@ -34,7 +33,6 @@ export const useExcludeCustomers = ({
   onErrorCall,
   successMessage = 'Customer(s) updated successfully',
   errorMessage = 'Error Occurred',
-  sendLedger = false,
 }: UseExcludeCustomersOptions) => {
   const navigate = useNavigate();
   const appState = useAppSelector(getAppState);
@@ -86,12 +84,7 @@ export const useExcludeCustomers = ({
     const routeToNavigate =
       appState === APP_TYPE.FIELDS_OPS
         ? `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE}/${customer.inviteId}`
-        : sendLedger
-          ? SELLER_WEBAPP_ROUTES.LEDGER_LIST?.replace(
-              ':customerId',
-              customer.inviteId
-            )
-          : `${SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}/${customer.inviteId}`;
+        : `${SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}/${customer.inviteId}`;
     navigate(routeToNavigate);
   };
 

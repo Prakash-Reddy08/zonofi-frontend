@@ -166,6 +166,7 @@ export interface ProductVariant {
   upcCode: string;
   baseUom: string;
   additionalUom?: string;
+  additionalUOM?: string;
   warrentyInformation: string;
   condition: string;
   packSize: number;
@@ -442,6 +443,7 @@ export enum ProductCardVariant {
   SHARE_PRODUCT = 'share-product',
   VIEW_PRODUCT = 'view-product',
   ADD_TO_OFFLINE_CART = 'add-to-offline-cart',
+  CUSTOMER_CART = 'customer-cart',
 }
 
 export interface CreateProductResponse {

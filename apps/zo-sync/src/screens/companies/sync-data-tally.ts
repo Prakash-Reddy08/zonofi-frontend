@@ -16,7 +16,10 @@ import {
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
-import { callSyncWorkspace } from '../helper/utils';
+import {
+  callSyncWorkspace,
+  saveTaxMappingToPreferences,
+} from '../helper/utils';
 import { useNavigate } from 'react-router-dom';
 import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
@@ -371,30 +374,43 @@ export const useSyncData = () => {
 
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
+      // @ts-ignore
+      const workspaceId = configOrder?.userData?.workspaceId;
+      const response = await getSyncWorkspace({
+        params: {
+          sellerWorkspaceId: workspaceId || sellerWorkspaceId,
+        },
+      }).unwrap();
+      const taxMapping = response?.tax_mapping;
 
-      if (!configOrder?.settings?.companyNamePrev && !isManual) {
+      await saveTaxMappingToPreferences(taxMapping);
+
+      // @ts-ignore
+      const orderpref = await window.electron?.getPreferences();
+
+      if (!orderpref?.settings?.companyNamePrev && !isManual) {
         console.log('No connected company to auto sync orders');
         setIsSyncing(false);
         return;
       }
 
       // For manual sync, show dialog if no previous company GUID
-      if (!configOrder?.settings?.companyNamePrev && fromButton) {
-        const companyName = configOrder?.settings?.companyName;
+      if (!orderpref?.settings?.companyNamePrev && fromButton) {
+        const companyName = orderpref?.settings?.companyName;
         setCompanyNameFromPref(companyName);
         setShowCompanyGuidDialog(true);
         setIsSyncing(false);
         return;
       }
 
-      validateSalesOrderSettings(configOrder);
+      validateSalesOrderSettings(orderpref);
 
       const finalSelectedCompany =
         await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
       const disconnectedCompanies =
-        configOrder?.settings?.disconnectedCompanies || [];
+        orderpref?.settings?.disconnectedCompanies || [];
       const isDisconnectedCompany =
         finalSelectedCompany &&
         disconnectedCompanies.some(
@@ -410,15 +426,15 @@ export const useSyncData = () => {
       }
 
       const { name: activeCompanyName, guid: activeCompanyGUID } =
-        await getActiveCompanyInfo(configOrder);
+        await getActiveCompanyInfo(orderpref);
       console.log('Active Company GUID syncData:', activeCompanyGUID);
 
       // Set current company info
       // @ts-ignore
       await window.electron?.setPreferences({
-        ...configOrder,
+        ...orderpref,
         settings: {
-          ...configOrder?.settings,
+          ...orderpref?.settings,
           companyName: finalSelectedCompany?.name,
         },
       });
@@ -452,8 +468,8 @@ export const useSyncData = () => {
       setOrderLoading(true);
 
       const hostname = buildHostname(
-        configOrder?.settings?.ipAddress,
-        configOrder?.settings?.port
+        preferences?.settings?.ipAddress,
+        preferences?.settings?.port
       );
 
       // Fetch sales orders
@@ -462,7 +478,7 @@ export const useSyncData = () => {
       const epochTime = latestAuditLogDate || salesOrderDate;
 
       const ordersArray = await fetchSalesOrders(
-        configOrder,
+        preferences,
         prefs,
         epochTime,
         salesOrderApi,

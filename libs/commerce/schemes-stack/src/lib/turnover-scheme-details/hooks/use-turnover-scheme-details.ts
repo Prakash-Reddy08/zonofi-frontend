@@ -202,6 +202,10 @@ export const useTurnoverSchemeDetails = () => {
   ] = useLazyGetTurnoverInvoicesQuery();
   const [fetchInvoices, { data: invoicesData, isLoading: isInvoicesLoading }] =
     useLazyGetTurnoverInvoicesQuery();
+  const [
+    fetchSummaryAggregates,
+    { data: summaryAggregatesData, isLoading: isSummaryAggregatesLoading },
+  ] = useLazyGetTurnoverCustomersQuery();
 
   // State for customer IDs from scheme contributions
   const [schemeCustomerIds, setSchemeCustomerIds] = useState<string[]>([]);
@@ -299,28 +303,133 @@ export const useTurnoverSchemeDetails = () => {
     }
   }, [invoiceLineIdsData]);
 
-  // Transform API data to summary details
-  const turnOverSchemeSummaryDetails = useMemo(() => {
-    return (
-      transformToSummaryDetails(schemeData as TurnoverSchemeData | null) || {
-        schemeName: '-',
-        status: 'Active' as const,
-        schemeCode: '-',
-        startDate: '-',
-        endDate: '-',
-        durationLabel: '',
-        kpis: {
-          totalCustomers: 0,
-          totalInvoices: 0,
-          totalInvoicesAmount: 0,
-          ourProductsAmount: 0,
-          contributionSKUs: 0,
-          totalContributionAmount: 0,
+  // Fetch aggregated data for summary KPIs
+  useEffect(() => {
+    if (!schemeId || !workspaceId) return;
+
+    fetchSummaryAggregates({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        customer_scheme_contribution_aggregate: {
+          __args: {
+            where: {
+              scheme_id: { _eq: schemeId },
+              workspaceId: { _eq: workspaceId },
+            },
+          },
+          aggregate: {
+            count: true,
+            sum: {
+              contribution: true,
+              contribution_sku: true,
+            },
+          },
         },
-        slabs: [],
-      }
-    );
-  }, [schemeData]);
+        customer_scheme_contribution: {
+          __args: {
+            where: {
+              scheme_id: { _eq: schemeId },
+              workspaceId: { _eq: workspaceId },
+            },
+            distinct_on: ['customer_id'],
+          },
+          customer_id: true,
+        },
+        turnoverinvoice_aggregate: {
+          __args: {
+            where: {
+              turnoverinvoice_lines: {
+                scheme_id: { _eq: schemeId },
+              },
+              workspaceId: { _eq: workspaceId },
+            },
+          },
+          aggregate: {
+            count: true,
+            sum: {
+              invoice_amount: true,
+            },
+          },
+        },
+      },
+    });
+  }, [schemeId, workspaceId, fetchSummaryAggregates]);
+
+  // Transform API data to summary details with aggregated KPIs
+  const turnOverSchemeSummaryDetails = useMemo(() => {
+    const baseSummary = transformToSummaryDetails(
+      schemeData as TurnoverSchemeData | null
+    ) || {
+      schemeName: '-',
+      status: 'Active' as const,
+      schemeCode: '-',
+      startDate: '-',
+      endDate: '-',
+      durationLabel: '',
+      kpis: {
+        totalCustomers: 0,
+        totalInvoices: 0,
+        totalInvoicesAmount: 0,
+        ourProductsAmount: 0,
+        contributionSKUs: 0,
+        totalContributionAmount: 0,
+      },
+      slabs: [],
+    };
+
+    // Calculate KPIs from aggregated data
+    const aggregatesResponseData =
+      (summaryAggregatesData as any)?.data || summaryAggregatesData;
+
+    if (aggregatesResponseData) {
+      // Total customers: distinct customer count
+      const totalCustomers =
+        aggregatesResponseData.customer_scheme_contribution?.length || 0;
+
+      // Total invoices: count from contribution aggregate (each contribution = 1 invoice)
+      const totalInvoices =
+        aggregatesResponseData.customer_scheme_contribution_aggregate?.aggregate
+          ?.count || 0;
+
+      // Total contribution amount: sum of contributions
+      const totalContributionAmount =
+        Number(
+          aggregatesResponseData.customer_scheme_contribution_aggregate
+            ?.aggregate?.sum?.contribution
+        ) || 0;
+
+      // Contribution SKUs: sum of contribution_sku
+      const contributionSKUs =
+        Number(
+          aggregatesResponseData.customer_scheme_contribution_aggregate
+            ?.aggregate?.sum?.contribution_sku
+        ) || 0;
+
+      // Total invoices amount: sum from invoice aggregate
+      const totalInvoicesAmount =
+        Number(
+          aggregatesResponseData.turnoverinvoice_aggregate?.aggregate?.sum
+            ?.invoice_amount
+        ) || 0;
+
+      // Our products amount: same as total contribution amount (contribution is from our products)
+      const ourProductsAmount = totalContributionAmount;
+
+      return {
+        ...baseSummary,
+        kpis: {
+          totalCustomers,
+          totalInvoices,
+          totalInvoicesAmount,
+          ourProductsAmount,
+          contributionSKUs,
+          totalContributionAmount,
+        },
+      };
+    }
+
+    return baseSummary;
+  }, [schemeData, summaryAggregatesData]);
 
   // Build where clause for customers query
   const buildCustomersWhereClause = useCallback(() => {
@@ -626,70 +735,8 @@ export const useTurnoverSchemeDetails = () => {
 
   // Transform customers data
   const turnOverSchemeCustomers: TurnOverSchemeCustomer[] = useMemo(() => {
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - customersData:',
-      customersData
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:625',
-        message: 'customersData received',
-        data: { customersData: JSON.stringify(customersData) },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     const responseData = (customersData as any)?.data || customersData;
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - responseData:',
-      responseData
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:627',
-        message: 'responseData extracted',
-        data: { responseData: JSON.stringify(responseData) },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     const customers = responseData?.turnover_customer || [];
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - customers array:',
-      customers,
-      'length:',
-      customers.length
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:630',
-        message: 'customers extracted',
-        data: {
-          customersCount: customers.length,
-          customers: JSON.stringify(customers),
-        },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     const slabs = turnOverSchemeSummaryDetails.slabs;
 
     const transformed = customers.map((customer: any) => {
@@ -708,30 +755,6 @@ export const useTurnoverSchemeDetails = () => {
         actionLabel: 'View' as const,
       };
     });
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - transformed customers:',
-      transformed,
-      'length:',
-      transformed.length
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:645',
-        message: 'customers transformed',
-        data: {
-          transformedCount: transformed.length,
-          transformed: JSON.stringify(transformed),
-        },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     return transformed;
   }, [customersData, turnOverSchemeSummaryDetails.slabs]);
 
@@ -892,33 +915,6 @@ export const useTurnoverSchemeDetails = () => {
 
   // For both customers and invoices, pagination is handled by API
   const paginatedList = useMemo(() => {
-    // #region agent log
-    console.log(
-      '[DEBUG] paginatedList - activeList:',
-      activeList,
-      'length:',
-      activeList.length,
-      'selectedTab:',
-      selectedTab
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:803',
-        message: 'paginatedList computed',
-        data: {
-          activeListLength: activeList.length,
-          selectedTab,
-          activeList: JSON.stringify(activeList),
-        },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'B',
-      }),
-    }).catch(() => {});
-    // #endregion
     // API already handles pagination, return full list
     return activeList;
   }, [activeList, selectedTab]);

@@ -3,8 +3,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import React, { useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
 import {
   ZoButton,
@@ -13,7 +12,10 @@ import {
   ZoTooltip,
 } from '@zonofi/zo-components';
 import './turnover-invoice-details.scss';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   InvoiceStatusEnum,
   useAppSelector,
@@ -21,13 +23,16 @@ import {
   dispatch,
   updateColumnToggleState,
   ColumnKey,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  ActivityLogDrawer,
   EditableCell,
   InvoiceStatusChip,
   ParsingStatusChip,
+  ProductRemapDrawer,
 } from './components';
 import Menu from '@mui/material/Menu';
 import { Dialog, Button } from '@mui/material';
@@ -57,6 +62,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     distributorDetails,
     invoiceObj,
     invoiceId,
+    schemeId,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -80,6 +86,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     setRejectReason,
     isUpdating,
     getWorkspaceDocumentAPIResponse,
+    onOpenProductRemapDrawer,
+    onCloseProductRemapDrawer,
+    productRemapDrawerData,
     openDistributorRemapDrawer,
     openBuyerRemapDrawer,
     onDistributorRemapClick,
@@ -91,7 +100,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     navigateBack,
     setToastObj,
     toastObj,
+    evaluationStatus,
+    onEvaluateClick,
   } = useTurnoverInvoiceDetails();
+
+  const [openActivityLogDrawer, setOpenActivityLogDrawer] = useState(false);
 
   // Get table config from Redux for column visibility state
   const tableConfig = useAppSelector(
@@ -193,17 +206,24 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 {item?.productName}
               </span>
             </ZoTooltip>
-            {/* {isEditable && (
-              <span className="text-btn primary-font-semibold">
-                Replace Product
+            {isEditable && (
+              <span
+                className="text-btn primary-font-semibold"
+                onClick={() => {
+                  onOpenProductRemapDrawer(item?.id ?? '');
+                }}
+              >
+                {item?.parsingStatus === 'MAPPED'
+                  ? 'Replace Product'
+                  : 'Find Product'}
               </span>
-            )} */}
+            )}
           </div>
         ),
         hsn: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
-            field={'qty'}
+            field={'hsn'}
             value={item?.hsn}
             updateItem={updateItem}
           />
@@ -243,7 +263,16 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : (
           `${item?.discount} %`
         ),
-        totalAmount: `${item?.totalAmount}`,
+        totalAmount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'totalAmount'}
+            value={item?.totalAmount}
+            updateItem={updateItem}
+          />
+        ) : (
+          `${item?.totalAmount}`
+        ),
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
         cgst:
@@ -322,9 +351,17 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             onKeyDown={(e) => e.key === 'Enter' && handleBack()}
             onClick={navigateBack}
           />
-          <span className="invoice-name primary-font-semibold">
-            {invoiceObj?.name ?? '-'}
-          </span>
+          <div className="invoice-details">
+            <span className="invoice-name primary-font-semibold">
+              Inv No: {invoiceObj?.name ?? '-'}
+            </span>
+            <span className="invoice-date primary-font-regular">
+              Inv Date:{' '}
+              {invoiceObj?.invoiceDate
+                ? moment(invoiceObj?.invoiceDate).format('DD/MM/YY')
+                : '-'}
+            </span>
+          </div>
           <InvoiceStatusChip status={invoiceObj?.status} />
         </div>
         <div className="turnover-invoice-details-header-right">
@@ -335,7 +372,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   ✅ Approved by:
                 </span>
                 <span className="approved-by-name primary-font-regular">
-                  {invoiceObj?.submittedBy ?? '-'},{' '}
+                  {invoiceObj?.submittedBy ?? '-'}
+                  {' on '}
                   {invoiceObj?.submittedDate
                     ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                     : '-'}
@@ -351,7 +389,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     ❌ Rejected by:
                   </span>
                   <span className="rejected-by-name primary-font-regular">
-                    {invoiceObj?.submittedBy ?? '-'},{' '}
+                    {invoiceObj?.submittedBy ?? '-'}
+                    {' on '}
                     {invoiceObj?.submittedDate
                       ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                       : '-'}
@@ -366,42 +405,122 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               Submitted by:
             </span>
             <span className="submitted-by-name primary-font-regular">
-              {invoiceObj?.submittedBy ?? '-'},{' '}
+              {invoiceObj?.submittedBy ?? '-'}
+              {' on '}
               {invoiceObj?.submittedDate
                 ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                 : '-'}
             </span>
           </div>
           <div className="header-right-separator" />
-          <ZoTooltip
-            title={
-              <ul className="view-invoice-tooltip-list">
-                <li className="primary-font-regular">
-                  Opens in a new tab with a click.
-                </li>
-                <li className="primary-font-regular">
-                  Right-click and choose Split view to see pages side by side.
-                </li>
-              </ul>
-            }
-            hideIcon={true}
-            arrowDirection="bottom"
-            theme="light"
-            tooltipStyle={{ maxWidth: '320px' }}
-          >
-            <a
-              className="view-invoice-btn"
-              href={
-                getWorkspaceDocumentAPIResponse?.data?.data?.[0]?.presignedUrl
-              }
-              target="_blank"
+          <div className="header-actions">
+            <button
+              className="activity-log-btn"
+              onClick={() => setOpenActivityLogDrawer(true)}
             >
-              <span className="view-invoice-btn-text primary-font-regular">
-                View Invoice
-              </span>
-              <img src={SHARED_SVGS.Navigation} alt="" />
-            </a>
-          </ZoTooltip>
+              <img src={SHARED_SVGS.ClockBlackIcon} alt="" />
+              <span className="primary-font-semibold">Activity Log</span>
+            </button>
+            <ZoTooltip
+              title={
+                <ul className="view-invoice-tooltip-list">
+                  <li className="primary-font-regular">
+                    Opens in a new tab with a click.
+                  </li>
+                  <li className="primary-font-regular">
+                    Right-click and choose Split view to see pages side by side.
+                  </li>
+                </ul>
+              }
+              hideIcon={true}
+              arrowDirection="bottom"
+              theme="light"
+              tooltipStyle={{ maxWidth: '320px' }}
+            >
+              <a
+                className="view-invoice-btn"
+                href={
+                  getWorkspaceDocumentAPIResponse?.data?.data?.[0]?.presignedUrl
+                }
+                target="_blank"
+              >
+                <span className="view-invoice-btn-text primary-font-regular">
+                  View Invoice
+                </span>
+                <img src={SHARED_SVGS.Navigation} alt="" />
+              </a>
+            </ZoTooltip>
+          </div>
+          {invoiceObj?.status === 'PENDING' && (
+            <>
+              <div className="header-right-separator" />
+              <div className="turnover-invoice-details-header-right-buttons">
+                <Menu
+                  open={rejectPopupOpen}
+                  anchorEl={popupAnchor}
+                  onClose={closeRejectPopup}
+                  transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                  anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+                  sx={{
+                    '& .MuiList-root': {
+                      padding: '0px',
+                    },
+                  }}
+                >
+                  <div className="reject-popup">
+                    <div className="reject-popup-header">
+                      <span className="reject-popup-header-text primary-font-semibold">
+                        Reason for Rejection
+                      </span>
+                    </div>
+                    <div className="reject-popup-body">
+                      <ZoInputTextArea
+                        onChange={(
+                          e: React.ChangeEvent<HTMLTextAreaElement>
+                        ): void => {
+                          setRejectReason(e.target.value);
+                        }}
+                        value={rejectReason}
+                        placeholder="Enter reason for rejection"
+                        minRows={3}
+                        inputTextAreaStyle={{
+                          resize: 'none',
+                        }}
+                      />
+                    </div>
+                    <div className="reject-popup-buttons">
+                      <ZoButton
+                        onClick={handleRejectConfirmClick}
+                        className="reject-btn"
+                        label={'Reject'}
+                        disabled={isUpdating || !rejectReason.trim()}
+                      />
+                      <ZoButton
+                        onClick={closeRejectPopup}
+                        className="cancel-btn"
+                        label={'Cancel'}
+                        disabled={isUpdating}
+                      />
+                    </div>
+                  </div>
+                </Menu>
+                <ZoButton
+                  onClick={openRejectPopup}
+                  label={'Reject'}
+                  className="reject-btn"
+                  startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} alt="" />}
+                  disabled={isUpdating}
+                />
+                <ZoButton
+                  onClick={handleApproveClick}
+                  label={'Approve'}
+                  className="approve-btn"
+                  startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
+                  disabled={isUpdating}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
       <div className="turnover-invoice-details-summary">
@@ -463,25 +582,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               </span>
               <span className="summary-card-body-item-value primary-font-regular">
                 {distributorDetails?.gstNumber}
-              </span>
-            </div>
-            <div className="summary-card-body-item">
-              <span className="summary-card-body-item-key primary-font-semibold">
-                Invoice Number:
-              </span>
-              <span className="summary-card-body-item-value primary-font-regular">
-                {distributorDetails?.invoiceNumber}
-              </span>
-            </div>
-            <div className="summary-card-body-item">
-              <span className="summary-card-body-item-key primary-font-semibold">
-                Invoice Date:
-              </span>
-              <span className="summary-card-body-item-value primary-font-regular">
-                {distributorDetails?.invoiceDate
-                  ?.split('-')
-                  .reverse()
-                  .join('-')}
               </span>
             </div>
           </div>
@@ -582,7 +682,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </div>
           {invoiceObj?.status !== 'REJECTED' ? (
             <div className="contribution-amount">
-              <span className="contribution-amount-header primary-font-semibold">
+              <span className="c primary-font-semibold">
                 Contribution Amount
               </span>
               <div className="contribution-amount-content primary-font-bold">
@@ -590,7 +690,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 <span className="contribution-main">
                   {formatCurrency(summary?.contributedAmount).main}
                 </span>
-                <span className="contribution-decimal">
+                <span className="contribution-decimal primary-font-regular">
                   {formatCurrency(summary?.contributedAmount).decimal}
                 </span>
               </div>
@@ -634,83 +734,38 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               handleKeyEnter: () => {},
               showEnterIcon: true,
             }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.turnoverInvoiceStatus,
+                // ListInputItemOptions.schemeType,
+              ],
+            }}
             columnsFilter={{
               columns: additionalColumns,
               setColumns: handleSetColumns,
             }}
             heading={{
               text: `Invoice Items (${pagination.totalRecords})`,
-              fontSize: 12,
+              fontSize: 14,
             }}
           />
+          <AppliedSmartFilterView />
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {invoiceObj?.status === 'PENDING' && (
+      {!evaluationStatus && (
         <div className="turnover-invoice-details-footer">
-          <Menu
-            open={rejectPopupOpen}
-            anchorEl={popupAnchor}
-            onClose={closeRejectPopup}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-            sx={{
-              '& .MuiList-root': {
-                padding: '0px',
-              },
+          <span className="turnover-invoice-details-footer-text primary-font-regular">
+            <img src={SHARED_SVGS.InfoNew} alt="" />
+            Some details are updated but not evaluated. Please Evaluate the
+            changes
+          </span>
+          <ZoButton
+            onClick={() => {
+              onEvaluateClick(invoiceObj?.name);
             }}
-          >
-            <div className="reject-popup">
-              <div className="reject-popup-header">
-                <span className="reject-popup-header-text primary-font-semibold">
-                  Reason for Rejection
-                </span>
-                <img src="" alt="" />
-              </div>
-              <div className="reject-popup-body">
-                <ZoInputTextArea
-                  onChange={(
-                    e: React.ChangeEvent<HTMLTextAreaElement>
-                  ): void => {
-                    setRejectReason(e.target.value);
-                  }}
-                  value={rejectReason}
-                  placeholder="Enter reason for rejection"
-                  minRows={3}
-                  inputTextAreaStyle={{
-                    resize: 'none',
-                  }}
-                />
-              </div>
-              <div className="reject-popup-buttons">
-                <ZoButton
-                  onClick={handleRejectConfirmClick}
-                  className="reject-btn"
-                  label={'Reject'}
-                  disabled={isUpdating || !rejectReason.trim()}
-                />
-                <ZoButton
-                  onClick={closeRejectPopup}
-                  className="cancel-btn"
-                  label={'Cancel'}
-                  disabled={isUpdating}
-                />
-              </div>
-            </div>
-          </Menu>
-          <ZoButton
-            onClick={openRejectPopup}
-            label={'Reject'}
-            className="reject-btn"
-            startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} alt="" />}
-            disabled={isUpdating}
-          />
-          <ZoButton
-            onClick={handleApproveClick}
-            label={'Approve'}
-            className="approve-btn"
-            startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
-            disabled={isUpdating}
+            label={'Evaluate'}
+            className="evaluate-btn"
           />
         </div>
       )}
@@ -924,6 +979,21 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         }}
         setToastObj={setToastObj}
       />
+      <ActivityLogDrawer
+        open={openActivityLogDrawer}
+        onClose={() => setOpenActivityLogDrawer(false)}
+        invoiceName={invoiceObj?.name || '-'}
+        invoiceStatus={
+          invoiceObj?.status as 'APPROVED' | 'REJECTED' | 'PENDING'
+        }
+        submittedBy={invoiceObj?.submittedBy}
+        submittedDate={
+          invoiceObj?.submittedDate
+            ? moment(invoiceObj?.submittedDate).format('DD/MM/YY, hh:mm A')
+            : '-'
+        }
+        invoiceId={invoiceId}
+      />
       <ZoToast
         displayToast={toastObj.displayToast}
         toastMessage={toastObj.toastMessage}
@@ -934,6 +1004,19 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             <SHARED_SVGS.ErrorInfoComponent />
           )
         }
+      />
+      <ProductRemapDrawer
+        drawerData={productRemapDrawerData}
+        onClose={onCloseProductRemapDrawer}
+        invoiceName={invoiceObj?.name ?? ''}
+        onSuccess={() => {
+          setToastObj({
+            displayToast: true,
+            toastMessage: 'Product Remapped Successfully',
+            type: 'success',
+          });
+          refetchInvoiceDetails();
+        }}
       />
     </div>
   );

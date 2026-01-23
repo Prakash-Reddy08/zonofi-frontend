@@ -19,6 +19,7 @@ import {
   useLazyGetGroupMembersQuery,
   useLazyGetAlgorithmTypesQuery,
   AlgorithmType,
+  getActionToastData,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
@@ -59,7 +60,7 @@ export const useSegmentDetails = () => {
 
   const [createSegment, createSegmentResponse] = useCreateGroupMutation();
   const [updateSegment, updateSegmentResponse] = useUpdateGroupMutation();
-
+  const actionToastData = useAppSelector(getActionToastData);
   const [getSegmentCustomer, getSegmentCustomerResponse] =
     useGetSegmentCustomersMutation();
 
@@ -218,15 +219,18 @@ export const useSegmentDetails = () => {
           type: MultiToastType.SUCCESS,
         })
       );
+      console.log('triggered');
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       // goToSegmentList();
       dispatch(
         updateActionToastData({
           visibility: true,
-          title: 'Failed To Create Segment',
-          //@ts-ignore
-          description: createSegmentResponse?.error?.data?.message ?? '',
+          title:
+            //@ts-ignore
+            createSegmentResponse?.error?.data?.message ??
+            'Failed To Create Segment',
+          description: '',
           type: MultiToastType.ERROR,
         })
       );
@@ -273,42 +277,54 @@ export const useSegmentDetails = () => {
         ...(segments ? { segments: segments } : {}),
       },
 
-      rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
-        ...(segmentDetailsState?.segmentRules?.length > 0
-          ? { groupOperator: item?.groupOperator }
-          : {}),
-        sourceColumn: getAllMetricsReponse?.data?.find(
-          (x) => x?.id === item?.metricId
-        )?.sourceColumn,
-        operator: item?.operator,
-        value:
-          item?.operator === 'BETWEEN'
-            ? [Number(item?.valueFrom), Number(item?.valueTo)]
-            : Number(item?.metricValue),
-        period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
-          ? Number(item?.metricPeriod)
-          : null,
-      })),
+      ...(selectedTab === 'Create Rule'
+        ? {
+            rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
+              ...(segmentDetailsState?.segmentRules?.length > 0
+                ? { groupOperator: item?.groupOperator }
+                : {}),
+              sourceColumn: getAllMetricsReponse?.data?.find(
+                (x) => x?.id === item?.metricId
+              )?.sourceColumn,
+              operator: item?.operator,
+              value:
+                item?.operator === 'BETWEEN'
+                  ? [Number(item?.valueFrom), Number(item?.valueTo)]
+                  : Number(item?.metricValue),
+              period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+                ? Number(item?.metricPeriod)
+                : null,
+            })),
+          }
+        : {
+            algorithmType: selectedAlgoType as AlgorithmType,
+          }),
     });
 
     getSegmentCustomersFilter({
       sellerWorkspaceId: workspaceId,
-      rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
-        ...(segmentDetailsState?.segmentRules?.length > 0
-          ? { groupOperator: item?.groupOperator }
-          : {}),
-        sourceColumn: getAllMetricsReponse?.data?.find(
-          (x) => x?.id === item?.metricId
-        )?.sourceColumn,
-        operator: item?.operator,
-        value:
-          item?.operator === 'BETWEEN'
-            ? [Number(item?.valueFrom), Number(item?.valueTo)]
-            : Number(item?.metricValue),
-        period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
-          ? Number(item?.metricPeriod)
-          : null,
-      })),
+      ...(selectedTab === 'Create Rule'
+        ? {
+            rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
+              ...(segmentDetailsState?.segmentRules?.length > 0
+                ? { groupOperator: item?.groupOperator }
+                : {}),
+              sourceColumn: getAllMetricsReponse?.data?.find(
+                (x) => x?.id === item?.metricId
+              )?.sourceColumn,
+              operator: item?.operator,
+              value:
+                item?.operator === 'BETWEEN'
+                  ? [Number(item?.valueFrom), Number(item?.valueTo)]
+                  : Number(item?.metricValue),
+              period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+                ? Number(item?.metricPeriod)
+                : null,
+            })),
+          }
+        : {
+            algorithmType: selectedAlgoType as AlgorithmType,
+          }),
       filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
     });
   };
@@ -477,8 +493,9 @@ export const useSegmentDetails = () => {
           groupOperator: item?.groupOperator ?? 'AND',
         })
       );
+      console.log(getSegmentByIdReponse?.data?.automationType, 'check47');
       if (getSegmentByIdReponse?.data?.automationType) {
-        setSelectedAlgoType(
+        setSelectedTab(
           getSegmentByIdReponse?.data?.automationType === 'RULE'
             ? 'Create Rule'
             : 'Algorithm'
@@ -518,23 +535,30 @@ export const useSegmentDetails = () => {
       // });
       getSegmentCustomersFilter({
         sellerWorkspaceId: workspaceId,
-        rules: segmentRules?.map((item, index) => ({
-          ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
-          sourceColumn: getAllMetricsReponse?.data?.find(
-            (x) => x?.id === item?.metricId
-          )?.sourceColumn,
-          operator: item?.operator,
-          value:
-            item?.operator === 'BETWEEN'
-              ? //@ts-ignore
-                [Number(item?.valueFrom), Number(item?.valueTo)]
-              : Number(item?.metricValue),
-          period:
-            metricOptions?.metrics &&
-            metricOptions?.metrics[item.metricId]?.requiresTimePeriod
-              ? Number(item?.metricPeriod)
-              : null,
-        })),
+        ...(selectedTab === 'Create Rule'
+          ? {
+              rules: segmentRules?.map((item, index) => ({
+                ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+                sourceColumn: getAllMetricsReponse?.data?.find(
+                  (x) => x?.id === item?.metricId
+                )?.sourceColumn,
+                operator: item?.operator,
+                value:
+                  item?.operator === 'BETWEEN'
+                    ? //@ts-ignore
+                      [Number(item?.valueFrom), Number(item?.valueTo)]
+                    : Number(item?.metricValue),
+                period:
+                  metricOptions?.metrics &&
+                  metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+                    ? Number(item?.metricPeriod)
+                    : null,
+              })),
+            }
+          : {
+              algorithmType: selectedAlgoType as AlgorithmType,
+            }),
+
         filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
       });
     }
@@ -683,5 +707,6 @@ export const useSegmentDetails = () => {
     getAlgoDescription,
     selectedAlgoType,
     setSelectedAlgoType,
+    actionToastData,
   };
 };

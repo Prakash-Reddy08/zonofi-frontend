@@ -100,7 +100,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
                 paddingBottom: 0,
               },
               tabTextStyle: {
-                fontSize: '16px',
+                fontSize: '14px',
                 lineHeight: '22px',
               },
               tabButtonStyle: {

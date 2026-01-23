@@ -7,7 +7,12 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { v4 as uuidv4 } from 'uuid';
-import { ListInputItemOptions, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  SiftScreenEnum,
+  updateActionToastDataVisibility,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   Chips,
@@ -16,6 +21,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
+  ToastNew,
   globalStyles,
 } from '@zonofi/shared';
 import {
@@ -66,6 +72,7 @@ export const SegmentDetailsScreen: React.FC = () => {
     selectedAlgoType,
     setSelectedAlgoType,
     getAlgoDescription,
+    actionToastData,
   } = useSegmentDetails();
 
   const toReadableText = (str) => {
@@ -89,8 +96,8 @@ export const SegmentDetailsScreen: React.FC = () => {
   const getColumnData = () => {
     return segmentCustomersData?.data?.map((item, index) => {
       const segmentsChips: ChipsListItem[] =
-        item.segments && item.segments?.split(',')?.length > 0
-          ? item.segments?.split(',')?.map((segment) => ({
+        item.segments && item.segments?.length > 0
+          ? item.segments?.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
               text: segment,
@@ -104,8 +111,8 @@ export const SegmentDetailsScreen: React.FC = () => {
             ];
 
       const routeChips: ChipsListItem[] =
-        item?.routes && item?.routes?.split(',')?.length > 0
-          ? item?.routes?.split(',')?.map((route) => ({
+        item?.routes && item?.routes?.length > 0
+          ? item?.routes?.map((route) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
               text: route,
@@ -338,7 +345,11 @@ export const SegmentDetailsScreen: React.FC = () => {
 
         <div className="dynamic-segment-rules">
           <GetString
-            text={'Create Dynamic Segments'}
+            text={
+              fromSegmentCreation
+                ? 'Create Dynamic Segments'
+                : 'Edit dynamic Segments'
+            }
             fontSize="16px"
             fontStyle="semibold"
             style={{
@@ -1111,44 +1122,160 @@ export const SegmentDetailsScreen: React.FC = () => {
                       </Button>
                     </>
                   ) : (
-                    <ZoSelect
-                      title=""
-                      options={algoOptions?.map((x) => ({
-                        label: toReadableText(x),
-                        value: toReadableText(x),
-                        subValue: getAlgoDescription(x),
-                      }))}
-                      required={true}
-                      value={toReadableText(selectedAlgoType)}
-                      onSelectValue={(value) => {
-                        setSelectedAlgoType(toConstantCase(value));
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexColumn,
                       }}
-                      customMenuItemStyles={{
-                        maxWidth: '423px',
-                      }}
-                      placeholder={'Select Algorithm'}
-                      disabled={false}
-                    />
+                    >
+                      <ZoSelect
+                        title=""
+                        options={algoOptions?.map((x) => ({
+                          label: toReadableText(x),
+                          value: toReadableText(x),
+                          subValue: getAlgoDescription(x),
+                        }))}
+                        required={true}
+                        value={toReadableText(selectedAlgoType)}
+                        onSelectValue={(value) => {
+                          setSelectedAlgoType(toConstantCase(value));
+                        }}
+                        customMenuItemStyles={{
+                          maxWidth: '423px',
+                        }}
+                        placeholder={'Select Algorithm'}
+                        disabled={false}
+                      />
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenter,
+                          gap: '4px',
+                        }}
+                      >
+                        <img
+                          src={SHARED_SVGS.InfoGrey}
+                          style={{ width: 12, height: 12 }}
+                        />
+                        <GetString
+                          text="Predictions improve automatically as more orders are recorded."
+                          fontColor="#8C8C8C"
+                          fontSize="12px"
+                        />
+                      </div>
+
+                      <div
+                        style={{ alignSelf: 'center', ...globalStyles.mT16 }}
+                      >
+                        <Button
+                          variant="outlined"
+                          startIcon={null}
+                          onClick={() => {
+                            applyFilters();
+                          }}
+                          disabled={_.isEmpty(selectedAlgoType)}
+                          sx={{
+                            color: '#fff',
+                            textTransform: 'none',
+                            backgroundColor: !applyFilterButttonStatus
+                              ? '#7EC8F1'
+                              : '#32A7E8',
+                            '&:hover': {
+                              backgroundColor: '#32A7E8',
+                              color: '#fff',
+                            },
+                            '&.Mui-disabled': {
+                              color: '#fff',
+                            },
+                            fontSize: {
+                              xs: 14,
+                              sm: 14,
+                              md: 14,
+                              lg: 14,
+                              xl: 16,
+                            },
+                          }}
+                        >
+                          <span className="primary-font-semibold">Preview</span>
+                        </Button>
+                      </div>
+                    </div>
                   )}
                 </>
               ) : (
                 <div className="segment-rule-text">
-                  {segmentDetailsState?.segmentRules?.map((rules, index) => (
-                    <>
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexColumn,
+                    }}
+                  >
+                    <GetString
+                      text={`Type`}
+                      fontSize="12px"
+                      fontStyle={'semibold'}
+                      fontColor="#8C8C8C"
+                    />
+
+                    <GetString
+                      text={selectedTab}
+                      fontSize="14px"
+                      fontColor="#262626"
+                    />
+                  </div>
+                  {selectedTab === 'Create Rule' ? (
+                    segmentDetailsState?.segmentRules?.map((rules, index) => (
+                      <>
+                        <GetString
+                          text={`${
+                            metricOptions?.metricNames?.find(
+                              (x) => x?.value === rules?.metricId
+                            )?.label
+                          } ${getMetricOperator(rules.operator)} ${
+                            rules.metricValue
+                          }${
+                            rules?.metricName ===
+                            'Number of days since last order'
+                              ? ''
+                              : `in Last ${rules.metricPeriod} days`
+                          }`}
+                          fontSize="14px"
+                          style={{
+                            backgroundColor: '#F5F5F5',
+                            border: '1px solid #D9D9D9',
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                          }}
+                        />
+                        {segmentDetailsState?.segmentRules?.length !==
+                          index + 1 && (
+                          <GetString
+                            text={rules.groupOperator}
+                            fontSize="14px"
+                            fontStyle="semibold"
+                            style={{ ...globalStyles.mL8 }}
+                          />
+                        )}
+                      </>
+                    ))
+                  ) : (
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexColumn,
+                      }}
+                    >
                       <GetString
-                        text={`${
-                          metricOptions?.metricNames?.find(
-                            (x) => x?.value === rules?.metricId
-                          )?.label
-                        } ${getMetricOperator(rules.operator)} ${
-                          rules.metricValue
-                        }${
-                          rules?.metricName ===
-                          'Number of days since last order'
-                            ? ''
-                            : `in Last ${rules.metricPeriod} days`
-                        }`}
+                        text={`Rule`}
+                        fontSize="12px"
+                        fontStyle={'semibold'}
+                        fontColor="#8C8C8C"
+                      />
+
+                      <GetString
+                        text={toReadableText(selectedAlgoType)}
                         fontSize="14px"
+                        fontColor="#262626"
                         style={{
                           backgroundColor: '#F5F5F5',
                           border: '1px solid #D9D9D9',
@@ -1156,23 +1283,27 @@ export const SegmentDetailsScreen: React.FC = () => {
                           borderRadius: '4px',
                         }}
                       />
-                      {segmentDetailsState?.segmentRules?.length !==
-                        index + 1 && (
-                        <GetString
-                          text={rules.groupOperator}
-                          fontSize="14px"
-                          fontStyle="semibold"
-                          style={{ ...globalStyles.mL8 }}
-                        />
-                      )}
-                    </>
-                  ))}
+                      <GetString
+                        text={getAlgoDescription(selectedAlgoType)}
+                        fontSize="12px"
+                        fontColor="#595959"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           </div>
         </div>
       </div>
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
     </div>
   );
 };

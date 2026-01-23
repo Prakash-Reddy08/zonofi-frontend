@@ -63,6 +63,7 @@ export const useSettings = () => {
     isInvoicedDocuments: false,
     isInvoicedDocumentCustom: false,
     isSalesOrder: false,
+    taxMapping: '',
     isSyncCustomer: false,
     isSyncProducts: false,
     isSyncPriceList: false,
@@ -191,6 +192,7 @@ export const useSettings = () => {
           isSyncCfa: pref?.settings?.isSyncCfa,
           isAll: pref?.settings?.isAll,
           isTallyConnected: pref?.settings?.isTallyConnected,
+          taxMapping: pref?.settings?.taxMapping,
           customerAlterId:
             pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
               pref?.settings?.companyNamePrev
@@ -356,6 +358,7 @@ export const useSettings = () => {
             isSyncCfa: config?.isSyncCfa,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
+            taxMapping: config?.taxMapping || pref?.settings?.taxMapping,
           },
         });
       }
@@ -650,6 +653,7 @@ export const useSettings = () => {
       isTallyConnected: getSettingsConfig?.isTallyConnected,
       companyName: getSettingsConfig?.companyName,
       companyNamePrev: getSettingsConfig?.companyNamePrev,
+      taxMapping: getSettingsConfig?.taxMapping,
     });
   }, [getSettingsConfig, location?.pathname]);
 

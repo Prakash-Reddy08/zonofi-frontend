@@ -13,6 +13,8 @@ import {
   useLazyGetTurnoverInvoicesQuery,
 } from '@zonofi/graph-ql-store';
 import moment from 'moment';
+import { TurnOverInvoiceValidationStatus } from '../../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
+import { mapValidationStatus } from '../../constants/turnover-validation-status';
 
 export type TurnOverCustomerDetailsSummary = {
   customerName: string;
@@ -60,6 +62,7 @@ export type TurnOverCustomerInvoice = {
   invoiceNumber: string;
   invoiceDate: string;
   status: TurnOverCustomerInvoiceStatus;
+  validationStatus: TurnOverInvoiceValidationStatus | null;
   appliedScheme: {
     schemeName: string;
     schemeCode: string;
@@ -607,7 +610,8 @@ export const useTurnoverCustomerDetails = () => {
       contactName: customer.company_name || '-',
       customerCode: customer.customer_id || customerId || '-',
       kpis: {
-        totalSchemes: customer.scheme_count || 0,
+        totalSchemes:
+          schemeDetailsData?.turnover_scheme_aggregate?.aggregate?.count || 0,
         totalInvoices: customer.total_invoice || 0,
         totalInvoicesAmount: customer.total_invoice_amount || 0,
         ourProductsAmount: customer.total_invoice_amount || 0, // Assuming same for now
@@ -615,7 +619,7 @@ export const useTurnoverCustomerDetails = () => {
         contributionAmount: Number(customer.contribution_amount) || 0,
       },
     };
-  }, [customerDetailsResponse?.data, customerId]);
+  }, [customerDetailsResponse?.data, customerId, schemeDetailsData]);
 
   // Transform schemes data - aggregate from customer_scheme_contribution
   const customerSchemes: TurnOverCustomerScheme[] = useMemo(() => {
@@ -743,11 +747,11 @@ export const useTurnoverCustomerDetails = () => {
           )
         : 'Active';
 
-      // Map status to invoice status
-      let invoiceStatus: TurnOverCustomerInvoiceStatus = 'Pending';
+      // Map status to invoice status (optimized)
       const upperStatus = (inv.status || '').toUpperCase();
       const upperValidationStatus = (inv.validationStatus || '').toUpperCase();
 
+      let invoiceStatus: TurnOverCustomerInvoiceStatus = 'Pending';
       if (
         upperValidationStatus === 'SUCCESSFUL' ||
         upperStatus === 'APPROVED'
@@ -777,11 +781,15 @@ export const useTurnoverCustomerDetails = () => {
         inv.turnoverinvoice_lines_aggregate?.aggregate?.count ||
         invoiceLines.length;
 
+      // Map validation status enum to display name (optimized)
+      const validationStatusDisplay = mapValidationStatus(inv.validationStatus);
+
       return {
         id: inv.id,
         invoiceNumber: inv.invoice_number || '-',
         invoiceDate: formatDate(inv.invoice_date),
         status: invoiceStatus,
+        validationStatus: validationStatusDisplay,
         appliedScheme: {
           schemeName: scheme?.name || '-',
           schemeCode: scheme?.code || '-',

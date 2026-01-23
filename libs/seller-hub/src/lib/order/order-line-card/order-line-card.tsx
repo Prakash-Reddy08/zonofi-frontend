@@ -287,7 +287,12 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 onMinusPress={onMinusPresss}
                 onPlusPress={onPlusPress}
                 onRemovePress={() => onRemovePress?.(lineItem)}
-                disable={inputState.quantity <= productMOQ}
+                disable={
+                  (editState.quantity
+                    ? inputState.quantity
+                    : getDisplayQuantity(Number(lineItem?.quantity))) <=
+                  productMOQ
+                }
                 showRemoveLine={false}
                 isUnmapped={!isMapped}
                 openUomModal={() => openUomModal?.(lineItem)}
