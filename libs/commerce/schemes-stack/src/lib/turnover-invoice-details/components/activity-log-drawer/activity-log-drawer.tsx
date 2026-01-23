@@ -109,30 +109,66 @@ export const ActivityLogDrawer: React.FC<ActivityLogDrawerProps> = ({
 
   // Transform API response to ActivityLog format
   const transformActivityLogsResponse = (data: any): ActivityLog[] => {
-    // TODO: Update this function once we receive the sample response structure
-    // This is a placeholder that will be updated based on the actual API response
-    if (!data || !Array.isArray(data)) {
+    if (!data?.data || !Array.isArray(data.data)) {
       return [];
     }
 
-    return data.map((item: any, index: number) => {
-      // Placeholder transformation - will be updated with actual response structure
+    return data.data.map((item: any) => {
+      // Extract clickable links from message HTML
+      const clickableLinks = extractClickableLinks(item.message || '');
+
+      // Remove HTML tags from message for plain text description
+      const description = item.message
+        ? item.message.replace(/<[^>]*>/g, '')
+        : '';
+
       return {
-        id: item.id || String(index + 1),
-        type: mapActivityType(item.type || item.action || 'submitted'),
+        id: item.id,
+        type: mapActivityType(item.action),
         title: item.title || 'Activity',
-        description: item.description || item.message || '',
-        timestamp: item.timestamp
-          ? formatTimestamp(item.timestamp)
+        description,
+        timestamp: item.createdAt
+          ? formatTimestamp(item.createdAt)
           : moment().format('DD/MM/YY, hh:mm A'),
-        clickableLinks: item.clickableLinks || [],
+        clickableLinks,
       };
     });
+  };
+
+  // Extract clickable links from HTML message
+  const extractClickableLinks = (
+    message: string
+  ): Array<{ text: string; onClick?: () => void }> => {
+    if (!message) return [];
+
+    const links: Array<{ text: string; onClick?: () => void }> = [];
+    const linkRegex = /<a[^>]*>(.*?)<\/a>/gi;
+    let match;
+
+    while ((match = linkRegex.exec(message)) !== null) {
+      const linkText = match[1].trim();
+      if (linkText) {
+        links.push({ text: linkText });
+      }
+    }
+
+    return links;
   };
 
   // Map API activity type to component ActivityLogType
   const mapActivityType = (apiType: string): ActivityLogType => {
     const typeMap: Record<string, ActivityLogType> = {
+      REJECTED: 'rejected',
+      APPROVED: 'approved',
+      DISTRIBUTOR_REMAPPED: 'distributor-remapped',
+      PRODUCT_REPLACED: 'product-replaced',
+      HSN_UPDATED: 'hsn-updated',
+      PRICE_UPDATED: 'price-updated',
+      QTY_UPDATED: 'qty-updated',
+      DISCOUNT_UPDATED: 'discount-updated',
+      TOTAL_AMOUNT_UPDATED: 'total-amount-updated',
+      SUBMITTED: 'submitted',
+      // Handle lowercase variants as well
       rejected: 'rejected',
       approved: 'approved',
       'distributor-remapped': 'distributor-remapped',
@@ -145,7 +181,7 @@ export const ActivityLogDrawer: React.FC<ActivityLogDrawerProps> = ({
       submitted: 'submitted',
     };
 
-    return typeMap[apiType.toLowerCase()] || 'submitted';
+    return typeMap[apiType] || 'submitted';
   };
 
   // Format timestamp from API to display format

@@ -394,7 +394,17 @@ export interface GetTurnoverInvoiceActivityLogsRequest {
   sellerWorkspaceId: string;
 }
 
+export interface TurnoverInvoiceActivityLogItem {
+  id: string;
+  invoiceId: string;
+  action: string;
+  title: string;
+  message: string;
+  changedBy: string;
+  createdAt: string;
+}
+
 export interface TurnoverInvoiceActivityLogResponse {
-  // This will be updated once we receive the sample response
-  [key: string]: any;
+  success: boolean;
+  data: TurnoverInvoiceActivityLogItem[];
 }
