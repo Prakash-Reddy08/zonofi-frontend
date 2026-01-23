@@ -483,6 +483,17 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                       <span className="reject-popup-header-text primary-font-semibold">
                         Reason for Rejection
                       </span>
+                      <img
+                        src={SHARED_SVGS.CloseWhiteIcon}
+                        alt="close"
+                        className="reject-popup-close-icon"
+                        onClick={closeRejectPopup}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) =>
+                          e.key === 'Enter' && closeRejectPopup()
+                        }
+                      />
                     </div>
                     <div className="reject-popup-body">
                       <ZoInputTextArea
@@ -501,8 +512,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     </div>
                     <div className="reject-popup-buttons">
                       <ZoButton
-                        onClick={handleRejectConfirmClick}
-                        className="reject-btn"
+                        onClick={handleRejectConfirm}
+                        className="reject-btn reject-popup-reject-btn"
                         label={'Reject'}
                         disabled={isUpdating || !rejectReason.trim()}
                       />
