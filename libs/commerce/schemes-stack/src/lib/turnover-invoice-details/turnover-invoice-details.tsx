@@ -501,7 +501,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     </div>
                     <div className="reject-popup-buttons">
                       <ZoButton
-                        onClick={handleRejectConfirmClick}
+                        onClick={handleRejectConfirm}
                         className="reject-btn reject-popup-reject-btn"
                         label={'Reject'}
                         disabled={isUpdating || !rejectReason.trim()}
