@@ -28,7 +28,7 @@ export const AppNavigator: React.FC = () => {
       element: <TurnoverSchemesScreen />,
     },
     {
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
       element: <TurnoverSchemesScreen />,
     },
     {
