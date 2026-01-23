@@ -123,12 +123,12 @@ export interface TurnoverInvoiceDetail {
     status: 'PENDING' | 'APPROVED' | 'REJECTED';
     submittedby: string;
     remark: string | null;
-    remarks?: string | null;
     issues: Array<{ field: string; description: string }> | null;
     lastUpdatedBy: string | null;
     turnoverinvoice_lines: TurnoverInvoiceLine[];
     invoice_file?: string | null;
     evaluate_status?: boolean | null;
+    approved_rejected_date?: string | null;
     turnoverinvoice_lines_aggregate: {
       aggregate: {
         count: number;

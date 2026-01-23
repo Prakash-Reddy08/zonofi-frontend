@@ -391,8 +391,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   <span className="rejected-by-name primary-font-regular">
                     {invoiceObj?.submittedBy ?? '-'}
                     {' on '}
-                    {invoiceObj?.submittedDate
-                      ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+                    {invoiceObj?.rejectedDate
+                      ? moment(invoiceObj?.rejectedDate).format('DD/MM/YY')
                       : '-'}
                   </span>
                 </div>

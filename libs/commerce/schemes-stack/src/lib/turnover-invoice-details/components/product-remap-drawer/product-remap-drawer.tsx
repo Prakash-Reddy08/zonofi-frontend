@@ -42,7 +42,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '30%',
+          width: '580px',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -58,6 +58,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
                 placeholderText: 'Search Products',
                 handleKeyEnter: onSearchEnter,
                 showEnterIcon: true,
+                searchActiveScreen: 'product-remap-drawer',
               }}
               pagination={{
                 startRecord: pagination?.startRecord,

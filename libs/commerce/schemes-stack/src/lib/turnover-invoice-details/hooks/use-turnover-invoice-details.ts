@@ -178,7 +178,7 @@ export const useTurnoverInvoiceDetails = () => {
             submittedby: true,
             invoice_file: true,
             remark: true,
-            // remarks: true,
+            approved_rejected_date: true,
             issues: true,
             lastUpdatedBy: true,
             evaluate_status: true,
@@ -715,8 +715,10 @@ export const useTurnoverInvoiceDetails = () => {
     const submittedDate = apiInvoice?.created_at ?? '-';
 
     const approvedRejectedBy = apiInvoice?.approved_rejected_by ?? undefined;
-    const approvedRejectedDate = apiInvoice?.invoice_date ?? undefined;
+    const approvedRejectedDate =
+      apiInvoice?.approved_rejected_date ?? undefined;
     const invoiceDate = apiInvoice?.invoice_date ?? undefined;
+    const remarks = apiInvoice?.remark ?? '-';
 
     if (apiInvoice?.status === 'APPROVED') {
       return {
@@ -739,6 +741,7 @@ export const useTurnoverInvoiceDetails = () => {
         invoiceDate,
         rejectedBy: approvedRejectedBy,
         rejectedDate: approvedRejectedDate,
+        remarks,
       };
     }
 
@@ -748,6 +751,7 @@ export const useTurnoverInvoiceDetails = () => {
       submittedBy,
       submittedDate,
       invoiceDate,
+      remarks,
     };
   }, [apiInvoice, invoiceId]);
 

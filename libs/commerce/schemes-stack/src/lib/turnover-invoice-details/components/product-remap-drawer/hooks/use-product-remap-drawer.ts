@@ -62,6 +62,7 @@ export const useProductRemapDrawer = ({
                 product_name: product.productVariants?.[0]?.name,
                 product_variant_id:
                   product.productVariants?.[0]?.productVariantId?.toString(),
+                status: 'MAPPED',
               },
             },
             id: true,
