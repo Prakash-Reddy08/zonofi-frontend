@@ -161,7 +161,7 @@ const FolderItemComponent: React.FC<{
               <div
                 key={group.id}
                 className="segment-option primary-font-regular"
-                style={{ paddingLeft: `${(level + 1) * 20}px` }}
+                style={{ paddingLeft: `${(level + 1) * 16}px` }}
                 onClick={() => onToggleSegment(group.id)}
               >
                 <img
@@ -171,7 +171,7 @@ const FolderItemComponent: React.FC<{
                       ? SHARED_SVGS.CheckBoxZonoBlue
                       : SHARED_SVGS.CheckBoxDefault
                   }
-                  style={{ cursor: 'pointer', marginRight: '8px' }}
+                  style={{ cursor: 'pointer', marginRight: '0px' }}
                 />
                 <span>{group.name}</span>
               </div>

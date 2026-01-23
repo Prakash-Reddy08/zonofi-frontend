@@ -593,9 +593,9 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
                       }
                       style={{
                         cursor: 'pointer',
-                        marginRight: '8px',
-                        width: '20px',
-                        height: '20px',
+                        marginRight: '0px',
+                        width: '16px',
+                        height: '16px',
                       }}
                     />
                     <div className="product-image-container">
