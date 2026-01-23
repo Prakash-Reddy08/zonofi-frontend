@@ -51,12 +51,12 @@ const ValueChip: React.FC<{
 }> = ({ text, variant = 'default', ellipsis = false }) => {
   return (
     <span
-      className={`turnover-scheme-details-drawer__value-chip turnover-scheme-details-drawer__value-chip--${variant} ${
+      className={`turnover-scheme-details-drawer__value-chip primary-font-regular turnover-scheme-details-drawer__value-chip--${variant} ${
         ellipsis ? 'turnover-scheme-details-drawer__value-chip--ellipsis' : ''
       }`}
       title={text}
     >
-      <GetString text={text} fontSize="12px" fontStyle="regular" />
+      {text}
     </span>
   );
 };
@@ -73,7 +73,6 @@ const RuleRow: React.FC<{ row: TurnoverSchemeDetailsDrawerRuleRow }> = ({
   const visible = row.values.slice(0, maxVisible);
   const overflow = Math.max(0, row.values.length - maxVisible);
   const overflowItems = row.values.slice(maxVisible);
-
   return (
     <div className="turnover-scheme-details-drawer__rule-row">
       <div className="turnover-scheme-details-drawer__rule-label-box">
