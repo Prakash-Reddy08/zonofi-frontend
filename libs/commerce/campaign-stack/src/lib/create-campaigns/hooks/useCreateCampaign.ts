@@ -1128,7 +1128,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
-    if (campaignData?.campaignFrequencyEnable) {
+    if (
+      currentStep === 'Settings' &&
+      (campaignData?.campaignFrequencyEnable ||
+        (campaignData?.audienceType === 'dynamic' &&
+          campaignData?.selectedTab === 1))
+    ) {
       //@ts-ignore
       formData.append('isRecurring', true);
       if (campaignData?.campaignFrequency?.startDate) {
@@ -1158,7 +1163,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
       formData.append(
         'repeatType',
-        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? ''
+        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? 'DAY'
       );
 
       if (campaignData?.scheduleId && !_.isEmpty(campaignData?.scheduleId)) {
