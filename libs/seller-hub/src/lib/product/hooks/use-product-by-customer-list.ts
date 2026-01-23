@@ -93,6 +93,8 @@ export const useProductByCustomerList = (props?: {
     if (!rootCategory || !isEmpty(selectedCategories))
       return prevCategoryTreeRef?.current;
 
+    const hasChildren = rootCategory && rootCategory.children?.length;
+
     const hasSingleChildWithChildren =
       rootCategory &&
       rootCategory.children?.length === 1 &&
@@ -100,9 +102,9 @@ export const useProductByCustomerList = (props?: {
       rootCategory.children[0]?.children?.length > 0;
 
     const hasMultipleChildren =
-      rootCategory?.children?.length && rootCategory?.children?.length > 1;
+      rootCategory.children?.length && rootCategory?.children?.length > 1;
 
-    if (hasSingleChildWithChildren || hasMultipleChildren) {
+    if (hasChildren || hasSingleChildWithChildren || hasMultipleChildren) {
       const newValue = rootCategory;
       prevCategoryTreeRef.current = newValue;
       return newValue;
