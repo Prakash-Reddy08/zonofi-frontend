@@ -56,7 +56,7 @@ const ValueChip: React.FC<{
       }`}
       title={text}
     >
-      <GetString text={text} fontSize="12px" fontStyle="regular" />
+      {text}
     </span>
   );
 };
@@ -73,7 +73,6 @@ const RuleRow: React.FC<{ row: TurnoverSchemeDetailsDrawerRuleRow }> = ({
   const visible = row.values.slice(0, maxVisible);
   const overflow = Math.max(0, row.values.length - maxVisible);
   const overflowItems = row.values.slice(maxVisible);
-
   return (
     <div className="turnover-scheme-details-drawer__rule-row">
       <div className="turnover-scheme-details-drawer__rule-label-box">

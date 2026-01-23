@@ -226,6 +226,10 @@
   &__value-chip {
     display: inline-flex;
     align-items: center;
+    align-content: center;
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 400; 
     height: 28px;
     padding: 0 10px;
     border-radius: 8px;
