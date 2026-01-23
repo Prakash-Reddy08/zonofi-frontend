@@ -190,211 +190,279 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   };
 
   return (
-    <div
-      className="campaign-dynamic-segments-screen"
-      style={{
-        flex: 1,
-        overflow: 'hidden',
-        ...(_.isUndefined(selectedTab) ? { ...globalStyles.mR0 } : {}),
-      }}
-    >
+    <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
+      {!_.isUndefined(selectedTab) && (
+        <div
+          style={{
+            boxSizing: 'border-box',
+          }}
+        >
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'calendar', 'break', 'pagination']}
+            heading={{
+              text:
+                selectedTab === 0
+                  ? 'Choose your audiences by dynamic segments'
+                  : 'Choose your audiences by Algorithm',
+              fontSize: 16,
+            }}
+            tabs={{
+              setSelectedTab: (e) => {
+                onChange('selectedTab', e);
+              },
+              selectedTab: selectedTab ?? 0,
+              tabContent: tabs,
+              tabButtonContainerStyles: {
+                paddingLeft: 0,
+                marginLeft: 0,
+                paddingBottom: 0,
+              },
+              tabTextStyle: {
+                fontSize: '14px',
+                lineHeight: '22px',
+              },
+              tabButtonStyle: {
+                minWidth: 'auto',
+                height: '58px',
+              },
+              tabHeight: 58,
+              changeHoverState: true,
+            }}
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: (number) => {
+                updatePreferences({ pageNo: number });
+              },
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            filter={{
+              listInputItemOptions: [],
+            }}
+            calendar={{
+              dateSelectionRange: {
+                //@ts-ignore
+                startDate: dateRange?.startDate,
+                //@ts-ignore
+                endDate: dateRange?.endDate,
+              },
+              setDateSelectionRange: (val) => {
+                updatePreferences({
+                  dateRange: {
+                    startDate: val.startDate.toString(),
+                    endDate: val.endDate.toString(),
+                  },
+                });
+              },
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: false,
+              showEnterIcon: true,
+              placeholderText: 'Search by Segment Name',
+            }}
+            SiftScreenType={SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS}
+          />
+        </div>
+      )}
       <div
+        className="campaign-dynamic-segments-screen"
         style={{
-          boxSizing: 'border-box',
+          flex: 1,
+          overflow: 'hidden',
+          ...(_.isUndefined(selectedTab) ? { ...globalStyles.mR0 } : {}),
         }}
       >
-        <CustomHeader
-          left={
-            !_.isUndefined(selectedTab) ? ['newTabs'] : ['other', 'heading']
-          }
-          right={['search', 'calendar', 'break', 'pagination']}
-          heading={
-            _.isUndefined(selectedTab)
-              ? { text: 'Search and Select Dynamic Segments', fontSize: 16 }
-              : { text: '' }
-          }
-          tabs={{
-            setSelectedTab: (e) => {
-              onChange('selectedTab', e);
-            },
-            selectedTab: selectedTab ?? 0,
-            tabContent: tabs,
-            tabButtonContainerStyles: {
-              paddingLeft: 0,
-              marginLeft: 0,
-              paddingBottom: 0,
-            },
-            tabTextStyle: {
-              fontSize: '14px',
-              lineHeight: '22px',
-            },
-            tabButtonStyle: {
-              minWidth: 'auto',
-              height: '58px',
-            },
-            tabHeight: 58,
-            changeHoverState: true,
+        <div
+          style={{
+            boxSizing: 'border-box',
           }}
-          pagination={{
-            startRecord: startRecord,
-            endRecord: endRecord,
-            totalRecords: totalCount,
-            setPageNo: (number) => {
-              updatePreferences({ pageNo: number });
-            },
-            pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
-          }}
-          filter={{
-            listInputItemOptions: [],
-          }}
-          calendar={{
-            dateSelectionRange: {
-              //@ts-ignore
-              startDate: dateRange?.startDate,
-              //@ts-ignore
-              endDate: dateRange?.endDate,
-            },
-            setDateSelectionRange: (val) => {
-              updatePreferences({
-                dateRange: {
-                  startDate: val.startDate.toString(),
-                  endDate: val.endDate.toString(),
-                },
-              });
-            },
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          search={{
-            handleKeyEnter: handleKeyEnter,
-            onCancelSearch: onClearSearch,
-            searchData: [],
-            showSearchCard: false,
-            isLoading: false,
-            showEnterIcon: true,
-            placeholderText: 'Search by Segment Name',
-          }}
-          SiftScreenType={SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS}
-          extraJSXElements={[renderColseIcon()]}
-        />
-      </div>
-      <AppliedSiftFilterView />
-      <div className="campaign-dynamic-segments-table-view">
-        {segementsData?.isLoading ||
-        getUserViewPreferenceResponse?.isLoading ? (
-          <div className="campaign-dynamic-segments-table-loading-view">
-            <TableSkeleton columnCount={5} />
-          </div>
-        ) : segementsData?.data?.length === 0 && isSearchEntered ? (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoSearchResultsImage}
-            heading={'No Search Results Found'}
-            text={
-              'We couldn’t find any segments matching your search. Try a different keyword.'
+        >
+          <CustomHeader
+            left={
+              !_.isUndefined(selectedTab) ? ['newTabs'] : ['other', 'heading']
             }
-            textContainerStyles={{
-              width: '380px',
-            }}
-          />
-        ) : segementsData?.data?.length === 0 ? (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoSegmentsImage}
-            heading={'No Dynamic Segments Added Yet'}
-            text={
-              'Create your own segments using pre-filled filters to better understand your customers.'
+            right={
+              _.isUndefined(selectedTab)
+                ? ['search', 'calendar', 'break', 'pagination']
+                : []
             }
-            textContainerStyles={{
-              width: '380px',
+            heading={
+              _.isUndefined(selectedTab)
+                ? { text: 'Search and Select Dynamic Segments', fontSize: 16 }
+                : { text: '' }
+            }
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: (number) => {
+                updatePreferences({ pageNo: number });
+              },
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
             }}
-          />
-        ) : (
-          <AllInclusiveTable
-            columns={columns}
-            data={getColumnData() || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
+            filter={{
+              listInputItemOptions: [],
             }}
-            wrapperClassName={'customer-data-table'}
+            calendar={{
+              dateSelectionRange: {
+                //@ts-ignore
+                startDate: dateRange?.startDate,
+                //@ts-ignore
+                endDate: dateRange?.endDate,
+              },
+              setDateSelectionRange: (val) => {
+                updatePreferences({
+                  dateRange: {
+                    startDate: val.startDate.toString(),
+                    endDate: val.endDate.toString(),
+                  },
+                });
+              },
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: false,
+              showEnterIcon: true,
+              placeholderText: 'Search by Segment Name',
+            }}
+            SiftScreenType={SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS}
+            extraJSXElements={[renderColseIcon()]}
           />
-        )}
-      </div>
-      {dynamicSegmentIds && dynamicSegmentIds?.length > 0 && (
-        <CustomFooter
-          customInnerStyles={{
-            paddingLeft: 16,
-            paddingRight: 16,
-            paddingTop: 8,
-            paddingBottom: 8,
-          }}
-          marginLeft={'0px'}
-          left={
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <GetString
-                text={`${dynamicSegmentIds?.length} dynamic segments Selected`}
-                fontColor="#FFFFFF"
-                fontSize="14px"
-                fontStyle="regular"
-                style={{ marginRight: 6 }}
-              />
-              <div
-                onClick={() => {
-                  onChange('dynamicSegmentIds', []);
-                }}
-                style={{ cursor: 'ponter' }}
-              >
+        </div>
+        <AppliedSiftFilterView />
+        <div className="campaign-dynamic-segments-table-view">
+          {segementsData?.isLoading ||
+          getUserViewPreferenceResponse?.isLoading ? (
+            <div className="campaign-dynamic-segments-table-loading-view">
+              <TableSkeleton columnCount={5} />
+            </div>
+          ) : segementsData?.data?.length === 0 && isSearchEntered ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any segments matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '380px',
+              }}
+            />
+          ) : segementsData?.data?.length === 0 ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSegmentsImage}
+              heading={'No Dynamic Segments Added Yet'}
+              text={
+                'Create your own segments using pre-filled filters to better understand your customers.'
+              }
+              textContainerStyles={{
+                width: '380px',
+              }}
+            />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getColumnData() || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+              }}
+              wrapperClassName={'customer-data-table'}
+            />
+          )}
+        </div>
+        {dynamicSegmentIds && dynamicSegmentIds?.length > 0 && (
+          <CustomFooter
+            customInnerStyles={{
+              paddingLeft: 16,
+              paddingRight: 16,
+              paddingTop: 8,
+              paddingBottom: 8,
+            }}
+            marginLeft={'0px'}
+            left={
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <GetString
-                  text={'Clear Selection'}
-                  fontColor="#DD360C"
+                  text={`${dynamicSegmentIds?.length} dynamic segments Selected`}
+                  fontColor="#FFFFFF"
                   fontSize="14px"
                   fontStyle="regular"
-                  style={{
-                    cursor: 'pointer',
-                  }}
+                  style={{ marginRight: 6 }}
                 />
+                <div
+                  onClick={() => {
+                    onChange('dynamicSegmentIds', []);
+                  }}
+                  style={{ cursor: 'ponter' }}
+                >
+                  <GetString
+                    text={'Clear Selection'}
+                    fontColor="#DD360C"
+                    fontSize="14px"
+                    fontStyle="regular"
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                </div>
               </div>
-            </div>
-          }
-          right={<div />}
-        />
-      )}
-      {actionToastData.visibility && (
-        <SuccessModal
-          open={actionToastData.visibility}
-          onClose={() => dispatch(updateActionToastDataVisibility(false))}
-          heading={actionToastData.title}
-          content={actionToastData.description}
+            }
+            right={<div />}
+          />
+        )}
+        {actionToastData.visibility && (
+          <SuccessModal
+            open={actionToastData.visibility}
+            onClose={() => dispatch(updateActionToastDataVisibility(false))}
+            heading={actionToastData.title}
+            content={actionToastData.description}
+            primaryButton={{
+              text: 'Done',
+              onPress: () => {
+                dispatch(updateActionToastDataVisibility(false));
+              },
+            }}
+          />
+        )}
+
+        <WarningModal
+          open={warningModal?.open}
+          onClose={() => setWarningModal({ ...warningModal, open: false })}
+          heading={warningModal?.heading}
+          content={warningModal?.description}
           primaryButton={{
-            text: 'Done',
+            text: 'Delete',
             onPress: () => {
-              dispatch(updateActionToastDataVisibility(false));
+              warningModal?.onClick && warningModal?.onClick();
+              setWarningModal({ ...warningModal, open: false });
             },
           }}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setWarningModal({ ...warningModal, open: false }),
+          }}
+          warningIcon={SHARED_PNGS.Delete}
         />
-      )}
-
-      <WarningModal
-        open={warningModal?.open}
-        onClose={() => setWarningModal({ ...warningModal, open: false })}
-        heading={warningModal?.heading}
-        content={warningModal?.description}
-        primaryButton={{
-          text: 'Delete',
-          onPress: () => {
-            warningModal?.onClick && warningModal?.onClick();
-            setWarningModal({ ...warningModal, open: false });
-          },
-        }}
-        cancelButton={{
-          text: 'Cancel',
-          onPress: () => setWarningModal({ ...warningModal, open: false }),
-        }}
-        warningIcon={SHARED_PNGS.Delete}
-      />
+      </div>
     </div>
   );
 };

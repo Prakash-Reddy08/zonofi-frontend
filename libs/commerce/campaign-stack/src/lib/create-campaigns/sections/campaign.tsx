@@ -96,6 +96,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   onCloseDrawer,
   isJourneyFlow,
 }) => {
+  console.log('selectedTab', campaignData?.selectedTab);
   const renderCustomerList = () => (
     <CustomersList
       campaignData={campaignData}
@@ -111,8 +112,6 @@ export const Campaign: React.FC<CampaignProps> = ({
       onCloseDrawer={onCloseDrawer}
     />
   );
-
-  console.log('check47', campaignData?.selectedTab, campaignData?.audienceType);
 
   const renderProductsList = () => (
     <ProductsList
@@ -155,10 +154,14 @@ export const Campaign: React.FC<CampaignProps> = ({
                   ? 'Choose your audiences'
                   : campaignData?.audienceType === 'dynamic'
                     ? campaignData?.selectedTab === 0
-                      ? 'Choose your audiences by dynamic segments'
+                      ? ''
                       : campaignData?.selectedTab === 1
-                        ? 'Choose your audiences by customer segments'
-                        : 'Choose your audiences by routes'
+                        ? ''
+                        : campaignData?.selectedTab === 2
+                          ? 'Choose your audiences by customer segments'
+                          : campaignData?.selectedTab === 3
+                            ? 'Choose your audiences by routes'
+                            : 'Choose your audiences by Lifecycle'
                     : campaignData?.audienceType === 'events'
                       ? 'Events'
                       : 'Smart Lead Sources'
