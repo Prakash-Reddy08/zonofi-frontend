@@ -146,7 +146,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
     if (!getUserViewPreferenceResponse.isFetching) {
       fetchSegmentList();
     }
-  }, [getUserViewPreferenceResponse, dateRange, pageNo, pageSize]);
+  }, [getUserViewPreferenceResponse, dateRange, pageNo, pageSize, selectedTab]);
 
   const onClearSearch = () => {
     fetchSegmentList();
