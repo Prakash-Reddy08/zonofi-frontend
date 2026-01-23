@@ -102,12 +102,14 @@ class OfflineQueue {
         const delay = Math.min(1000 * 2 ** task.retries, 5000);
         await sleep(delay);
       } catch (e) {
+        console.error('[OfflineQueue.sync] Task failed, stopping sync', {
+          task,
+          e,
+        });
         task.retries += 1;
         await this.persist();
-
         this.running = false;
-
-        throw e;
+        break;
       }
     }
 
