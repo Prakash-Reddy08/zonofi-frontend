@@ -123,6 +123,12 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     triggerOnDay: '',
     triggerOnWeekDay: '',
   });
+  const [enableBotInactivityNudge, setEnableBotInactivityNudge] =
+    useState(false);
+  const [botInactivityNudgeBody, setBotInactivityNudgeBody] = useState('');
+  const [enableAIForNudge, setEnableAIForNudge] = useState(false);
+  const [sendDelayMinutes, setSendDelayMinutes] = useState(10);
+  console.log(botInactivityNudgeBody, 'botInactivityNudgeBody');
   const configId = useMemo(() => {
     return (
       getConnectedUsersDataResponse?.data?.find((item) => item?.isDefault)
@@ -356,6 +362,16 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
                   channels: enableAudience ? selectedSegments : [],
                   customers: enableAudience ? selectedCustomers : [],
                   operator: audienceOperator,
+                },
+              }
+            : {}),
+          ...(enableBotInactivityNudge && botInactivityNudgeBody
+            ? {
+                inactiveMessage: {
+                  isEnabled: enableBotInactivityNudge,
+                  message: botInactivityNudgeBody,
+                  sendDelayMinutes: sendDelayMinutes,
+                  enablePersonalizedMessage: enableAIForNudge,
                 },
               }
             : {}),
@@ -720,6 +736,22 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       } else {
         setEnableAudience(false);
       }
+      const inactiveMessageData = (
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp as any
+      )?.inactiveMessage;
+      if (inactiveMessageData) {
+        setEnableBotInactivityNudge(inactiveMessageData?.isEnabled || false);
+        setBotInactivityNudgeBody(inactiveMessageData?.message || '');
+        setEnableAIForNudge(
+          inactiveMessageData?.enablePersonalizedMessage || false
+        );
+        setSendDelayMinutes(inactiveMessageData?.sendDelayMinutes || 10);
+      } else {
+        setEnableBotInactivityNudge(false);
+        setBotInactivityNudgeBody('');
+        setEnableAIForNudge(false);
+        setSendDelayMinutes(10);
+      }
       if (
         fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings &&
         fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.length
@@ -861,5 +893,13 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     intentOptions,
     isValidIntent,
     actionToastData,
+    enableBotInactivityNudge,
+    setEnableBotInactivityNudge,
+    botInactivityNudgeBody,
+    setBotInactivityNudgeBody,
+    enableAIForNudge,
+    setEnableAIForNudge,
+    sendDelayMinutes,
+    setSendDelayMinutes,
   };
 };
