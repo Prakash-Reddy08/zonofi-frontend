@@ -11,10 +11,8 @@
   margin: 8px 0px;
   padding-right: 8px;
   padding-left: 12px;
-  overflow: hidden; // Changed from auto to hidden - container doesn't scroll
+  overflow: auto;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
 
   &-header {
     @include flexGap(row, 12px);
@@ -25,7 +23,9 @@
     border-radius: 8px;
     box-sizing: border-box;
     background-color: #ffffff;
-    flex-shrink: 0; // Prevent header from shrinking
+    position: sticky;
+    top: 0;
+    z-index: 999;
     box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.25);
 
     &-left {
@@ -191,7 +191,6 @@
     @include flexGap(row, 10px);
     width: 100%;
     box-sizing: border-box;
-    flex-shrink: 0; // Prevent summary from shrinking
 
     .summary-card {
       @include flexGap(column, 15px);
@@ -389,12 +388,6 @@
     border-radius: 8px;
     flex: 1;
     background-color: #fff;
-    min-height: 0; // Important for flex child to allow scrolling
-    overflow: hidden; // Container doesn't scroll, only inner table does
-    display: flex;
-    flex-direction: column;
-    gap: 0; // Ensure no gap between children
-
     &-title {
       padding: 16px;
       background-color: #ffffff;
@@ -412,26 +405,6 @@
 
     &-header {
       padding: 0px 16px;
-      background-color: #ffffff;
-      flex-shrink: 0; // Prevent table header section from shrinking
-    }
-
-    // AllInclusiveTable creates a div wrapper - make it flex and scrollable
-    > div {
-      // flex: 1 !important;
-      min-height: 0 !important;
-      overflow: auto !important;
-      height: auto !important; // Override AllInclusiveTable's height: 100%
-      display: block;
-      margin: 0;
-      padding: 0;
-    }
-
-    // Ensure table header stays fixed when scrolling
-    .generic-table thead {
-      position: sticky;
-      top: 0;
-      z-index: 10;
       background-color: #ffffff;
     }
 
