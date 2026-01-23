@@ -26,6 +26,6 @@ export const syncOfflineQueue = async () => {
         e.message ?? e.data.message ?? 'Something went wrong during sync!!!'
       )
     );
-    return;
+    throw e;
   }
 };
