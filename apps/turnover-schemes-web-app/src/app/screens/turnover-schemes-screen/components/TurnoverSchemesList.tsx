@@ -405,10 +405,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           turnover_scheme: {
             __args: {
               where: whereClause,
-              order_by: [
-                { sort_order: 'desc' as const },
-                { created_at: 'desc' as const },
-              ],
+              // Don't apply GraphQL ordering - let JavaScript sorting handle it
+              // to ensure consistent sorting logic (treating 0 and null the same)
+              order_by: [{ created_at: 'desc' as const }],
               limit: pageSize,
               offset: offset,
             },
@@ -490,10 +489,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         turnover_scheme: {
           __args: {
             where: whereClause,
-            order_by: [
-              { sort_order: 'desc' as const },
-              { created_at: 'desc' as const },
-            ],
+            // Don't apply GraphQL ordering - let the modal handle sorting
+            // to match the list's JavaScript sorting logic
+            order_by: [{ created_at: 'desc' as const }],
             // Fetch all schemes without pagination for sort order
           },
           id: true,
