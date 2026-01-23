@@ -6,17 +6,12 @@ import {
   BottomModal,
   DateRangeSelector,
   CommonButton,
-  CustomerCard,
-  SpinnerLoader,
   getTextFromRange,
-  EmptyStateView,
   useActiveCustomersList,
   useExcludeCustomers,
   useUrlDateRange,
-  CustomerSkeleton,
-  EndListView,
+  CustomersList,
 } from '@zonofi/seller-hub';
-import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
@@ -29,10 +24,7 @@ import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 
 const DEFAULT_PAGE_SIZE = 20;
-export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
-  sendLedger = false,
-}) => {
-  console.log('sendLedger : ', sendLedger);
+export const ActiveCustomersScreen: React.FC = () => {
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
 
   const {
@@ -43,11 +35,9 @@ export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
     applyNewDateRange,
     activeCustomer,
     lastItemRef,
-    isPageLoading,
     onScroll,
     fetchActiveCustomers,
     setDateRangeSelection,
-    isLoading,
     isEndOfList,
   } = useActiveCustomersList();
 
@@ -63,7 +53,6 @@ export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
     refetchCustomers: () =>
       fetchActiveCustomers({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
-    sendLedger,
   });
 
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
@@ -76,9 +65,7 @@ export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
           title:
             excludedCustomerIds?.length > 0
               ? `${excludedCustomerIds.length} Selected`
-              : sendLedger
-                ? 'Send Ledger'
-                : 'Active Customers',
+              : 'Active Customers',
           ...(selectedActiveCustomers?.length > 0 && {
             leftIcon: {
               icon: <BackArrow color="#ffffff" />,
@@ -101,40 +88,14 @@ export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
         }}
         screenProps={{ onScroll }}
       >
-        {isLoading ? (
-          <CustomerSkeleton />
-        ) : (
-          <View
-            className={`active-customers-content
-            ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
-          >
-            {isEmpty(activeCustomer) ? (
-              <EmptyStateView
-                imageSrc={SVGS.NoCustomer}
-                message="No Active Customers Found"
-              />
-            ) : (
-              <>
-                {activeCustomer.map((customer, index) => (
-                  <CustomerCard
-                    key={customer.inviteId}
-                    customer={customer}
-                    onCheckboxToggle={onCustomerCheckBox}
-                    onCustomerSelect={onCustomerItemPress}
-                    isFirst={index === 0}
-                    isLast={index === activeCustomer.length - 1}
-                    selectionMode={sendLedger ? 'null' : 'multiple'}
-                    titleKey="customerName"
-                    fallbackKeys={['companyName']}
-                  />
-                ))}
-                <div ref={lastItemRef} className="customer-last-item" />
-                {!isEndOfList && <SpinnerLoader />}
-                {isEndOfList && <EndListView />}
-              </>
-            )}
-          </View>
-        )}
+        <CustomersList
+          customerData={activeCustomer}
+          lastItemRef={lastItemRef}
+          onCheckboxToggle={onCustomerCheckBox}
+          onCustomerSelect={onCustomerItemPress}
+          selectionMode={'multiple'}
+          isEndOfList={isEndOfList}
+        />
       </BaseLayout>
       {excludedCustomerIds?.length > 0 && (
         <View className="active-customers-button-view">

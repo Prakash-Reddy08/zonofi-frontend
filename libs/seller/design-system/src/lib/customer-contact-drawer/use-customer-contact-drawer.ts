@@ -19,6 +19,7 @@ import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
 import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
 import { isEmpty } from 'lodash';
+import { triggerToastMessage } from '../trigger-toast-msg/triggr-toast-msg';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
@@ -247,10 +248,17 @@ export const useCustomerContactDrawer = ({
 
   useEffect(() => {
     if (addCustomerContactResponse?.isSuccess) {
-      toast.success('Added Successfully');
+      triggerToastMessage({
+        message: `Added Successfully`,
+        type: 'success',
+      });
+
       onClose();
     } else if (addCustomerContactResponse?.isError) {
-      toast.error('Failed to add as contact');
+      triggerToastMessage({
+        message: `Added Successfully`,
+        type: 'success',
+      });
     }
   }, [addCustomerContactResponse]);
   const handleSuccess = async () => {
@@ -296,11 +304,11 @@ export const useCustomerContactDrawer = ({
       // For Comms
       addCustomerContact({
         body: {
-          mobile: customerContact?.mobile,
+          mobile: customerContact?.mobile ?? '',
           workspaceId: workspaceId,
           ...(customerContact?.email ? { email: customerContact?.email } : {}),
-          displayName: customerContact?.displayName,
-          profileName: customerContact?.profileName,
+          displayName: customerContact?.displayName ?? '',
+          profileName: customerContact?.profileName ?? '',
           communicationPreferences: communicationPreferences,
           inviteId: customerSelection?.id,
         },
@@ -372,7 +380,7 @@ export const useCustomerContactDrawer = ({
   );
 
   // ✅ Toggle communication tag status
-  const toggleCommunicationTag = useCallback((index) => {
+  const toggleCommunicationTag = useCallback((index: number) => {
     setCommunicationTags((prev) =>
       prev.map((tag, i) =>
         i === index ? { ...tag, status: !tag.status } : tag
@@ -399,12 +407,16 @@ export const useCustomerContactDrawer = ({
     if (module === 'CustomerasContact') {
       console.log('module contact trigger');
       try {
-        customerAsContactReq({
+        const communicationPreferences = communicationTags
+          .filter((tag) => tag?.status)
+          .map((tag) => tag?.text);
+
+        await customerAsContactReq({
           body: {
             targetCustomerInviteId: activecustomerContactDetails?.customerId,
             sourceCustomerInviteId: activecustomerContactDetails?.id,
-            communicationPreferences:
-              activecustomerContactDetails?.communicationPreferences,
+            // Always send as array (API expects this key when provided)
+            communicationPreferences,
             isActive: true,
             profileName: activecustomerContactDetails?.profileName,
             ...(activecustomerContactDetails?.email
@@ -414,12 +426,19 @@ export const useCustomerContactDrawer = ({
           params: {
             sellerWorkspaceId: workspaceId,
           },
+        }).unwrap();
+        triggerToastMessage({
+          message: `${activecustomerContactDetails?.profileName} added as contact`,
+          type: 'success',
         });
-
-        toast.success('Successfully Updated');
         onClose();
-      } catch {
-        toast.error('Failed to add as contact');
+      } catch (error: any) {
+        triggerToastMessage({
+          message:
+            error?.data?.message ||
+            `${activecustomerContactDetails?.profileName} failed to add as contact`,
+          type: 'error',
+        });
       }
     } else {
       try {

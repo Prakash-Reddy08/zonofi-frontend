@@ -12,6 +12,7 @@ import {
   clearSelectedItemIds,
   useAppSelector,
   PaymentInvoiceMap,
+  getUserData,
 } from '@zonofi/zono-money-store';
 
 interface PaymentItem {
@@ -38,6 +39,7 @@ export const useSendPayment = (
   onSuccessNavigate?: () => void
 ) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [publishMessage, publishRes] = usePublishMessageMutation();
@@ -64,8 +66,14 @@ export const useSendPayment = (
         _v: 2,
         source: 'system',
         data,
-        sId: '',
-        user: {},
+        sId: userData?.id,
+        user: {
+          firstName: userData?.firstName ?? '',
+          lastName: userData?.lastName ?? '',
+          mobile: userData?.mobile ?? '',
+          email: userData?.email ?? '',
+          id: userData?.id,
+        },
       },
     };
 

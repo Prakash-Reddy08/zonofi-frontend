@@ -10,6 +10,7 @@ export const SELLER_WEBAPP_ROUTES = {
   FULFILLED_ORDERS_LIST: '/orders/accepted',
   ORDER_DETAILS: '/order/details',
   READY_TO_DISPATCH: '/order/dispatch',
+  CREATE_ORDER: '/order/create',
   CREATE_INVOICE_SUCCESS: '/success',
   ADD_PRODUCT: '/product/add',
   PRODUCT_AVAILABILITY: '/product/availability',
@@ -38,6 +39,10 @@ export const SELLER_WEBAPP_ROUTES = {
   SEND_LEDGER: '/customers/send-ledger',
   LEDGER_LIST: '/customers/:customerId/ledger',
   PREVIEW_LEDGER_PDF: '/customers/:customerId/ledger/pdf',
+  DISPATCH_NOTES: '/dispatch-notes',
+  DISPATCH_NOTE_DETAILS: '/dispatch-notes/:dispatchNoteId',
+  PRODUCTS_LIST: '/products/:customerId',
+  CART: '/cart/:customerId',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {

@@ -93,6 +93,7 @@ export const useBuyerRemapDrawer = ({
             },
             _set: {
               customerId: customer.id,
+              buyername: buyerDetails?.name,
             },
           },
           id: true,

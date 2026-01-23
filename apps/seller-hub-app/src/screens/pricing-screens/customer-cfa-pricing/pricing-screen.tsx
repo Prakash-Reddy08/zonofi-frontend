@@ -2,21 +2,15 @@ import React from 'react';
 import './pricing-screen.scss';
 import { BaseLayout } from '../../layout';
 import {
-  SVGS,
-  EmptyStateView,
-  CustomerCard,
-  SpinnerLoader,
   CommonButton,
   usePricingData,
   PricingType,
   SELLER_WEBAPP_ROUTES,
   HeaderCard,
-  CustomerSkeleton,
-  EndListView,
   useScroll,
+  CustomersList,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { isEmpty } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   dispatch,
@@ -33,7 +27,6 @@ export const PricingScreen: React.FC = () => {
     selectedItems,
     texts,
     showSearch,
-    isLoading,
     lastItemRef,
     pricingType,
     onCustomerSelect,
@@ -77,56 +70,21 @@ export const PricingScreen: React.FC = () => {
             title={texts.selectHeading}
             subtitle={texts.selectSubHeading}
           />
-
-          {isLoading ? (
-            <CustomerSkeleton className="pricing-skeleton-view" />
-          ) : (
-            <div
-              className={`customer-list-container ${
-                selectedItems ? 'with-padding-bottom' : ''
-              }`}
-            >
-              {isEmpty(customerOrCfaData) ? (
-                <EmptyStateView
-                  imageSrc={SVGS.NoCustomer}
-                  message={texts.emptyStateMessage}
-                />
-              ) : (
-                <>
-                  {showSearch &&
-                    typeof debouncedSearchValue === 'string' &&
-                    debouncedSearchValue?.length > 0 && (
-                      <span className="customer-list-container--search-results font-regular">
-                        {customerOrCfaData?.length} result
-                        {customerOrCfaData?.length > 1 ? 's' : ''} found for "
-                        <span className="font-semibold">
-                          {debouncedSearchValue}
-                        </span>
-                        "
-                      </span>
-                    )}
-                  {customerOrCfaData.map((item, index) => (
-                    <CustomerCard
-                      key={item.id}
-                      customer={item}
-                      onCheckboxToggle={onCustomerSelect}
-                      onCustomerSelect={onCustomerSelect}
-                      isFirst={index === 0}
-                      isLast={index === customerOrCfaData.length - 1}
-                      selectionMode="single"
-                      selectedItem={selectedItems?.id === item.id}
-                      titleKey="companyName"
-                      fallbackKeys={['supplierName']}
-                      showCountryCode={pricingType === PricingType.CFA}
-                    />
-                  ))}
-                  <div ref={lastItemRef} className="pricing-last-item" />
-                  {!isEndOfList && <SpinnerLoader />}
-                  {isEndOfList && <EndListView />}
-                </>
-              )}
-            </div>
-          )}
+          <CustomersList
+            customerData={customerOrCfaData}
+            selectedItem={selectedItems}
+            lastItemRef={lastItemRef}
+            onCheckboxToggle={onCustomerSelect}
+            onCustomerSelect={onCustomerSelect}
+            isEndOfList={isEndOfList}
+            showSearch={showSearch}
+            searchKey={
+              typeof debouncedSearchValue === 'string'
+                ? debouncedSearchValue
+                : ''
+            }
+            selectionMode="single"
+          />
         </div>
       </BaseLayout>
       {selectedItems && (

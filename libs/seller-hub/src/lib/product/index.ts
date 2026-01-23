@@ -8,3 +8,4 @@ export * from './share-options';
 export * from './product-filters';
 export * from './customer-product-list';
 export * from './share-product-actions';
+export * from './product-card/customer-product-card';

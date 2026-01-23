@@ -83,20 +83,6 @@ class OfflineQueue {
     if (this.running) return;
     this.running = true;
 
-    const queueGroupedByCustomer = this.queue.reduce(
-      (acc, item) => {
-        const { customerMetadata: customer } = item;
-        if (customer) {
-          if (!acc[customer.customerId]) acc[customer.customerId] = [];
-          acc[customer.customerId].push(item);
-        }
-        return acc;
-      },
-      {} as Record<string, PersistedTask[]>
-    );
-
-    const queueGroupedByCustomerList = Object.entries(queueGroupedByCustomer);
-
     while (this.queue.length > 0) {
       const task = this.queue[0];
 

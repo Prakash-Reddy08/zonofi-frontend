@@ -1,7 +1,7 @@
 export const REGEX = {
   DIGITS: /^\d+$/,
   ALPHA_NUMERIC: /^[a-zA-Z][a-zA-Z0-9 ]*$/,
-  TEXT_INPUT: /^[\w .,/&@()'-]*$/,
+  TEXT_INPUT: /^[^<>]*$/,
   MOBILE: /^[0-9]{10,15}$/,
   EMAIL: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
   NAME: /^[a-zA-Z. ]+$/,

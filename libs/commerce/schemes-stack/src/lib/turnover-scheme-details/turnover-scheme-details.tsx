@@ -55,8 +55,7 @@ const getCustomerSlabRingClass = (slabName: string) => {
 };
 
 export const TurnoverSchemeDetails: React.FC = () => {
-  // TODO: Set to false once backend APIs are ready
-  const SHOW_EMPTY_STATE = true;
+  const SHOW_EMPTY_STATE = false;
 
   const {
     turnOverSchemeSummaryDetails,
@@ -518,7 +517,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
       </div>
 
       <div className="turnover-scheme-details-table-card">
-        {!SHOW_EMPTY_STATE ? (
+        {SHOW_EMPTY_STATE ? (
           <EmptyViewNew
             imageUrl={
               selectedTab === 'customers'

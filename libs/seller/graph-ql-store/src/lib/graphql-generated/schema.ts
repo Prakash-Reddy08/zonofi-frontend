@@ -13,6 +13,7 @@ export type Scalars = {
   jsonb: any;
   numeric: any;
   timestamp: any;
+  timestamptz: any;
   uuid: any;
 };
 
@@ -210,10 +211,18 @@ export interface mutation_root {
   delete_turnoverinvoice_details: turnoverinvoice_details_mutation_response | null;
   /** delete single row from the table: "turnoverinvoice_details" */
   delete_turnoverinvoice_details_by_pk: turnoverinvoice_details | null;
+  /** delete data from the table: "turnoverinvoice_history" */
+  delete_turnoverinvoice_history: turnoverinvoice_history_mutation_response | null;
+  /** delete single row from the table: "turnoverinvoice_history" */
+  delete_turnoverinvoice_history_by_pk: turnoverinvoice_history | null;
   /** delete data from the table: "turnoverinvoice_line" */
   delete_turnoverinvoice_line: turnoverinvoice_line_mutation_response | null;
   /** delete single row from the table: "turnoverinvoice_line" */
   delete_turnoverinvoice_line_by_pk: turnoverinvoice_line | null;
+  /** delete data from the table: "turnoverline_history" */
+  delete_turnoverline_history: turnoverline_history_mutation_response | null;
+  /** delete single row from the table: "turnoverline_history" */
+  delete_turnoverline_history_by_pk: turnoverline_history | null;
   /** insert data into the table: "customer_scheme_contribution" */
   insert_customer_scheme_contribution: customer_scheme_contribution_mutation_response | null;
   /** insert a single row into the table: "customer_scheme_contribution" */
@@ -240,12 +249,20 @@ export interface mutation_root {
   insert_turnoverinvoice_details: turnoverinvoice_details_mutation_response | null;
   /** insert a single row into the table: "turnoverinvoice_details" */
   insert_turnoverinvoice_details_one: turnoverinvoice_details | null;
+  /** insert data into the table: "turnoverinvoice_history" */
+  insert_turnoverinvoice_history: turnoverinvoice_history_mutation_response | null;
+  /** insert a single row into the table: "turnoverinvoice_history" */
+  insert_turnoverinvoice_history_one: turnoverinvoice_history | null;
   /** insert data into the table: "turnoverinvoice_line" */
   insert_turnoverinvoice_line: turnoverinvoice_line_mutation_response | null;
   /** insert a single row into the table: "turnoverinvoice_line" */
   insert_turnoverinvoice_line_one: turnoverinvoice_line | null;
   /** insert a single row into the table: "turnoverinvoice" */
   insert_turnoverinvoice_one: turnoverinvoice | null;
+  /** insert data into the table: "turnoverline_history" */
+  insert_turnoverline_history: turnoverline_history_mutation_response | null;
+  /** insert a single row into the table: "turnoverline_history" */
+  insert_turnoverline_history_one: turnoverline_history | null;
   /** update data of the table: "customer_scheme_contribution" */
   update_customer_scheme_contribution: customer_scheme_contribution_mutation_response | null;
   /** update single row of the table: "customer_scheme_contribution" */
@@ -298,6 +315,14 @@ export interface mutation_root {
   update_turnoverinvoice_details_many:
     | (turnoverinvoice_details_mutation_response | null)[]
     | null;
+  /** update data of the table: "turnoverinvoice_history" */
+  update_turnoverinvoice_history: turnoverinvoice_history_mutation_response | null;
+  /** update single row of the table: "turnoverinvoice_history" */
+  update_turnoverinvoice_history_by_pk: turnoverinvoice_history | null;
+  /** update multiples rows of table: "turnoverinvoice_history" */
+  update_turnoverinvoice_history_many:
+    | (turnoverinvoice_history_mutation_response | null)[]
+    | null;
   /** update data of the table: "turnoverinvoice_line" */
   update_turnoverinvoice_line: turnoverinvoice_line_mutation_response | null;
   /** update single row of the table: "turnoverinvoice_line" */
@@ -309,6 +334,14 @@ export interface mutation_root {
   /** update multiples rows of table: "turnoverinvoice" */
   update_turnoverinvoice_many:
     | (turnoverinvoice_mutation_response | null)[]
+    | null;
+  /** update data of the table: "turnoverline_history" */
+  update_turnoverline_history: turnoverline_history_mutation_response | null;
+  /** update single row of the table: "turnoverline_history" */
+  update_turnoverline_history_by_pk: turnoverline_history | null;
+  /** update multiples rows of table: "turnoverline_history" */
+  update_turnoverline_history_many:
+    | (turnoverline_history_mutation_response | null)[]
     | null;
   __typename: 'mutation_root';
 }
@@ -365,12 +398,24 @@ export interface query_root {
   turnoverinvoice_details_aggregate: turnoverinvoice_details_aggregate;
   /** fetch data from the table: "turnoverinvoice_details" using primary key columns */
   turnoverinvoice_details_by_pk: turnoverinvoice_details | null;
+  /** fetch data from the table: "turnoverinvoice_history" */
+  turnoverinvoice_history: turnoverinvoice_history[];
+  /** fetch aggregated fields from the table: "turnoverinvoice_history" */
+  turnoverinvoice_history_aggregate: turnoverinvoice_history_aggregate;
+  /** fetch data from the table: "turnoverinvoice_history" using primary key columns */
+  turnoverinvoice_history_by_pk: turnoverinvoice_history | null;
   /** fetch data from the table: "turnoverinvoice_line" */
   turnoverinvoice_line: turnoverinvoice_line[];
   /** fetch aggregated fields from the table: "turnoverinvoice_line" */
   turnoverinvoice_line_aggregate: turnoverinvoice_line_aggregate;
   /** fetch data from the table: "turnoverinvoice_line" using primary key columns */
   turnoverinvoice_line_by_pk: turnoverinvoice_line | null;
+  /** fetch data from the table: "turnoverline_history" */
+  turnoverline_history: turnoverline_history[];
+  /** fetch aggregated fields from the table: "turnoverline_history" */
+  turnoverline_history_aggregate: turnoverline_history_aggregate;
+  /** fetch data from the table: "turnoverline_history" using primary key columns */
+  turnoverline_history_by_pk: turnoverline_history | null;
   __typename: 'query_root';
 }
 
@@ -429,6 +474,14 @@ export interface subscription_root {
   turnoverinvoice_details_by_pk: turnoverinvoice_details | null;
   /** fetch data from the table in a streaming manner: "turnoverinvoice_details" */
   turnoverinvoice_details_stream: turnoverinvoice_details[];
+  /** fetch data from the table: "turnoverinvoice_history" */
+  turnoverinvoice_history: turnoverinvoice_history[];
+  /** fetch aggregated fields from the table: "turnoverinvoice_history" */
+  turnoverinvoice_history_aggregate: turnoverinvoice_history_aggregate;
+  /** fetch data from the table: "turnoverinvoice_history" using primary key columns */
+  turnoverinvoice_history_by_pk: turnoverinvoice_history | null;
+  /** fetch data from the table in a streaming manner: "turnoverinvoice_history" */
+  turnoverinvoice_history_stream: turnoverinvoice_history[];
   /** fetch data from the table: "turnoverinvoice_line" */
   turnoverinvoice_line: turnoverinvoice_line[];
   /** fetch aggregated fields from the table: "turnoverinvoice_line" */
@@ -439,6 +492,14 @@ export interface subscription_root {
   turnoverinvoice_line_stream: turnoverinvoice_line[];
   /** fetch data from the table in a streaming manner: "turnoverinvoice" */
   turnoverinvoice_stream: turnoverinvoice[];
+  /** fetch data from the table: "turnoverline_history" */
+  turnoverline_history: turnoverline_history[];
+  /** fetch aggregated fields from the table: "turnoverline_history" */
+  turnoverline_history_aggregate: turnoverline_history_aggregate;
+  /** fetch data from the table: "turnoverline_history" using primary key columns */
+  turnoverline_history_by_pk: turnoverline_history | null;
+  /** fetch data from the table in a streaming manner: "turnoverline_history" */
+  turnoverline_history_stream: turnoverline_history[];
   __typename: 'subscription_root';
 }
 
@@ -711,7 +772,7 @@ export interface turnover_scheme {
   id: Scalars['uuid'];
   name: Scalars['String'];
   scheme_rule: Scalars['jsonb'] | null;
-  sort_order: Scalars['Int'];
+  sort_order: Scalars['Int'] | null;
   start_date: Scalars['date'];
   /** An array relationship */
   turnover_scheme_slabs: turnover_scheme_slabs[];
@@ -1000,6 +1061,7 @@ export interface turnover_scheme_variance_fields {
 /** columns and relationships of "turnoverinvoice" */
 export interface turnoverinvoice {
   approved_rejected_by: Scalars['String'] | null;
+  approved_rejected_date: Scalars['date'] | null;
   buyername: Scalars['String'] | null;
   cess: Scalars['Int'] | null;
   cfa_id: Scalars['String'] | null;
@@ -1009,6 +1071,7 @@ export interface turnoverinvoice {
   customerId: Scalars['String'] | null;
   discount: Scalars['numeric'] | null;
   discount_amount: Scalars['numeric'] | null;
+  evaluate_status: Scalars['Boolean'];
   gst_amount: Scalars['numeric'] | null;
   gst_percentage: Scalars['numeric'] | null;
   id: Scalars['uuid'];
@@ -1202,6 +1265,93 @@ export type turnoverinvoice_details_update_column =
   | 'updated_at'
   | 'vehicleNo';
 
+/** columns and relationships of "turnoverinvoice_history" */
+export interface turnoverinvoice_history {
+  action: Scalars['String'];
+  changed_by: Scalars['String'];
+  changed_by_type: Scalars['String'];
+  changed_fields: Scalars['jsonb'] | null;
+  created_at: Scalars['timestamptz'];
+  id: Scalars['uuid'];
+  invoiceid: Scalars['uuid'];
+  new_data: Scalars['jsonb'] | null;
+  old_data: Scalars['jsonb'] | null;
+  __typename: 'turnoverinvoice_history';
+}
+
+/** aggregated selection of "turnoverinvoice_history" */
+export interface turnoverinvoice_history_aggregate {
+  aggregate: turnoverinvoice_history_aggregate_fields | null;
+  nodes: turnoverinvoice_history[];
+  __typename: 'turnoverinvoice_history_aggregate';
+}
+
+/** aggregate fields of "turnoverinvoice_history" */
+export interface turnoverinvoice_history_aggregate_fields {
+  count: Scalars['Int'];
+  max: turnoverinvoice_history_max_fields | null;
+  min: turnoverinvoice_history_min_fields | null;
+  __typename: 'turnoverinvoice_history_aggregate_fields';
+}
+
+/** unique or primary key constraints on table "turnoverinvoice_history" */
+export type turnoverinvoice_history_constraint = 'turnoverinvoice_history_pkey';
+
+/** aggregate max on columns */
+export interface turnoverinvoice_history_max_fields {
+  action: Scalars['String'] | null;
+  changed_by: Scalars['String'] | null;
+  changed_by_type: Scalars['String'] | null;
+  created_at: Scalars['timestamptz'] | null;
+  id: Scalars['uuid'] | null;
+  invoiceid: Scalars['uuid'] | null;
+  __typename: 'turnoverinvoice_history_max_fields';
+}
+
+/** aggregate min on columns */
+export interface turnoverinvoice_history_min_fields {
+  action: Scalars['String'] | null;
+  changed_by: Scalars['String'] | null;
+  changed_by_type: Scalars['String'] | null;
+  created_at: Scalars['timestamptz'] | null;
+  id: Scalars['uuid'] | null;
+  invoiceid: Scalars['uuid'] | null;
+  __typename: 'turnoverinvoice_history_min_fields';
+}
+
+/** response of any mutation on the table "turnoverinvoice_history" */
+export interface turnoverinvoice_history_mutation_response {
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int'];
+  /** data from the rows affected by the mutation */
+  returning: turnoverinvoice_history[];
+  __typename: 'turnoverinvoice_history_mutation_response';
+}
+
+/** select columns of table "turnoverinvoice_history" */
+export type turnoverinvoice_history_select_column =
+  | 'action'
+  | 'changed_by'
+  | 'changed_by_type'
+  | 'changed_fields'
+  | 'created_at'
+  | 'id'
+  | 'invoiceid'
+  | 'new_data'
+  | 'old_data';
+
+/** update columns of table "turnoverinvoice_history" */
+export type turnoverinvoice_history_update_column =
+  | 'action'
+  | 'changed_by'
+  | 'changed_by_type'
+  | 'changed_fields'
+  | 'created_at'
+  | 'id'
+  | 'invoiceid'
+  | 'new_data'
+  | 'old_data';
+
 /** columns and relationships of "turnoverinvoice_line" */
 export interface turnoverinvoice_line {
   cgst: Scalars['numeric'] | null;
@@ -1211,6 +1361,8 @@ export interface turnoverinvoice_line {
   discount_amount: Scalars['numeric'] | null;
   gst_amount: Scalars['numeric'] | null;
   gst_percentage: Scalars['numeric'] | null;
+  header_discount_amount: Scalars['numeric'] | null;
+  header_discount_percentage: Scalars['numeric'] | null;
   hsn_code: Scalars['String'] | null;
   id: Scalars['uuid'];
   igst: Scalars['numeric'] | null;
@@ -1223,16 +1375,18 @@ export interface turnoverinvoice_line {
   remark: Scalars['String'] | null;
   scheme_id: Scalars['uuid'] | null;
   secondary_discount: Scalars['numeric'] | null;
+  serial_no: Scalars['Int'] | null;
   sgst: Scalars['numeric'] | null;
   sku_code: Scalars['String'] | null;
   status: Scalars['String'] | null;
-  total_amount: Scalars['numeric'];
+  taxable_value: Scalars['numeric'] | null;
+  total_amount: Scalars['numeric'] | null;
   total_amount_with_tax: Scalars['numeric'] | null;
   /** An object relationship */
   turnover_scheme: turnover_scheme | null;
   /** An object relationship */
   turnoverinvoice: turnoverinvoice;
-  unit_price: Scalars['numeric'];
+  unit_price: Scalars['numeric'] | null;
   unit_price_with_tax: Scalars['numeric'] | null;
   uom: Scalars['String'] | null;
   updated_at: Scalars['timestamp'] | null;
@@ -1270,10 +1424,14 @@ export interface turnoverinvoice_line_avg_fields {
   discount_amount: Scalars['Float'] | null;
   gst_amount: Scalars['Float'] | null;
   gst_percentage: Scalars['Float'] | null;
+  header_discount_amount: Scalars['Float'] | null;
+  header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
+  serial_no: Scalars['Float'] | null;
   sgst: Scalars['Float'] | null;
+  taxable_value: Scalars['Float'] | null;
   total_amount: Scalars['Float'] | null;
   total_amount_with_tax: Scalars['Float'] | null;
   unit_price: Scalars['Float'] | null;
@@ -1293,6 +1451,8 @@ export interface turnoverinvoice_line_max_fields {
   discount_amount: Scalars['numeric'] | null;
   gst_amount: Scalars['numeric'] | null;
   gst_percentage: Scalars['numeric'] | null;
+  header_discount_amount: Scalars['numeric'] | null;
+  header_discount_percentage: Scalars['numeric'] | null;
   hsn_code: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
   igst: Scalars['numeric'] | null;
@@ -1304,9 +1464,11 @@ export interface turnoverinvoice_line_max_fields {
   remark: Scalars['String'] | null;
   scheme_id: Scalars['uuid'] | null;
   secondary_discount: Scalars['numeric'] | null;
+  serial_no: Scalars['Int'] | null;
   sgst: Scalars['numeric'] | null;
   sku_code: Scalars['String'] | null;
   status: Scalars['String'] | null;
+  taxable_value: Scalars['numeric'] | null;
   total_amount: Scalars['numeric'] | null;
   total_amount_with_tax: Scalars['numeric'] | null;
   unit_price: Scalars['numeric'] | null;
@@ -1325,6 +1487,8 @@ export interface turnoverinvoice_line_min_fields {
   discount_amount: Scalars['numeric'] | null;
   gst_amount: Scalars['numeric'] | null;
   gst_percentage: Scalars['numeric'] | null;
+  header_discount_amount: Scalars['numeric'] | null;
+  header_discount_percentage: Scalars['numeric'] | null;
   hsn_code: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
   igst: Scalars['numeric'] | null;
@@ -1336,9 +1500,11 @@ export interface turnoverinvoice_line_min_fields {
   remark: Scalars['String'] | null;
   scheme_id: Scalars['uuid'] | null;
   secondary_discount: Scalars['numeric'] | null;
+  serial_no: Scalars['Int'] | null;
   sgst: Scalars['numeric'] | null;
   sku_code: Scalars['String'] | null;
   status: Scalars['String'] | null;
+  taxable_value: Scalars['numeric'] | null;
   total_amount: Scalars['numeric'] | null;
   total_amount_with_tax: Scalars['numeric'] | null;
   unit_price: Scalars['numeric'] | null;
@@ -1366,6 +1532,8 @@ export type turnoverinvoice_line_select_column =
   | 'discount_amount'
   | 'gst_amount'
   | 'gst_percentage'
+  | 'header_discount_amount'
+  | 'header_discount_percentage'
   | 'hsn_code'
   | 'id'
   | 'igst'
@@ -1378,9 +1546,11 @@ export type turnoverinvoice_line_select_column =
   | 'remark'
   | 'scheme_id'
   | 'secondary_discount'
+  | 'serial_no'
   | 'sgst'
   | 'sku_code'
   | 'status'
+  | 'taxable_value'
   | 'total_amount'
   | 'total_amount_with_tax'
   | 'unit_price'
@@ -1396,10 +1566,14 @@ export interface turnoverinvoice_line_stddev_fields {
   discount_amount: Scalars['Float'] | null;
   gst_amount: Scalars['Float'] | null;
   gst_percentage: Scalars['Float'] | null;
+  header_discount_amount: Scalars['Float'] | null;
+  header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
+  serial_no: Scalars['Float'] | null;
   sgst: Scalars['Float'] | null;
+  taxable_value: Scalars['Float'] | null;
   total_amount: Scalars['Float'] | null;
   total_amount_with_tax: Scalars['Float'] | null;
   unit_price: Scalars['Float'] | null;
@@ -1415,10 +1589,14 @@ export interface turnoverinvoice_line_stddev_pop_fields {
   discount_amount: Scalars['Float'] | null;
   gst_amount: Scalars['Float'] | null;
   gst_percentage: Scalars['Float'] | null;
+  header_discount_amount: Scalars['Float'] | null;
+  header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
+  serial_no: Scalars['Float'] | null;
   sgst: Scalars['Float'] | null;
+  taxable_value: Scalars['Float'] | null;
   total_amount: Scalars['Float'] | null;
   total_amount_with_tax: Scalars['Float'] | null;
   unit_price: Scalars['Float'] | null;
@@ -1434,10 +1612,14 @@ export interface turnoverinvoice_line_stddev_samp_fields {
   discount_amount: Scalars['Float'] | null;
   gst_amount: Scalars['Float'] | null;
   gst_percentage: Scalars['Float'] | null;
+  header_discount_amount: Scalars['Float'] | null;
+  header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
+  serial_no: Scalars['Float'] | null;
   sgst: Scalars['Float'] | null;
+  taxable_value: Scalars['Float'] | null;
   total_amount: Scalars['Float'] | null;
   total_amount_with_tax: Scalars['Float'] | null;
   unit_price: Scalars['Float'] | null;
@@ -1453,10 +1635,14 @@ export interface turnoverinvoice_line_sum_fields {
   discount_amount: Scalars['numeric'] | null;
   gst_amount: Scalars['numeric'] | null;
   gst_percentage: Scalars['numeric'] | null;
+  header_discount_amount: Scalars['numeric'] | null;
+  header_discount_percentage: Scalars['numeric'] | null;
   igst: Scalars['numeric'] | null;
   quantity: Scalars['Int'] | null;
   secondary_discount: Scalars['numeric'] | null;
+  serial_no: Scalars['Int'] | null;
   sgst: Scalars['numeric'] | null;
+  taxable_value: Scalars['numeric'] | null;
   total_amount: Scalars['numeric'] | null;
   total_amount_with_tax: Scalars['numeric'] | null;
   unit_price: Scalars['numeric'] | null;
@@ -1473,6 +1659,8 @@ export type turnoverinvoice_line_update_column =
   | 'discount_amount'
   | 'gst_amount'
   | 'gst_percentage'
+  | 'header_discount_amount'
+  | 'header_discount_percentage'
   | 'hsn_code'
   | 'id'
   | 'igst'
@@ -1485,9 +1673,11 @@ export type turnoverinvoice_line_update_column =
   | 'remark'
   | 'scheme_id'
   | 'secondary_discount'
+  | 'serial_no'
   | 'sgst'
   | 'sku_code'
   | 'status'
+  | 'taxable_value'
   | 'total_amount'
   | 'total_amount_with_tax'
   | 'unit_price'
@@ -1503,10 +1693,14 @@ export interface turnoverinvoice_line_var_pop_fields {
   discount_amount: Scalars['Float'] | null;
   gst_amount: Scalars['Float'] | null;
   gst_percentage: Scalars['Float'] | null;
+  header_discount_amount: Scalars['Float'] | null;
+  header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
+  serial_no: Scalars['Float'] | null;
   sgst: Scalars['Float'] | null;
+  taxable_value: Scalars['Float'] | null;
   total_amount: Scalars['Float'] | null;
   total_amount_with_tax: Scalars['Float'] | null;
   unit_price: Scalars['Float'] | null;
@@ -1522,10 +1716,14 @@ export interface turnoverinvoice_line_var_samp_fields {
   discount_amount: Scalars['Float'] | null;
   gst_amount: Scalars['Float'] | null;
   gst_percentage: Scalars['Float'] | null;
+  header_discount_amount: Scalars['Float'] | null;
+  header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
+  serial_no: Scalars['Float'] | null;
   sgst: Scalars['Float'] | null;
+  taxable_value: Scalars['Float'] | null;
   total_amount: Scalars['Float'] | null;
   total_amount_with_tax: Scalars['Float'] | null;
   unit_price: Scalars['Float'] | null;
@@ -1541,10 +1739,14 @@ export interface turnoverinvoice_line_variance_fields {
   discount_amount: Scalars['Float'] | null;
   gst_amount: Scalars['Float'] | null;
   gst_percentage: Scalars['Float'] | null;
+  header_discount_amount: Scalars['Float'] | null;
+  header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
+  serial_no: Scalars['Float'] | null;
   sgst: Scalars['Float'] | null;
+  taxable_value: Scalars['Float'] | null;
   total_amount: Scalars['Float'] | null;
   total_amount_with_tax: Scalars['Float'] | null;
   unit_price: Scalars['Float'] | null;
@@ -1555,6 +1757,7 @@ export interface turnoverinvoice_line_variance_fields {
 /** aggregate max on columns */
 export interface turnoverinvoice_max_fields {
   approved_rejected_by: Scalars['String'] | null;
+  approved_rejected_date: Scalars['date'] | null;
   buyername: Scalars['String'] | null;
   cess: Scalars['Int'] | null;
   cfa_id: Scalars['String'] | null;
@@ -1589,6 +1792,7 @@ export interface turnoverinvoice_max_fields {
 /** aggregate min on columns */
 export interface turnoverinvoice_min_fields {
   approved_rejected_by: Scalars['String'] | null;
+  approved_rejected_date: Scalars['date'] | null;
   buyername: Scalars['String'] | null;
   cess: Scalars['Int'] | null;
   cfa_id: Scalars['String'] | null;
@@ -1632,6 +1836,7 @@ export interface turnoverinvoice_mutation_response {
 /** select columns of table "turnoverinvoice" */
 export type turnoverinvoice_select_column =
   | 'approved_rejected_by'
+  | 'approved_rejected_date'
   | 'buyername'
   | 'cess'
   | 'cfa_id'
@@ -1641,6 +1846,7 @@ export type turnoverinvoice_select_column =
   | 'customerId'
   | 'discount'
   | 'discount_amount'
+  | 'evaluate_status'
   | 'gst_amount'
   | 'gst_percentage'
   | 'id'
@@ -1738,6 +1944,7 @@ export interface turnoverinvoice_sum_fields {
 /** update columns of table "turnoverinvoice" */
 export type turnoverinvoice_update_column =
   | 'approved_rejected_by'
+  | 'approved_rejected_date'
   | 'buyername'
   | 'cess'
   | 'cfa_id'
@@ -1747,6 +1954,7 @@ export type turnoverinvoice_update_column =
   | 'customerId'
   | 'discount'
   | 'discount_amount'
+  | 'evaluate_status'
   | 'gst_amount'
   | 'gst_percentage'
   | 'id'
@@ -1823,9 +2031,109 @@ export interface turnoverinvoice_variance_fields {
   __typename: 'turnoverinvoice_variance_fields';
 }
 
+/** columns and relationships of "turnoverline_history" */
+export interface turnoverline_history {
+  action: Scalars['String'];
+  changed_by: Scalars['String'];
+  changed_by_type: Scalars['String'];
+  changed_fields: Scalars['jsonb'] | null;
+  created_at: Scalars['timestamptz'];
+  id: Scalars['uuid'];
+  invoiceid: Scalars['uuid'];
+  new_data: Scalars['jsonb'] | null;
+  old_data: Scalars['jsonb'] | null;
+  __typename: 'turnoverline_history';
+}
+
+/** aggregated selection of "turnoverline_history" */
+export interface turnoverline_history_aggregate {
+  aggregate: turnoverline_history_aggregate_fields | null;
+  nodes: turnoverline_history[];
+  __typename: 'turnoverline_history_aggregate';
+}
+
+/** aggregate fields of "turnoverline_history" */
+export interface turnoverline_history_aggregate_fields {
+  count: Scalars['Int'];
+  max: turnoverline_history_max_fields | null;
+  min: turnoverline_history_min_fields | null;
+  __typename: 'turnoverline_history_aggregate_fields';
+}
+
+/** unique or primary key constraints on table "turnoverline_history" */
+export type turnoverline_history_constraint = 'turnoverline_history_pkey';
+
+/** aggregate max on columns */
+export interface turnoverline_history_max_fields {
+  action: Scalars['String'] | null;
+  changed_by: Scalars['String'] | null;
+  changed_by_type: Scalars['String'] | null;
+  created_at: Scalars['timestamptz'] | null;
+  id: Scalars['uuid'] | null;
+  invoiceid: Scalars['uuid'] | null;
+  __typename: 'turnoverline_history_max_fields';
+}
+
+/** aggregate min on columns */
+export interface turnoverline_history_min_fields {
+  action: Scalars['String'] | null;
+  changed_by: Scalars['String'] | null;
+  changed_by_type: Scalars['String'] | null;
+  created_at: Scalars['timestamptz'] | null;
+  id: Scalars['uuid'] | null;
+  invoiceid: Scalars['uuid'] | null;
+  __typename: 'turnoverline_history_min_fields';
+}
+
+/** response of any mutation on the table "turnoverline_history" */
+export interface turnoverline_history_mutation_response {
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int'];
+  /** data from the rows affected by the mutation */
+  returning: turnoverline_history[];
+  __typename: 'turnoverline_history_mutation_response';
+}
+
+/** select columns of table "turnoverline_history" */
+export type turnoverline_history_select_column =
+  | 'action'
+  | 'changed_by'
+  | 'changed_by_type'
+  | 'changed_fields'
+  | 'created_at'
+  | 'id'
+  | 'invoiceid'
+  | 'new_data'
+  | 'old_data';
+
+/** update columns of table "turnoverline_history" */
+export type turnoverline_history_update_column =
+  | 'action'
+  | 'changed_by'
+  | 'changed_by_type'
+  | 'changed_fields'
+  | 'created_at'
+  | 'id'
+  | 'invoiceid'
+  | 'new_data'
+  | 'old_data';
+
 export type Query = query_root;
 export type Mutation = mutation_root;
 export type Subscription = subscription_root;
+
+/** Boolean expression to compare columns of type "Boolean". All fields are combined with logical 'AND'. */
+export interface Boolean_comparison_exp {
+  _eq?: Scalars['Boolean'] | null;
+  _gt?: Scalars['Boolean'] | null;
+  _gte?: Scalars['Boolean'] | null;
+  _in?: Scalars['Boolean'][] | null;
+  _is_null?: Scalars['Boolean'] | null;
+  _lt?: Scalars['Boolean'] | null;
+  _lte?: Scalars['Boolean'] | null;
+  _neq?: Scalars['Boolean'] | null;
+  _nin?: Scalars['Boolean'][] | null;
+}
 
 /** Boolean expression to compare columns of type "Int". All fields are combined with logical 'AND'. */
 export interface Int_comparison_exp {
@@ -2373,6 +2681,17 @@ export interface mutation_rootGenqlSelection {
   delete_turnoverinvoice_details_by_pk?: turnoverinvoice_detailsGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
+  /** delete data from the table: "turnoverinvoice_history" */
+  delete_turnoverinvoice_history?: turnoverinvoice_history_mutation_responseGenqlSelection & {
+    __args: {
+      /** filter the rows which have to be deleted */
+      where: turnoverinvoice_history_bool_exp;
+    };
+  };
+  /** delete single row from the table: "turnoverinvoice_history" */
+  delete_turnoverinvoice_history_by_pk?: turnoverinvoice_historyGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
   /** delete data from the table: "turnoverinvoice_line" */
   delete_turnoverinvoice_line?: turnoverinvoice_line_mutation_responseGenqlSelection & {
     __args: {
@@ -2382,6 +2701,17 @@ export interface mutation_rootGenqlSelection {
   };
   /** delete single row from the table: "turnoverinvoice_line" */
   delete_turnoverinvoice_line_by_pk?: turnoverinvoice_lineGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** delete data from the table: "turnoverline_history" */
+  delete_turnoverline_history?: turnoverline_history_mutation_responseGenqlSelection & {
+    __args: {
+      /** filter the rows which have to be deleted */
+      where: turnoverline_history_bool_exp;
+    };
+  };
+  /** delete single row from the table: "turnoverline_history" */
+  delete_turnoverline_history_by_pk?: turnoverline_historyGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
   /** insert data into the table: "customer_scheme_contribution" */
@@ -2501,6 +2831,24 @@ export interface mutation_rootGenqlSelection {
       on_conflict?: turnoverinvoice_details_on_conflict | null;
     };
   };
+  /** insert data into the table: "turnoverinvoice_history" */
+  insert_turnoverinvoice_history?: turnoverinvoice_history_mutation_responseGenqlSelection & {
+    __args: {
+      /** the rows to be inserted */
+      objects: turnoverinvoice_history_insert_input[];
+      /** upsert condition */
+      on_conflict?: turnoverinvoice_history_on_conflict | null;
+    };
+  };
+  /** insert a single row into the table: "turnoverinvoice_history" */
+  insert_turnoverinvoice_history_one?: turnoverinvoice_historyGenqlSelection & {
+    __args: {
+      /** the row to be inserted */
+      object: turnoverinvoice_history_insert_input;
+      /** upsert condition */
+      on_conflict?: turnoverinvoice_history_on_conflict | null;
+    };
+  };
   /** insert data into the table: "turnoverinvoice_line" */
   insert_turnoverinvoice_line?: turnoverinvoice_line_mutation_responseGenqlSelection & {
     __args: {
@@ -2526,6 +2874,24 @@ export interface mutation_rootGenqlSelection {
       object: turnoverinvoice_insert_input;
       /** upsert condition */
       on_conflict?: turnoverinvoice_on_conflict | null;
+    };
+  };
+  /** insert data into the table: "turnoverline_history" */
+  insert_turnoverline_history?: turnoverline_history_mutation_responseGenqlSelection & {
+    __args: {
+      /** the rows to be inserted */
+      objects: turnoverline_history_insert_input[];
+      /** upsert condition */
+      on_conflict?: turnoverline_history_on_conflict | null;
+    };
+  };
+  /** insert a single row into the table: "turnoverline_history" */
+  insert_turnoverline_history_one?: turnoverline_historyGenqlSelection & {
+    __args: {
+      /** the row to be inserted */
+      object: turnoverline_history_insert_input;
+      /** upsert condition */
+      on_conflict?: turnoverline_history_on_conflict | null;
     };
   };
   /** update data of the table: "customer_scheme_contribution" */
@@ -2729,6 +3095,50 @@ export interface mutation_rootGenqlSelection {
       updates: turnoverinvoice_details_updates[];
     };
   };
+  /** update data of the table: "turnoverinvoice_history" */
+  update_turnoverinvoice_history?: turnoverinvoice_history_mutation_responseGenqlSelection & {
+    __args: {
+      /** append existing jsonb value of filtered columns with new jsonb value */
+      _append?: turnoverinvoice_history_append_input | null;
+      /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+      _delete_at_path?: turnoverinvoice_history_delete_at_path_input | null;
+      /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+      _delete_elem?: turnoverinvoice_history_delete_elem_input | null;
+      /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+      _delete_key?: turnoverinvoice_history_delete_key_input | null;
+      /** prepend existing jsonb value of filtered columns with new jsonb value */
+      _prepend?: turnoverinvoice_history_prepend_input | null;
+      /** sets the columns of the filtered rows to the given values */
+      _set?: turnoverinvoice_history_set_input | null;
+      /** filter the rows which have to be updated */
+      where: turnoverinvoice_history_bool_exp;
+    };
+  };
+  /** update single row of the table: "turnoverinvoice_history" */
+  update_turnoverinvoice_history_by_pk?: turnoverinvoice_historyGenqlSelection & {
+    __args: {
+      /** append existing jsonb value of filtered columns with new jsonb value */
+      _append?: turnoverinvoice_history_append_input | null;
+      /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+      _delete_at_path?: turnoverinvoice_history_delete_at_path_input | null;
+      /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+      _delete_elem?: turnoverinvoice_history_delete_elem_input | null;
+      /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+      _delete_key?: turnoverinvoice_history_delete_key_input | null;
+      /** prepend existing jsonb value of filtered columns with new jsonb value */
+      _prepend?: turnoverinvoice_history_prepend_input | null;
+      /** sets the columns of the filtered rows to the given values */
+      _set?: turnoverinvoice_history_set_input | null;
+      pk_columns: turnoverinvoice_history_pk_columns_input;
+    };
+  };
+  /** update multiples rows of table: "turnoverinvoice_history" */
+  update_turnoverinvoice_history_many?: turnoverinvoice_history_mutation_responseGenqlSelection & {
+    __args: {
+      /** updates to execute, in order */
+      updates: turnoverinvoice_history_updates[];
+    };
+  };
   /** update data of the table: "turnoverinvoice_line" */
   update_turnoverinvoice_line?: turnoverinvoice_line_mutation_responseGenqlSelection & {
     __args: {
@@ -2762,6 +3172,50 @@ export interface mutation_rootGenqlSelection {
     __args: {
       /** updates to execute, in order */
       updates: turnoverinvoice_updates[];
+    };
+  };
+  /** update data of the table: "turnoverline_history" */
+  update_turnoverline_history?: turnoverline_history_mutation_responseGenqlSelection & {
+    __args: {
+      /** append existing jsonb value of filtered columns with new jsonb value */
+      _append?: turnoverline_history_append_input | null;
+      /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+      _delete_at_path?: turnoverline_history_delete_at_path_input | null;
+      /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+      _delete_elem?: turnoverline_history_delete_elem_input | null;
+      /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+      _delete_key?: turnoverline_history_delete_key_input | null;
+      /** prepend existing jsonb value of filtered columns with new jsonb value */
+      _prepend?: turnoverline_history_prepend_input | null;
+      /** sets the columns of the filtered rows to the given values */
+      _set?: turnoverline_history_set_input | null;
+      /** filter the rows which have to be updated */
+      where: turnoverline_history_bool_exp;
+    };
+  };
+  /** update single row of the table: "turnoverline_history" */
+  update_turnoverline_history_by_pk?: turnoverline_historyGenqlSelection & {
+    __args: {
+      /** append existing jsonb value of filtered columns with new jsonb value */
+      _append?: turnoverline_history_append_input | null;
+      /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+      _delete_at_path?: turnoverline_history_delete_at_path_input | null;
+      /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+      _delete_elem?: turnoverline_history_delete_elem_input | null;
+      /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+      _delete_key?: turnoverline_history_delete_key_input | null;
+      /** prepend existing jsonb value of filtered columns with new jsonb value */
+      _prepend?: turnoverline_history_prepend_input | null;
+      /** sets the columns of the filtered rows to the given values */
+      _set?: turnoverline_history_set_input | null;
+      pk_columns: turnoverline_history_pk_columns_input;
+    };
+  };
+  /** update multiples rows of table: "turnoverline_history" */
+  update_turnoverline_history_many?: turnoverline_history_mutation_responseGenqlSelection & {
+    __args: {
+      /** updates to execute, in order */
+      updates: turnoverline_history_updates[];
     };
   };
   __typename?: boolean | number;
@@ -3020,6 +3474,40 @@ export interface query_rootGenqlSelection {
   turnoverinvoice_details_by_pk?: turnoverinvoice_detailsGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
+  /** fetch data from the table: "turnoverinvoice_history" */
+  turnoverinvoice_history?: turnoverinvoice_historyGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnoverinvoice_history_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnoverinvoice_history_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnoverinvoice_history_bool_exp | null;
+    };
+  };
+  /** fetch aggregated fields from the table: "turnoverinvoice_history" */
+  turnoverinvoice_history_aggregate?: turnoverinvoice_history_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnoverinvoice_history_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnoverinvoice_history_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnoverinvoice_history_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "turnoverinvoice_history" using primary key columns */
+  turnoverinvoice_history_by_pk?: turnoverinvoice_historyGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
   /** fetch data from the table: "turnoverinvoice_line" */
   turnoverinvoice_line?: turnoverinvoice_lineGenqlSelection & {
     __args?: {
@@ -3052,6 +3540,40 @@ export interface query_rootGenqlSelection {
   };
   /** fetch data from the table: "turnoverinvoice_line" using primary key columns */
   turnoverinvoice_line_by_pk?: turnoverinvoice_lineGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** fetch data from the table: "turnoverline_history" */
+  turnoverline_history?: turnoverline_historyGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnoverline_history_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnoverline_history_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnoverline_history_bool_exp | null;
+    };
+  };
+  /** fetch aggregated fields from the table: "turnoverline_history" */
+  turnoverline_history_aggregate?: turnoverline_history_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnoverline_history_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnoverline_history_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnoverline_history_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "turnoverline_history" using primary key columns */
+  turnoverline_history_by_pk?: turnoverline_historyGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
   __typename?: boolean | number;
@@ -3363,6 +3885,51 @@ export interface subscription_rootGenqlSelection {
       where?: turnoverinvoice_details_bool_exp | null;
     };
   };
+  /** fetch data from the table: "turnoverinvoice_history" */
+  turnoverinvoice_history?: turnoverinvoice_historyGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnoverinvoice_history_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnoverinvoice_history_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnoverinvoice_history_bool_exp | null;
+    };
+  };
+  /** fetch aggregated fields from the table: "turnoverinvoice_history" */
+  turnoverinvoice_history_aggregate?: turnoverinvoice_history_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnoverinvoice_history_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnoverinvoice_history_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnoverinvoice_history_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "turnoverinvoice_history" using primary key columns */
+  turnoverinvoice_history_by_pk?: turnoverinvoice_historyGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** fetch data from the table in a streaming manner: "turnoverinvoice_history" */
+  turnoverinvoice_history_stream?: turnoverinvoice_historyGenqlSelection & {
+    __args: {
+      /** maximum number of rows returned in a single batch */
+      batch_size: Scalars['Int'];
+      /** cursor to stream the results returned by the query */
+      cursor: (turnoverinvoice_history_stream_cursor_input | null)[];
+      /** filter the rows returned */
+      where?: turnoverinvoice_history_bool_exp | null;
+    };
+  };
   /** fetch data from the table: "turnoverinvoice_line" */
   turnoverinvoice_line?: turnoverinvoice_lineGenqlSelection & {
     __args?: {
@@ -3419,6 +3986,51 @@ export interface subscription_rootGenqlSelection {
       where?: turnoverinvoice_bool_exp | null;
     };
   };
+  /** fetch data from the table: "turnoverline_history" */
+  turnoverline_history?: turnoverline_historyGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnoverline_history_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnoverline_history_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnoverline_history_bool_exp | null;
+    };
+  };
+  /** fetch aggregated fields from the table: "turnoverline_history" */
+  turnoverline_history_aggregate?: turnoverline_history_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnoverline_history_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnoverline_history_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnoverline_history_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "turnoverline_history" using primary key columns */
+  turnoverline_history_by_pk?: turnoverline_historyGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** fetch data from the table in a streaming manner: "turnoverline_history" */
+  turnoverline_history_stream?: turnoverline_historyGenqlSelection & {
+    __args: {
+      /** maximum number of rows returned in a single batch */
+      batch_size: Scalars['Int'];
+      /** cursor to stream the results returned by the query */
+      cursor: (turnoverline_history_stream_cursor_input | null)[];
+      /** filter the rows returned */
+      where?: turnoverline_history_bool_exp | null;
+    };
+  };
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
@@ -3434,6 +4046,19 @@ export interface timestamp_comparison_exp {
   _lte?: Scalars['timestamp'] | null;
   _neq?: Scalars['timestamp'] | null;
   _nin?: Scalars['timestamp'][] | null;
+}
+
+/** Boolean expression to compare columns of type "timestamptz". All fields are combined with logical 'AND'. */
+export interface timestamptz_comparison_exp {
+  _eq?: Scalars['timestamptz'] | null;
+  _gt?: Scalars['timestamptz'] | null;
+  _gte?: Scalars['timestamptz'] | null;
+  _in?: Scalars['timestamptz'][] | null;
+  _is_null?: Scalars['Boolean'] | null;
+  _lt?: Scalars['timestamptz'] | null;
+  _lte?: Scalars['timestamptz'] | null;
+  _neq?: Scalars['timestamptz'] | null;
+  _nin?: Scalars['timestamptz'][] | null;
 }
 
 /** columns and relationships of "turnover_customer" */
@@ -4572,6 +5197,7 @@ export interface turnover_scheme_variance_fieldsGenqlSelection {
 /** columns and relationships of "turnoverinvoice" */
 export interface turnoverinvoiceGenqlSelection {
   approved_rejected_by?: boolean | number;
+  approved_rejected_date?: boolean | number;
   buyername?: boolean | number;
   cess?: boolean | number;
   cfa_id?: boolean | number;
@@ -4581,6 +5207,7 @@ export interface turnoverinvoiceGenqlSelection {
   customerId?: boolean | number;
   discount?: boolean | number;
   discount_amount?: boolean | number;
+  evaluate_status?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
   id?: boolean | number;
@@ -4704,6 +5331,7 @@ export interface turnoverinvoice_bool_exp {
   _not?: turnoverinvoice_bool_exp | null;
   _or?: turnoverinvoice_bool_exp[] | null;
   approved_rejected_by?: String_comparison_exp | null;
+  approved_rejected_date?: date_comparison_exp | null;
   buyername?: String_comparison_exp | null;
   cess?: Int_comparison_exp | null;
   cfa_id?: String_comparison_exp | null;
@@ -4713,6 +5341,7 @@ export interface turnoverinvoice_bool_exp {
   customerId?: String_comparison_exp | null;
   discount?: numeric_comparison_exp | null;
   discount_amount?: numeric_comparison_exp | null;
+  evaluate_status?: Boolean_comparison_exp | null;
   gst_amount?: numeric_comparison_exp | null;
   gst_percentage?: numeric_comparison_exp | null;
   id?: uuid_comparison_exp | null;
@@ -4998,6 +5627,244 @@ export interface turnoverinvoice_details_updates {
   where: turnoverinvoice_details_bool_exp;
 }
 
+/** columns and relationships of "turnoverinvoice_history" */
+export interface turnoverinvoice_historyGenqlSelection {
+  action?: boolean | number;
+  changed_by?: boolean | number;
+  changed_by_type?: boolean | number;
+  changed_fields?:
+    | {
+        __args: {
+          /** JSON select path */
+          path?: Scalars['String'] | null;
+        };
+      }
+    | boolean
+    | number;
+  created_at?: boolean | number;
+  id?: boolean | number;
+  invoiceid?: boolean | number;
+  new_data?:
+    | {
+        __args: {
+          /** JSON select path */
+          path?: Scalars['String'] | null;
+        };
+      }
+    | boolean
+    | number;
+  old_data?:
+    | {
+        __args: {
+          /** JSON select path */
+          path?: Scalars['String'] | null;
+        };
+      }
+    | boolean
+    | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregated selection of "turnoverinvoice_history" */
+export interface turnoverinvoice_history_aggregateGenqlSelection {
+  aggregate?: turnoverinvoice_history_aggregate_fieldsGenqlSelection;
+  nodes?: turnoverinvoice_historyGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregate fields of "turnoverinvoice_history" */
+export interface turnoverinvoice_history_aggregate_fieldsGenqlSelection {
+  count?:
+    | {
+        __args: {
+          columns?: turnoverinvoice_history_select_column[] | null;
+          distinct?: Scalars['Boolean'] | null;
+        };
+      }
+    | boolean
+    | number;
+  max?: turnoverinvoice_history_max_fieldsGenqlSelection;
+  min?: turnoverinvoice_history_min_fieldsGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export interface turnoverinvoice_history_append_input {
+  changed_fields?: Scalars['jsonb'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+/** Boolean expression to filter rows from the table "turnoverinvoice_history". All fields are combined with a logical 'AND'. */
+export interface turnoverinvoice_history_bool_exp {
+  _and?: turnoverinvoice_history_bool_exp[] | null;
+  _not?: turnoverinvoice_history_bool_exp | null;
+  _or?: turnoverinvoice_history_bool_exp[] | null;
+  action?: String_comparison_exp | null;
+  changed_by?: String_comparison_exp | null;
+  changed_by_type?: String_comparison_exp | null;
+  changed_fields?: jsonb_comparison_exp | null;
+  created_at?: timestamptz_comparison_exp | null;
+  id?: uuid_comparison_exp | null;
+  invoiceid?: uuid_comparison_exp | null;
+  new_data?: jsonb_comparison_exp | null;
+  old_data?: jsonb_comparison_exp | null;
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export interface turnoverinvoice_history_delete_at_path_input {
+  changed_fields?: Scalars['String'][] | null;
+  new_data?: Scalars['String'][] | null;
+  old_data?: Scalars['String'][] | null;
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export interface turnoverinvoice_history_delete_elem_input {
+  changed_fields?: Scalars['Int'] | null;
+  new_data?: Scalars['Int'] | null;
+  old_data?: Scalars['Int'] | null;
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export interface turnoverinvoice_history_delete_key_input {
+  changed_fields?: Scalars['String'] | null;
+  new_data?: Scalars['String'] | null;
+  old_data?: Scalars['String'] | null;
+}
+
+/** input type for inserting data into table "turnoverinvoice_history" */
+export interface turnoverinvoice_history_insert_input {
+  action?: Scalars['String'] | null;
+  changed_by?: Scalars['String'] | null;
+  changed_by_type?: Scalars['String'] | null;
+  changed_fields?: Scalars['jsonb'] | null;
+  created_at?: Scalars['timestamptz'] | null;
+  id?: Scalars['uuid'] | null;
+  invoiceid?: Scalars['uuid'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+/** aggregate max on columns */
+export interface turnoverinvoice_history_max_fieldsGenqlSelection {
+  action?: boolean | number;
+  changed_by?: boolean | number;
+  changed_by_type?: boolean | number;
+  created_at?: boolean | number;
+  id?: boolean | number;
+  invoiceid?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregate min on columns */
+export interface turnoverinvoice_history_min_fieldsGenqlSelection {
+  action?: boolean | number;
+  changed_by?: boolean | number;
+  changed_by_type?: boolean | number;
+  created_at?: boolean | number;
+  id?: boolean | number;
+  invoiceid?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** response of any mutation on the table "turnoverinvoice_history" */
+export interface turnoverinvoice_history_mutation_responseGenqlSelection {
+  /** number of rows affected by the mutation */
+  affected_rows?: boolean | number;
+  /** data from the rows affected by the mutation */
+  returning?: turnoverinvoice_historyGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** on_conflict condition type for table "turnoverinvoice_history" */
+export interface turnoverinvoice_history_on_conflict {
+  constraint: turnoverinvoice_history_constraint;
+  update_columns?: turnoverinvoice_history_update_column[];
+  where?: turnoverinvoice_history_bool_exp | null;
+}
+
+/** Ordering options when selecting data from "turnoverinvoice_history". */
+export interface turnoverinvoice_history_order_by {
+  action?: order_by | null;
+  changed_by?: order_by | null;
+  changed_by_type?: order_by | null;
+  changed_fields?: order_by | null;
+  created_at?: order_by | null;
+  id?: order_by | null;
+  invoiceid?: order_by | null;
+  new_data?: order_by | null;
+  old_data?: order_by | null;
+}
+
+/** primary key columns input for table: turnoverinvoice_history */
+export interface turnoverinvoice_history_pk_columns_input {
+  id: Scalars['uuid'];
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export interface turnoverinvoice_history_prepend_input {
+  changed_fields?: Scalars['jsonb'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+/** input type for updating data in table "turnoverinvoice_history" */
+export interface turnoverinvoice_history_set_input {
+  action?: Scalars['String'] | null;
+  changed_by?: Scalars['String'] | null;
+  changed_by_type?: Scalars['String'] | null;
+  changed_fields?: Scalars['jsonb'] | null;
+  created_at?: Scalars['timestamptz'] | null;
+  id?: Scalars['uuid'] | null;
+  invoiceid?: Scalars['uuid'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+/** Streaming cursor of the table "turnoverinvoice_history" */
+export interface turnoverinvoice_history_stream_cursor_input {
+  /** Stream column input with initial value */
+  initial_value: turnoverinvoice_history_stream_cursor_value_input;
+  /** cursor ordering */
+  ordering?: cursor_ordering | null;
+}
+
+/** Initial value of the column from where the streaming should start */
+export interface turnoverinvoice_history_stream_cursor_value_input {
+  action?: Scalars['String'] | null;
+  changed_by?: Scalars['String'] | null;
+  changed_by_type?: Scalars['String'] | null;
+  changed_fields?: Scalars['jsonb'] | null;
+  created_at?: Scalars['timestamptz'] | null;
+  id?: Scalars['uuid'] | null;
+  invoiceid?: Scalars['uuid'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+export interface turnoverinvoice_history_updates {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  _append?: turnoverinvoice_history_append_input | null;
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  _delete_at_path?: turnoverinvoice_history_delete_at_path_input | null;
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  _delete_elem?: turnoverinvoice_history_delete_elem_input | null;
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  _delete_key?: turnoverinvoice_history_delete_key_input | null;
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  _prepend?: turnoverinvoice_history_prepend_input | null;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: turnoverinvoice_history_set_input | null;
+  /** filter the rows which have to be updated */
+  where: turnoverinvoice_history_bool_exp;
+}
+
 /** input type for incrementing numeric columns in table "turnoverinvoice" */
 export interface turnoverinvoice_inc_input {
   cess?: Scalars['Int'] | null;
@@ -5018,6 +5885,7 @@ export interface turnoverinvoice_inc_input {
 /** input type for inserting data into table "turnoverinvoice" */
 export interface turnoverinvoice_insert_input {
   approved_rejected_by?: Scalars['String'] | null;
+  approved_rejected_date?: Scalars['date'] | null;
   buyername?: Scalars['String'] | null;
   cess?: Scalars['Int'] | null;
   cfa_id?: Scalars['String'] | null;
@@ -5027,6 +5895,7 @@ export interface turnoverinvoice_insert_input {
   customerId?: Scalars['String'] | null;
   discount?: Scalars['numeric'] | null;
   discount_amount?: Scalars['numeric'] | null;
+  evaluate_status?: Scalars['Boolean'] | null;
   gst_amount?: Scalars['numeric'] | null;
   gst_percentage?: Scalars['numeric'] | null;
   id?: Scalars['uuid'] | null;
@@ -5061,6 +5930,8 @@ export interface turnoverinvoice_lineGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   hsn_code?: boolean | number;
   id?: boolean | number;
   igst?: boolean | number;
@@ -5081,9 +5952,11 @@ export interface turnoverinvoice_lineGenqlSelection {
   remark?: boolean | number;
   scheme_id?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
   sku_code?: boolean | number;
   status?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   /** An object relationship */
@@ -5172,10 +6045,14 @@ export interface turnoverinvoice_line_avg_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   igst?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5192,10 +6069,14 @@ export interface turnoverinvoice_line_avg_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   igst?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5214,6 +6095,8 @@ export interface turnoverinvoice_line_bool_exp {
   discount_amount?: numeric_comparison_exp | null;
   gst_amount?: numeric_comparison_exp | null;
   gst_percentage?: numeric_comparison_exp | null;
+  header_discount_amount?: numeric_comparison_exp | null;
+  header_discount_percentage?: numeric_comparison_exp | null;
   hsn_code?: String_comparison_exp | null;
   id?: uuid_comparison_exp | null;
   igst?: numeric_comparison_exp | null;
@@ -5226,9 +6109,11 @@ export interface turnoverinvoice_line_bool_exp {
   remark?: String_comparison_exp | null;
   scheme_id?: uuid_comparison_exp | null;
   secondary_discount?: numeric_comparison_exp | null;
+  serial_no?: Int_comparison_exp | null;
   sgst?: numeric_comparison_exp | null;
   sku_code?: String_comparison_exp | null;
   status?: String_comparison_exp | null;
+  taxable_value?: numeric_comparison_exp | null;
   total_amount?: numeric_comparison_exp | null;
   total_amount_with_tax?: numeric_comparison_exp | null;
   turnover_scheme?: turnover_scheme_bool_exp | null;
@@ -5247,10 +6132,14 @@ export interface turnoverinvoice_line_inc_input {
   discount_amount?: Scalars['numeric'] | null;
   gst_amount?: Scalars['numeric'] | null;
   gst_percentage?: Scalars['numeric'] | null;
+  header_discount_amount?: Scalars['numeric'] | null;
+  header_discount_percentage?: Scalars['numeric'] | null;
   igst?: Scalars['numeric'] | null;
   quantity?: Scalars['Int'] | null;
   secondary_discount?: Scalars['numeric'] | null;
+  serial_no?: Scalars['Int'] | null;
   sgst?: Scalars['numeric'] | null;
+  taxable_value?: Scalars['numeric'] | null;
   total_amount?: Scalars['numeric'] | null;
   total_amount_with_tax?: Scalars['numeric'] | null;
   unit_price?: Scalars['numeric'] | null;
@@ -5266,6 +6155,8 @@ export interface turnoverinvoice_line_insert_input {
   discount_amount?: Scalars['numeric'] | null;
   gst_amount?: Scalars['numeric'] | null;
   gst_percentage?: Scalars['numeric'] | null;
+  header_discount_amount?: Scalars['numeric'] | null;
+  header_discount_percentage?: Scalars['numeric'] | null;
   hsn_code?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
   igst?: Scalars['numeric'] | null;
@@ -5278,9 +6169,11 @@ export interface turnoverinvoice_line_insert_input {
   remark?: Scalars['String'] | null;
   scheme_id?: Scalars['uuid'] | null;
   secondary_discount?: Scalars['numeric'] | null;
+  serial_no?: Scalars['Int'] | null;
   sgst?: Scalars['numeric'] | null;
   sku_code?: Scalars['String'] | null;
   status?: Scalars['String'] | null;
+  taxable_value?: Scalars['numeric'] | null;
   total_amount?: Scalars['numeric'] | null;
   total_amount_with_tax?: Scalars['numeric'] | null;
   turnover_scheme?: turnover_scheme_obj_rel_insert_input | null;
@@ -5300,6 +6193,8 @@ export interface turnoverinvoice_line_max_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   hsn_code?: boolean | number;
   id?: boolean | number;
   igst?: boolean | number;
@@ -5311,9 +6206,11 @@ export interface turnoverinvoice_line_max_fieldsGenqlSelection {
   remark?: boolean | number;
   scheme_id?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
   sku_code?: boolean | number;
   status?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5333,6 +6230,8 @@ export interface turnoverinvoice_line_max_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   hsn_code?: order_by | null;
   id?: order_by | null;
   igst?: order_by | null;
@@ -5344,9 +6243,11 @@ export interface turnoverinvoice_line_max_order_by {
   remark?: order_by | null;
   scheme_id?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
   sku_code?: order_by | null;
   status?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5364,6 +6265,8 @@ export interface turnoverinvoice_line_min_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   hsn_code?: boolean | number;
   id?: boolean | number;
   igst?: boolean | number;
@@ -5375,9 +6278,11 @@ export interface turnoverinvoice_line_min_fieldsGenqlSelection {
   remark?: boolean | number;
   scheme_id?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
   sku_code?: boolean | number;
   status?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5397,6 +6302,8 @@ export interface turnoverinvoice_line_min_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   hsn_code?: order_by | null;
   id?: order_by | null;
   igst?: order_by | null;
@@ -5408,9 +6315,11 @@ export interface turnoverinvoice_line_min_order_by {
   remark?: order_by | null;
   scheme_id?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
   sku_code?: order_by | null;
   status?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5445,6 +6354,8 @@ export interface turnoverinvoice_line_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   hsn_code?: order_by | null;
   id?: order_by | null;
   igst?: order_by | null;
@@ -5457,9 +6368,11 @@ export interface turnoverinvoice_line_order_by {
   remark?: order_by | null;
   scheme_id?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
   sku_code?: order_by | null;
   status?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   turnover_scheme?: turnover_scheme_order_by | null;
@@ -5484,6 +6397,8 @@ export interface turnoverinvoice_line_set_input {
   discount_amount?: Scalars['numeric'] | null;
   gst_amount?: Scalars['numeric'] | null;
   gst_percentage?: Scalars['numeric'] | null;
+  header_discount_amount?: Scalars['numeric'] | null;
+  header_discount_percentage?: Scalars['numeric'] | null;
   hsn_code?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
   igst?: Scalars['numeric'] | null;
@@ -5496,9 +6411,11 @@ export interface turnoverinvoice_line_set_input {
   remark?: Scalars['String'] | null;
   scheme_id?: Scalars['uuid'] | null;
   secondary_discount?: Scalars['numeric'] | null;
+  serial_no?: Scalars['Int'] | null;
   sgst?: Scalars['numeric'] | null;
   sku_code?: Scalars['String'] | null;
   status?: Scalars['String'] | null;
+  taxable_value?: Scalars['numeric'] | null;
   total_amount?: Scalars['numeric'] | null;
   total_amount_with_tax?: Scalars['numeric'] | null;
   unit_price?: Scalars['numeric'] | null;
@@ -5515,10 +6432,14 @@ export interface turnoverinvoice_line_stddev_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   igst?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5535,10 +6456,14 @@ export interface turnoverinvoice_line_stddev_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   igst?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5553,10 +6478,14 @@ export interface turnoverinvoice_line_stddev_pop_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   igst?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5573,10 +6502,14 @@ export interface turnoverinvoice_line_stddev_pop_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   igst?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5591,10 +6524,14 @@ export interface turnoverinvoice_line_stddev_samp_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   igst?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5611,10 +6548,14 @@ export interface turnoverinvoice_line_stddev_samp_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   igst?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5638,6 +6579,8 @@ export interface turnoverinvoice_line_stream_cursor_value_input {
   discount_amount?: Scalars['numeric'] | null;
   gst_amount?: Scalars['numeric'] | null;
   gst_percentage?: Scalars['numeric'] | null;
+  header_discount_amount?: Scalars['numeric'] | null;
+  header_discount_percentage?: Scalars['numeric'] | null;
   hsn_code?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
   igst?: Scalars['numeric'] | null;
@@ -5650,9 +6593,11 @@ export interface turnoverinvoice_line_stream_cursor_value_input {
   remark?: Scalars['String'] | null;
   scheme_id?: Scalars['uuid'] | null;
   secondary_discount?: Scalars['numeric'] | null;
+  serial_no?: Scalars['Int'] | null;
   sgst?: Scalars['numeric'] | null;
   sku_code?: Scalars['String'] | null;
   status?: Scalars['String'] | null;
+  taxable_value?: Scalars['numeric'] | null;
   total_amount?: Scalars['numeric'] | null;
   total_amount_with_tax?: Scalars['numeric'] | null;
   unit_price?: Scalars['numeric'] | null;
@@ -5669,10 +6614,14 @@ export interface turnoverinvoice_line_sum_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   igst?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5689,10 +6638,14 @@ export interface turnoverinvoice_line_sum_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   igst?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5716,10 +6669,14 @@ export interface turnoverinvoice_line_var_pop_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   igst?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5736,10 +6693,14 @@ export interface turnoverinvoice_line_var_pop_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   igst?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5754,10 +6715,14 @@ export interface turnoverinvoice_line_var_samp_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   igst?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5774,10 +6739,14 @@ export interface turnoverinvoice_line_var_samp_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   igst?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5792,10 +6761,14 @@ export interface turnoverinvoice_line_variance_fieldsGenqlSelection {
   discount_amount?: boolean | number;
   gst_amount?: boolean | number;
   gst_percentage?: boolean | number;
+  header_discount_amount?: boolean | number;
+  header_discount_percentage?: boolean | number;
   igst?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
+  serial_no?: boolean | number;
   sgst?: boolean | number;
+  taxable_value?: boolean | number;
   total_amount?: boolean | number;
   total_amount_with_tax?: boolean | number;
   unit_price?: boolean | number;
@@ -5812,10 +6785,14 @@ export interface turnoverinvoice_line_variance_order_by {
   discount_amount?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
+  header_discount_amount?: order_by | null;
+  header_discount_percentage?: order_by | null;
   igst?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
+  serial_no?: order_by | null;
   sgst?: order_by | null;
+  taxable_value?: order_by | null;
   total_amount?: order_by | null;
   total_amount_with_tax?: order_by | null;
   unit_price?: order_by | null;
@@ -5825,6 +6802,7 @@ export interface turnoverinvoice_line_variance_order_by {
 /** aggregate max on columns */
 export interface turnoverinvoice_max_fieldsGenqlSelection {
   approved_rejected_by?: boolean | number;
+  approved_rejected_date?: boolean | number;
   buyername?: boolean | number;
   cess?: boolean | number;
   cfa_id?: boolean | number;
@@ -5860,6 +6838,7 @@ export interface turnoverinvoice_max_fieldsGenqlSelection {
 /** aggregate min on columns */
 export interface turnoverinvoice_min_fieldsGenqlSelection {
   approved_rejected_by?: boolean | number;
+  approved_rejected_date?: boolean | number;
   buyername?: boolean | number;
   cess?: boolean | number;
   cfa_id?: boolean | number;
@@ -5919,6 +6898,7 @@ export interface turnoverinvoice_on_conflict {
 /** Ordering options when selecting data from "turnoverinvoice". */
 export interface turnoverinvoice_order_by {
   approved_rejected_by?: order_by | null;
+  approved_rejected_date?: order_by | null;
   buyername?: order_by | null;
   cess?: order_by | null;
   cfa_id?: order_by | null;
@@ -5928,6 +6908,7 @@ export interface turnoverinvoice_order_by {
   customerId?: order_by | null;
   discount?: order_by | null;
   discount_amount?: order_by | null;
+  evaluate_status?: order_by | null;
   gst_amount?: order_by | null;
   gst_percentage?: order_by | null;
   id?: order_by | null;
@@ -5961,6 +6942,7 @@ export interface turnoverinvoice_pk_columns_input {
 /** input type for updating data in table "turnoverinvoice" */
 export interface turnoverinvoice_set_input {
   approved_rejected_by?: Scalars['String'] | null;
+  approved_rejected_date?: Scalars['date'] | null;
   buyername?: Scalars['String'] | null;
   cess?: Scalars['Int'] | null;
   cfa_id?: Scalars['String'] | null;
@@ -5970,6 +6952,7 @@ export interface turnoverinvoice_set_input {
   customerId?: Scalars['String'] | null;
   discount?: Scalars['numeric'] | null;
   discount_amount?: Scalars['numeric'] | null;
+  evaluate_status?: Scalars['Boolean'] | null;
   gst_amount?: Scalars['numeric'] | null;
   gst_percentage?: Scalars['numeric'] | null;
   id?: Scalars['uuid'] | null;
@@ -6061,6 +7044,7 @@ export interface turnoverinvoice_stream_cursor_input {
 /** Initial value of the column from where the streaming should start */
 export interface turnoverinvoice_stream_cursor_value_input {
   approved_rejected_by?: Scalars['String'] | null;
+  approved_rejected_date?: Scalars['date'] | null;
   buyername?: Scalars['String'] | null;
   cess?: Scalars['Int'] | null;
   cfa_id?: Scalars['String'] | null;
@@ -6070,6 +7054,7 @@ export interface turnoverinvoice_stream_cursor_value_input {
   customerId?: Scalars['String'] | null;
   discount?: Scalars['numeric'] | null;
   discount_amount?: Scalars['numeric'] | null;
+  evaluate_status?: Scalars['Boolean'] | null;
   gst_amount?: Scalars['numeric'] | null;
   gst_percentage?: Scalars['numeric'] | null;
   id?: Scalars['uuid'] | null;
@@ -6176,6 +7161,244 @@ export interface turnoverinvoice_variance_fieldsGenqlSelection {
   taxableValue?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** columns and relationships of "turnoverline_history" */
+export interface turnoverline_historyGenqlSelection {
+  action?: boolean | number;
+  changed_by?: boolean | number;
+  changed_by_type?: boolean | number;
+  changed_fields?:
+    | {
+        __args: {
+          /** JSON select path */
+          path?: Scalars['String'] | null;
+        };
+      }
+    | boolean
+    | number;
+  created_at?: boolean | number;
+  id?: boolean | number;
+  invoiceid?: boolean | number;
+  new_data?:
+    | {
+        __args: {
+          /** JSON select path */
+          path?: Scalars['String'] | null;
+        };
+      }
+    | boolean
+    | number;
+  old_data?:
+    | {
+        __args: {
+          /** JSON select path */
+          path?: Scalars['String'] | null;
+        };
+      }
+    | boolean
+    | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregated selection of "turnoverline_history" */
+export interface turnoverline_history_aggregateGenqlSelection {
+  aggregate?: turnoverline_history_aggregate_fieldsGenqlSelection;
+  nodes?: turnoverline_historyGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregate fields of "turnoverline_history" */
+export interface turnoverline_history_aggregate_fieldsGenqlSelection {
+  count?:
+    | {
+        __args: {
+          columns?: turnoverline_history_select_column[] | null;
+          distinct?: Scalars['Boolean'] | null;
+        };
+      }
+    | boolean
+    | number;
+  max?: turnoverline_history_max_fieldsGenqlSelection;
+  min?: turnoverline_history_min_fieldsGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export interface turnoverline_history_append_input {
+  changed_fields?: Scalars['jsonb'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+/** Boolean expression to filter rows from the table "turnoverline_history". All fields are combined with a logical 'AND'. */
+export interface turnoverline_history_bool_exp {
+  _and?: turnoverline_history_bool_exp[] | null;
+  _not?: turnoverline_history_bool_exp | null;
+  _or?: turnoverline_history_bool_exp[] | null;
+  action?: String_comparison_exp | null;
+  changed_by?: String_comparison_exp | null;
+  changed_by_type?: String_comparison_exp | null;
+  changed_fields?: jsonb_comparison_exp | null;
+  created_at?: timestamptz_comparison_exp | null;
+  id?: uuid_comparison_exp | null;
+  invoiceid?: uuid_comparison_exp | null;
+  new_data?: jsonb_comparison_exp | null;
+  old_data?: jsonb_comparison_exp | null;
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export interface turnoverline_history_delete_at_path_input {
+  changed_fields?: Scalars['String'][] | null;
+  new_data?: Scalars['String'][] | null;
+  old_data?: Scalars['String'][] | null;
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export interface turnoverline_history_delete_elem_input {
+  changed_fields?: Scalars['Int'] | null;
+  new_data?: Scalars['Int'] | null;
+  old_data?: Scalars['Int'] | null;
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export interface turnoverline_history_delete_key_input {
+  changed_fields?: Scalars['String'] | null;
+  new_data?: Scalars['String'] | null;
+  old_data?: Scalars['String'] | null;
+}
+
+/** input type for inserting data into table "turnoverline_history" */
+export interface turnoverline_history_insert_input {
+  action?: Scalars['String'] | null;
+  changed_by?: Scalars['String'] | null;
+  changed_by_type?: Scalars['String'] | null;
+  changed_fields?: Scalars['jsonb'] | null;
+  created_at?: Scalars['timestamptz'] | null;
+  id?: Scalars['uuid'] | null;
+  invoiceid?: Scalars['uuid'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+/** aggregate max on columns */
+export interface turnoverline_history_max_fieldsGenqlSelection {
+  action?: boolean | number;
+  changed_by?: boolean | number;
+  changed_by_type?: boolean | number;
+  created_at?: boolean | number;
+  id?: boolean | number;
+  invoiceid?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregate min on columns */
+export interface turnoverline_history_min_fieldsGenqlSelection {
+  action?: boolean | number;
+  changed_by?: boolean | number;
+  changed_by_type?: boolean | number;
+  created_at?: boolean | number;
+  id?: boolean | number;
+  invoiceid?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** response of any mutation on the table "turnoverline_history" */
+export interface turnoverline_history_mutation_responseGenqlSelection {
+  /** number of rows affected by the mutation */
+  affected_rows?: boolean | number;
+  /** data from the rows affected by the mutation */
+  returning?: turnoverline_historyGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** on_conflict condition type for table "turnoverline_history" */
+export interface turnoverline_history_on_conflict {
+  constraint: turnoverline_history_constraint;
+  update_columns?: turnoverline_history_update_column[];
+  where?: turnoverline_history_bool_exp | null;
+}
+
+/** Ordering options when selecting data from "turnoverline_history". */
+export interface turnoverline_history_order_by {
+  action?: order_by | null;
+  changed_by?: order_by | null;
+  changed_by_type?: order_by | null;
+  changed_fields?: order_by | null;
+  created_at?: order_by | null;
+  id?: order_by | null;
+  invoiceid?: order_by | null;
+  new_data?: order_by | null;
+  old_data?: order_by | null;
+}
+
+/** primary key columns input for table: turnoverline_history */
+export interface turnoverline_history_pk_columns_input {
+  id: Scalars['uuid'];
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export interface turnoverline_history_prepend_input {
+  changed_fields?: Scalars['jsonb'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+/** input type for updating data in table "turnoverline_history" */
+export interface turnoverline_history_set_input {
+  action?: Scalars['String'] | null;
+  changed_by?: Scalars['String'] | null;
+  changed_by_type?: Scalars['String'] | null;
+  changed_fields?: Scalars['jsonb'] | null;
+  created_at?: Scalars['timestamptz'] | null;
+  id?: Scalars['uuid'] | null;
+  invoiceid?: Scalars['uuid'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+/** Streaming cursor of the table "turnoverline_history" */
+export interface turnoverline_history_stream_cursor_input {
+  /** Stream column input with initial value */
+  initial_value: turnoverline_history_stream_cursor_value_input;
+  /** cursor ordering */
+  ordering?: cursor_ordering | null;
+}
+
+/** Initial value of the column from where the streaming should start */
+export interface turnoverline_history_stream_cursor_value_input {
+  action?: Scalars['String'] | null;
+  changed_by?: Scalars['String'] | null;
+  changed_by_type?: Scalars['String'] | null;
+  changed_fields?: Scalars['jsonb'] | null;
+  created_at?: Scalars['timestamptz'] | null;
+  id?: Scalars['uuid'] | null;
+  invoiceid?: Scalars['uuid'] | null;
+  new_data?: Scalars['jsonb'] | null;
+  old_data?: Scalars['jsonb'] | null;
+}
+
+export interface turnoverline_history_updates {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  _append?: turnoverline_history_append_input | null;
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  _delete_at_path?: turnoverline_history_delete_at_path_input | null;
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  _delete_elem?: turnoverline_history_delete_elem_input | null;
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  _delete_key?: turnoverline_history_delete_key_input | null;
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  _prepend?: turnoverline_history_prepend_input | null;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: turnoverline_history_set_input | null;
+  /** filter the rows which have to be updated */
+  where: turnoverline_history_bool_exp;
 }
 
 /** Boolean expression to compare columns of type "uuid". All fields are combined with logical 'AND'. */
@@ -7217,6 +8440,92 @@ export const isturnoverinvoice_details_mutation_response = (
   );
 };
 
+const turnoverinvoice_history_possibleTypes: string[] = [
+  'turnoverinvoice_history',
+];
+export const isturnoverinvoice_history = (
+  obj?: { __typename?: any } | null
+): obj is turnoverinvoice_history => {
+  if (!obj?.__typename)
+    throw new Error('__typename is missing in "isturnoverinvoice_history"');
+  return turnoverinvoice_history_possibleTypes.includes(obj.__typename);
+};
+
+const turnoverinvoice_history_aggregate_possibleTypes: string[] = [
+  'turnoverinvoice_history_aggregate',
+];
+export const isturnoverinvoice_history_aggregate = (
+  obj?: { __typename?: any } | null
+): obj is turnoverinvoice_history_aggregate => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverinvoice_history_aggregate"'
+    );
+  return turnoverinvoice_history_aggregate_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const turnoverinvoice_history_aggregate_fields_possibleTypes: string[] = [
+  'turnoverinvoice_history_aggregate_fields',
+];
+export const isturnoverinvoice_history_aggregate_fields = (
+  obj?: { __typename?: any } | null
+): obj is turnoverinvoice_history_aggregate_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverinvoice_history_aggregate_fields"'
+    );
+  return turnoverinvoice_history_aggregate_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const turnoverinvoice_history_max_fields_possibleTypes: string[] = [
+  'turnoverinvoice_history_max_fields',
+];
+export const isturnoverinvoice_history_max_fields = (
+  obj?: { __typename?: any } | null
+): obj is turnoverinvoice_history_max_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverinvoice_history_max_fields"'
+    );
+  return turnoverinvoice_history_max_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const turnoverinvoice_history_min_fields_possibleTypes: string[] = [
+  'turnoverinvoice_history_min_fields',
+];
+export const isturnoverinvoice_history_min_fields = (
+  obj?: { __typename?: any } | null
+): obj is turnoverinvoice_history_min_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverinvoice_history_min_fields"'
+    );
+  return turnoverinvoice_history_min_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const turnoverinvoice_history_mutation_response_possibleTypes: string[] = [
+  'turnoverinvoice_history_mutation_response',
+];
+export const isturnoverinvoice_history_mutation_response = (
+  obj?: { __typename?: any } | null
+): obj is turnoverinvoice_history_mutation_response => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverinvoice_history_mutation_response"'
+    );
+  return turnoverinvoice_history_mutation_response_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
 const turnoverinvoice_line_possibleTypes: string[] = ['turnoverinvoice_line'];
 export const isturnoverinvoice_line = (
   obj?: { __typename?: any } | null
@@ -7541,6 +8850,84 @@ export const isturnoverinvoice_variance_fields = (
   return turnoverinvoice_variance_fields_possibleTypes.includes(obj.__typename);
 };
 
+const turnoverline_history_possibleTypes: string[] = ['turnoverline_history'];
+export const isturnoverline_history = (
+  obj?: { __typename?: any } | null
+): obj is turnoverline_history => {
+  if (!obj?.__typename)
+    throw new Error('__typename is missing in "isturnoverline_history"');
+  return turnoverline_history_possibleTypes.includes(obj.__typename);
+};
+
+const turnoverline_history_aggregate_possibleTypes: string[] = [
+  'turnoverline_history_aggregate',
+];
+export const isturnoverline_history_aggregate = (
+  obj?: { __typename?: any } | null
+): obj is turnoverline_history_aggregate => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverline_history_aggregate"'
+    );
+  return turnoverline_history_aggregate_possibleTypes.includes(obj.__typename);
+};
+
+const turnoverline_history_aggregate_fields_possibleTypes: string[] = [
+  'turnoverline_history_aggregate_fields',
+];
+export const isturnoverline_history_aggregate_fields = (
+  obj?: { __typename?: any } | null
+): obj is turnoverline_history_aggregate_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverline_history_aggregate_fields"'
+    );
+  return turnoverline_history_aggregate_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const turnoverline_history_max_fields_possibleTypes: string[] = [
+  'turnoverline_history_max_fields',
+];
+export const isturnoverline_history_max_fields = (
+  obj?: { __typename?: any } | null
+): obj is turnoverline_history_max_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverline_history_max_fields"'
+    );
+  return turnoverline_history_max_fields_possibleTypes.includes(obj.__typename);
+};
+
+const turnoverline_history_min_fields_possibleTypes: string[] = [
+  'turnoverline_history_min_fields',
+];
+export const isturnoverline_history_min_fields = (
+  obj?: { __typename?: any } | null
+): obj is turnoverline_history_min_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverline_history_min_fields"'
+    );
+  return turnoverline_history_min_fields_possibleTypes.includes(obj.__typename);
+};
+
+const turnoverline_history_mutation_response_possibleTypes: string[] = [
+  'turnoverline_history_mutation_response',
+];
+export const isturnoverline_history_mutation_response = (
+  obj?: { __typename?: any } | null
+): obj is turnoverline_history_mutation_response => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnoverline_history_mutation_response"'
+    );
+  return turnoverline_history_mutation_response_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
 export const enumCursorOrdering = {
   ASC: 'ASC' as const,
   DESC: 'DESC' as const,
@@ -7740,6 +9127,34 @@ export const enumTurnoverinvoiceDetailsUpdateColumn = {
   vehicleNo: 'vehicleNo' as const,
 };
 
+export const enumTurnoverinvoiceHistoryConstraint = {
+  turnoverinvoice_history_pkey: 'turnoverinvoice_history_pkey' as const,
+};
+
+export const enumTurnoverinvoiceHistorySelectColumn = {
+  action: 'action' as const,
+  changed_by: 'changed_by' as const,
+  changed_by_type: 'changed_by_type' as const,
+  changed_fields: 'changed_fields' as const,
+  created_at: 'created_at' as const,
+  id: 'id' as const,
+  invoiceid: 'invoiceid' as const,
+  new_data: 'new_data' as const,
+  old_data: 'old_data' as const,
+};
+
+export const enumTurnoverinvoiceHistoryUpdateColumn = {
+  action: 'action' as const,
+  changed_by: 'changed_by' as const,
+  changed_by_type: 'changed_by_type' as const,
+  changed_fields: 'changed_fields' as const,
+  created_at: 'created_at' as const,
+  id: 'id' as const,
+  invoiceid: 'invoiceid' as const,
+  new_data: 'new_data' as const,
+  old_data: 'old_data' as const,
+};
+
 export const enumTurnoverinvoiceLineConstraint = {
   turnoverinvoice_line_pkey: 'turnoverinvoice_line_pkey' as const,
 };
@@ -7752,6 +9167,8 @@ export const enumTurnoverinvoiceLineSelectColumn = {
   discount_amount: 'discount_amount' as const,
   gst_amount: 'gst_amount' as const,
   gst_percentage: 'gst_percentage' as const,
+  header_discount_amount: 'header_discount_amount' as const,
+  header_discount_percentage: 'header_discount_percentage' as const,
   hsn_code: 'hsn_code' as const,
   id: 'id' as const,
   igst: 'igst' as const,
@@ -7764,9 +9181,11 @@ export const enumTurnoverinvoiceLineSelectColumn = {
   remark: 'remark' as const,
   scheme_id: 'scheme_id' as const,
   secondary_discount: 'secondary_discount' as const,
+  serial_no: 'serial_no' as const,
   sgst: 'sgst' as const,
   sku_code: 'sku_code' as const,
   status: 'status' as const,
+  taxable_value: 'taxable_value' as const,
   total_amount: 'total_amount' as const,
   total_amount_with_tax: 'total_amount_with_tax' as const,
   unit_price: 'unit_price' as const,
@@ -7783,6 +9202,8 @@ export const enumTurnoverinvoiceLineUpdateColumn = {
   discount_amount: 'discount_amount' as const,
   gst_amount: 'gst_amount' as const,
   gst_percentage: 'gst_percentage' as const,
+  header_discount_amount: 'header_discount_amount' as const,
+  header_discount_percentage: 'header_discount_percentage' as const,
   hsn_code: 'hsn_code' as const,
   id: 'id' as const,
   igst: 'igst' as const,
@@ -7795,9 +9216,11 @@ export const enumTurnoverinvoiceLineUpdateColumn = {
   remark: 'remark' as const,
   scheme_id: 'scheme_id' as const,
   secondary_discount: 'secondary_discount' as const,
+  serial_no: 'serial_no' as const,
   sgst: 'sgst' as const,
   sku_code: 'sku_code' as const,
   status: 'status' as const,
+  taxable_value: 'taxable_value' as const,
   total_amount: 'total_amount' as const,
   total_amount_with_tax: 'total_amount_with_tax' as const,
   unit_price: 'unit_price' as const,
@@ -7808,6 +9231,7 @@ export const enumTurnoverinvoiceLineUpdateColumn = {
 
 export const enumTurnoverinvoiceSelectColumn = {
   approved_rejected_by: 'approved_rejected_by' as const,
+  approved_rejected_date: 'approved_rejected_date' as const,
   buyername: 'buyername' as const,
   cess: 'cess' as const,
   cfa_id: 'cfa_id' as const,
@@ -7817,6 +9241,7 @@ export const enumTurnoverinvoiceSelectColumn = {
   customerId: 'customerId' as const,
   discount: 'discount' as const,
   discount_amount: 'discount_amount' as const,
+  evaluate_status: 'evaluate_status' as const,
   gst_amount: 'gst_amount' as const,
   gst_percentage: 'gst_percentage' as const,
   id: 'id' as const,
@@ -7842,6 +9267,7 @@ export const enumTurnoverinvoiceSelectColumn = {
 
 export const enumTurnoverinvoiceUpdateColumn = {
   approved_rejected_by: 'approved_rejected_by' as const,
+  approved_rejected_date: 'approved_rejected_date' as const,
   buyername: 'buyername' as const,
   cess: 'cess' as const,
   cfa_id: 'cfa_id' as const,
@@ -7851,6 +9277,7 @@ export const enumTurnoverinvoiceUpdateColumn = {
   customerId: 'customerId' as const,
   discount: 'discount' as const,
   discount_amount: 'discount_amount' as const,
+  evaluate_status: 'evaluate_status' as const,
   gst_amount: 'gst_amount' as const,
   gst_percentage: 'gst_percentage' as const,
   id: 'id' as const,
@@ -7872,4 +9299,32 @@ export const enumTurnoverinvoiceUpdateColumn = {
   updated_at: 'updated_at' as const,
   validationStatus: 'validationStatus' as const,
   workspaceId: 'workspaceId' as const,
+};
+
+export const enumTurnoverlineHistoryConstraint = {
+  turnoverline_history_pkey: 'turnoverline_history_pkey' as const,
+};
+
+export const enumTurnoverlineHistorySelectColumn = {
+  action: 'action' as const,
+  changed_by: 'changed_by' as const,
+  changed_by_type: 'changed_by_type' as const,
+  changed_fields: 'changed_fields' as const,
+  created_at: 'created_at' as const,
+  id: 'id' as const,
+  invoiceid: 'invoiceid' as const,
+  new_data: 'new_data' as const,
+  old_data: 'old_data' as const,
+};
+
+export const enumTurnoverlineHistoryUpdateColumn = {
+  action: 'action' as const,
+  changed_by: 'changed_by' as const,
+  changed_by_type: 'changed_by_type' as const,
+  changed_fields: 'changed_fields' as const,
+  created_at: 'created_at' as const,
+  id: 'id' as const,
+  invoiceid: 'invoiceid' as const,
+  new_data: 'new_data' as const,
+  old_data: 'old_data' as const,
 };

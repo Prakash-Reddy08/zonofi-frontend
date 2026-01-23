@@ -14,6 +14,10 @@ import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
+import {
+  VALIDATION_STATUS_MAP,
+  VALIDATION_STATUS_REVERSE_MAP,
+} from '../../constants/turnover-validation-status';
 
 export type TurnOverInvoiceStatus = 'Pending' | 'Approved' | 'Rejected';
 
@@ -42,34 +46,6 @@ const INVOICE_STATUS_REVERSE_MAP: Record<TurnOverInvoiceStatus, string> = {
   Rejected: 'REJECTED',
 };
 
-// Map GraphQL enum values to display names
-const VALIDATION_STATUS_MAP: Record<string, TurnOverInvoiceValidationStatus> = {
-  PARSING_FAILED: 'Parsing Failed',
-  DISTRIBUTOR_NOT_FOUND: 'Distributor Not Found',
-  BUYER_NOT_FOUND: 'Buyer Not Found',
-  INCOMPLETE_DATA: 'Invoice Data Incomplete',
-  UNMAPPED_PRODUCT: 'Products Unmapped',
-  PARTIALLY_MAPPED: 'Partially Mapped',
-  DUPLICATE_INVOICE: 'Duplicate Invoice',
-  SUCCESSFUL: 'Successful',
-};
-
-// Reverse map for filtering
-const VALIDATION_STATUS_REVERSE_MAP: Record<
-  TurnOverInvoiceValidationStatus,
-  string
-> = {
-  'Parsing the invoice': '', // This might not be in enum, handle separately
-  'Parsing Failed': 'PARSING_FAILED',
-  'Distributor Not Found': 'DISTRIBUTOR_NOT_FOUND',
-  'Buyer Not Found': 'BUYER_NOT_FOUND',
-  'Invoice Data Incomplete': 'INCOMPLETE_DATA',
-  'Duplicate Invoice': 'DUPLICATE_INVOICE',
-  'Products Unmapped': 'UNMAPPED_PRODUCT',
-  'Partially Mapped': 'PARTIALLY_MAPPED',
-  Successful: 'SUCCESSFUL',
-};
-
 export type TurnOverPendingInvoiceListItem = {
   id: string;
   invoiceNumber: string;
@@ -83,6 +59,16 @@ export type TurnOverPendingInvoiceListItem = {
   buyerName: string;
   invoiceSkus: number;
   invoiceAmount: number;
+  taxableValue: number | null;
+  gst_percentage: number | null;
+  gst_amount: number | null;
+  discount: number | null;
+  secondary_discount: number | null;
+  cumulative_discount: number | null;
+  discount_amount: number | null;
+  cess: number | null;
+  approved_rejected_by: string | null;
+  remark: string | null;
 };
 
 // Status filter options (only Pending/Approved/Rejected)
@@ -546,6 +532,16 @@ export const useTurnoverPendingInvoices = (
             sellername: true,
             created_at: true,
             updated_at: true,
+            taxableValue: true,
+            gst_percentage: true,
+            gst_amount: true,
+            discount: true,
+            secondary_discount: true,
+            cumulative_discount: true,
+            discount_amount: true,
+            cess: true,
+            approved_rejected_by: true,
+            remark: true,
             turnoverinvoice_lines_aggregate: {
               aggregate: {
                 count: true,
@@ -833,6 +829,16 @@ export const useTurnoverPendingInvoices = (
           buyerName: inv.buyername,
           invoiceSkus: skuCount,
           invoiceAmount: Number.isFinite(invoiceAmount) ? invoiceAmount : 0,
+          taxableValue: inv.taxableValue ?? null,
+          gst_percentage: inv.gst_percentage ?? null,
+          gst_amount: inv.gst_amount ?? null,
+          discount: inv.discount ?? null,
+          secondary_discount: inv.secondary_discount ?? null,
+          cumulative_discount: inv.cumulative_discount ?? null,
+          discount_amount: inv.discount_amount ?? null,
+          cess: inv.cess ?? null,
+          approved_rejected_by: inv.approved_rejected_by ?? null,
+          remark: inv.remark ?? null,
         };
       }
     );

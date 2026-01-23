@@ -236,7 +236,6 @@ export const useDaybookScreen = () => {
           <DispatchNoteListContent
             searchConfig={searchProps}
             setShowSearch={setShowSearch}
-            setShowFilter={setShowFilter}
           />
         );
       default:

@@ -1,4 +1,4 @@
-import { ThemeContext, SHARED_SVGS } from '@zonofi/shared';
+import { ThemeContext, SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import './chat-details-header.scss';
@@ -48,19 +48,22 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeaderProps> = ({
       </div>
       {showClose && (
         <div className="pn-header__right">
-          <div
-            onClick={() => {
-              onClose && onClose(false);
-            }}
-            style={{ cursor: 'pointer' }}
-          >
-            <Icon
-              type={'antdesign'}
-              name={'close'}
-              size={24}
-              style={{ marginHorizontal: 16 }}
-            />
-          </div>
+          <Tooltip title="Close" arrow>
+            <div
+              onClick={() => {
+                onClose && onClose(false);
+              }}
+              className="closeIcon"
+              style={{ cursor: 'pointer' }}
+            >
+              <Icon
+                type={'antdesign'}
+                name={'close'}
+                size={24}
+                // style={{ marginHorizontal: 16 }}
+              />
+            </div>
+          </Tooltip>
         </div>
       )}
     </div>
