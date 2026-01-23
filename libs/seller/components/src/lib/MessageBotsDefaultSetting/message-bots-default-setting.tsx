@@ -55,6 +55,7 @@ import { Radio } from '@mui/material';
 import { SurveyFormList } from './survey-form-list';
 import { BotDraggableMenuItem } from '../bot-draggable-menu-item';
 import { IOSSwitch } from '../Ios-swtich';
+import { EnableAISwitch } from '../Enable-ai-switch';
 
 export const MessageBotsDefaultSetting: React.FC = () => {
   const navigate = useNavigate();
@@ -415,13 +416,17 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                               className="thread-left-panel-zoey-icon-new"
                             />
                           </div>
-                          <IOSSwitch
+                          <EnableAISwitch
                             checked={inactivityNudgeData.enableAIForNudge}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                              const isEnabled = e.target.checked;
                               updateInactivityNudgeData({
-                                enableAIForNudge: e.target.checked,
-                              })
-                            }
+                                enableAIForNudge: isEnabled,
+                              });
+                              if (isEnabled) {
+                                handleBotInactivityNudgeBodyChange('');
+                              }
+                            }}
                             className="bot-inactivity-nudge-ai-toggle-small"
                           />
                         </div>
@@ -678,6 +683,11 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       fontSize: '14px',
                                       fontWeight: '600',
                                       color: '#000000',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      lineHeight: '16px',
+                                      height: '16px',
                                     }}
                                   >
                                     {'{{}}'}
