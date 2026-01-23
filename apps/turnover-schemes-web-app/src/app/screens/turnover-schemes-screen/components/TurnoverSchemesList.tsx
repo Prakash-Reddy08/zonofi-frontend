@@ -405,10 +405,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           turnover_scheme: {
             __args: {
               where: whereClause,
-              order_by: [
-                { sort_order: 'asc_nulls_last' as const },
-                { created_at: 'desc' as const },
-              ],
+              // Don't apply GraphQL ordering - let JavaScript sorting handle it
+              // to ensure consistent sorting logic (treating 0 and null the same)
+              order_by: [{ created_at: 'desc' as const }],
               limit: pageSize,
               offset: offset,
             },
@@ -490,10 +489,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         turnover_scheme: {
           __args: {
             where: whereClause,
-            order_by: [
-              { sort_order: 'asc_nulls_last' as const },
-              { created_at: 'desc' as const },
-            ],
+            // Don't apply GraphQL ordering - let the modal handle sorting
+            // to match the list's JavaScript sorting logic
+            order_by: [{ created_at: 'desc' as const }],
             // Fetch all schemes without pagination for sort order
           },
           id: true,
@@ -553,14 +551,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       if (sortOrderA <= 0 && sortOrderB > 0) {
         return 1;
       }
-      // Both have 0/null, sort by created_at desc
-      const createdA = schemeA?.created_at
-        ? new Date(schemeA.created_at).getTime()
-        : 0;
-      const createdB = schemeB?.created_at
-        ? new Date(schemeB.created_at).getTime()
-        : 0;
-      return createdB - createdA;
     });
   }, [schemesResponse]);
 

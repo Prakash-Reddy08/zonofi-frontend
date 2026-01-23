@@ -13,7 +13,7 @@
   overflow: hidden;
 
   &-header {
-    @include flexGap(row, 4px);
+    @include flexGap(row, 0px);
     align-items: center;
     background-color: #ffffff;
     padding: 5px 16px;

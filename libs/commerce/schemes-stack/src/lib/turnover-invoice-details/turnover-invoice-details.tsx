@@ -27,6 +27,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+import { CfaDetailsDrawer } from '@zonofi/commerce-cfa-stack';
 import {
   ActivityLogDrawer,
   EditableCell,
@@ -105,6 +107,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   } = useTurnoverInvoiceDetails();
 
   const [openActivityLogDrawer, setOpenActivityLogDrawer] = useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
+  const [isCfaDetailsDrawerOpen, setIsCfaDetailsDrawerOpen] = useState(false);
 
   // Get table config from Redux for column visibility state
   const tableConfig = useAppSelector(
@@ -189,6 +194,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const handleFirmClick = (firmName: string, type: 'distributor' | 'buyer') => {
     // TODO: Navigate to firm details page
     console.log(`Navigate to ${type} details:`, firmName);
+    if (type === 'distributor') setIsCfaDetailsDrawerOpen(true);
+    if (type === 'buyer') setIsCustomerDetailsDrawerOpen(true);
   };
 
   const getColumnData = useMemo(() => {
@@ -391,8 +398,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   <span className="rejected-by-name primary-font-regular">
                     {invoiceObj?.submittedBy ?? '-'}
                     {' on '}
-                    {invoiceObj?.submittedDate
-                      ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+                    {invoiceObj?.rejectedDate
+                      ? moment(invoiceObj?.rejectedDate).format('DD/MM/YY')
                       : '-'}
                   </span>
                 </div>
@@ -753,7 +760,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {!evaluationStatus && invoiceObj?.status !== 'PENDING' && (
+      {!evaluationStatus && (
         <div className="turnover-invoice-details-footer">
           <span className="turnover-invoice-details-footer-text primary-font-regular">
             <img src={SHARED_SVGS.InfoNew} alt="" />
@@ -1018,6 +1025,21 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           refetchInvoiceDetails();
         }}
       />
+      {isCustomerDetailsDrawerOpen && (
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={buyerDetails.id}
+          setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+        />
+      )}
+      {isCfaDetailsDrawerOpen && (
+        <CfaDetailsDrawer
+          open={isCfaDetailsDrawerOpen}
+          onClose={() => setIsCfaDetailsDrawerOpen(false)}
+          locationId={distributorDetails.id}
+        />
+      )}
     </div>
   );
 };
