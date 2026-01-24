@@ -449,6 +449,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
+        draftCampaignId={selectedDraftCampaign?.id}
       />
       <CampaignProductUploadDrawer
         open={openProductUploadDrawer}
