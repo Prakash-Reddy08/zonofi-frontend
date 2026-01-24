@@ -45,6 +45,7 @@ interface CreateCampaignProps {
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
+  setTemplate?: React.Dispatch<React.SetStateAction<any>>;
   productsData?: Product[];
   selectedDraftCampaign?: CampaignItem;
 }
@@ -71,6 +72,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     selectedDraftCampaign,
     successModal,
     setCampaignId,
+    setTemplate,
     productsData,
   } = props;
   const location = useLocation();
@@ -346,6 +348,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [uploadedFileDetails]);
 
   useEffect(() => {
+    console.log(
+      'triggered',
+      actionType,
+      location?.pathname?.split('/')?.at(-1) === 'campaigns',
+      campaignId
+    );
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       if (journeyId) {
         getCampaignDetails();
@@ -366,7 +374,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       getCampaignDetails();
       setCurrentStep(steps[2]);
     }
-  }, [actionType, selectedDraftCampaign, campaignId]);
+  }, [actionType, selectedDraftCampaign]);
 
   useEffect(() => {
     if (
@@ -862,6 +870,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileName: '',
       });
       setCampaignId && setCampaignId(data_.id);
+      setTemplate && setTemplate(data_.template);
       setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
     }
   }, [selectedDraftCampaign]);
@@ -1420,6 +1429,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
     }
   }, [createCampaignResponse]);
+
+  console.log('');
 
   const openFileSelector = () => {
     getDocumentAsync({})
