@@ -149,16 +149,13 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
+                console.log('triggered', location.pathname);
                 if (_.isNull(item?.template) || _.isUndefined(template)) {
-                  navigate({
-                    pathname: `/admin/campaign/details/${item.id}?journeyId=${item.id}`,
-                    search: '',
-                  });
+                  navigate(
+                    `/admin/campaign/details/${item.id}?journeyId=${item.id}`
+                  );
                 } else {
-                  navigate({
-                    pathname: `/admin/campaign/details/${item.id}`,
-                    search: '',
-                  });
+                  navigate(`/admin/campaign/details/${item.id}`);
                 }
 
                 if (isTourActive && activeTourTooltipIndex === 1) {
@@ -506,8 +503,9 @@ export const CampaignScreen: React.FC<{}> = () => {
               onClick={() => {
                 createCampaignMenuRef?.current?.close?.();
                 setPopup(false);
+                const currentPath = location.pathname;
                 navigate({
-                  pathname: `/admin/campaigns`,
+                  pathname: currentPath,
                   search: '',
                 });
                 setOpenCreateCampaign(true);
@@ -984,15 +982,11 @@ export const CampaignScreen: React.FC<{}> = () => {
           onPress: () => {
             if (campaignId) {
               if (_.isNull(template) || _.isUndefined(template)) {
-                navigate({
-                  pathname: `/admin/campaign/details/${campaignId}?journeyId=${campaignId}`,
-                  search: '',
-                });
+                navigate(
+                  `/admin/campaign/details/${campaignId}?journeyId=${campaignId}`
+                );
               } else {
-                navigate({
-                  pathname: `/admin/campaign/details/${campaignId}`,
-                  search: '',
-                });
+                navigate(`/admin/campaign/details/${campaignId}`);
               }
             }
           },
