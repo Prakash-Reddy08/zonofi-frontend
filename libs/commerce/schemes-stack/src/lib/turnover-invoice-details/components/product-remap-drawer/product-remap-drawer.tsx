@@ -1,9 +1,14 @@
 import React from 'react';
 import Drawer from '@mui/material/Drawer';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import { CustomHeader, MultiToast } from '@zonofi/seller-design-system';
 import { ProductImage, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { useProductRemapDrawer } from './hooks/use-product-remap-drawer';
 import './product-remap-drawer.scss';
+import {
+  dispatch,
+  MultiToastType,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 
 interface ProductRemapDrawerProps {
   drawerData: { open: boolean; id: string; lineId: string };
@@ -19,6 +24,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
   onSuccess,
 }) => {
   const {
+    actionToastData,
     data,
     isLoading,
     onSearchEnter,
@@ -139,6 +145,20 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
           )}
         </div>
       </div>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type || MultiToastType.SUCCESS,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </Drawer>
   );
 };
