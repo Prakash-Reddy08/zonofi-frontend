@@ -54,9 +54,6 @@ export interface AddOrderDiscountModalHandle {
   present: () => void;
   close: () => void;
 }
-const formatNumberWithCommas = (number: number): string => {
-  return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-};
 
 export const AddOrderDiscountModal = React.forwardRef(
   (
@@ -114,7 +111,7 @@ export const AddOrderDiscountModal = React.forwardRef(
 
     const itemTotalPrice = useMemo(() => {
       return (data?.price || 0) * (data?.newQty || 0);
-    }, [data]);
+    }, [data?.price, data?.newQty]);
 
     const orderTotalPrice = useMemo(() => {
       return Number(orderSummary?.total || 0);
@@ -124,11 +121,10 @@ export const AddOrderDiscountModal = React.forwardRef(
       return orderDiscountType === OrderDiscountLevel.ITEM
         ? itemTotalPrice
         : orderTotalPrice;
-    }, [data, itemTotalPrice, orderTotalPrice]);
+    }, [orderDiscountType, itemTotalPrice, orderTotalPrice]);
 
     const discountAmountInMinor = useMemo(() => {
       if (!discountValue || isNaN(Number(discountValue))) return 0;
-
       const basePrice =
         orderDiscountType === OrderDiscountLevel.ITEM
           ? data?.price
@@ -388,7 +384,7 @@ export const AddOrderDiscountModal = React.forwardRef(
           setError('');
         }
       }
-    }, [discountValue, discountType, orderDiscountType]);
+    }, [discountValue, discountType, maxDiscountValue]);
 
     return (
       <BottomSheetModalWrapper
