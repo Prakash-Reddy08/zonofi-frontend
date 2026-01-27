@@ -75,6 +75,7 @@ export const campaignInitialState: CampaignDataProps = {
   publishNow: false,
   whatsAddEnabled: false,
   scheduleEnable: false,
+  scheduleCustomerLevel: false,
   teamMemberEnable: true,
   messages: [],
   AddId: '',
@@ -117,6 +118,7 @@ export const campaignInitialState: CampaignDataProps = {
     triggerOnWeekDay: '',
     isTriggerOnDay: true,
   },
+  customerLevelCampaignFrequency: [],
 };
 
 export const initialcampaignState: campaignState = {
