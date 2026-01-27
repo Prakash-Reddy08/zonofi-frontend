@@ -1,8 +1,15 @@
-import { useUpdateTurnoverInvoiceMutation } from '@zonofi/graph-ql-store';
 import {
+  useLazyGetTurnoverInvoicesDetailsQuery,
+  useUpdateTurnoverInvoiceMutation,
+} from '@zonofi/graph-ql-store';
+import {
+  dispatch,
+  getActionToastData,
   getSearchKey,
   getWorkspaceId,
+  MultiToastType,
   Product,
+  updateActionToastData,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
@@ -21,6 +28,7 @@ export const useProductRemapDrawer = ({
   onClose,
   onSuccess,
 }: useProductRemapDrawerProps) => {
+  const actionToastData = useAppSelector(getActionToastData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState<number>(20);
@@ -37,6 +45,8 @@ export const useProductRemapDrawer = ({
 
   const [getProductsReq, getProductsRes] = useGetProductsListMutation();
   const [remapProductReq, remapProductRes] = useUpdateTurnoverInvoiceMutation();
+  const [getExistingProductDataReq, getExistingProductDataRes] =
+    useLazyGetTurnoverInvoicesDetailsQuery();
 
   const onSearchEnter = useCallback(() => {
     getProductsReq({
@@ -49,6 +59,72 @@ export const useProductRemapDrawer = ({
   }, [searchKey]);
 
   const remapProduct = useCallback(
+    async (product: Product) => {
+      try {
+        const query = {
+          turnoverinvoice: {
+            turnoverinvoice_detail: {
+              turnoverinvoice: {
+                turnoverinvoice_lines_aggregate: {
+                  __args: {
+                    where: {
+                      sku_code: {
+                        _eq: product?.productVariants?.[0]?.sku,
+                      },
+                    },
+                  },
+                  aggregate: {
+                    count: true,
+                  },
+                },
+              },
+            },
+            __args: {
+              where: {
+                id: {
+                  _eq: invoiceId,
+                },
+              },
+            },
+          },
+        };
+
+        const response = await getExistingProductDataReq({
+          sellerWorkspaceId: workspaceId,
+          query: query,
+        }).unwrap();
+
+        if (
+          response?.turnoverinvoice?.[0]?.turnoverinvoice_detail
+            ?.turnoverinvoice?.turnoverinvoice_lines_aggregate?.aggregate
+            ?.count <= 0
+        ) {
+          remap(product);
+        } else {
+          dispatch(
+            updateActionToastData({
+              visibility: true,
+              title: 'Mapping Error',
+              description: 'This product is already mapped to another line.',
+              type: MultiToastType.ERROR,
+            })
+          );
+        }
+      } catch (e) {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Mapping Error',
+            description: 'Something went wrong while mapping the product.',
+            type: MultiToastType.ERROR,
+          })
+        );
+      }
+    },
+    [invoiceId]
+  );
+
+  const remap = useCallback(
     async (product: Product) => {
       try {
         const query = {
@@ -99,7 +175,14 @@ export const useProductRemapDrawer = ({
         onSuccess();
         onClose();
       } catch (error) {
-        // TODO: handle error logic with a toast or something
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Error',
+            description: 'Error occured while trying to remap the product',
+            type: MultiToastType.ERROR,
+          })
+        );
       }
     },
     [invoiceId, invoiceLineId]
@@ -126,6 +209,7 @@ export const useProductRemapDrawer = ({
   }, [getProductsRes]);
 
   return {
+    actionToastData,
     data: getProductsRes?.data?.products ?? [],
     isLoading: getProductsRes?.isLoading,
     onSearchEnter,

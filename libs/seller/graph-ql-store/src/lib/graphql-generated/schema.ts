@@ -203,6 +203,10 @@ export interface mutation_root {
   delete_turnover_scheme_slabs: turnover_scheme_slabs_mutation_response | null;
   /** delete single row from the table: "turnover_scheme_slabs" */
   delete_turnover_scheme_slabs_by_pk: turnover_scheme_slabs | null;
+  /** delete data from the table: "turnover_scheme_type" */
+  delete_turnover_scheme_type: turnover_scheme_type_mutation_response | null;
+  /** delete single row from the table: "turnover_scheme_type" */
+  delete_turnover_scheme_type_by_pk: turnover_scheme_type | null;
   /** delete data from the table: "turnoverinvoice" */
   delete_turnoverinvoice: turnoverinvoice_mutation_response | null;
   /** delete single row from the table: "turnoverinvoice" */
@@ -243,6 +247,10 @@ export interface mutation_root {
   insert_turnover_scheme_slabs: turnover_scheme_slabs_mutation_response | null;
   /** insert a single row into the table: "turnover_scheme_slabs" */
   insert_turnover_scheme_slabs_one: turnover_scheme_slabs | null;
+  /** insert data into the table: "turnover_scheme_type" */
+  insert_turnover_scheme_type: turnover_scheme_type_mutation_response | null;
+  /** insert a single row into the table: "turnover_scheme_type" */
+  insert_turnover_scheme_type_one: turnover_scheme_type | null;
   /** insert data into the table: "turnoverinvoice" */
   insert_turnoverinvoice: turnoverinvoice_mutation_response | null;
   /** insert data into the table: "turnoverinvoice_details" */
@@ -302,6 +310,14 @@ export interface mutation_root {
   /** update multiples rows of table: "turnover_scheme_slabs" */
   update_turnover_scheme_slabs_many:
     | (turnover_scheme_slabs_mutation_response | null)[]
+    | null;
+  /** update data of the table: "turnover_scheme_type" */
+  update_turnover_scheme_type: turnover_scheme_type_mutation_response | null;
+  /** update single row of the table: "turnover_scheme_type" */
+  update_turnover_scheme_type_by_pk: turnover_scheme_type | null;
+  /** update multiples rows of table: "turnover_scheme_type" */
+  update_turnover_scheme_type_many:
+    | (turnover_scheme_type_mutation_response | null)[]
     | null;
   /** update data of the table: "turnoverinvoice" */
   update_turnoverinvoice: turnoverinvoice_mutation_response | null;
@@ -386,6 +402,12 @@ export interface query_root {
   turnover_scheme_slabs_aggregate: turnover_scheme_slabs_aggregate;
   /** fetch data from the table: "turnover_scheme_slabs" using primary key columns */
   turnover_scheme_slabs_by_pk: turnover_scheme_slabs | null;
+  /** fetch data from the table: "turnover_scheme_type" */
+  turnover_scheme_type: turnover_scheme_type[];
+  /** fetch aggregated fields from the table: "turnover_scheme_type" */
+  turnover_scheme_type_aggregate: turnover_scheme_type_aggregate;
+  /** fetch data from the table: "turnover_scheme_type" using primary key columns */
+  turnover_scheme_type_by_pk: turnover_scheme_type | null;
   /** fetch data from the table: "turnoverinvoice" */
   turnoverinvoice: turnoverinvoice[];
   /** fetch aggregated fields from the table: "turnoverinvoice" */
@@ -460,6 +482,14 @@ export interface subscription_root {
   turnover_scheme_slabs_stream: turnover_scheme_slabs[];
   /** fetch data from the table in a streaming manner: "turnover_scheme" */
   turnover_scheme_stream: turnover_scheme[];
+  /** fetch data from the table: "turnover_scheme_type" */
+  turnover_scheme_type: turnover_scheme_type[];
+  /** fetch aggregated fields from the table: "turnover_scheme_type" */
+  turnover_scheme_type_aggregate: turnover_scheme_type_aggregate;
+  /** fetch data from the table: "turnover_scheme_type" using primary key columns */
+  turnover_scheme_type_by_pk: turnover_scheme_type | null;
+  /** fetch data from the table in a streaming manner: "turnover_scheme_type" */
+  turnover_scheme_type_stream: turnover_scheme_type[];
   /** fetch data from the table: "turnoverinvoice" */
   turnoverinvoice: turnoverinvoice[];
   /** fetch aggregated fields from the table: "turnoverinvoice" */
@@ -510,6 +540,7 @@ export interface turnover_customer {
   customer_id: Scalars['String'] | null;
   customer_name: Scalars['String'] | null;
   id: Scalars['uuid'];
+  mapped_amount: Scalars['Int'];
   scheme_count: Scalars['Int'] | null;
   scheme_sku_count: Scalars['Int'] | null;
   total_invoice: Scalars['Int'] | null;
@@ -544,6 +575,7 @@ export interface turnover_customer_aggregate_fields {
 /** aggregate avg on columns */
 export interface turnover_customer_avg_fields {
   contribution_amount: Scalars['Float'] | null;
+  mapped_amount: Scalars['Float'] | null;
   scheme_count: Scalars['Float'] | null;
   scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
@@ -561,6 +593,7 @@ export interface turnover_customer_max_fields {
   customer_id: Scalars['String'] | null;
   customer_name: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
+  mapped_amount: Scalars['Int'] | null;
   scheme_count: Scalars['Int'] | null;
   scheme_sku_count: Scalars['Int'] | null;
   total_invoice: Scalars['Int'] | null;
@@ -576,6 +609,7 @@ export interface turnover_customer_min_fields {
   customer_id: Scalars['String'] | null;
   customer_name: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
+  mapped_amount: Scalars['Int'] | null;
   scheme_count: Scalars['Int'] | null;
   scheme_sku_count: Scalars['Int'] | null;
   total_invoice: Scalars['Int'] | null;
@@ -600,6 +634,7 @@ export type turnover_customer_select_column =
   | 'customer_id'
   | 'customer_name'
   | 'id'
+  | 'mapped_amount'
   | 'scheme_count'
   | 'scheme_sku_count'
   | 'total_invoice'
@@ -609,6 +644,7 @@ export type turnover_customer_select_column =
 /** aggregate stddev on columns */
 export interface turnover_customer_stddev_fields {
   contribution_amount: Scalars['Float'] | null;
+  mapped_amount: Scalars['Float'] | null;
   scheme_count: Scalars['Float'] | null;
   scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
@@ -619,6 +655,7 @@ export interface turnover_customer_stddev_fields {
 /** aggregate stddev_pop on columns */
 export interface turnover_customer_stddev_pop_fields {
   contribution_amount: Scalars['Float'] | null;
+  mapped_amount: Scalars['Float'] | null;
   scheme_count: Scalars['Float'] | null;
   scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
@@ -629,6 +666,7 @@ export interface turnover_customer_stddev_pop_fields {
 /** aggregate stddev_samp on columns */
 export interface turnover_customer_stddev_samp_fields {
   contribution_amount: Scalars['Float'] | null;
+  mapped_amount: Scalars['Float'] | null;
   scheme_count: Scalars['Float'] | null;
   scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
@@ -639,6 +677,7 @@ export interface turnover_customer_stddev_samp_fields {
 /** aggregate sum on columns */
 export interface turnover_customer_sum_fields {
   contribution_amount: Scalars['numeric'] | null;
+  mapped_amount: Scalars['Int'] | null;
   scheme_count: Scalars['Int'] | null;
   scheme_sku_count: Scalars['Int'] | null;
   total_invoice: Scalars['Int'] | null;
@@ -653,6 +692,7 @@ export type turnover_customer_update_column =
   | 'customer_id'
   | 'customer_name'
   | 'id'
+  | 'mapped_amount'
   | 'scheme_count'
   | 'scheme_sku_count'
   | 'total_invoice'
@@ -662,6 +702,7 @@ export type turnover_customer_update_column =
 /** aggregate var_pop on columns */
 export interface turnover_customer_var_pop_fields {
   contribution_amount: Scalars['Float'] | null;
+  mapped_amount: Scalars['Float'] | null;
   scheme_count: Scalars['Float'] | null;
   scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
@@ -672,6 +713,7 @@ export interface turnover_customer_var_pop_fields {
 /** aggregate var_samp on columns */
 export interface turnover_customer_var_samp_fields {
   contribution_amount: Scalars['Float'] | null;
+  mapped_amount: Scalars['Float'] | null;
   scheme_count: Scalars['Float'] | null;
   scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
@@ -682,6 +724,7 @@ export interface turnover_customer_var_samp_fields {
 /** aggregate variance on columns */
 export interface turnover_customer_variance_fields {
   contribution_amount: Scalars['Float'] | null;
+  mapped_amount: Scalars['Float'] | null;
   scheme_count: Scalars['Float'] | null;
   scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
@@ -782,6 +825,7 @@ export interface turnover_scheme {
   turnoverinvoice_lines: turnoverinvoice_line[];
   /** An aggregate relationship */
   turnoverinvoice_lines_aggregate: turnoverinvoice_line_aggregate;
+  type: turnover_scheme_type_enum | null;
   updated_at: Scalars['timestamp'] | null;
   workspace_id: Scalars['uuid'];
   __typename: 'turnover_scheme';
@@ -874,6 +918,7 @@ export type turnover_scheme_select_column =
   | 'scheme_rule'
   | 'sort_order'
   | 'start_date'
+  | 'type'
   | 'updated_at'
   | 'workspace_id';
 
@@ -1025,6 +1070,62 @@ export interface turnover_scheme_sum_fields {
   __typename: 'turnover_scheme_sum_fields';
 }
 
+/** columns and relationships of "turnover_scheme_type" */
+export interface turnover_scheme_type {
+  comment: Scalars['String'] | null;
+  value: Scalars['String'];
+  __typename: 'turnover_scheme_type';
+}
+
+/** aggregated selection of "turnover_scheme_type" */
+export interface turnover_scheme_type_aggregate {
+  aggregate: turnover_scheme_type_aggregate_fields | null;
+  nodes: turnover_scheme_type[];
+  __typename: 'turnover_scheme_type_aggregate';
+}
+
+/** aggregate fields of "turnover_scheme_type" */
+export interface turnover_scheme_type_aggregate_fields {
+  count: Scalars['Int'];
+  max: turnover_scheme_type_max_fields | null;
+  min: turnover_scheme_type_min_fields | null;
+  __typename: 'turnover_scheme_type_aggregate_fields';
+}
+
+/** unique or primary key constraints on table "turnover_scheme_type" */
+export type turnover_scheme_type_constraint = 'turnover_scheme_type_pkey';
+
+export type turnover_scheme_type_enum = 'POINTS' | 'VALUE';
+
+/** aggregate max on columns */
+export interface turnover_scheme_type_max_fields {
+  comment: Scalars['String'] | null;
+  value: Scalars['String'] | null;
+  __typename: 'turnover_scheme_type_max_fields';
+}
+
+/** aggregate min on columns */
+export interface turnover_scheme_type_min_fields {
+  comment: Scalars['String'] | null;
+  value: Scalars['String'] | null;
+  __typename: 'turnover_scheme_type_min_fields';
+}
+
+/** response of any mutation on the table "turnover_scheme_type" */
+export interface turnover_scheme_type_mutation_response {
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int'];
+  /** data from the rows affected by the mutation */
+  returning: turnover_scheme_type[];
+  __typename: 'turnover_scheme_type_mutation_response';
+}
+
+/** select columns of table "turnover_scheme_type" */
+export type turnover_scheme_type_select_column = 'comment' | 'value';
+
+/** update columns of table "turnover_scheme_type" */
+export type turnover_scheme_type_update_column = 'comment' | 'value';
+
 /** update columns of table "turnover_scheme" */
 export type turnover_scheme_update_column =
   | 'code'
@@ -1037,6 +1138,7 @@ export type turnover_scheme_update_column =
   | 'scheme_rule'
   | 'sort_order'
   | 'start_date'
+  | 'type'
   | 'updated_at'
   | 'workspace_id';
 
@@ -1061,6 +1163,7 @@ export interface turnover_scheme_variance_fields {
 /** columns and relationships of "turnoverinvoice" */
 export interface turnoverinvoice {
   approved_rejected_by: Scalars['String'] | null;
+  approved_rejected_by_name: Scalars['String'] | null;
   approved_rejected_date: Scalars['date'] | null;
   buyername: Scalars['String'] | null;
   cess: Scalars['Int'] | null;
@@ -1757,6 +1860,7 @@ export interface turnoverinvoice_line_variance_fields {
 /** aggregate max on columns */
 export interface turnoverinvoice_max_fields {
   approved_rejected_by: Scalars['String'] | null;
+  approved_rejected_by_name: Scalars['String'] | null;
   approved_rejected_date: Scalars['date'] | null;
   buyername: Scalars['String'] | null;
   cess: Scalars['Int'] | null;
@@ -1792,6 +1896,7 @@ export interface turnoverinvoice_max_fields {
 /** aggregate min on columns */
 export interface turnoverinvoice_min_fields {
   approved_rejected_by: Scalars['String'] | null;
+  approved_rejected_by_name: Scalars['String'] | null;
   approved_rejected_date: Scalars['date'] | null;
   buyername: Scalars['String'] | null;
   cess: Scalars['Int'] | null;
@@ -1836,6 +1941,7 @@ export interface turnoverinvoice_mutation_response {
 /** select columns of table "turnoverinvoice" */
 export type turnoverinvoice_select_column =
   | 'approved_rejected_by'
+  | 'approved_rejected_by_name'
   | 'approved_rejected_date'
   | 'buyername'
   | 'cess'
@@ -1944,6 +2050,7 @@ export interface turnoverinvoice_sum_fields {
 /** update columns of table "turnoverinvoice" */
 export type turnoverinvoice_update_column =
   | 'approved_rejected_by'
+  | 'approved_rejected_by_name'
   | 'approved_rejected_date'
   | 'buyername'
   | 'cess'
@@ -2659,6 +2766,17 @@ export interface mutation_rootGenqlSelection {
   delete_turnover_scheme_slabs_by_pk?: turnover_scheme_slabsGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
+  /** delete data from the table: "turnover_scheme_type" */
+  delete_turnover_scheme_type?: turnover_scheme_type_mutation_responseGenqlSelection & {
+    __args: {
+      /** filter the rows which have to be deleted */
+      where: turnover_scheme_type_bool_exp;
+    };
+  };
+  /** delete single row from the table: "turnover_scheme_type" */
+  delete_turnover_scheme_type_by_pk?: turnover_scheme_typeGenqlSelection & {
+    __args: { value: Scalars['String'] };
+  };
   /** delete data from the table: "turnoverinvoice" */
   delete_turnoverinvoice?: turnoverinvoice_mutation_responseGenqlSelection & {
     __args: {
@@ -2802,6 +2920,24 @@ export interface mutation_rootGenqlSelection {
       object: turnover_scheme_slabs_insert_input;
       /** upsert condition */
       on_conflict?: turnover_scheme_slabs_on_conflict | null;
+    };
+  };
+  /** insert data into the table: "turnover_scheme_type" */
+  insert_turnover_scheme_type?: turnover_scheme_type_mutation_responseGenqlSelection & {
+    __args: {
+      /** the rows to be inserted */
+      objects: turnover_scheme_type_insert_input[];
+      /** upsert condition */
+      on_conflict?: turnover_scheme_type_on_conflict | null;
+    };
+  };
+  /** insert a single row into the table: "turnover_scheme_type" */
+  insert_turnover_scheme_type_one?: turnover_scheme_typeGenqlSelection & {
+    __args: {
+      /** the row to be inserted */
+      object: turnover_scheme_type_insert_input;
+      /** upsert condition */
+      on_conflict?: turnover_scheme_type_on_conflict | null;
     };
   };
   /** insert data into the table: "turnoverinvoice" */
@@ -3048,6 +3184,30 @@ export interface mutation_rootGenqlSelection {
     __args: {
       /** updates to execute, in order */
       updates: turnover_scheme_slabs_updates[];
+    };
+  };
+  /** update data of the table: "turnover_scheme_type" */
+  update_turnover_scheme_type?: turnover_scheme_type_mutation_responseGenqlSelection & {
+    __args: {
+      /** sets the columns of the filtered rows to the given values */
+      _set?: turnover_scheme_type_set_input | null;
+      /** filter the rows which have to be updated */
+      where: turnover_scheme_type_bool_exp;
+    };
+  };
+  /** update single row of the table: "turnover_scheme_type" */
+  update_turnover_scheme_type_by_pk?: turnover_scheme_typeGenqlSelection & {
+    __args: {
+      /** sets the columns of the filtered rows to the given values */
+      _set?: turnover_scheme_type_set_input | null;
+      pk_columns: turnover_scheme_type_pk_columns_input;
+    };
+  };
+  /** update multiples rows of table: "turnover_scheme_type" */
+  update_turnover_scheme_type_many?: turnover_scheme_type_mutation_responseGenqlSelection & {
+    __args: {
+      /** updates to execute, in order */
+      updates: turnover_scheme_type_updates[];
     };
   };
   /** update data of the table: "turnoverinvoice" */
@@ -3405,6 +3565,40 @@ export interface query_rootGenqlSelection {
   /** fetch data from the table: "turnover_scheme_slabs" using primary key columns */
   turnover_scheme_slabs_by_pk?: turnover_scheme_slabsGenqlSelection & {
     __args: { id: Scalars['uuid'] };
+  };
+  /** fetch data from the table: "turnover_scheme_type" */
+  turnover_scheme_type?: turnover_scheme_typeGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnover_scheme_type_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnover_scheme_type_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnover_scheme_type_bool_exp | null;
+    };
+  };
+  /** fetch aggregated fields from the table: "turnover_scheme_type" */
+  turnover_scheme_type_aggregate?: turnover_scheme_type_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnover_scheme_type_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnover_scheme_type_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnover_scheme_type_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "turnover_scheme_type" using primary key columns */
+  turnover_scheme_type_by_pk?: turnover_scheme_typeGenqlSelection & {
+    __args: { value: Scalars['String'] };
   };
   /** fetch data from the table: "turnoverinvoice" */
   turnoverinvoice?: turnoverinvoiceGenqlSelection & {
@@ -3806,6 +4000,51 @@ export interface subscription_rootGenqlSelection {
       where?: turnover_scheme_bool_exp | null;
     };
   };
+  /** fetch data from the table: "turnover_scheme_type" */
+  turnover_scheme_type?: turnover_scheme_typeGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnover_scheme_type_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnover_scheme_type_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnover_scheme_type_bool_exp | null;
+    };
+  };
+  /** fetch aggregated fields from the table: "turnover_scheme_type" */
+  turnover_scheme_type_aggregate?: turnover_scheme_type_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnover_scheme_type_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnover_scheme_type_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnover_scheme_type_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "turnover_scheme_type" using primary key columns */
+  turnover_scheme_type_by_pk?: turnover_scheme_typeGenqlSelection & {
+    __args: { value: Scalars['String'] };
+  };
+  /** fetch data from the table in a streaming manner: "turnover_scheme_type" */
+  turnover_scheme_type_stream?: turnover_scheme_typeGenqlSelection & {
+    __args: {
+      /** maximum number of rows returned in a single batch */
+      batch_size: Scalars['Int'];
+      /** cursor to stream the results returned by the query */
+      cursor: (turnover_scheme_type_stream_cursor_input | null)[];
+      /** filter the rows returned */
+      where?: turnover_scheme_type_bool_exp | null;
+    };
+  };
   /** fetch data from the table: "turnoverinvoice" */
   turnoverinvoice?: turnoverinvoiceGenqlSelection & {
     __args?: {
@@ -4068,6 +4307,7 @@ export interface turnover_customerGenqlSelection {
   customer_id?: boolean | number;
   customer_name?: boolean | number;
   id?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4113,6 +4353,7 @@ export interface turnover_customer_aggregate_fieldsGenqlSelection {
 /** aggregate avg on columns */
 export interface turnover_customer_avg_fieldsGenqlSelection {
   contribution_amount?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4131,6 +4372,7 @@ export interface turnover_customer_bool_exp {
   customer_id?: String_comparison_exp | null;
   customer_name?: String_comparison_exp | null;
   id?: uuid_comparison_exp | null;
+  mapped_amount?: Int_comparison_exp | null;
   scheme_count?: Int_comparison_exp | null;
   scheme_sku_count?: Int_comparison_exp | null;
   total_invoice?: Int_comparison_exp | null;
@@ -4141,6 +4383,7 @@ export interface turnover_customer_bool_exp {
 /** input type for incrementing numeric columns in table "turnover_customer" */
 export interface turnover_customer_inc_input {
   contribution_amount?: Scalars['numeric'] | null;
+  mapped_amount?: Scalars['Int'] | null;
   scheme_count?: Scalars['Int'] | null;
   scheme_sku_count?: Scalars['Int'] | null;
   total_invoice?: Scalars['Int'] | null;
@@ -4154,6 +4397,7 @@ export interface turnover_customer_insert_input {
   customer_id?: Scalars['String'] | null;
   customer_name?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
+  mapped_amount?: Scalars['Int'] | null;
   scheme_count?: Scalars['Int'] | null;
   scheme_sku_count?: Scalars['Int'] | null;
   total_invoice?: Scalars['Int'] | null;
@@ -4168,6 +4412,7 @@ export interface turnover_customer_max_fieldsGenqlSelection {
   customer_id?: boolean | number;
   customer_name?: boolean | number;
   id?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4184,6 +4429,7 @@ export interface turnover_customer_min_fieldsGenqlSelection {
   customer_id?: boolean | number;
   customer_name?: boolean | number;
   id?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4217,6 +4463,7 @@ export interface turnover_customer_order_by {
   customer_id?: order_by | null;
   customer_name?: order_by | null;
   id?: order_by | null;
+  mapped_amount?: order_by | null;
   scheme_count?: order_by | null;
   scheme_sku_count?: order_by | null;
   total_invoice?: order_by | null;
@@ -4236,6 +4483,7 @@ export interface turnover_customer_set_input {
   customer_id?: Scalars['String'] | null;
   customer_name?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
+  mapped_amount?: Scalars['Int'] | null;
   scheme_count?: Scalars['Int'] | null;
   scheme_sku_count?: Scalars['Int'] | null;
   total_invoice?: Scalars['Int'] | null;
@@ -4246,6 +4494,7 @@ export interface turnover_customer_set_input {
 /** aggregate stddev on columns */
 export interface turnover_customer_stddev_fieldsGenqlSelection {
   contribution_amount?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4257,6 +4506,7 @@ export interface turnover_customer_stddev_fieldsGenqlSelection {
 /** aggregate stddev_pop on columns */
 export interface turnover_customer_stddev_pop_fieldsGenqlSelection {
   contribution_amount?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4268,6 +4518,7 @@ export interface turnover_customer_stddev_pop_fieldsGenqlSelection {
 /** aggregate stddev_samp on columns */
 export interface turnover_customer_stddev_samp_fieldsGenqlSelection {
   contribution_amount?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4291,6 +4542,7 @@ export interface turnover_customer_stream_cursor_value_input {
   customer_id?: Scalars['String'] | null;
   customer_name?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
+  mapped_amount?: Scalars['Int'] | null;
   scheme_count?: Scalars['Int'] | null;
   scheme_sku_count?: Scalars['Int'] | null;
   total_invoice?: Scalars['Int'] | null;
@@ -4301,6 +4553,7 @@ export interface turnover_customer_stream_cursor_value_input {
 /** aggregate sum on columns */
 export interface turnover_customer_sum_fieldsGenqlSelection {
   contribution_amount?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4321,6 +4574,7 @@ export interface turnover_customer_updates {
 /** aggregate var_pop on columns */
 export interface turnover_customer_var_pop_fieldsGenqlSelection {
   contribution_amount?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4332,6 +4586,7 @@ export interface turnover_customer_var_pop_fieldsGenqlSelection {
 /** aggregate var_samp on columns */
 export interface turnover_customer_var_samp_fieldsGenqlSelection {
   contribution_amount?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4343,6 +4598,7 @@ export interface turnover_customer_var_samp_fieldsGenqlSelection {
 /** aggregate variance on columns */
 export interface turnover_customer_variance_fieldsGenqlSelection {
   contribution_amount?: boolean | number;
+  mapped_amount?: boolean | number;
   scheme_count?: boolean | number;
   scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
@@ -4589,6 +4845,7 @@ export interface turnover_schemeGenqlSelection {
       where?: turnoverinvoice_line_bool_exp | null;
     };
   };
+  type?: boolean | number;
   updated_at?: boolean | number;
   workspace_id?: boolean | number;
   __typename?: boolean | number;
@@ -4661,6 +4918,7 @@ export interface turnover_scheme_bool_exp {
   turnover_scheme_slabs_aggregate?: turnover_scheme_slabs_aggregate_bool_exp | null;
   turnoverinvoice_lines?: turnoverinvoice_line_bool_exp | null;
   turnoverinvoice_lines_aggregate?: turnoverinvoice_line_aggregate_bool_exp | null;
+  type?: turnover_scheme_type_enum_comparison_exp | null;
   updated_at?: timestamp_comparison_exp | null;
   workspace_id?: uuid_comparison_exp | null;
 }
@@ -4700,6 +4958,7 @@ export interface turnover_scheme_insert_input {
   start_date?: Scalars['date'] | null;
   turnover_scheme_slabs?: turnover_scheme_slabs_arr_rel_insert_input | null;
   turnoverinvoice_lines?: turnoverinvoice_line_arr_rel_insert_input | null;
+  type?: turnover_scheme_type_enum | null;
   updated_at?: Scalars['timestamp'] | null;
   workspace_id?: Scalars['uuid'] | null;
 }
@@ -4777,6 +5036,7 @@ export interface turnover_scheme_order_by {
   start_date?: order_by | null;
   turnover_scheme_slabs_aggregate?: turnover_scheme_slabs_aggregate_order_by | null;
   turnoverinvoice_lines_aggregate?: turnoverinvoice_line_aggregate_order_by | null;
+  type?: order_by | null;
   updated_at?: order_by | null;
   workspace_id?: order_by | null;
 }
@@ -4803,6 +5063,7 @@ export interface turnover_scheme_set_input {
   scheme_rule?: Scalars['jsonb'] | null;
   sort_order?: Scalars['Int'] | null;
   start_date?: Scalars['date'] | null;
+  type?: turnover_scheme_type_enum | null;
   updated_at?: Scalars['timestamp'] | null;
   workspace_id?: Scalars['uuid'] | null;
 }
@@ -5143,6 +5404,7 @@ export interface turnover_scheme_stream_cursor_value_input {
   scheme_rule?: Scalars['jsonb'] | null;
   sort_order?: Scalars['Int'] | null;
   start_date?: Scalars['date'] | null;
+  type?: turnover_scheme_type_enum | null;
   updated_at?: Scalars['timestamp'] | null;
   workspace_id?: Scalars['uuid'] | null;
 }
@@ -5152,6 +5414,134 @@ export interface turnover_scheme_sum_fieldsGenqlSelection {
   sort_order?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** columns and relationships of "turnover_scheme_type" */
+export interface turnover_scheme_typeGenqlSelection {
+  comment?: boolean | number;
+  value?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregated selection of "turnover_scheme_type" */
+export interface turnover_scheme_type_aggregateGenqlSelection {
+  aggregate?: turnover_scheme_type_aggregate_fieldsGenqlSelection;
+  nodes?: turnover_scheme_typeGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregate fields of "turnover_scheme_type" */
+export interface turnover_scheme_type_aggregate_fieldsGenqlSelection {
+  count?:
+    | {
+        __args: {
+          columns?: turnover_scheme_type_select_column[] | null;
+          distinct?: Scalars['Boolean'] | null;
+        };
+      }
+    | boolean
+    | number;
+  max?: turnover_scheme_type_max_fieldsGenqlSelection;
+  min?: turnover_scheme_type_min_fieldsGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** Boolean expression to filter rows from the table "turnover_scheme_type". All fields are combined with a logical 'AND'. */
+export interface turnover_scheme_type_bool_exp {
+  _and?: turnover_scheme_type_bool_exp[] | null;
+  _not?: turnover_scheme_type_bool_exp | null;
+  _or?: turnover_scheme_type_bool_exp[] | null;
+  comment?: String_comparison_exp | null;
+  value?: String_comparison_exp | null;
+}
+
+/** Boolean expression to compare columns of type "turnover_scheme_type_enum". All fields are combined with logical 'AND'. */
+export interface turnover_scheme_type_enum_comparison_exp {
+  _eq?: turnover_scheme_type_enum | null;
+  _in?: turnover_scheme_type_enum[] | null;
+  _is_null?: Scalars['Boolean'] | null;
+  _neq?: turnover_scheme_type_enum | null;
+  _nin?: turnover_scheme_type_enum[] | null;
+}
+
+/** input type for inserting data into table "turnover_scheme_type" */
+export interface turnover_scheme_type_insert_input {
+  comment?: Scalars['String'] | null;
+  value?: Scalars['String'] | null;
+}
+
+/** aggregate max on columns */
+export interface turnover_scheme_type_max_fieldsGenqlSelection {
+  comment?: boolean | number;
+  value?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregate min on columns */
+export interface turnover_scheme_type_min_fieldsGenqlSelection {
+  comment?: boolean | number;
+  value?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** response of any mutation on the table "turnover_scheme_type" */
+export interface turnover_scheme_type_mutation_responseGenqlSelection {
+  /** number of rows affected by the mutation */
+  affected_rows?: boolean | number;
+  /** data from the rows affected by the mutation */
+  returning?: turnover_scheme_typeGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** on_conflict condition type for table "turnover_scheme_type" */
+export interface turnover_scheme_type_on_conflict {
+  constraint: turnover_scheme_type_constraint;
+  update_columns?: turnover_scheme_type_update_column[];
+  where?: turnover_scheme_type_bool_exp | null;
+}
+
+/** Ordering options when selecting data from "turnover_scheme_type". */
+export interface turnover_scheme_type_order_by {
+  comment?: order_by | null;
+  value?: order_by | null;
+}
+
+/** primary key columns input for table: turnover_scheme_type */
+export interface turnover_scheme_type_pk_columns_input {
+  value: Scalars['String'];
+}
+
+/** input type for updating data in table "turnover_scheme_type" */
+export interface turnover_scheme_type_set_input {
+  comment?: Scalars['String'] | null;
+  value?: Scalars['String'] | null;
+}
+
+/** Streaming cursor of the table "turnover_scheme_type" */
+export interface turnover_scheme_type_stream_cursor_input {
+  /** Stream column input with initial value */
+  initial_value: turnover_scheme_type_stream_cursor_value_input;
+  /** cursor ordering */
+  ordering?: cursor_ordering | null;
+}
+
+/** Initial value of the column from where the streaming should start */
+export interface turnover_scheme_type_stream_cursor_value_input {
+  comment?: Scalars['String'] | null;
+  value?: Scalars['String'] | null;
+}
+
+export interface turnover_scheme_type_updates {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: turnover_scheme_type_set_input | null;
+  /** filter the rows which have to be updated */
+  where: turnover_scheme_type_bool_exp;
 }
 
 export interface turnover_scheme_updates {
@@ -5197,6 +5587,7 @@ export interface turnover_scheme_variance_fieldsGenqlSelection {
 /** columns and relationships of "turnoverinvoice" */
 export interface turnoverinvoiceGenqlSelection {
   approved_rejected_by?: boolean | number;
+  approved_rejected_by_name?: boolean | number;
   approved_rejected_date?: boolean | number;
   buyername?: boolean | number;
   cess?: boolean | number;
@@ -5331,6 +5722,7 @@ export interface turnoverinvoice_bool_exp {
   _not?: turnoverinvoice_bool_exp | null;
   _or?: turnoverinvoice_bool_exp[] | null;
   approved_rejected_by?: String_comparison_exp | null;
+  approved_rejected_by_name?: String_comparison_exp | null;
   approved_rejected_date?: date_comparison_exp | null;
   buyername?: String_comparison_exp | null;
   cess?: Int_comparison_exp | null;
@@ -5885,6 +6277,7 @@ export interface turnoverinvoice_inc_input {
 /** input type for inserting data into table "turnoverinvoice" */
 export interface turnoverinvoice_insert_input {
   approved_rejected_by?: Scalars['String'] | null;
+  approved_rejected_by_name?: Scalars['String'] | null;
   approved_rejected_date?: Scalars['date'] | null;
   buyername?: Scalars['String'] | null;
   cess?: Scalars['Int'] | null;
@@ -6802,6 +7195,7 @@ export interface turnoverinvoice_line_variance_order_by {
 /** aggregate max on columns */
 export interface turnoverinvoice_max_fieldsGenqlSelection {
   approved_rejected_by?: boolean | number;
+  approved_rejected_by_name?: boolean | number;
   approved_rejected_date?: boolean | number;
   buyername?: boolean | number;
   cess?: boolean | number;
@@ -6838,6 +7232,7 @@ export interface turnoverinvoice_max_fieldsGenqlSelection {
 /** aggregate min on columns */
 export interface turnoverinvoice_min_fieldsGenqlSelection {
   approved_rejected_by?: boolean | number;
+  approved_rejected_by_name?: boolean | number;
   approved_rejected_date?: boolean | number;
   buyername?: boolean | number;
   cess?: boolean | number;
@@ -6898,6 +7293,7 @@ export interface turnoverinvoice_on_conflict {
 /** Ordering options when selecting data from "turnoverinvoice". */
 export interface turnoverinvoice_order_by {
   approved_rejected_by?: order_by | null;
+  approved_rejected_by_name?: order_by | null;
   approved_rejected_date?: order_by | null;
   buyername?: order_by | null;
   cess?: order_by | null;
@@ -6942,6 +7338,7 @@ export interface turnoverinvoice_pk_columns_input {
 /** input type for updating data in table "turnoverinvoice" */
 export interface turnoverinvoice_set_input {
   approved_rejected_by?: Scalars['String'] | null;
+  approved_rejected_by_name?: Scalars['String'] | null;
   approved_rejected_date?: Scalars['date'] | null;
   buyername?: Scalars['String'] | null;
   cess?: Scalars['Int'] | null;
@@ -7044,6 +7441,7 @@ export interface turnoverinvoice_stream_cursor_input {
 /** Initial value of the column from where the streaming should start */
 export interface turnoverinvoice_stream_cursor_value_input {
   approved_rejected_by?: Scalars['String'] | null;
+  approved_rejected_by_name?: Scalars['String'] | null;
   approved_rejected_date?: Scalars['date'] | null;
   buyername?: Scalars['String'] | null;
   cess?: Scalars['Int'] | null;
@@ -8269,6 +8667,84 @@ export const isturnover_scheme_sum_fields = (
   return turnover_scheme_sum_fields_possibleTypes.includes(obj.__typename);
 };
 
+const turnover_scheme_type_possibleTypes: string[] = ['turnover_scheme_type'];
+export const isturnover_scheme_type = (
+  obj?: { __typename?: any } | null
+): obj is turnover_scheme_type => {
+  if (!obj?.__typename)
+    throw new Error('__typename is missing in "isturnover_scheme_type"');
+  return turnover_scheme_type_possibleTypes.includes(obj.__typename);
+};
+
+const turnover_scheme_type_aggregate_possibleTypes: string[] = [
+  'turnover_scheme_type_aggregate',
+];
+export const isturnover_scheme_type_aggregate = (
+  obj?: { __typename?: any } | null
+): obj is turnover_scheme_type_aggregate => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnover_scheme_type_aggregate"'
+    );
+  return turnover_scheme_type_aggregate_possibleTypes.includes(obj.__typename);
+};
+
+const turnover_scheme_type_aggregate_fields_possibleTypes: string[] = [
+  'turnover_scheme_type_aggregate_fields',
+];
+export const isturnover_scheme_type_aggregate_fields = (
+  obj?: { __typename?: any } | null
+): obj is turnover_scheme_type_aggregate_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnover_scheme_type_aggregate_fields"'
+    );
+  return turnover_scheme_type_aggregate_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const turnover_scheme_type_max_fields_possibleTypes: string[] = [
+  'turnover_scheme_type_max_fields',
+];
+export const isturnover_scheme_type_max_fields = (
+  obj?: { __typename?: any } | null
+): obj is turnover_scheme_type_max_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnover_scheme_type_max_fields"'
+    );
+  return turnover_scheme_type_max_fields_possibleTypes.includes(obj.__typename);
+};
+
+const turnover_scheme_type_min_fields_possibleTypes: string[] = [
+  'turnover_scheme_type_min_fields',
+];
+export const isturnover_scheme_type_min_fields = (
+  obj?: { __typename?: any } | null
+): obj is turnover_scheme_type_min_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnover_scheme_type_min_fields"'
+    );
+  return turnover_scheme_type_min_fields_possibleTypes.includes(obj.__typename);
+};
+
+const turnover_scheme_type_mutation_response_possibleTypes: string[] = [
+  'turnover_scheme_type_mutation_response',
+];
+export const isturnover_scheme_type_mutation_response = (
+  obj?: { __typename?: any } | null
+): obj is turnover_scheme_type_mutation_response => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isturnover_scheme_type_mutation_response"'
+    );
+  return turnover_scheme_type_mutation_response_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
 const turnover_scheme_var_pop_fields_possibleTypes: string[] = [
   'turnover_scheme_var_pop_fields',
 ];
@@ -8982,6 +9458,7 @@ export const enumTurnoverCustomerSelectColumn = {
   customer_id: 'customer_id' as const,
   customer_name: 'customer_name' as const,
   id: 'id' as const,
+  mapped_amount: 'mapped_amount' as const,
   scheme_count: 'scheme_count' as const,
   scheme_sku_count: 'scheme_sku_count' as const,
   total_invoice: 'total_invoice' as const,
@@ -8995,6 +9472,7 @@ export const enumTurnoverCustomerUpdateColumn = {
   customer_id: 'customer_id' as const,
   customer_name: 'customer_name' as const,
   id: 'id' as const,
+  mapped_amount: 'mapped_amount' as const,
   scheme_count: 'scheme_count' as const,
   scheme_sku_count: 'scheme_sku_count' as const,
   total_invoice: 'total_invoice' as const,
@@ -9044,6 +9522,7 @@ export const enumTurnoverSchemeSelectColumn = {
   scheme_rule: 'scheme_rule' as const,
   sort_order: 'sort_order' as const,
   start_date: 'start_date' as const,
+  type: 'type' as const,
   updated_at: 'updated_at' as const,
   workspace_id: 'workspace_id' as const,
 };
@@ -9066,6 +9545,25 @@ export const enumTurnoverSchemeSlabsUpdateColumn = {
   value: 'value' as const,
 };
 
+export const enumTurnoverSchemeTypeConstraint = {
+  turnover_scheme_type_pkey: 'turnover_scheme_type_pkey' as const,
+};
+
+export const enumTurnoverSchemeTypeEnum = {
+  POINTS: 'POINTS' as const,
+  VALUE: 'VALUE' as const,
+};
+
+export const enumTurnoverSchemeTypeSelectColumn = {
+  comment: 'comment' as const,
+  value: 'value' as const,
+};
+
+export const enumTurnoverSchemeTypeUpdateColumn = {
+  comment: 'comment' as const,
+  value: 'value' as const,
+};
+
 export const enumTurnoverSchemeUpdateColumn = {
   code: 'code' as const,
   created_at: 'created_at' as const,
@@ -9077,6 +9575,7 @@ export const enumTurnoverSchemeUpdateColumn = {
   scheme_rule: 'scheme_rule' as const,
   sort_order: 'sort_order' as const,
   start_date: 'start_date' as const,
+  type: 'type' as const,
   updated_at: 'updated_at' as const,
   workspace_id: 'workspace_id' as const,
 };
@@ -9231,6 +9730,7 @@ export const enumTurnoverinvoiceLineUpdateColumn = {
 
 export const enumTurnoverinvoiceSelectColumn = {
   approved_rejected_by: 'approved_rejected_by' as const,
+  approved_rejected_by_name: 'approved_rejected_by_name' as const,
   approved_rejected_date: 'approved_rejected_date' as const,
   buyername: 'buyername' as const,
   cess: 'cess' as const,
@@ -9267,6 +9767,7 @@ export const enumTurnoverinvoiceSelectColumn = {
 
 export const enumTurnoverinvoiceUpdateColumn = {
   approved_rejected_by: 'approved_rejected_by' as const,
+  approved_rejected_by_name: 'approved_rejected_by_name' as const,
   approved_rejected_date: 'approved_rejected_date' as const,
   buyername: 'buyername' as const,
   cess: 'cess' as const,

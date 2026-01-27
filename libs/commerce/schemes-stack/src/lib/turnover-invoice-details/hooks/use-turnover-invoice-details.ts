@@ -184,6 +184,7 @@ export const useTurnoverInvoiceDetails = () => {
             invoice_file: true,
             remark: true,
             approved_rejected_date: true,
+            approved_rejected_by_name: true,
             issues: true,
             lastUpdatedBy: true,
             evaluate_status: true,
@@ -726,7 +727,8 @@ export const useTurnoverInvoiceDetails = () => {
     const submittedBy = apiInvoice?.submittedby ?? '-';
     const submittedDate = apiInvoice?.created_at ?? '-';
 
-    const approvedRejectedBy = apiInvoice?.approved_rejected_by ?? undefined;
+    const approvedRejectedBy =
+      apiInvoice?.approved_rejected_by_name ?? undefined;
     const approvedRejectedDate =
       apiInvoice?.approved_rejected_date ?? undefined;
     const invoiceDate = apiInvoice?.invoice_date ?? undefined;
