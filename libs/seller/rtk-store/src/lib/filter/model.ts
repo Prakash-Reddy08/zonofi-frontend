@@ -15,6 +15,7 @@ export enum ListInputItemOptions {
   threadTeamMembers = 'Team Members',
   schemeActiveStatus = 'Status     ',
   schemeType = 'Scheme Type',
+  slab = 'Slab',
   divisions = 'Divisions',
   headDivision = 'Head Divisions',
   cities = 'Cities',

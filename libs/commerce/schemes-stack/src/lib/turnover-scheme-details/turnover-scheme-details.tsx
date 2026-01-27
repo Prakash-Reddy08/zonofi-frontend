@@ -9,7 +9,10 @@ import {
   SHARED_PNGS,
   EmptyViewNew,
 } from '@zonofi/shared';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import {
   SiftScreenEnum,
@@ -18,6 +21,7 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
@@ -83,6 +87,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
     columns,
     handleKeyEnter,
     onClearSearch,
+    handleCustomerView,
   } = useTurnoverSchemeDetails();
   const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
     useState(false);
@@ -204,7 +209,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
           </div>
         ),
         action: (
-          <button type="button" className="turnover-scheme-details-action-link">
+          <button
+            type="button"
+            className="turnover-scheme-details-action-link"
+            onClick={() => handleCustomerView(cust.customerName)}
+          >
             <GetString
               text={cust.actionLabel}
               fontSize="14px"
@@ -623,7 +632,13 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 }}
                 SiftScreenType={SiftScreenEnum.TURNOVER_SCHEME_DETAILS}
                 filter={{
-                  listInputItemOptions: [],
+                  listInputItemOptions:
+                    selectedTab === 'customers'
+                      ? [ListInputItemOptions.slab]
+                      : [
+                          ListInputItemOptions.cfa,
+                          ListInputItemOptions.customers,
+                        ],
                 }}
                 calendar={{
                   dateSelectionRange: {
@@ -652,6 +667,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 }}
               />
             </div>
+            <AppliedSmartFilterView />
             <div className="turnover-scheme-details-table-wrapper">
               <AllInclusiveTable
                 columns={columns}
