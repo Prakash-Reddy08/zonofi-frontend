@@ -31,6 +31,8 @@ import {
   updateChatActionCustomerId,
   updateChatActionDrawerOpen,
   GroupTypeEnum,
+  updateSelectedCustomerDetails,
+  getShortCutsKeyBoards,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -66,6 +68,7 @@ import { ConversationHeaderRightSection } from './conversation-header-right-sect
 import { IdentifyCustomerBanner } from '@zonofi/comms-threads-stack/identify-customer';
 import {
   AddMemberToGroupDrawer,
+  ShortCutKeyBoardBanner,
   SubtypeClassificationStrip,
 } from '@zonofi/comms-threads-stack';
 
@@ -92,6 +95,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     channelId,
     sellerWorkspaceId,
     customerId,
+    customerName,
     channelName,
     customerDetails,
     channelType,
@@ -100,7 +104,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const [fetchOrderAPI, fetchOrderAPIResponse] = useGetOrderDetailsMutation();
   const [fetchPOFileAPI, fetchPOFileAPIResponse] =
     useGetTrackPODetailsMutation();
+
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const getShortcutsKeyBoard = useAppSelector(getShortCutsKeyBoards);
   const [showOptInModal, setShowOptInModal] = useState(false);
 
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
@@ -109,6 +115,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const { handleInvoiceDownload, invoiceDetailsRes } = useHandleInvoiceDownload(
     {
       invoiceId: (data as InvoiceMessage)?.invoiceId ?? '',
+    }
+  );
+
+  const [openDrawer, setOpenDrawer] = useState<{ open: boolean; type: string }>(
+    {
+      open: false,
+      type: 'new',
     }
   );
   const unReadMessagesCount = useAppSelector(
@@ -246,6 +259,20 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (actionDrawer.openCustomerSelectionDrawer) {
+      setOpenDrawer({
+        open: true,
+        type: 'new',
+      });
+    } else {
+      setOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+    }
+  }, [actionDrawer]);
+
   const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
     const botMsgData: PaymentActionMessage = {
       type,
@@ -339,6 +366,31 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === 'l' && customerId) {
+        event.preventDefault();
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.CREATE_ORDER,
+            customerId,
+          })
+        );
+        dispatch(
+          updateSelectedCustomerDetails({
+            id: customerId || '',
+            name: customerName || '',
+          })
+        );
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [customerId, customerName]);
+
+  useEffect(() => {
     if (fetchPOFileAPIResponse?.isSuccess) {
       if (
         [
@@ -417,7 +469,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
         belowHeaderBanner={
-          showIdentify ? (
+          getShortcutsKeyBoard ? (
+            <ShortCutKeyBoardBanner />
+          ) : showIdentify ? (
             <IdentifyCustomerBanner onIdentify={onIdentifyPress} />
           ) : showClassificationStrip ? (
             <SubtypeClassificationStrip
@@ -476,14 +530,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
         onClose={() => {
+          setOpenDrawer({
+            open: false,
+            type: 'new',
+          });
           dispatch(closeChatActionDrawer());
         }}
-        open={
-          actionDrawer.openCustomerSelectionDrawer &&
-          (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-            actionDrawer.type === ChatActionType.CREATE_ORDER ||
-            actionDrawer.type === ChatActionType.SEND_INVOICES)
-        }
+        openAddMemberDrawer={openDrawer}
         resetOnClose={true}
       />
     </>

@@ -15,7 +15,6 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getUserPermissions,
-  updateInviteChannelData,
   updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
@@ -46,11 +45,13 @@ import { CommsWebApp } from '../../remotes/comms';
 import { CommerceWebApp } from '../../remotes/commerce';
 import { SupportWebApp } from '../../remotes/support';
 import { SuperAdminWebApp } from '../../remotes/super-admin';
+import { TurnoverSchemesWebApp } from '../../remotes/turnover-schemes';
 import {
   determineShouldCommerceAppBeRendered,
   determineShouldCommunicationAppBeRendered,
   determineShouldSuperAdminAppBeRendered,
   determineShouldSupportAppBeRendered,
+  determineShouldTurnoverSchemesAppBeRendered,
   isPathOnboarding,
   isPathNoAuth,
 } from './utils/determine-app-render';
@@ -93,6 +94,8 @@ const AppNavigator: React.FC = () => {
     return permissionWrapper(hasPermission, element, location);
   };
 
+  const shouldTurnoverSchemesAppBeRendered =
+    determineShouldTurnoverSchemesAppBeRendered(loggedInUserType, location);
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
     location
@@ -263,6 +266,10 @@ const AppNavigator: React.FC = () => {
             />
           ))}
         </Routes>
+      ) : shouldTurnoverSchemesAppBeRendered ? (
+        <Layout>
+          <TurnoverSchemesWebApp />
+        </Layout>
       ) : shouldCommerceAppBeRendered ? (
         <Layout>
           <CommerceWebApp />

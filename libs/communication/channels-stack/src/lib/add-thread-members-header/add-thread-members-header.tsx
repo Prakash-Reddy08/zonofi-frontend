@@ -1,9 +1,5 @@
-import { ListItemIcon, ListItemText } from '@mui/material';
-import {
-  getAllChannels,
-  getCurrentChannelId,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { ListItemText } from '@mui/material';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   SHARED_SVGS,
@@ -11,7 +7,6 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/shared';
-import { Emoji } from 'emoji-picker-react';
 import { useContext } from 'react';
 import React from 'react';
 
@@ -33,9 +28,7 @@ export const AddThreadMembersHeader: React.FC<AddThreadMembersHeaderProps> = ({
   onClose,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const channel = useAppSelector(getCurrentChannelId);
-  const channelListData = useAppSelector(getAllChannels);
-  const currentChannelData = channelListData[channel];
+  const currentChannelData = useAppSelector(getCurrentChannel);
 
   const listItemTextStyle: React.CSSProperties = {
     display: 'flex',
@@ -72,12 +65,6 @@ export const AddThreadMembersHeader: React.FC<AddThreadMembersHeaderProps> = ({
             flexDirection: 'row',
           }}
         >
-          <ListItemIcon style={listItemIconStyle}>
-            <Emoji
-              unified={currentChannelData?.emojiId || 'U+1F310'}
-              size={16}
-            />
-          </ListItemIcon>
           <ListItemText
             disableTypography={true}
             style={listItemTextStyle}

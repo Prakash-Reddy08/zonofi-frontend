@@ -1,4 +1,5 @@
 import {
+  getChatActionDrawer,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -9,6 +10,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 import { DispatchNoteState } from '../create-dispatch-note';
+import { getFileFromMessage } from '@zonofi/chats-common';
 
 interface UploadFileSetupProps {
   dispatchNoteData: DispatchNoteState;
@@ -57,9 +59,12 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetDispatchNoteParsedDataQuery();
 
+  const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const { file, error } = getFileFromMessage();
 
   const fileOption = [
     'Courier Receipt',
@@ -128,7 +133,14 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       console.log('uploadedFile: ', uploadedFile);
 
       // Validate file format
-      const validFormats = ['image/png', 'image/jpeg', 'application/pdf'];
+      const validFormats = [
+        'image/png',
+        'png',
+        'image/jpeg',
+        'jpeg',
+        'application/pdf',
+        'pdf',
+      ];
       if (!validFormats.includes(uploadedFile.type)) {
         setFileError(
           'Invalid file format. Only PNG, JPEG, and PDF are allowed.'
@@ -162,10 +174,21 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       console.log('parsedData: ', parsedData);
 
       // Only call onChange when the data exists
-      if (parsedData?.lrNo || parsedData?.dispatchDocNo) {
+      if (
+        parsedData?.lrNo ||
+        parsedData?.dispatchDocNo ||
+        parsedData?.dispatch_number ||
+        parsedData?.DispatchDocNo ||
+        parsedData?.dispatch_number
+      ) {
         onChange(
           'awbLrDocketNumber',
-          parsedData?.lrNo ?? parsedData?.dispatchDocNo ?? ''
+          parsedData?.lrNo ||
+            parsedData?.dispatchDocNo ||
+            parsedData?.dispatch_number ||
+            parsedData?.DispatchDocNo ||
+            parsedData?.dispatch_number ||
+            ''
         );
       }
 
@@ -218,6 +241,32 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       }
     }
   }, [invoiceParsedDataResponse]);
+
+  useEffect(() => {
+    if (error) {
+      setFileError(error);
+      return;
+    }
+    if (file) {
+      setUploadedFile(file);
+      setIsFileUploaded(true);
+      onChange('uploadedFile', file);
+      onChange('isFileUploaded', true);
+      onChange('selectedDocType', 'Invoice');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUri = e.target?.result as string;
+        if (dataUri) {
+          onChange('uri', dataUri);
+        }
+      };
+      reader.onerror = (error) => {
+        console.error('Error reading file:', error);
+        setFileError('Failed to process file');
+      };
+      reader.readAsDataURL(file);
+    }
+  }, [file, error]);
 
   return {
     selectedType,

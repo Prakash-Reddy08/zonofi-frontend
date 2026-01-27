@@ -6,7 +6,7 @@ import {
   CampaignTemplate,
   SelectedTemplate,
 } from '@zonofi/seller-rtk-store';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, ZoButton } from '@zonofi/zo-components';
 import {
   globalStyles,
   SHARED_SVGS,
@@ -22,6 +22,7 @@ interface TemplatesProps {
   setSelectedTemplate_?: React.Dispatch<CampaignTemplate>;
   goBack?: () => void;
   templateData: any;
+  selectedTemplate_?: CampaignTemplate;
   selectedTemplate: SelectedTemplate;
   setSelectedTemplate: React.Dispatch<React.SetStateAction<SelectedTemplate>>;
   templates: SelectedTemplate[];
@@ -35,6 +36,8 @@ interface TemplatesProps {
   handleKeyEnter: (val: string) => void;
   isNoRecords?: boolean;
   fromThreads?: boolean;
+  isJourneyFlow?: boolean;
+  setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
@@ -54,10 +57,166 @@ export const Templates: React.FC<TemplatesProps> = ({
   handleKeyEnter,
   isNoRecords,
   fromThreads = false,
+  selectedTemplate_,
+  isJourneyFlow = false,
+  setCurrentStep,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const workspace = useAppSelector(getWorkspace);
+  const [journeyActiveTab, setJourneyActiveTab] = React.useState<
+    'All' | 'Default' | 'Custom'
+  >('All');
+  const [journeySelectedCardId, setJourneySelectedCardId] =
+    React.useState<string>('drive-sales');
+
+  const journeyTemplates = [
+    {
+      id: 'drive-sales',
+      type: 'Default' as const,
+      title: 'Drive Sales',
+      description:
+        'Drive more orders with attractive offers and timely follow-ups. Share this campaign to turn customer interest into quick purchases.',
+    },
+    {
+      id: 'old-stock',
+      type: 'Default' as const,
+      title: 'Old Stock Campaign - 50% off',
+      description:
+        'Clear old inventory with a flat 50% discount on selected items. Limited stock and limited time—order now before it’s gone.',
+    },
+    {
+      id: 'new-stock',
+      type: 'Custom' as const,
+      title: 'New Stock Alert Campaign',
+      description:
+        'New stock is here—let customers know what’s fresh and available. Create urgency and boost early sales with this announcement.',
+    },
+  ];
+
+  const filteredJourneyTemplates =
+    journeyActiveTab === 'All'
+      ? journeyTemplates
+      : journeyTemplates.filter((t) => t.type === journeyActiveTab);
+
+  if (isJourneyFlow) {
+    return (
+      <div className="campaign-template campaign-template--journey">
+        <div className="campaign-template-journey-header">
+          <div className="campaign-template-journey-header-left">
+            <GetString
+              text="Template Library"
+              fontSize="24px"
+              fontStyle="semibold"
+            />
+            <div className="campaign-template-journey-tabs">
+              {(['All', 'Default', 'Custom'] as const).map((tab) => (
+                <div
+                  key={tab}
+                  className={`campaign-template-journey-tab ${
+                    journeyActiveTab === tab
+                      ? 'campaign-template-journey-tab--active'
+                      : ''
+                  }`}
+                  onClick={() => setJourneyActiveTab(tab)}
+                >
+                  <GetString text={tab} fontSize="14px" fontStyle="regular" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <ZoButton
+            variant="secondary"
+            label={'Create Journey'}
+            className="campaign-template-journey-create-btn"
+            startIcon={
+              <img
+                src={SHARED_SVGS.AddCircleBlueOutlined}
+                alt=""
+                style={{ width: 18, height: 18 }}
+              />
+            }
+            onClick={() => {
+              setCurrentStep && setCurrentStep('Designer');
+            }}
+          />
+        </div>
+
+        <div className="campaign-template-journey-cards">
+          {filteredJourneyTemplates.map((card) => (
+            <div
+              key={card.id}
+              className={`campaign-template-journey-card ${
+                journeySelectedCardId === card.id
+                  ? 'campaign-template-journey-card--selected'
+                  : ''
+              }`}
+              onClick={() => setJourneySelectedCardId(card.id)}
+            >
+              <div className="campaign-template-journey-card-top">
+                <div
+                  className={`campaign-template-journey-card-badge ${
+                    card.type === 'Default'
+                      ? 'campaign-template-journey-card-badge--default'
+                      : 'campaign-template-journey-card-badge--custom'
+                  }`}
+                >
+                  <GetString
+                    text={card.type}
+                    fontSize="12px"
+                    fontStyle="regular"
+                    fontColor={card.type === 'Default' ? '#FFFFFF' : '#000000'}
+                  />
+                </div>
+                <img
+                  src={SHARED_PNGS.LibraryImagePreview}
+                  alt=""
+                  className="campaign-template-journey-card-illustration"
+                />
+              </div>
+
+              <div className="campaign-template-journey-card-body">
+                <GetString
+                  text={card.title}
+                  fontSize="16px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text={card.description}
+                  fontSize="14px"
+                  fontStyle="regular"
+                  fontColor="#5F5F6E"
+                  style={{ marginTop: 6 }}
+                />
+
+                <button
+                  className="campaign-template-journey-preview-btn"
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                  }}
+                >
+                  <img
+                    src={SHARED_SVGS.EyeIconBlue}
+                    alt=""
+                    width={18}
+                    height={18}
+                  />
+                  <GetString
+                    text="Preview"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                    fontColor="#32A7E8"
+                  />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const noTemplateView = () => {
     return (
@@ -125,6 +284,9 @@ export const Templates: React.FC<TemplatesProps> = ({
         className="campaign-template-list-item"
         style={{
           backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+          ...(template?.template?.id === selectedTemplate_?.template?.id
+            ? { border: '2px solid #32A7E8' }
+            : {}),
         }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
@@ -133,7 +295,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       >
         <div className="campaign-template-list-item-header-content">
           <TexWithTruncate
-            title={template?.campaignTitle}
+            title={template?.campaignTitle ?? ''}
             fontStyle={'semibold'}
             color="#fff"
             fontSize={12}
@@ -169,11 +331,15 @@ export const Templates: React.FC<TemplatesProps> = ({
           </div>
         </div>
       </div>
-    ) : template?.productView === 'CUSTOM' ? (
+    ) : template?.productView === 'CUSTOM' &&
+      !template?.template?.components?.some((x) => x?.type === 'CAROUSEL') ? (
       <div
         className="campaign-template-list-item"
         style={{
           backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+          ...(template?.template?.id === selectedTemplate_?.template?.id
+            ? { border: '2px solid #32A7E8' }
+            : {}),
         }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
@@ -182,7 +348,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       >
         <div className="campaign-template-list-item-header-content">
           <TexWithTruncate
-            title={template?.campaignTitle}
+            title={template?.campaignTitle ?? ''}
             fontStyle={'semibold'}
             color="#fff"
             fontSize={12}
@@ -258,7 +424,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                 </div>
                 {template?.isfooterIncludes ? (
                   <GetString
-                    text={template?.footerText}
+                    text={template?.footerText ?? ''}
                     style={{ ...globalStyles.p8, ...globalStyles.pT0 }}
                   />
                 ) : null}
@@ -272,6 +438,10 @@ export const Templates: React.FC<TemplatesProps> = ({
         className="campaign-template-list-item"
         style={{
           backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+
+          ...(template?.template?.id === selectedTemplate_?.template?.id
+            ? { border: '2px solid #32A7E8' }
+            : {}),
         }}
         // style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
         onClick={() => {
@@ -281,7 +451,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       >
         <div className="campaign-template-list-item-header-content">
           <TexWithTruncate
-            title={template?.campaignTitle}
+            title={template?.campaignTitle ?? ''}
             fontStyle={'semibold'}
             color="#fff"
             fontSize={12}
@@ -370,6 +540,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       <TemplateHeader
         setSelectedTemplate={setSelectedTemplate}
         selectedTemplate={selectedTemplate}
+        selectedCampaignTemplate={selectedTemplate_}
         templates={templates}
         isTemplatesLoading={isTemplatesLoading}
         languagePopup={languagePopup}

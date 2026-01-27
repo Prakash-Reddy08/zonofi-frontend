@@ -2,7 +2,6 @@ import React, { useCallback, useRef } from 'react';
 import './create-order-workbook-v2.scss';
 import { TableSkeleton } from '@zonofi/shared';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
-import { CreateOrderWorkbookDropdown } from './components/dropdown/create-order-workbook-dropdown';
 import { PriceEditor } from './components/price-editor';
 import {
   UpdatedLine,
@@ -12,13 +11,13 @@ import {
 import { OrderNoteDisplay } from '@zonofi/seller-design-system';
 
 import { AgGridReact } from 'ag-grid-react';
-import { ProductTitleEditor } from './components/title-editor';
-import { QtyEditor } from './components/qty-editor';
 import { DiscountRenderer } from './components/discount-rendered';
 import { DeleteRenderer } from './components/delete-rendered';
-import { CreateOrderWorkbookProps } from './model';
+import { CreateOrderContext, CreateOrderWorkbookProps } from './model';
 import { WorkbookHeader } from './components/workbook-header';
 import { GridReadyEvent, themeQuartz } from 'ag-grid-community';
+import { QtyDisplay } from './components/qty-display';
+import { PriceRenderer } from './components/price-renderer';
 
 export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   callCartAPI,
@@ -43,6 +42,9 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   shippingAddress,
   otherDetails,
   updateDetails,
+  triggerToastMessage,
+  selectedPriceList,
+  setSelectedPriceList,
 }) => {
   const discountRef = useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -66,8 +68,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     setOpenDiscountForRowIndex,
     isUserAllowedToEditPrice,
     tableRef,
-    dropDownMaxHeight,
-    publishToBotAPIResponse,
     selected,
     setSelected,
     customerId,
@@ -88,6 +88,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     gridRef,
     isAddingToCart,
     pvidAddingToCart,
+    handleGridWrapperFocus,
+    fetchProductsFromAPI,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -107,9 +109,12 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     setFooterFocusedAction,
     onChangePrice,
     replaceUnmappedProductAPIResponse,
+    triggerToastMessage,
+    selectedPriceList,
   });
 
-  const context = {
+  const context: CreateOrderContext = {
+    onClickProduct,
     onSelectProduct,
     onReplaceProduct,
     onDeleteProduct,
@@ -126,8 +131,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     activeProductItem,
     dropdownRef,
     dropdownListItemsRef,
-    // dropdownPosition,
-    dropDownMaxHeight,
     isUserAllowedToEditPrice,
     discountRef,
     customerId,
@@ -138,6 +141,13 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     dropdownState,
     onPriceBlur,
     onQuantityBlur,
+    dropdownLoading: listProductsAPIResponse?.isLoading,
+    total: listProductsAPIResponse?.data?.total || 0,
+    productsList: listProductsAPIResponse?.data?.products || [],
+    addingToCart: isAddingToCart,
+    pvidAddingToCart,
+    dataRows,
+    fetchProductsFromAPI,
   };
 
   const handleGridReady = useCallback((params: GridReadyEvent) => {
@@ -146,10 +156,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
       params.api.setFocusedCell(rowIndex, 'productTitle');
     }, 150);
   }, []);
+
   if (
-    (cartAPIResponse?.isLoading &&
-      cartAPIResponse?.originalArgs?.isFirstCall) ||
-    publishToBotAPIResponse?.isLoading
+    cartAPIResponse?.isLoading &&
+    cartAPIResponse?.originalArgs?.isFirstCall
   ) {
     return <TableSkeleton columnCount={3} />;
   }
@@ -161,14 +171,19 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
         setSelected={setSelected}
         showKeys={showKeys}
         setShowKeys={setShowKeys}
+        selectedPriceList={selectedPriceList}
+        setSelectedPriceList={setSelectedPriceList}
       />
       {selected === 0 ? (
         <div
           className="create-order-workbook-table-root primary-font-regular ag-theme-quartz"
+          id="notebook-table-wrapper"
           ref={tableRef as any}
+          tabIndex={-1}
+          onFocus={handleGridWrapperFocus}
         >
           <AgGridReact
-            rowHeight={40}
+            rowHeight={50}
             headerHeight={40}
             ref={gridRef}
             theme={themeQuartz.withParams({
@@ -181,11 +196,11 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             context={context}
             suppressHeaderFocus={true}
             components={{
-              productTitleEditor: ProductTitleEditor,
-              qtyEditor: QtyEditor,
               priceEditor: PriceEditor,
               discountRenderer: DiscountRenderer,
               deleteRenderer: DeleteRenderer,
+              qtyDisplay: QtyDisplay,
+              priceRenderer: PriceRenderer,
             }}
             singleClickEdit
             stopEditingWhenCellsLoseFocus={false}
@@ -196,7 +211,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             defaultColDef={{
               sortable: false,
               filter: false,
-              resizable: false,
+              resizable: true,
               suppressMovable: true,
             }}
           />
@@ -219,39 +234,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
           updateAdditionalSetting={updateDetails}
           shippingAddress={shippingAddress}
         />
-      )}
-      {dropdownState.open && (
-        <div
-          className="create-order-workbook-table-dropdown primary-font-regular"
-          style={{
-            position: 'fixed',
-            top: dropdownState.top,
-            left: dropdownState.left,
-            zIndex: 9999,
-          }}
-          tabIndex={-1}
-          ref={dropdownRef}
-        >
-          <CreateOrderWorkbookDropdown
-            onSelectProduct={onClickProduct}
-            onReplaceProduct={onReplaceProduct}
-            isLoading={listProductsAPIResponse?.isLoading}
-            searchKey={searchKey}
-            total={listProductsAPIResponse?.data?.total || 0}
-            productsList={listProductsAPIResponse?.data?.products || []}
-            addingToCart={isAddingToCart}
-            pvidAddingToCart={pvidAddingToCart}
-            dataRows={dataRows}
-            activeProductItem={activeProductItem}
-            setActiveProductItem={setActiveProductItem}
-            dropdownListItemsRef={dropdownListItemsRef}
-            activeRow={dropdownState.rowIndex ?? 0}
-            className="dropdown-bottom"
-            dropDownMaxHeight={260}
-            dropdownRef={dropdownRef}
-            closeDropdown={closeDropdown}
-          />
-        </div>
       )}
     </div>
   );

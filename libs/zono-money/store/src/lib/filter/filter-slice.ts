@@ -9,8 +9,11 @@ import {
   RouteFilterState,
   SortDirection,
   SortOptionsMap,
+  TreeFilterKeys,
+  TreeFilterMap,
 } from './filter-interface';
 import { RootState } from '../root/root-types';
+import { collectSelectedTreeValueIds, resetTreeSelection } from './helper';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -56,6 +59,10 @@ export const filtersSlice = createSlice({
           ...(existing.filters?.listFilter ?? {}),
           ...filter.listFilter,
         },
+        treeFilter: {
+          ...(existing.filters?.treeFilter ?? {}),
+          ...filter.treeFilter,
+        },
       };
 
       state.routeFilters[route] = {
@@ -90,6 +97,15 @@ export const filtersSlice = createSlice({
             }
           );
           applied.listFilter = appliedList;
+        } else if (typeKey === 'treeFilter') {
+          const appliedTree: Partial<Record<TreeFilterKeys, string[]>> = {};
+          Object.entries(value as Partial<TreeFilterMap>).forEach(
+            ([treeKey, treeData]) => {
+              appliedTree[treeKey as TreeFilterKeys] =
+                collectSelectedTreeValueIds(treeData.value);
+            }
+          );
+          applied.treeFilter = appliedTree;
         }
       });
       state.appliedFilters = { ...state.appliedFilters, [route]: applied };
@@ -126,6 +142,20 @@ export const filtersSlice = createSlice({
             )
           ) as Partial<ListFiltersMap>;
           updatedFilters[typeKey] = listFilter;
+        }
+        if (typeKey === 'treeFilter') {
+          const treeFilter = Object.fromEntries(
+            Object.entries(filter as Partial<TreeFilterMap>).map(
+              ([treeKey, treeData]) => [
+                treeKey,
+                {
+                  ...treeData,
+                  value: resetTreeSelection(treeData.value),
+                },
+              ]
+            )
+          ) as Partial<TreeFilterMap>;
+          updatedFilters[typeKey] = treeFilter;
         }
       });
       state.routeFilters[route] = { loading: false, filters: updatedFilters };

@@ -12,7 +12,7 @@ interface ThreadsSpotlightSearchDropdownItemProps {
   handleMouseEnter: (index: number) => void;
   handleMouseHoverBtn: (index: number) => void;
   focusedBtnIndex: number;
-  handleCustomerClick: (channelId: string, type?: string) => void;
+  handleCustomerClick: (channelId: string, isCustomer?: boolean) => void;
   isKeyboardFocus: boolean;
   handleCreateOrderClick: (customerId: string, channelId: string) => void;
   handleSendPaymentRequest: (customerId: string, channelId: string) => void;
@@ -88,7 +88,10 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
         onMouseEnter={() => handleMouseEnter(index)}
         ref={ref}
         onClick={() =>
-          handleCustomerClick(item?.channelId || '', item?.channelSubType || '')
+          handleCustomerClick(
+            item?.channelId || '',
+            item?.channelType === 'C' || item?.channelSubType === 'CUST'
+          )
         }
       >
         <div className="threads-spotlight-search-dropdown-item-details">

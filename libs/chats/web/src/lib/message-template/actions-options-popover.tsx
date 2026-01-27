@@ -71,12 +71,13 @@ export const ActionsOptionsPopover: React.FC<ActionsOptionsPopoverProps> = ({
         }
         style={{
           minWidth: 'unset',
-          padding: '4px 8px',
-          border: '0px solid #D9D9D9',
+          padding: '2px',
+          border: '1px solid #32A7E8',
           borderRadius: 4,
           color: '#000000',
           textTransform: 'none',
           fontSize: 10,
+          height: 24,
         }}
       >
         <CustomSvg
@@ -84,7 +85,7 @@ export const ActionsOptionsPopover: React.FC<ActionsOptionsPopoverProps> = ({
           height={20}
           width={20}
           colors={{
-            fill: open ? '#1976d2' : '#454545',
+            fill: '#32A7E8',
           }}
         />
       </Button>
@@ -116,7 +117,10 @@ export const ActionsOptionsPopover: React.FC<ActionsOptionsPopoverProps> = ({
                   {actions.length > 0 &&
                     actions.map(({ title, onPress }) => (
                       <MenuItem
-                        onClick={onPress}
+                        onClick={(e) => {
+                          if (onPress) onPress();
+                          handleClose(e);
+                        }}
                         className="comms-font-size-regular"
                         sx={{
                           '&.MuiMenuItem-root:hover': {

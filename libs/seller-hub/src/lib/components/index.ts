@@ -41,3 +41,6 @@ export * from './internal-notes/internal-notes';
 export * from './replace-customer/replace-customer';
 export * from './search/search';
 export * from './select-all-toggle-field-ops';
+export * from './cart-icon-button';
+export * from './pdf-preview';
+export * from './header-steps/header-steps';

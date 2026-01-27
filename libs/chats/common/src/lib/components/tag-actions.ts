@@ -1,10 +1,11 @@
-import { isWeb } from '@zonofi/common';
+import { ChatActionType, isWeb } from '@zonofi/common';
 import {
   ChatActionItems,
   ChatActions,
   useGetChatActions,
 } from './chat-action-menu';
 import { i18nService } from '@zonofi/i18n';
+import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 
 interface TagsActionsProps {
   title?: string;
@@ -15,18 +16,37 @@ interface TagsActionsProps {
 }
 
 const OrderTagActions: TagsActionsProps[] = [
-  { icon: 'EditOutline', chatActionId: 'createOrder' },
+  { icon: 'Edit', chatActionId: 'createOrder' },
+  {
+    title: 'CREATE_DISPATCH',
+    icon: 'FileUploadComponent',
+    chatActionId: 'dispatch',
+    getTitle: true,
+  },
   {
     title: 'SEND_ORDERS',
-    icon: 'Send',
+    icon: 'SendComponent',
     chatActionId: 'sendOrderReceipt',
+    getTitle: true,
+  },
+  {
+    title: 'CREATE_CUSTOMER',
+    icon: 'SendComponent',
+    chatActionId: 'createCustomer',
+    onPress: () => {
+      dispatch(
+        updateChatActionDrawer({
+          open: true,
+          type: ChatActionType.CREATE_CUSTOMER,
+        })
+      );
+    },
     getTitle: true,
   },
   { chatActionId: 'campaign' },
   { chatActionId: 'template' },
   { chatActionId: 'invoice' },
   { chatActionId: 'uploadInvoice' },
-  { chatActionId: 'dispatch' },
   { chatActionId: 'sendDispatch' },
   { chatActionId: 'sendPaymentReceipt' },
 ];
@@ -34,12 +54,12 @@ const OrderTagActions: TagsActionsProps[] = [
 const PaymentTagActions: TagsActionsProps[] = [
   {
     title: 'UPLOAD_PAYMENT',
-    icon: 'FileUpload',
+    icon: 'FileUploadComponent',
     chatActionId: 'uploadPayment',
     getTitle: true,
   },
   {
-    icon: 'Send',
+    icon: 'SendComponent',
     chatActionId: 'paymentRequest',
   },
   { chatActionId: 'invoice' },

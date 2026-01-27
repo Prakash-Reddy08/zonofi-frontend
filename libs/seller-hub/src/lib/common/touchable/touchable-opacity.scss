@@ -12,7 +12,7 @@
 
   &.disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: 0.75;
     pointer-events: none;
   }
 
@@ -20,8 +20,8 @@
     position: absolute;
     border-radius: 50%;
     transform: scale(0);
-    animation: ripple-animation 600ms linear;
-    background-color: var(--black-30);
+    animation: ripple-animation 450ms ease-out;
+    background-color: rgba(0, 0, 0, 0.2);
     opacity: 0.5;
     pointer-events: none;
   }
@@ -29,7 +29,7 @@
 
 @keyframes ripple-animation {
   to {
-    transform: scale(4);
+    transform: scale(2);
     opacity: 0;
   }
 }

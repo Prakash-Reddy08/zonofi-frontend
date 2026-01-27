@@ -212,9 +212,11 @@ export const ChatActionSendPaymentReceipt: React.FC<
         <div
           className="contents"
           style={{
-            padding: '16px 24px 0px 24px',
-            margin: '0px',
+            padding: '0px',
+            margin: '16px',
             background: 'white',
+            borderRadius: '12px',
+            border: '1px solid #d9d9d9',
           }}
         >
           <div style={{ padding: '0px 16px' }}>
@@ -223,11 +225,11 @@ export const ChatActionSendPaymentReceipt: React.FC<
               right={[
                 'search',
                 'filter',
+                'columns',
+                'calendar',
                 'break',
                 'action',
                 'break',
-                'columns',
-                'calendar',
                 'other',
                 'pagination',
               ]}

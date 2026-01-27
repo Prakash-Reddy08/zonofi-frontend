@@ -17,9 +17,17 @@
   }
 
   &--right {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+
     &-text {
       font-size: 14px;
       color: #ffffff;
+
+      &.clear {
+        color: #dd360c;
+      }
     }
   }
 }

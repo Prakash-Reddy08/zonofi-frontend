@@ -24,6 +24,7 @@ export const PaymentInvoiceCard: React.FC<PaymentInvoiceCardProps> = ({
             key={invoiceItem.id}
             invoiceItem={invoiceItem}
             isDisable
+            showShare={false}
           />
         ))}
       </div>

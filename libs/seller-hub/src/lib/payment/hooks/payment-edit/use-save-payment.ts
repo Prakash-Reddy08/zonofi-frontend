@@ -15,11 +15,10 @@ import {
 } from '@zonofi/zono-money-store';
 import { PaymentModeType } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
-import { sanitizeValue } from '../../../helper';
+import { sanitizeValue, useCustomNavigate } from '../../../helper';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
-import { useNavigate } from 'react-router-dom';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 const getPaymentModeKey = (value: string) => {
@@ -44,7 +43,7 @@ export const useSavePayment = ({
   uploadedMedia,
   setSaveLoader,
 }: UseSavePaymentProps) => {
-  const navigate = useNavigate();
+  const { onBack } = useCustomNavigate();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
@@ -112,7 +111,6 @@ export const useSavePayment = ({
     }
     dispatch(clearSelectedItemsMap());
     setSaveLoader(false);
-    navigate(-1);
     dispatch(
       showToast({
         canDisplay: true,
@@ -123,6 +121,7 @@ export const useSavePayment = ({
         type: ErrorVariants.SUCCESS,
       })
     );
+    onBack();
   };
 
   useEffect(() => {

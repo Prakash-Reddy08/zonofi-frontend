@@ -23,8 +23,8 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@zonofi/auth": ["libs/auth/src/index.ts"],
-      "@zonofi/auth/*": ["libs/auth/src/*"],
+      "@zonofi/auth": ["libs/auth/web/src/index.ts"],
+      "@zonofi/auth-core": ["libs/auth/core/src/index.ts"],
       "@zonofi/bank-details-stack": [
         "libs/seller/bank-details-stack/src/index.ts"
       ],
@@ -92,7 +92,6 @@
       "@zonofi/comms-channels-stack": [
         "libs/communication/channels-stack/src/index.ts"
       ],
-      "@zonofi/comms-helpers": ["libs/communication/helpers/src/index.ts"],
       "@zonofi/comms-threads-stack": [
         "libs/communication/threads-stack/src/index.ts"
       ],
@@ -107,6 +106,7 @@
       ],
       "@zonofi/gandalf-components": ["libs/gandalf/components/src/index.ts"],
       "@zonofi/gandalf-utilities": ["libs/gandalf/utilities/src/index.ts"],
+      "@zonofi/graph-ql-store": ["libs/seller/graph-ql-store/src/index.ts"],
       "@zonofi/grow-stack": ["libs/seller/grow-stack/src/index.ts"],
       "@zonofi/i18n": ["libs/i18n/src/index.ts"],
       "@zonofi/mobile-web-common": ["libs/mobile-web-common/src/index.ts"],
@@ -120,6 +120,7 @@
       ],
       "@zonofi/seller-erp-stack": ["libs/seller/erp-stack/src/index.ts"],
       "@zonofi/seller-hub": ["libs/seller-hub/src/index.ts"],
+      "@zonofi/seller-hub/*": ["libs/seller-hub/src/lib/*"],
       "@zonofi/seller-jtbd-stack": ["libs/seller/jtbd-stack/src/index.ts"],
       "@zonofi/seller-jtbd-stack/*": ["libs/seller/jtbd-stack/src/lib/*"],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],

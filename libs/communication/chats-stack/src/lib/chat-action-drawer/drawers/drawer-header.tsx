@@ -5,17 +5,20 @@ import {
   getSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { colors, ThemeContext } from '@zonofi/shared';
+import { colors, ThemeContext, Tooltip } from '@zonofi/shared';
 import React, { useMemo } from 'react';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 interface DrawerHeaderProps {
   onCloseActionDrawer: () => void;
   action: string;
+  onBackClick?: () => void;
 }
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   onCloseActionDrawer,
   action,
+  onBackClick,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -28,31 +31,46 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
     if (pathName.includes('/thread/groups')) {
       return selectedCustomer?.name || '';
     }
-    return channelName || '';
-  }, [currentChannel, selectedCustomer]);
+    return customerName || channelName || '';
+  }, [currentChannel, customerName, selectedCustomer]);
 
   return (
     <div className="header">
+      {onBackClick && (
+        <COMMS_SVGS.RightArrow
+          style={{
+            cursor: 'pointer',
+            transform: 'rotate(180deg)',
+            marginRight: '12px',
+          }}
+          onClick={onBackClick}
+        />
+      )}
       <div className="title">
         <span className="heading" style={theme.fontConfig.regular}>
           {action + ` to`}
         </span>
         <span className="sub-heading" style={theme.fontConfig.semiBold}>
-          <Avatar
+          {/* <Avatar
             size="mini"
             title={channelTitle}
-            id={id}
+            id={id || ''}
             emojiId={emojiId}
             variant={'user'}
-          />
+          /> */}
+          <ZoAvatar title={channelTitle} />
           {` ${channelTitle}`}
         </span>
       </div>
-      <COMMS_SVGS.CloseCross
-        color={colors.gray.primary}
-        onClick={onCloseActionDrawer}
-        style={{ cursor: 'pointer' }}
-      />
+      <Tooltip title="Close">
+        <div className="close" onClick={onCloseActionDrawer}>
+          <COMMS_SVGS.CloseCross
+            // color={colors.gray.primary}
+            // onClick={onCloseActionDrawer}
+            style={{ cursor: 'pointer' }}
+          />
+        </div>
+      </Tooltip>
     </div>
   );
 };

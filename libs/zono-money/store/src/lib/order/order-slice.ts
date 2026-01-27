@@ -3,6 +3,7 @@ import {
   ActiveOrderLine,
   Cart,
   CheckoutNotes,
+  CustomerCart,
   OrderRootState,
   ShippingAddress,
 } from './order-model';
@@ -74,15 +75,14 @@ export const orderDataSlice = createSlice({
     },
     addBulkItemsToCart(
       state,
-      action: PayloadAction<{
-        customerId: string;
-        poFileId: string;
-        tax: number;
-        orderAmount: number;
-        lines: ActiveOrderLine[];
-      }>
+      action: PayloadAction<
+        Partial<CustomerCart> & {
+          customerId: string;
+        }
+      >
     ) {
-      const { customerId, poFileId, lines, orderAmount, tax } = action.payload;
+      const { customerId, poFileId, lines, orderAmount, orderId, tax } =
+        action.payload;
 
       // Ensure state.cart exists
       if (!state.cart) {
@@ -93,10 +93,13 @@ export const orderDataSlice = createSlice({
         ...state.cart[customerId],
         poFileId,
         orderAmount,
+        orderId,
         tax,
       };
 
-      state.cart[customerId].lines = [...lines];
+      if (lines) {
+        state.cart[customerId].lines = [...lines];
+      }
     },
     removeItemFromCart(
       state,

@@ -2,7 +2,7 @@ import React from 'react';
 import './review-and-accept-payment-drawer.scss';
 import { Avatar } from '@zonofi/chats-web';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { colors } from '@zonofi/shared';
+import { colors, Tooltip } from '@zonofi/shared';
 import {
   PaymentDetails,
   PaymentProof,
@@ -15,6 +15,7 @@ import { useReviewAndAcceptPaymentDrawer } from './use-review-and-accept-payment
 import {
   getChatActionDrawer,
   getCurrentChannel,
+  getSelectedCustomerDetails,
   InvoiceStatusEnum,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -22,6 +23,7 @@ import { TailSpin } from 'react-loader-spinner';
 import { DualDrawer, Toast } from '@zonofi/seller-design-system';
 import DrawerWrapper from '../drawer-wrapper/drawer-wrapper';
 import { Drawer } from '@mui/material';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 interface ReviewAcceptPaymentDrawerProps {
   isOpen?: boolean;
@@ -34,7 +36,15 @@ export const ReviewAcceptPaymentDrawer: React.FC<
   ReviewAcceptPaymentDrawerProps
 > = ({ isOpen, paymentId, selectedCustomerName, onClose }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const { open } = useAppSelector(getChatActionDrawer);
+
+  const senderName =
+    selectedCustomer?.name ||
+    currentChannel?.customerName ||
+    currentChannel?.channelName ||
+    '';
+
   const {
     formData,
     isLoading,
@@ -68,7 +78,6 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     generateDocNumber,
   } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
-
   return (
     <Drawer
       open={open || isOpen || false}
@@ -81,36 +90,52 @@ export const ReviewAcceptPaymentDrawer: React.FC<
       <div className="review-and-accept-payment-drawer">
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">
-            <>
-              <span>
+            <div className="title">
+              <span
+                className="primary-font-regular"
+                style={{ color: '#808285', fontSize: '12px' }}
+              >
                 {isCreate
                   ? 'Upload Payment Receipt to '
                   : 'Review and Accept Payment from '}
               </span>
-              <Avatar
+              <div className="sub-head">
+                {/* <Avatar
                 id=""
                 size="mini"
                 title={
-                  currentChannel?.channelName ||
+                  senderName ||
                   currentChannel?.description ||
                   selectedCustomerName ||
                   ''
                 }
-              />
-              <span>
-                {currentChannel?.channelName ||
-                  currentChannel?.description ||
-                  selectedCustomerName ||
-                  ''}
-              </span>
-            </>
+              /> */}
+                <ZoAvatar
+                  title={
+                    senderName ||
+                    currentChannel?.description ||
+                    selectedCustomerName ||
+                    ''
+                  }
+                />
+                <span>
+                  {senderName ||
+                    currentChannel?.description ||
+                    selectedCustomerName ||
+                    ''}
+                </span>
+              </div>
+            </div>
           </div>
-
-          <SVGS.CloseIconBlack
-            color={colors.gray.primary}
-            onClick={onCloseDrawer}
-            style={{ cursor: 'pointer' }}
-          />
+          <Tooltip title="Close">
+            <div className="close" onClick={onCloseDrawer}>
+              <SVGS.CloseIconBlack
+                // color={colors.gray.primary}
+                onClick={onCloseDrawer}
+                style={{ cursor: 'pointer' }}
+              />
+            </div>
+          </Tooltip>
         </div>
         <div className="review-and-accept-payment-drawer-container">
           {isPaymentProofOpen && (
@@ -120,6 +145,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
               uploadError={uploadError}
               selectedUploadedFileDetails={selectedUploadedFileDetails}
               onPaymentProofClose={onPaymentProofClose}
+              type={formData?.status as InvoiceStatusEnum}
             />
           )}
           <div className="review-and-accept-payment-drawer-body">
@@ -134,7 +160,8 @@ export const ReviewAcceptPaymentDrawer: React.FC<
             ) : (
               <div className="review-and-accept-payment-drawer-body-section">
                 <div className="review-and-accept-payment-drawer-body-section-container">
-                  {formData?.status !== InvoiceStatusEnum.PAYMENT_PENDING && (
+                  {(formData?.status !== InvoiceStatusEnum.PAYMENT_PENDING ||
+                    files?.length > 0) && (
                     <PaymentProofUpload
                       onUploadClick={onUpload}
                       uploadedFileDetails={uploadedFileDetails}
@@ -147,6 +174,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                       deleteFile={deleteFile}
                       parsedFile={parsedFile}
                       files={files}
+                      type={formData?.status as InvoiceStatusEnum}
                     />
                   )}
                   <PaymentDetails

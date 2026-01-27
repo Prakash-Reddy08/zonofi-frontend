@@ -49,6 +49,7 @@ import {
   updateMultipleColumnsState,
   ColumnConfig,
   useGetIsUserPermitted,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -722,8 +723,8 @@ export const PrincipalOrderScreen: React.FC = () => {
                 ListInputItemOptions.Ztag,
                 ListInputItemOptions.sourceFilter,
               ],
-              stringInputItemOptions: [],
             }}
+            SiftScreenType={SiftScreenEnum.PRINCIPAL_ORDER_SCREEN}
             pagination={{
               startRecord: response?.data?.startRecord ?? 0,
               endRecord: response?.data?.endRecord ?? 0,

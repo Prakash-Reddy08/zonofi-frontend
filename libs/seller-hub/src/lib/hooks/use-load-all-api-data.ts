@@ -1,9 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PaginationMeta } from '../types';
 import { uniqBy } from 'lodash';
 import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
+import { useDebouncedOfflineSearch } from './use-debounced-offline-search';
+import { FilterConfig, useOfflineFilter } from './use-offline-filter';
 
 interface UseLoadAllApiDataProps<T> {
   fetchDataApiCall: (params: { pageNo: number; maxPageSize: number }) => void;
@@ -14,6 +16,9 @@ interface UseLoadAllApiDataProps<T> {
   maxPageSize: number;
   dependencies?: any[];
   paginationMeta?: PaginationMeta;
+  searchText?: string;
+  searchPaths?: string[];
+  filters?: FilterConfig<T>[];
 }
 
 export const useLoadAllApiData = <T>({
@@ -25,9 +30,12 @@ export const useLoadAllApiData = <T>({
   maxPageSize,
   dependencies = [],
   paginationMeta,
+  searchText,
+  searchPaths,
+  filters,
 }: UseLoadAllApiDataProps<T>) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const [data, setData] = useState<T[]>([]);
+  const [data, setData] = useState<T[]>([] as T[]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [versionNo, setVersionNo] = useState<string | undefined>(uuidv4());
@@ -74,6 +82,12 @@ export const useLoadAllApiData = <T>({
     }
   }, [apiResponseData, isLoading, isError, versionNo]);
 
+  // useEffect(() => {
+  //   if (searchText && searchedData) {
+  //     setCompleted(true);
+  //   }
+  // }, [searchText]);
+
   const resetAll = () => {
     setVersionNo(uuidv4());
     setPageNo(1);
@@ -82,8 +96,20 @@ export const useLoadAllApiData = <T>({
     setIsPageLoading(false);
   };
 
+  const searchedData = useDebouncedOfflineSearch<T>({
+    data: data as T[],
+    searchText: searchText ?? '',
+    searchPaths: searchPaths ?? [],
+  });
+
+  const filteredData = useOfflineFilter<T>({
+    data: searchedData,
+    filters,
+  });
+
   return {
-    data,
+    data: filteredData,
+    raw: data,
     isPageLoading,
     resetAll,
     completed,

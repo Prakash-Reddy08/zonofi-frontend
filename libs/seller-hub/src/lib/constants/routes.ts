@@ -34,6 +34,9 @@ export const SELLER_WEBAPP_ROUTES = {
   SEND_INVOICES: '/invoices/send',
   SEND_PAYMENT_REQUEST: '/invoices/payment-request',
   CHOOSE_PLAN: '/choose-plan',
+  SEND_LEDGER: '/customers/send-ledger',
+  LEDGER_LIST: '/customers/:customerId/ledger',
+  PREVIEW_LEDGER_PDF: '/customers/:customerId/ledger/pdf',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {
@@ -75,5 +78,27 @@ export const FIELD_OPS_ROUTES = {
   ISSUE_DETAILS: '/daybook/issues/details',
   OFFLINE_CART: '/cart/:customerId',
   OFFLINE_CART_LIST: '/cart',
-  LEDGER_VIEW: '/customers/:customerId/ledger',
+  LEDGER_LIST: '/customers/:customerId/ledger',
+  PREVIEW_LEDGER_PDF: '/customers/:customerId/ledger/pdf',
+  SEND_LEDGER: '/customers/send-ledger',
+  CUSTOMER_CHECK_IN: '/customers/check-in/:customerId',
+  CUSTOMER_PROFILE_INVOICE: '/customers/profile/:customerId/invoice',
+  CUSTOMER_PROFILE_INVOICE_DETAILS:
+    '/customers/profile/:customerId/invoice/:invoiceId',
+  CUSTOMER_PROFILE_ORDER: '/customers/profile/:customerId/order',
+  CUSTOMER_PROFILE_ORDER_DETAILS:
+    '/customers/profile/:customerId/order/:orderId',
+  CUSTOMER_PROFILE_PAYMENT: '/customers/profile/:customerId/payment',
+  CUSTOMER_PROFILE_PAYMENT_DETAILS:
+    '/customers/profile/:customerId/payment/:paymentId',
+  ADD_CUSTOMER_LIST: '/customers/list',
+  ADD_CUSTOMER: '/customer/add',
+  ADD_CFA: '/customer/add/cfa',
+  ASSIGN_ROUTES: '/customer/assign/routes',
+  ASSIGN_BEAT_PLAN: '/customer/assign/beat-plan',
+  CUSTOMER_PROFILE_DISPATCH_NOTE:
+    '/customers/profile/:customerId/dispatch-note',
+  SYNC: '/sync',
+  ORDER_DETAILS_REPLACE_PRODUCT:
+    '/daybook/orders/details/:orderId/replace-product',
 };

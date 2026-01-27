@@ -6,6 +6,7 @@ export interface SelectedProduct {
   qty?: number;
   orderId?: number;
   newQty?: number;
+  priceListId?: string;
 }
 
 export interface FileDetails {
@@ -49,4 +50,6 @@ export enum FooterFocusedAction {
   DISCOUNT = 'DISCOUNT',
   DRAFT = 'DRAFT',
   CHECKOUT = 'CHECKOUT',
+  CANCEL_SUBMITTED = 'CANCEL_SUBMITTED',
+  APPROVE_SUBMITTED = 'APPROVE_SUBMITTED',
 }

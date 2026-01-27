@@ -1,6 +1,11 @@
 import React, { ReactNode } from 'react';
 import './header.scss';
-import { TouchableOpacity, SearchBar, Avatar } from '@zonofi/seller-hub';
+import {
+  TouchableOpacity,
+  SearchBar,
+  Avatar,
+  useCustomNavigate,
+} from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
@@ -8,11 +13,9 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
-  updateSearchKey,
-  updateSelectedItemIds,
+  removeSearchKey,
   Workspace,
 } from '@zonofi/zono-money-store';
-import { useNavigate } from 'react-router-dom';
 
 interface RightIconConfig {
   icon: string | JSX.Element;
@@ -59,11 +62,13 @@ export const Header: React.FC<HeaderProps> = ({
   search = {},
   layout = {},
 }) => {
-  const navigate = useNavigate();
+  const { onBack } = useCustomNavigate();
+
   const DEFAULT_LEFT_PRESS = () => {
     dispatch(clearSelectedItemIds());
     dispatch(clearSelectedItemsMap());
-    navigate(-1);
+    dispatch(removeSearchKey());
+    onBack();
   };
 
   const {
@@ -147,7 +152,7 @@ export const Header: React.FC<HeaderProps> = ({
         handleFocus={handleSearchEvent(() => setShowSearchWindow?.(true))}
         handleClick={handleSearchEvent(() => setShowSearchWindow?.(true))}
         handleClear={handleSearchEvent(() => {
-          dispatch(updateSearchKey(''));
+          dispatch(removeSearchKey());
           setShowSearchWindow?.(true);
         })}
         handleEnterPress={handleEnterPress}

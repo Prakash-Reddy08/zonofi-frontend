@@ -7,10 +7,12 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   getUserData,
   getWorkspace,
   getWorkspaceId,
   store,
+  updateSelectedCustomerDetails,
   useAppSelector,
   useConfirmPaymentTransactionMutation,
   useCreatePaymentTransactionMutation,
@@ -138,6 +140,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
+    dispatch(updateSelectedCustomerDetails({ id: '', name: '' }));
     onClose && onClose();
   };
 
@@ -156,6 +159,9 @@ export const useReviewAndAcceptPaymentDrawer = ({
     const timestamp = String(Date.now());
     onUpdateValue('paymentRefCode', `${timestamp}`);
   };
+
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const selectedCustomerId = selectedCustomerDetails?.id || customerId;
 
   const onUploadPayment = () => {
     let isCreationAllowed = true;
@@ -189,7 +195,8 @@ export const useReviewAndAcceptPaymentDrawer = ({
     const payloadObject = {
       sellerWorkspaceId: workspaceId,
       buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
-      inviteId: String(customerId),
+      inviteId: String(selectedCustomerId),
+      channelId: currentChannel?.id || '',
       createdBy: userId,
       paymentDate: convertToUTC(formData?.paymentDate),
       amountPaid: Number(formData?.amountPaid),

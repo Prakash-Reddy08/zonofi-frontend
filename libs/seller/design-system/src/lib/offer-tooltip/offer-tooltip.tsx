@@ -325,8 +325,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
               ) : undefined
             }
             iconRight={
-              offerApplied || offerMissed ? undefined : // /> //   colors={{ fill: variant === 'Free Product' ? '#249F6C' : '' }} //   height={12} //   width={12} //   svg={icon} // <CustomSvg
-              variant === 'Free Product' ? (
+              offerApplied || offerMissed ? undefined : variant === // /> //   colors={{ fill: variant === 'Free Product' ? '#249F6C' : '' }} //   height={12} //   width={12} //   svg={icon} // <CustomSvg
+                'Free Product' ? (
                 <Player
                   src={SHARED_LOTTIES.FreeBadgeLottie}
                   loop

@@ -1,8 +1,8 @@
 import { OrderLine } from '../orders';
 import {
   ChatActionType,
+  GenerateLinkParams,
   MessageEnvelope,
-  PnGcmMessageType,
 } from '@zonofi/common';
 import { OrderImportSourceEnum, OrderStatusEnum } from '../utils/helpers/enum';
 
@@ -176,37 +176,6 @@ export interface UserAvatar {
   storageStatus: string;
 }
 
-export interface PnGcm {
-  data: Data;
-  android: Android;
-}
-
-interface Android {
-  priority: string;
-  importance: string;
-}
-
-interface Data {
-  notification: Notification;
-  eventDate: string;
-  eventId: string;
-  messageType: PnGcmMessageType;
-  inviteId: string;
-  customerName: string;
-  addInfo: AddInfoChannelInfo | any;
-}
-
-export interface AddInfoChannelInfo {
-  channelName: string;
-  channelId: string;
-  emojiId: string;
-}
-
-interface Notification {
-  title: string;
-  body: string;
-}
-
 export interface BatmanPriceEnquiry {
   hasPriceListEnquiry: boolean;
   productListForSelectedDivision: ProductListForSelectedDivision[];
@@ -269,6 +238,7 @@ export interface ActionDrawer {
   orderText?: string;
   openCustomerSelectionDrawer?: boolean;
   formAnswerId?: string;
+  generateFileUrlPayload?: GenerateLinkParams;
 }
 
 export interface BotMessage {

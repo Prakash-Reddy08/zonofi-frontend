@@ -1,4 +1,5 @@
 @use '../../variables.scss';
+
 .input_text {
   display: flex;
   flex-direction: column;
@@ -14,18 +15,23 @@
     height: 16px;
     font-family: 'Segoe-UI-VF';
   }
+
   .input_text__error {
     color: var(--secondary-red-p-r6);
   }
+
   .input_text__focused {
     color: var(--primary-cyan-prim-p-c6);
   }
+
   .input_text__asterisk {
     color: var(--secondary-red-p-r6);
   }
+
   .input_text__textfield {
     padding-left: 0;
   }
+
   .input_text__input::placeholder {
     color: var(--text-black-grey5);
     opacity: 1;
@@ -34,53 +40,65 @@
     font-family: 'Segoe-UI-VF';
     font-weight: 400;
   }
+
   .MuiOutlinedInput-root fieldset {
     border-color: var(--text-black-grey4);
     border-width: 1px;
     border-radius: 6px;
   }
+
   .MuiOutlinedInput-root.Mui-focused fieldset {
     border-color: var(--primary-cyan-prim-p-c6);
     border-width: 1px;
     border-radius: 6px;
   }
+
   .input_text__helper {
     color: var(--text-black-grey6);
     margin: 4px 0 0;
     font-size: 14px;
     font-family: 'Segoe-UI-VF';
   }
+
   .input_text__helper--error {
     color: var(--secondary-red-p-r6);
   }
+
   .input_text__helper-text {
     display: flex;
     align-items: center;
     line-height: 16px;
     letter-spacing: 0em;
   }
+
   .input_text__helper-icon {
     margin-right: 2px;
     display: inline-flex;
   }
+
   .input_text__helper-icon img {
     width: 18px;
     height: 18px;
   }
+
   .input_text__label {
     font-size: 16px;
     font-family: 'Segoe-UI-VF';
     color: var(--secondary-blue-b9);
   }
+
   .css-1q6at85-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled {
     background: var(--text-black-grey3);
   }
+
   .css-9ddj71-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled {
     background: var(--text-black-grey3);
   }
+
   .css-1wc848c-MuiFormHelperText-root.Mui-disabled {
     color: var(--text-black-grey6);
   }
+
   // .css-1o9s3wi-MuiInputBase-input-MuiOutlinedInput-input.Mui-disabled {
   //   -webkit-text-fill-color: #454545;
   // }
@@ -90,14 +108,14 @@
   // .css-1q6at85-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled {
   //   color: #454545;
   // }
-  .css-1q6at85-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled
-    .MuiOutlinedInput-notchedOutline {
+  .css-1q6at85-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline {
     border-color: var(--text-black-grey4);
   }
-  .css-9ddj71-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled
-    .MuiOutlinedInput-notchedOutline {
+
+  .css-9ddj71-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline {
     border-color: var(--text-black-grey4);
   }
+
   .custom-adornment-class {
     padding-right: 8px;
     margin-right: 8px;
@@ -105,6 +123,7 @@
     display: inline-flex;
     align-items: center;
   }
+
   .phone-number {
     color: #8c8c8c;
   }
@@ -115,10 +134,12 @@
   font-family: 'Segoe-UI-VF';
   font-weight: 400;
 }
+
 .font-semiBold {
   font-family: 'Segoe-UI-SemiBold';
   font-weight: 600;
 }
+
 .font-bold {
   font-family: 'Segoe-UI-Bold';
   font-weight: 700;
@@ -140,10 +161,25 @@
 
   &-dropdown {
     background: white;
-    padding: 12px 0px;
+    padding: 0 0 12px 0px;
     border-radius: 8px;
     max-height: 200px;
+    max-width: 280px;
     overflow: scroll;
+    margin-left: -10px;
+
+    &-searchField {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: white;
+      padding: 8px 4px 8px 8px;
+    }
+
+    &-countrylist {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
   }
 
   &-item {
@@ -152,7 +188,39 @@
     font-size: 14px;
 
     &:hover {
-      background: var(--primary-cyan-prim-c2);
+      background: var(--primary-cyan-prim-c1);
     }
   }
+
+}
+
+.customer-search .MuiOutlinedInput-root {
+  border-radius: 6px;
+  background: white;
+
+  fieldset {
+    border-color: var(--text-black-grey4);
+    border-width: 1px;
+  }
+
+  &:hover fieldset {
+    border-color: black;
+  }
+
+  &.Mui-focused fieldset {
+    border-color: var(--primary-cyan-prim-p-c6) !important;
+    border-width: 1px;
+  }
+}
+
+.country-arrow-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  transition: transform 0.25s ease-in-out;
+  position: relative;
+}
+
+.country-arrow-icon.rotate {
+  transform: rotate(180deg);
 }

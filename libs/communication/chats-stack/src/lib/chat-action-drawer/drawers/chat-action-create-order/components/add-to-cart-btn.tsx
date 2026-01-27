@@ -12,6 +12,8 @@ interface AddToCartBtnProps {
   handleQuantityChange: (value: number) => void;
   handleDelete: () => void;
   isAddingToCart: boolean;
+  moq?: number;
+  quantityMultiplier?: number;
 }
 export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
   isLoading,
@@ -21,6 +23,8 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
   handleQuantityChange,
   handleDelete,
   isAddingToCart,
+  moq,
+  quantityMultiplier,
 }) => {
   const [currentQuantity, setCurrentQuantity] = useState(Number(quantity || 0));
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -67,6 +71,15 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
                 }}
                 onBlur={() => {
                   handleQuantityChange(currentQuantity);
+                }}
+                min={moq || 1}
+                onKeyDown={(e) => {
+                  //uparrow
+                  if (e.key === 'ArrowUp') {
+                    setCurrentQuantity(
+                      currentQuantity + (quantityMultiplier || 1)
+                    );
+                  }
                 }}
               />
             )}

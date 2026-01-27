@@ -192,6 +192,14 @@ export const InviteLoadingScreen: React.FC = () => {
             };
           }
           dispatch(onSuccess(storeData));
+          if (campaignId) {
+            recordEngagement({
+              campaignId: campaignId,
+              customerId: inviteId,
+              sellerWorkspaceId: sellerWorkspaceId,
+              workspaceId: sellerWorkspaceId,
+            });
+          }
           if (target === 'reorder') {
             navigate(`${WEBROUTES.REORDER}/${orderId}`);
           } else if (orderId) {
@@ -199,12 +207,6 @@ export const InviteLoadingScreen: React.FC = () => {
           } else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
           } else if (target === 'campaign' && campaignId) {
-            recordEngagement({
-              campaignId: campaignId,
-              customerId: inviteId,
-              sellerWorkspaceId: sellerWorkspaceId,
-              workspaceId: sellerWorkspaceId,
-            });
             navigate(
               `${WEBROUTES.CAMPAIGN}/${campaignId}${
                 pvIds ? `?pvIds=${pvIds}` : ``

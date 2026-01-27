@@ -1,0 +1,109 @@
+.grow-customer-contact-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 0;
+  background-color: #ecf2f7;
+  &-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    background-color: #ffffff;
+    padding: 8px 16px;
+    gap: 4px;
+    border-bottom: 1px solid #d9d9d9;
+    &-title {
+      color: #595959;
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: 0px;
+    }
+    &-button {
+      display: flex;
+      padding: 4px 8px;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      background-color: #ebf6fd;
+      color: #57b7ec;
+      font-size: 12px;
+      width: 125px;
+      height: 24px;
+      line-height: 16px;
+      letter-spacing: 0px;
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
+  }
+
+  &-card {
+    display: flex;
+    padding: 32px 0px;
+    flex-direction: column;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    align-self: stretch;
+    background-color: #fff;
+    &-desc {
+      color: #262626;
+      line-height: 20px;
+      letter-spacing: 0px;
+      font-size: 14px;
+    }
+    &-button {
+      background-color: #ebf6fd;
+      border-radius: '4px';
+      color: #32a7e8;
+      font-size: 14px;
+      line-height: 20px;
+      width: 150px;
+      letter-spacing: 0px;
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
+  }
+}
+
+.grow-customer-contact-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  align-self: stretch;
+  &-each {
+    display: flex;
+    padding: 12px 8px 8px 12px;
+    align-items: center;
+    gap: 4px;
+    align-self: stretch;
+    border-bottom: 1px solid #d9d9d9;
+    background-color: #fff;
+    justify-content: space-between;
+    &-left {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      &-details {
+        display: flex;
+        flex-direction: column;
+        &-name {
+          color: #000;
+          font-size: 14px;
+          line-height: 20px;
+          letter-spacing: 0px;
+        }
+        &-mobile {
+          color: #8c8c8c;
+          font-size: 12px;
+          line-height: 16px;
+          letter-spacing: 0px;
+        }
+      }
+    }
+  }
+}

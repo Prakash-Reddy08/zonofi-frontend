@@ -11,6 +11,9 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   finService,
+  getSelectedCustomerDetails,
+  isOpenDrawerProps,
+  CustomerSearchResponse,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
@@ -42,6 +45,7 @@ import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
 import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
+import { CustomerAddDrawerV2 } from '@zonofi/commerce-customers-stack';
 
 const messageTypeEventTypeConfig: Partial<Record<MessageType, TrackEventType>> =
   {
@@ -66,7 +70,7 @@ export const ChatActionDrawer: React.FC = () => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { type, customerId } = actionDrawer;
+  const { open, type, customerId, openCustomerSelectionDrawer } = actionDrawer;
 
   React.useEffect(() => {
     dispatch(
@@ -119,18 +123,26 @@ export const ChatActionDrawer: React.FC = () => {
     }
   };
 
-  if (
-    !customerId &&
-    (type === ChatActionType.SEND_LEDGER ||
-      type === ChatActionType.CREATE_ORDER ||
-      type === ChatActionType.SEND_INVOICES)
-  ) {
+  if (!customerId && openCustomerSelectionDrawer) {
     return null;
   }
 
   switch (type) {
     case ChatActionType.SEND_INVOICES:
-      return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
+      return (
+        <ChatActionInvoicesDrawer
+          onBackClick={() => {
+            dispatch(
+              updateChatActionDrawer({
+                type: ChatActionType.SEND_INVOICES,
+                openCustomerSelectionDrawer: true,
+                open: false,
+              })
+            );
+          }}
+          publishMessage={onPublishMessage}
+        />
+      );
     case ChatActionType.CREATE_INVOICE:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.CREATE_INVOICE_ACTION:
@@ -194,6 +206,27 @@ export const ChatActionDrawer: React.FC = () => {
       return <ReviewAcceptPaymentDrawer />;
     case ChatActionType.SURVAY_FORM_ANSWERS:
       return <SurveyDetailsDrawer />;
+    case ChatActionType.CREATE_CUSTOMER:
+      return (
+        <CustomerAddDrawerV2
+          getCustomers={() => {}}
+          isOpenDrawer={{ open: open, type: 'new' }}
+          setIsOpenDrawer={({ open, type }: isOpenDrawerProps) => {
+            dispatch(
+              updateChatActionDrawer({
+                open: open,
+                type: ChatActionType.DETAILS,
+              })
+            );
+          }}
+          customerDetailsResponse={
+            channel?.customerInfo as CustomerSearchResponse
+          }
+          editOpenedFromList={false}
+          getCustomerDetailsIsLoading={false}
+          setIsOpenDeatilsDrawer={() => {}}
+        />
+      );
     default:
       return null;
   }

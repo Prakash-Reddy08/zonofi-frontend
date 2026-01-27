@@ -1,0 +1,37 @@
+.shortcut-keyboard-banner {
+  display: flex;
+  padding: 12px 16px;
+  gap: 8px;
+  border-bottom: 1px solid #d9d9d9;
+  background: #fff;
+  &-header {
+    color: #454545;
+    font-size: 10px;
+    line-height: 14px;
+  }
+  &-f2-action {
+    display: flex;
+    padding: 1px 4px 1px 2px;
+    justify-content: center;
+    align-items: center;
+    font-size: 10px;
+    gap: 2px;
+    border-radius: 2px;
+    border: 1px solid #f0f0f0;
+    background: #f5f5f5;
+  }
+  &-each {
+    display: flex;
+    padding: 1px 4px 1px 2px;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+     font-size: 10px;
+    border-radius: 2px;
+    border: 1px solid  #f0f0f0;
+    background:  #f5f5f5;
+  }
+  &-close{
+    cursor: pointer;
+  }
+}

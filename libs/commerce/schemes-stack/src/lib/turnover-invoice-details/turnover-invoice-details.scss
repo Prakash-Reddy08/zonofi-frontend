@@ -1,0 +1,411 @@
+@mixin flexGap($direction, $gap) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.turnover-invoice-details {
+  @include flexGap(column, 8px);
+  width: 100%;
+  height: 98%;
+  margin: 8px 0px;
+  padding-right: 8px;
+  padding-left: 12px;
+  overflow: auto;
+  box-sizing: border-box;
+
+  &-header {
+    @include flexGap(row, 12px);
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.25);
+
+    &-left {
+      @include flexGap(row, 8px);
+      align-items: center;
+
+      .left-arrow-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 2px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
+
+      .invoice-name {
+        color: #000000;
+        font-size: 16px;
+        line-height: 22px;
+      }
+    }
+
+    &-right {
+      @include flexGap(row, 12px);
+      align-items: center;
+
+      .submitted-by {
+        @include flexGap(column, 0px);
+
+        &-heading {
+          color: #8c8c8c;
+          font-size: 12px;
+          line-height: 16px;
+        }
+
+        &-name {
+          color: #262626;
+          font-size: 14px;
+          line-height: 20px;
+        }
+      }
+
+      .header-right-separator {
+        width: 1px;
+        height: 35px;
+        background-color: #d9d9d9;
+      }
+
+      .view-invoice-btn {
+        @include flexGap(row, 8px);
+        padding: 8px 12px;
+        width: fit-content;
+        background: transparent;
+        border: 1px solid #32a7e8;
+        color: #32a7e8;
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 600;
+        border-radius: 4px;
+        text-decoration: none;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
+
+      // View Invoice Tooltip styles
+      .view-invoice-tooltip-list {
+        margin: 0;
+        padding: 4px 0 4px 20px;
+        list-style-type: disc;
+        color: #595959;
+        font-size: 13px;
+        line-height: 1.6;
+        min-width: 260px;
+        max-width: 300px;
+
+        li {
+          margin-bottom: 4px;
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+        }
+      }
+
+      .edit-icon {
+        padding: 8px;
+        border-radius: 2px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
+    }
+  }
+
+  &-summary {
+    @include flexGap(row, 10px);
+    width: 100%;
+    box-sizing: border-box;
+
+    .summary-card {
+      @include flexGap(column, 15px);
+      padding: 20px 16px;
+      border-radius: 8px;
+      background-color: #ffffff;
+      box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.25);
+      flex: 1;
+
+      &-header {
+        @include flexGap(row, 8px);
+        align-items: center;
+        justify-content: space-between;
+
+        &-text {
+          color: #262626;
+          font-size: 12px;
+          line-height: 16px;
+          letter-spacing: 2px;
+          text-transform: uppercase;
+        }
+      }
+
+      &-body {
+        @include flexGap(column, 4px);
+
+        &-item {
+          @include flexGap(row, 8px);
+          font-size: 14px;
+          line-height: 20px;
+          color: #262626;
+        }
+      }
+
+      // Firm name hyperlink styles
+      .summary-card-firm-link {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        color: #32a7e8;
+        text-decoration: underline;
+        font-size: 14px;
+        text-align: left;
+
+        &:hover {
+          color: #1a8fcc;
+        }
+
+        &:focus {
+          outline: 2px solid #32a7e8;
+          outline-offset: 2px;
+        }
+      }
+
+      .remap-btn {
+        background-color: transparent;
+        width: fit-content;
+        padding: 2px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        height: 25px;
+        color: #32a7e8;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
+
+      &-amount {
+        @include flexGap(column, 20px);
+        justify-content: space-between;
+
+        .amount-container {
+          @include flexGap(row, 0px);
+          width: 100%;
+          box-sizing: border-box;
+
+          &-item {
+            @include flexGap(column, 2px);
+            flex: 1;
+
+            &-heading {
+              color: #8c8c8c;
+              font-size: 12px;
+              line-height: 16px;
+            }
+
+            &-text {
+              display: flex;
+              align-items: baseline;
+              color: #262626;
+              font-size: 20px;
+              line-height: 28px;
+
+              .rupee-symbol {
+                font-size: 20px;
+                font-weight: 700;
+              }
+
+              .amount-main {
+                font-size: 20px;
+                font-weight: 700;
+              }
+
+              .amount-decimal {
+                font-size: 16px;
+                font-weight: 400;
+              }
+            }
+          }
+        }
+      }
+
+      .contribution-amount {
+        @include flexGap(column, 4px);
+
+        &-header {
+          color: #8c8c8c;
+          font-size: 12px;
+          line-height: 16px;
+        }
+
+        &-content {
+          @include flexGap(row, 8px);
+          align-items: center;
+          background-color: #eaf8f2;
+          height: 80px;
+          border-radius: 8px;
+          font-size: 32px;
+          line-height: 40px;
+          padding: 8px 12px;
+
+          .contribution-rupee {
+            font-size: 32px;
+            font-weight: 600;
+            color: #262626;
+          }
+
+          .contribution-main {
+            font-size: 32px;
+            font-weight: 600;
+            color: #262626;
+          }
+
+          .contribution-decimal {
+            font-size: 14px;
+            font-weight: 400;
+            color: #262626;
+          }
+        }
+      }
+    }
+  }
+
+  &-table {
+    @include flexGap(column, 0px);
+    border-radius: 8px;
+
+    &-title {
+      padding: 16px;
+      background-color: #ffffff;
+      border-radius: 8px 8px 0px 0px;
+      border-bottom: 1px solid #eeeff2;
+
+      .table-section-title {
+        font-size: 12px;
+        line-height: 16px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #262626;
+      }
+    }
+
+    &-header {
+      padding: 0px 16px;
+      background-color: #ffffff;
+    }
+
+    .product {
+      @include flexGap(column, 4px);
+      align-items: flex-start;
+
+      &-name {
+        color: #595959;
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      .text-btn {
+        @include flexGap(row, 0px);
+        align-items: center;
+        justify-content: center;
+        color: #32a7e8;
+        font-size: 12px;
+        line-height: 16px;
+        border-radius: 4px;
+        padding: 1px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
+    }
+  }
+
+  &-footer {
+    @include flexGap(row, 16px);
+    justify-content: flex-end;
+    align-items: center;
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #132c45;
+    box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
+    border-radius: 8px 8px 0px 0px;
+    padding: 12px 16px;
+    z-index: 999;
+
+    .reject-btn {
+      background-color: #dd360c;
+      width: fit-content;
+    }
+
+    .approve-btn {
+      background-color: #2abb7f;
+      width: fit-content;
+    }
+  }
+}
+
+.reject-popup {
+  @include flexGap(column, 12px);
+  width: 371px;
+  border-radius: 8px;
+
+  &-header {
+    @include flexGap(row, 0px);
+    justify-content: space-between;
+    background-color: #132c45;
+    padding: 12px 16px;
+    border-radius: 8px 8px 0px 0px;
+
+    &-text {
+      font-size: 14px;
+      line-height: 20px;
+      color: #ffffff;
+    }
+  }
+
+  &-body {
+    flex: 1;
+    padding: 0px 12px;
+  }
+
+  &-buttons {
+    @include flexGap(row, 12px);
+    padding: 12px;
+    padding-top: 0px;
+    gap: 12px;
+    border-radius: 0px 0px 8px 8px;
+
+    .reject-btn {
+      background-color: #dd360c;
+      height: 32px;
+      flex: 1;
+    }
+
+    .cancel-btn {
+      background-color: transparent;
+      color: #32a7e8;
+      border: 1px solid #32a7e8;
+      flex: 1;
+      height: 32px;
+    }
+  }
+}

@@ -5,9 +5,14 @@ import { CustomersList } from '../views/customers';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
+import { getConfigValue } from '@zonofi/common';
 import {
   CampaignActionType,
   CampaignDataProps,
+  useAppSelector,
+  getWorkspaceId,
+  getRefreshToken,
+  getToken,
 } from '@zonofi/seller-rtk-store';
 import { AudienceType } from '../views/audience-type';
 import Switch from 'react-js-switch';
@@ -19,6 +24,7 @@ import { TemMemberListState } from '../hooks/useTeamMembers';
 import { SmartLeadSources } from '../views/smart-lead-sources';
 import { globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
+import { DetailsDrawerData } from '../../campaign-detail/hooks/useCampaignDetail';
 
 interface CampaignProps {
   currentStep: string;
@@ -53,6 +59,11 @@ interface CampaignProps {
   setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
   teamMembers: TemMemberListState[];
   draftCampaignId?: string;
+  detailsDrawerData?: DetailsDrawerData;
+  setDetailsDrawerData?: React.Dispatch<
+    React.SetStateAction<DetailsDrawerData>
+  >;
+  onCloseDrawer?: () => void;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -84,30 +95,88 @@ export const Campaign: React.FC<CampaignProps> = ({
   setTeamMembers,
   teamMembers,
   draftCampaignId,
+  detailsDrawerData,
+  setDetailsDrawerData,
+  onCloseDrawer,
 }) => {
-  return (
-    <div className="create-campaign-campaign-page">
-      <div className="create-campaign-title">
-        {currentStep === 'Details'
-          ? 'Campaign Details'
-          : currentStep === 'Products'
-            ? 'Select Products'
-            : currentStep === 'Audience'
-              ? campaignData?.audienceType === 'static'
-                ? 'Choose your audiences'
-                : campaignData?.audienceType === 'dynamic'
-                  ? campaignData?.selectedTab === 0
-                    ? 'Choose your audiences by dynamic segments'
-                    : campaignData?.selectedTab === 1
-                      ? 'Choose your audiences by customer segments'
-                      : 'Choose your audiences by routes'
-                  : campaignData?.audienceType === 'events'
-                    ? 'Events'
-                    : 'Smart Lead Sources'
-              : currentStep === 'Settings'
-                ? 'Preview and publish campaign'
-                : ''}
-      </div>
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+
+  const iframeUrl = `https://botbuilder${
+    getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+  }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`;
+
+  const renderCustomerList = () => (
+    <CustomersList
+      campaignData={campaignData}
+      onChange={onChange}
+      setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+      openCustomerUploadDrawer={openCustomerUploadDrawer}
+      setOpenCustomersDrawer={setOpenCustomersDrawer}
+      openCustomersDrawer={openCustomersDrawer}
+      addCustomerSuccess={addCustomerSuccess}
+      draftCampaignId={draftCampaignId}
+      setDetailsDrawerData={setDetailsDrawerData}
+      detailsDrawerData={detailsDrawerData}
+      onCloseDrawer={onCloseDrawer}
+    />
+  );
+
+  const renderProductsList = () => (
+    <ProductsList
+      campaignData={campaignData}
+      onChange={onChange}
+      setOpenProductsDrawer={setOpenProductsDrawer}
+      openProductsDrawer={openProductsDrawer}
+      openProductUploadDrawer={openProductUploadDrawer}
+      setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+      addProductSuccess={addProductSuccess}
+      actionType={actionType}
+      draftCampaignId={draftCampaignId}
+      setDetailsDrawerData={setDetailsDrawerData}
+      detailsDrawerData={detailsDrawerData}
+      onCloseDrawer={onCloseDrawer}
+    />
+  );
+  return detailsDrawerData?.openCustomersDrawer ||
+    detailsDrawerData?.openProductsDrawer ? (
+    <>
+      {renderCustomerList()}
+      {renderProductsList()}
+    </>
+  ) : (
+    <div
+      className={`create-campaign-campaign-page ${
+        currentStep === 'Designer'
+          ? 'create-campaign-campaign-page--designer'
+          : ''
+      }`}
+    >
+      {currentStep !== 'Designer' && (
+        <div className="create-campaign-title">
+          {currentStep === 'Details'
+            ? 'Campaign Details'
+            : currentStep === 'Products'
+              ? 'Select Products'
+              : currentStep === 'Audience'
+                ? campaignData?.audienceType === 'static'
+                  ? 'Choose your audiences'
+                  : campaignData?.audienceType === 'dynamic'
+                    ? campaignData?.selectedTab === 0
+                      ? 'Choose your audiences by dynamic segments'
+                      : campaignData?.selectedTab === 1
+                        ? 'Choose your audiences by customer segments'
+                        : 'Choose your audiences by routes'
+                    : campaignData?.audienceType === 'events'
+                      ? 'Events'
+                      : 'Smart Lead Sources'
+                : currentStep === 'Settings'
+                  ? 'Preview and publish campaign'
+                  : ''}
+        </div>
+      )}
+
       {(currentStep === 'Details' || currentStep === 'Settings') && (
         <div
           style={{
@@ -161,19 +230,20 @@ export const Campaign: React.FC<CampaignProps> = ({
           />
         </div>
       )}
+
+      {currentStep === 'Designer' && (
+        <div className="create-campaign-campaign-page-designer">
+          <iframe
+            src={iframeUrl}
+            width="100%"
+            height="100%"
+            className="create-campaign-designer-iframe"
+          />
+        </div>
+      )}
       {currentStep === 'Products' && (
         <div className="create-campaign-campaign-page-product">
-          <ProductsList
-            campaignData={campaignData}
-            onChange={onChange}
-            setOpenProductsDrawer={setOpenProductsDrawer}
-            openProductsDrawer={openProductsDrawer}
-            openProductUploadDrawer={openProductUploadDrawer}
-            setOpenProductUploadDrawer={setOpenProductUploadDrawer}
-            addProductSuccess={addProductSuccess}
-            actionType={actionType}
-            draftCampaignId={draftCampaignId}
-          />
+          {renderProductsList()}
           <CampaignMobilePreview
             campaignData={campaignData}
             fileData={fileData}
@@ -186,17 +256,7 @@ export const Campaign: React.FC<CampaignProps> = ({
       )}
       {currentStep === 'Audience' && (
         <div className="create-campaign-campaign-page-product">
-          {campaignData?.audienceType === 'static' && (
-            <CustomersList
-              campaignData={campaignData}
-              onChange={onChange}
-              setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-              openCustomerUploadDrawer={openCustomerUploadDrawer}
-              setOpenCustomersDrawer={setOpenCustomersDrawer}
-              openCustomersDrawer={openCustomersDrawer}
-              addCustomerSuccess={addCustomerSuccess}
-            />
-          )}
+          {campaignData?.audienceType === 'static' && renderCustomerList()}
 
           {campaignData?.audienceType === 'dynamic' &&
             campaignData?.selectedTab === 0 && (

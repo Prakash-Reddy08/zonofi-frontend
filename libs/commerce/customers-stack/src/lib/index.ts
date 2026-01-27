@@ -15,4 +15,3 @@ export * from './sync-whatsapp/sync-from-whatsapp/sync-from-whatsapp';
 export * from './create-customer-dropdown/create-customer-dropdown';
 export * from './create-segment-dropdown/create-segment-dropdown';
 export * from './segment-details-header/segment-details-header';
-export * from './customer-segments-drawer';

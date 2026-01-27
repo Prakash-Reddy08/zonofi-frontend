@@ -1,10 +1,12 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import './invoice-details-screen.scss';
 import { ScreenWrapper } from '../../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   BottomModal,
+  createBlobObj,
+  handleShare,
   InvoiceActions,
   InvoiceDetailsScreenContent,
   SELLER_WEBAPP_ROUTES,
@@ -17,7 +19,9 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
+  getSelectedItems,
   updateSendInvoiceType,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 
 export const InvoiceDetailsScreen: React.FC = () => {
@@ -26,53 +30,101 @@ export const InvoiceDetailsScreen: React.FC = () => {
 
   const {
     invoiceDocBlob,
-    setInvoiceDocBlob,
     handleInvoiceDownload,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
   } = useInvoiceDownload(invoiceId!);
 
-  const [invoiceDetails, setInvoiceDetails] = useState<Invoice>({} as Invoice);
-
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
+  const selectedItemsMap = useAppSelector(getSelectedItems) as Record<
+    string,
+    any
+  >;
+
   const onInvoicePress = useCallback(() => {
-    updateRange(appliedDateRange);
-    handleSendBulkInvoice();
-  }, [invoiceDetails]);
+    if (selectedItemsMap) {
+      updateRange(appliedDateRange);
+      handleSendBulkInvoice();
+    }
+  }, [selectedItemsMap]);
 
   const onPaymentRequest = useCallback(() => {
-    updateRange(appliedDateRange);
-    navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
-  }, [invoiceDetails]);
+    if (selectedItemsMap) {
+      updateRange(appliedDateRange);
+      navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
+    }
+  }, [selectedItemsMap]);
+
+  const allowShareAndDownload = useMemo(() => {
+    return (
+      invoiceId &&
+      selectedItemsMap[invoiceId] &&
+      selectedItemsMap[invoiceId].docs &&
+      selectedItemsMap[invoiceId].docs.length > 0
+    );
+  }, [invoiceId, selectedItemsMap]);
+
+  const onShareInvoice = allowShareAndDownload
+    ? useCallback(async () => {
+        if (
+          invoiceId &&
+          selectedItemsMap[invoiceId] &&
+          selectedItemsMap[invoiceId].docs &&
+          selectedItemsMap[invoiceId].docs.length > 0
+        ) {
+          const invoiceDocUrl = selectedItemsMap[invoiceId].docs[0]?.url;
+          let invoiceBlob: Blob | undefined;
+          if (invoiceDocUrl) {
+            invoiceBlob = await createBlobObj(invoiceDocUrl);
+            if (invoiceBlob) {
+              handleShare(
+                invoiceBlob,
+                `invoice_${invoiceId}_${Date.now().toString()}.pdf`
+              );
+            }
+          }
+        }
+      }, [invoiceId, selectedItemsMap])
+    : undefined;
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Invoice Details',
-
         rightIcons: [
-          {
-            icon: <DownloadIcon color="#ffffff" />,
-            onPress: handleInvoiceDownload,
-          },
+          ...(allowShareAndDownload
+            ? [
+                {
+                  icon: <DownloadIcon color="#ffffff" />,
+                  onPress: () => {
+                    if (
+                      selectedItemsMap &&
+                      invoiceId &&
+                      selectedItemsMap[invoiceId]
+                    ) {
+                      handleInvoiceDownload(
+                        selectedItemsMap[invoiceId]?.docs?.[0]?.url
+                      );
+                    }
+                  },
+                },
+              ]
+            : []),
           {
             icon: (
               <InvoiceActions
                 onInvoicePress={onInvoicePress}
                 onPaymentRequest={onPaymentRequest}
+                onShareInvoice={onShareInvoice}
               />
             ),
           },
         ],
       }}
     >
-      <InvoiceDetailsScreenContent
-        updateInvoiceDetails={setInvoiceDetails}
-        invoiceDocBlob={invoiceDocBlob}
-        setInvoiceDocBlob={setInvoiceDocBlob}
-      />
+      <InvoiceDetailsScreenContent />
       <BottomModal
         children={<SendInvoiceSuccessDrawer />}
         isVisible={showSendInvoiceSuccessModal}

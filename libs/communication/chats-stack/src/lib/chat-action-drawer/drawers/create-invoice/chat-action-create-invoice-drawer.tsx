@@ -11,6 +11,7 @@ import {
   getDocumentAsync,
   getFileSize,
   parseDate,
+  Tooltip,
 } from '@zonofi/shared';
 import {
   ItemList,
@@ -29,6 +30,8 @@ import {
   useLazyGetInvoiceParsedDataQuery,
   getSelectedPrincipalAccount,
   openZoeyDrawer,
+  getSelectedCustomerDetails,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
 import { ChatActionCardSkeleton } from '../../cards';
@@ -50,6 +53,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
 import moment from 'moment';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -78,7 +82,8 @@ const checkIfValidFile = (file: File) => {
 
 export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
-  const { channelName, id, emojiId } = useAppSelector(getCurrentChannel) || {};
+  const { channelName, customerName, id, emojiId } =
+    useAppSelector(getCurrentChannel) || {};
   const [activeSelectOption, setActiveSelectionOption] = useState('invoice');
 
   const [view, setView] = useState<'default' | 'editLines'>('default');
@@ -115,6 +120,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     totalAmount: string;
   }>(threadUploadInvoiceintitalProps);
 
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
@@ -135,6 +141,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   });
 
   const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
+
+  const senderName = useMemo(() => {
+    return selectedCustomer?.name || customerName || channelName || '';
+  }, [channelName, customerName, selectedCustomer]);
 
   const goToZoeyChat = () => {
     dispatch(closeChatActionDrawer());
@@ -381,6 +391,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
 
   const onClosePriceDrawer = () => {
     dispatch(closeChatActionDrawer());
+    dispatch(updateSelectedCustomerDetails({ id: '', name: '' }));
     setInvoiceDetails({
       ...invoiceDetails,
       orderNumbers: [],
@@ -513,6 +524,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             docNumber: invoiceDetails?.invoiceNumber,
             inviteId: actionDrawer?.customerId,
             description: invoiceDetails?.note,
+            channelId: currentChannel?.id,
             orderIds: [fetchOrderDetailsResponse?.data?.id],
             itemList: itemList,
             isVersionTwo: true,
@@ -545,6 +557,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             invoiceAmount: Number(
               invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
             ),
+            channelId: currentChannel?.id,
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -568,6 +581,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             invoiceAmount: Number(
               invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
             ),
+            channelId: currentChannel?.id,
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -607,6 +621,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             invoiceAmount: Number(
               invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
             ),
+            channelId: currentChannel?.id,
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -667,6 +682,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         invoiceAmount: Number(
           invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
         ),
+        channelId: currentChannel?.id,
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -685,6 +701,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         invoiceAmount: Number(
           invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
         ),
+        channelId: currentChannel?.id,
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -792,7 +809,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       anchor="right"
       PaperProps={{
         sx: {
-          width: view === 'default' ? '30%' : '65%',
+          width: view === 'default' ? '32%' : '65%',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -820,9 +837,20 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
               {actionDrawer?.type === ChatActionType.CREATE_INVOICE_ACTION ? (
                 <span
                   className="comms-font-size-medium sub-heading-truncate"
-                  style={{ ...theme.fontConfig.semiBold }}
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}
                 >
-                  <span style={{ fontSize: 12, color: '#676769' }}>
+                  <span
+                    style={{
+                      fontSize: 12,
+                      color: '#808285',
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
                     Upload Invoice
                   </span>
                   <span
@@ -830,17 +858,20 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                       display: 'flex',
                       justifyContent: 'start',
                       alignContent: 'center',
+                      alignItems: 'center',
                       fontSize: 14,
+                      gap: '6px',
                     }}
                   >
-                    <Avatar
+                    {/* <Avatar
                       size="mini"
-                      title={channelName}
+                      title={senderName}
                       id={id}
                       emojiId={emojiId}
-                    />
+                    /> */}
+                    <ZoAvatar title={senderName} />
                     <span style={{ fontSize: 16, color: '#1D1D22' }}>
-                      {channelName}
+                      {senderName}
                     </span>
                   </span>
                 </span>
@@ -869,18 +900,19 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                     >
                       &nbsp;of&nbsp;&nbsp;
                     </span>
-                    <Avatar
+                    {/* <Avatar
                       size="x_mini"
-                      title={currentChannel?.channelName}
+                      title={senderName}
                       id={currentChannel?.id}
                       emojiId={currentChannel?.emojiId}
                       variant="user"
-                    />
+                    /> */}
+                    <ZoAvatar title={senderName} />
                     <span
                       className="comms-font-size-medium sub-heading-truncate"
                       style={theme.fontConfig.semiBold}
                     >
-                      {currentChannel?.channelName}
+                      {senderName}
                     </span>
                   </div>
                 </>
@@ -894,7 +926,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 fontSize: '14px',
                 fontColor: '#32A7E8',
                 fontStyle: 'semibold',
-                style: { cursor: 'pointer' },
+                style: { cursor: 'pointer', fontWeight: '500' },
                 onClick: () => {
                   cancelUpload();
                 },
@@ -902,11 +934,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 marginBottom: '0px',
               })}
             </div>
-            <COMMS_SVGS.CloseCross
-              color={colors.gray.primary}
-              onClick={onClosePriceDrawer}
-              style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-            />
+            <Tooltip title="Close">
+              <div className="close" onClick={onClosePriceDrawer}>
+                <COMMS_SVGS.CloseCross
+                  // color={colors.gray.primary}
+                  // onClick={onClosePriceDrawer}
+                  style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                />
+              </div>
+            </Tooltip>
           </div>
 
           {/* <COMMS_SVGS.CloseCross
@@ -938,8 +974,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             style={{
               backgroundColor: '#F1F2F4',
               margin: 0,
-              paddingLeft: 12,
-              paddingRight: 12,
+              paddingLeft: 16,
+              paddingRight: 16,
             }}
           >
             {createInvoiceResponse?.isError && (
@@ -1009,6 +1045,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 <button
                   style={{
                     ...theme.fontConfig.semiBold,
+                    fontWeight: '500',
                     backgroundColor: 'rgb(51, 167, 232)',
                   }}
                   onClick={() => {

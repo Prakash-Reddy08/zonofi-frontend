@@ -57,10 +57,6 @@ export const PricingProductScreen: React.FC = () => {
         headerProps={{
           title: 'Customer Pricing',
           subtitle: customerName,
-          leftIcon: {
-            icon: <BackArrow color="#ffffff" />,
-            onPress: () => navigate(-1),
-          },
           search: {
             enabled: showSearch,
             placeholderText: 'Search for Products',
@@ -105,7 +101,7 @@ export const PricingProductScreen: React.FC = () => {
         <div className="save-product-prices-button">
           <CommonButton
             text="Save Prices"
-            onPress={() => onSaveCustomerPrices(customerId)}
+            onPress={() => onSaveCustomerPrices(customerId ?? '')}
             loading={priceLoading}
             spinnerColor={'white'}
           />

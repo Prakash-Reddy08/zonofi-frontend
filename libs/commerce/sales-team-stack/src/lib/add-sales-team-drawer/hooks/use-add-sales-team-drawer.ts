@@ -35,12 +35,14 @@ const ValidationTeamMemberVAlidationInitialState: TeamMemberDataValidationType =
     email: validationResultInitialState,
     code: validationResultInitialState,
     role: validationResultInitialState,
+    type: validationResultInitialState,
   };
 
 export const useAddSalesTeamDrawer = (
   setOpen,
   addSalesTeamDetails: SalesTeamDetailsList,
-  setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void
+  setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void,
+  action: string
 ) => {
   const [teamMemberDataValidation, setTeamMemberDataValidation] =
     useState<TeamMemberDataValidationType>(
@@ -91,6 +93,14 @@ export const useAddSalesTeamDrawer = (
       error: val.length === 0,
       message: 'Member Code Required',
     }),
+    ...(action === 'comms'
+      ? {
+          type: (val) => ({
+            error: val.length === 0,
+            message: 'Type Required',
+          }),
+        }
+      : {}),
   };
 
   const handleCreateTeamMember = () => {
@@ -99,8 +109,13 @@ export const useAddSalesTeamDrawer = (
     );
     createTeamMember({
       workspaceId: workspaceId,
-      userType: 'Sales',
-      phone: appendCountryCode(addSalesTeamDetails?.mobile),
+      userType:
+        action === 'comms' && addSalesTeamDetails?.type !== 'Sales'
+          ? addSalesTeamDetails?.type === 'Member'
+            ? 'M'
+            : 'CFA'
+          : 'Sales',
+      phone: addSalesTeamDetails?.mobile,
       ...(addSalesTeamDetails?.email
         ? { email: addSalesTeamDetails?.email }
         : {}),
@@ -275,6 +290,21 @@ export const useAddSalesTeamDrawer = (
     },
   ];
 
+  const teamMemberType = [
+    {
+      label: 'CFA',
+      value: 'CFA',
+    },
+    {
+      label: 'Member',
+      value: 'Member',
+    },
+    {
+      label: 'Sales',
+      value: 'Sales',
+    },
+  ];
+
   return {
     teamMemberOptions,
     addSalesTeamDetails,
@@ -283,5 +313,6 @@ export const useAddSalesTeamDrawer = (
     submitForm,
     updateTeamMemberDataValidation,
     digitMaxCount,
+    teamMemberType,
   };
 };

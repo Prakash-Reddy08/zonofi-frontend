@@ -12,8 +12,8 @@ import dayjs from 'dayjs';
 import { isEmpty } from 'lodash';
 import { dispatch } from '@zonofi/zono-money-store';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
-import { useNavigate } from 'react-router-dom';
 import { getCurrencySign } from '@zonofi/common/functions/format-amount';
+import { useCustomNavigate } from '@zonofi/seller-hub/helper';
 
 export const useInitializePaymentData = ({
   setPaymentDetails,
@@ -29,7 +29,7 @@ export const useInitializePaymentData = ({
   >;
   setUploadedMedia: React.Dispatch<React.SetStateAction<any[]>>;
 }) => {
-  const navigate = useNavigate();
+  const { onBack } = useCustomNavigate();
 
   const paymentData = useAppSelector(getEditPaymentDetails);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
@@ -95,7 +95,7 @@ export const useInitializePaymentData = ({
   const handleBackState = () => {
     dispatch(clearSelectedItemsMap());
     dispatch(clearEditPaymentDetails());
-    navigate(-1);
+    onBack();
   };
 
   useEffect(() => {

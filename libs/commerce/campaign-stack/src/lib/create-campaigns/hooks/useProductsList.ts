@@ -24,6 +24,7 @@ import {
   useGetProductsListMutation,
   updateActionToastData,
   MultiToastType,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -41,6 +42,7 @@ interface ProductListHookProps {
   openProductUploadDrawer: boolean;
   addProductSuccess: () => void;
   draftCampaignId?: string;
+  closeDetailsDrawer?: () => void;
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
@@ -53,6 +55,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     openProductUploadDrawer,
     addProductSuccess,
     draftCampaignId,
+    closeDetailsDrawer,
   } = props;
   const [skuCode, setSkuCode] = useState('');
   const actionToastData = useAppSelector(getActionToastData);
@@ -113,11 +116,14 @@ export const useProductsList = (props: ProductListHookProps) => {
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
       getCampaignProduct();
+      setOpenProductsDrawer(false);
+      closeDetailsDrawer && closeDetailsDrawer();
       if (campaignId) {
         addProductSuccess();
       }
     } else if (createCampaignResponse.isError) {
       setOpenProductsDrawer(false);
+      closeDetailsDrawer && closeDetailsDrawer();
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -610,6 +616,7 @@ export const useProductsList = (props: ProductListHookProps) => {
 
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
+      dispatch(clearAppliedFilter());
     }
   };
 

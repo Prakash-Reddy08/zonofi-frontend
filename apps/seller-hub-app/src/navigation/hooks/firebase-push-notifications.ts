@@ -42,7 +42,11 @@ export const useFirebasePushNotifications = () => {
       onShowToast({
         body: data.body,
         title: data.title,
-        navigationPath: `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`,
+        type: 'conversation_assignment',
+        navigationPath:
+          data.type === 'conversation_assignment'
+            ? `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`
+            : undefined,
       });
 
       setTimeout(() => {

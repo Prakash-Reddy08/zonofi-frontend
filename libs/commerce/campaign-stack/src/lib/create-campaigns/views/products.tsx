@@ -21,6 +21,8 @@ import {
   ListInputItemOptions,
   CampaignActionType,
   CampaignDataProps,
+  dispatch,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import { SearchSelectProductsDrawer } from './search-select-products-drawer';
@@ -28,7 +30,7 @@ import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyProducts } from './create-campaign-empty-products';
 import _ from 'lodash';
 import { DualButton, GetString } from '@zonofi/zo-components';
-
+import { DetailsDrawerData } from '../../campaign-detail/hooks/useCampaignDetail';
 interface ProductsListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
@@ -39,6 +41,11 @@ interface ProductsListProps {
   addProductSuccess: () => void;
   actionType: CampaignActionType;
   draftCampaignId?: string;
+  detailsDrawerData?: DetailsDrawerData;
+  setDetailsDrawerData?: React.Dispatch<
+    React.SetStateAction<DetailsDrawerData>
+  >;
+  onCloseDrawer?: () => void;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
@@ -50,9 +57,23 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   addProductSuccess,
   actionType,
   draftCampaignId,
+  detailsDrawerData,
+  setDetailsDrawerData,
+  onCloseDrawer,
 }) => {
   const { assignedParsedProductIds, assignedProductIds, draftProductIds } =
     campaignData;
+
+  const closeDetailsDrawer = () => {
+    if (detailsDrawerData?.openProductsDrawer) {
+      setDetailsDrawerData &&
+        setDetailsDrawerData((prevState: any) => ({
+          ...prevState,
+          openProductsDrawer: false,
+        }));
+      onCloseDrawer && onCloseDrawer();
+    }
+  };
   const {
     columns,
     pageNo,
@@ -92,6 +113,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     openProductUploadDrawer,
     addProductSuccess,
     draftCampaignId,
+    closeDetailsDrawer,
   });
 
   const getProductData = () => {
@@ -165,236 +187,249 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     }));
   };
   return (
-    <div className="campaign-products-list">
-      <CustomHeader
-        left={['heading']}
-        right={
-          productsData?.length === 0 || _.isUndefined(productsData)
-            ? []
-            : ['search', 'pagination', 'break', 'other']
-        }
-        heading={{
-          text: `${
-            campaignProductsResponse?.data?.data?.total ?? 0
-          } Products Added`,
-          fontSize: 14,
-        }}
-        pagination={{
-          startRecord: campaignProductsResponse?.data?.data?.startRecord || 0,
-          endRecord: campaignProductsResponse?.data?.data?.endRecord || 0,
-          totalRecords: campaignProductsResponse?.data?.data?.total || 0,
-          setPageNo: setPageNo,
-          pageNo: pageNo,
-          lastPage: Math.ceil(
-            (campaignProductsResponse?.data?.data?.total || 0) / pageSize
-          ),
-          setPageSize: setPageSize,
-          pageSize: pageSize,
-        }}
-        search={{
-          placeholderText: 'Search by Product Name',
-          searchActiveScreen: 'addCampaignProducts',
-          onCancelSearch: handleCancelSearch,
-          showEnterIcon: true,
-          handleKeyEnter: handleKeyEnter,
-        }}
-        filter={{
-          stringInputItemOptions: [
-            StringInputItemOptions.skuCode,
-            // StringInputItemOptions.composition,
-          ],
-          listInputItemOptions: [
-            ListInputItemOptions.activeStatus,
-            ListInputItemOptions.divisions,
-            ListInputItemOptions.categories,
-            // ListInputItemOptions.collections,
-            // ListInputItemOptions.cfaInventory,
-            // ListInputItemOptions.stockLevel,
-            ListInputItemOptions.cfa,
-            ListInputItemOptions.schemeType,
-          ],
-          sales: true,
-        }}
-        extraJSXElements={[
-          <div style={{ ...globalStyles.mR16 }}>
-            {/* <CreateCampaignDropdown
+    <>
+      {detailsDrawerData?.openProductsDrawer ||
+      detailsDrawerData?.openCustomersDrawer ||
+      detailsDrawerData?.openCustomerUploadDrawer ? null : (
+        <div className="campaign-products-list">
+          <CustomHeader
+            left={['heading']}
+            right={
+              productsData?.length === 0 || _.isUndefined(productsData)
+                ? []
+                : ['search', 'pagination', 'break', 'other']
+            }
+            heading={{
+              text: `${
+                campaignProductsResponse?.data?.data?.total ?? 0
+              } Products Added`,
+              fontSize: 14,
+            }}
+            pagination={{
+              startRecord:
+                campaignProductsResponse?.data?.data?.startRecord || 0,
+              endRecord: campaignProductsResponse?.data?.data?.endRecord || 0,
+              totalRecords: campaignProductsResponse?.data?.data?.total || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (campaignProductsResponse?.data?.data?.total || 0) / pageSize
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
+            search={{
+              placeholderText: 'Search by Product Name',
+              searchActiveScreen: 'addCampaignProducts',
+              onCancelSearch: handleCancelSearch,
+              showEnterIcon: true,
+              handleKeyEnter: handleKeyEnter,
+            }}
+            filter={{
+              stringInputItemOptions: [
+                StringInputItemOptions.skuCode,
+                // StringInputItemOptions.composition,
+              ],
+              listInputItemOptions: [
+                ListInputItemOptions.activeStatus,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.categories,
+                // ListInputItemOptions.collections,
+                // ListInputItemOptions.cfaInventory,
+                // ListInputItemOptions.stockLevel,
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.schemeType,
+              ],
+              sales: true,
+            }}
+            extraJSXElements={[
+              <div style={{ ...globalStyles.mR16 }}>
+                {/* <CreateCampaignDropdown
               setOpenUploadDrawer={setOpenProductUploadDrawer}
               selectAndSearchClick={setOpenProductsDrawer}
               type={'Product'}
             /> */}
-            <div
-              style={{
-                maxHeight: 32,
-                borderRadius: 4,
-                border: '1px solid #32A7E8',
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenter,
-                padding: '6px 12px',
-                margin: '0px, 4px',
-                cursor: 'pointer',
-              }}
-              onClick={() => {
-                setOpenProductsDrawer(true);
-              }}
-            >
-              <img
-                alt="add-circle"
-                src={SHARED_SVGS.AddCircle}
-                width="20px"
-                height="20px"
-                style={{ marginTop: '2px' }}
-              />
-              <div
-                style={{
-                  color: '#32A7E8',
-                  fontSize: 14,
-                }}
-                className="primary-font-bold"
-              >
-                &nbsp;&nbsp;Select&nbsp;&nbsp;
-              </div>
-            </div>
-          </div>,
-        ]}
-      />
-      <span style={{ marginBottom: '12px' }}>
-        {((campaignData?.assignedParsedProductIds?.length ?? 0) > 0 ||
-          parsedSelectedProducts) && (
-          <SelectItemTag
-            totalCount={campaignProductsResponse?.data?.data?.total ?? 0}
-            count={campaignData?.assignedParsedProductIds?.length ?? 0}
-            text={
-              parsedSelectedProducts
-                ? 'products are selected.'
-                : 'products on this page are selected.'
-            }
-            isSelectedAll={parsedSelectedProducts}
-            onClearAction={() => {
-              if (parsedSelectedProducts) {
-                onClearSelection && onClearSelection(true);
-              } else {
-                onClearSelection && onClearSelection(false);
-              }
-            }}
+                <div
+                  style={{
+                    maxHeight: 32,
+                    borderRadius: 4,
+                    border: '1px solid #32A7E8',
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                    padding: '6px 12px',
+                    margin: '0px, 4px',
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => {
+                    setOpenProductsDrawer(true);
+                    onChange('assignedParsedProductIds', []);
+                  }}
+                >
+                  <img
+                    alt="add-circle"
+                    src={SHARED_SVGS.AddCircle}
+                    width="20px"
+                    height="20px"
+                    style={{ marginTop: '2px' }}
+                  />
+                  <div
+                    style={{
+                      color: '#32A7E8',
+                      fontSize: 14,
+                    }}
+                    className="primary-font-bold"
+                  >
+                    &nbsp;&nbsp;Select&nbsp;&nbsp;
+                  </div>
+                </div>
+              </div>,
+            ]}
           />
-        )}
-      </span>
-      {/* <AppliedSmartFilterView /> */}
-      {isCampaignProductLoading ? (
-        <div style={{ height: '100vh', display: 'flex' }}>
-          <TableSkeleton columnCount={2} />
-        </div>
-      ) : campaignProductsResponse.data?.data?.products.length === 0 ? (
-        <CreateCampaignEmptyProducts
-          setOpenProductUploadDrawer={setOpenProductUploadDrawer}
-          selectAndSearchProductsClick={setOpenProductsDrawer}
-        />
-      ) : !_.isUndefined(productsData) && productsData?.length > 0 ? (
-        <AllInclusiveTable
-          columns={parsedColumns}
-          data={getProductData() || []}
-          overrideCellWidth={true}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-          wrapperClassName={'fixActionColumn custom-table'}
-        />
-      ) : null}
-      {((campaignData?.assignedParsedProductIds &&
-        campaignData?.assignedParsedProductIds?.length > 0) ||
-        parsedSelectedProducts) && (
-        <CustomFooter
-          customInnerStyles={{
-            paddingLeft: 16,
-            paddingRight: 16,
-            paddingTop: 8,
-            paddingBottom: 8,
-            width: '100%',
-          }}
-          customStyles={{
-            width: '101.5%',
-            position: 'relative',
-            left: '-1.5%',
-          }}
-          // position=''
-          left={
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <GetString
-                text={`${
+          <span style={{ marginBottom: '12px' }}>
+            {((campaignData?.assignedParsedProductIds?.length ?? 0) > 0 ||
+              parsedSelectedProducts) && (
+              <SelectItemTag
+                totalCount={campaignProductsResponse?.data?.data?.total ?? 0}
+                count={campaignData?.assignedParsedProductIds?.length ?? 0}
+                text={
                   parsedSelectedProducts
-                    ? 'All'
-                    : campaignData?.assignedParsedProductIds?.length
-                } Products Selected`}
-                fontColor="#FFFFFF"
-                fontSize="14px"
-                fontStyle="regular"
-                style={{ marginRight: 6 }}
-              />
-              <div
-                onClick={() => {
+                    ? 'products are selected.'
+                    : 'products on this page are selected.'
+                }
+                variant={'products'}
+                isSelectedAll={parsedSelectedProducts}
+                onClearAction={() => {
                   if (parsedSelectedProducts) {
                     onClearSelection && onClearSelection(true);
                   } else {
                     onClearSelection && onClearSelection(false);
                   }
                 }}
-                style={{ cursor: 'ponter' }}
-              >
-                <GetString
-                  text={'Clear Selection'}
-                  fontColor="#DD360C"
-                  fontSize="14px"
-                  fontStyle="regular"
-                  style={{
-                    cursor: 'pointer',
-                  }}
-                />
-              </div>
-            </div>
-          }
-          right={
-            <div className="custom-footer-container">
-              <DualButton
-                primary={{
-                  text: `${
-                    campaignData?.assignedParsedProductIds?.length ===
-                      productsData?.length || parsedSelectedProducts
-                      ? 'Remove All'
-                      : 'Remove'
-                  }`,
-                  styles: { fontWeight: '600' },
-                  onClick: () => {
-                    removeProduct(campaignData?.assignedParsedProductIds ?? []);
-                    onChange('assignedParsedProductIds', []);
-                  },
-                  disabled: false,
-                  backgroundColor: '#DD360C',
-                  width: '122px',
-                  fontColor: 'white',
-                  border: '1px solid #DD360C',
-                  borderRadius: '4px',
-                  height: '44px',
-
-                  icon: (
-                    <SHARED_SVGS.MinusComponent
-                      color={'white'}
-                      height={20}
-                      width={20}
-                    />
-                  ),
-                }}
               />
+            )}
+          </span>
+          {/* <AppliedSmartFilterView /> */}
+          {isCampaignProductLoading ? (
+            <div style={{ height: '100vh', display: 'flex' }}>
+              <TableSkeleton columnCount={2} />
             </div>
-          }
-        />
+          ) : campaignProductsResponse.data?.data?.products.length === 0 ? (
+            <CreateCampaignEmptyProducts
+              setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+              selectAndSearchProductsClick={setOpenProductsDrawer}
+            />
+          ) : !_.isUndefined(productsData) && productsData?.length > 0 ? (
+            <AllInclusiveTable
+              columns={parsedColumns}
+              data={getProductData() || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+              }}
+              wrapperClassName={'fixActionColumn custom-table'}
+            />
+          ) : null}
+          {((campaignData?.assignedParsedProductIds &&
+            campaignData?.assignedParsedProductIds?.length > 0) ||
+            parsedSelectedProducts) && (
+            <CustomFooter
+              customInnerStyles={{
+                paddingLeft: 16,
+                paddingRight: 16,
+                paddingTop: 8,
+                paddingBottom: 8,
+                width: '100%',
+              }}
+              customStyles={{
+                width: '101.5%',
+                position: 'relative',
+                left: '-1.5%',
+              }}
+              // position=''
+              left={
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <GetString
+                    text={`${
+                      parsedSelectedProducts
+                        ? 'All'
+                        : campaignData?.assignedParsedProductIds?.length
+                    } Products Selected`}
+                    fontColor="#FFFFFF"
+                    fontSize="14px"
+                    fontStyle="regular"
+                    style={{ marginRight: 6 }}
+                  />
+                  <div
+                    onClick={() => {
+                      if (parsedSelectedProducts) {
+                        onClearSelection && onClearSelection(true);
+                      } else {
+                        onClearSelection && onClearSelection(false);
+                      }
+                    }}
+                    style={{ cursor: 'ponter' }}
+                  >
+                    <GetString
+                      text={'Clear Selection'}
+                      fontColor="#DD360C"
+                      fontSize="14px"
+                      fontStyle="regular"
+                      style={{
+                        cursor: 'pointer',
+                      }}
+                    />
+                  </div>
+                </div>
+              }
+              right={
+                <div className="custom-footer-container">
+                  <DualButton
+                    primary={{
+                      text: `${
+                        campaignData?.assignedParsedProductIds?.length ===
+                          productsData?.length || parsedSelectedProducts
+                          ? 'Remove All'
+                          : 'Remove'
+                      }`,
+                      styles: { fontWeight: '600' },
+                      onClick: () => {
+                        removeProduct(
+                          campaignData?.assignedParsedProductIds ?? []
+                        );
+                        onChange('assignedParsedProductIds', []);
+                      },
+                      disabled: false,
+                      backgroundColor: '#DD360C',
+                      width: '122px',
+                      fontColor: 'white',
+                      border: '1px solid #DD360C',
+                      borderRadius: '4px',
+                      height: '44px',
+
+                      icon: (
+                        <SHARED_SVGS.MinusComponent
+                          color={'white'}
+                          height={20}
+                          width={20}
+                        />
+                      ),
+                    }}
+                  />
+                </div>
+              }
+            />
+          )}
+        </div>
       )}
 
       <SearchSelectProductsDrawer
-        drawerOpen={openProductsDrawer}
+        drawerOpen={detailsDrawerData?.openProductsDrawer || openProductsDrawer}
         onClose={() => {
+          closeDetailsDrawer();
           setOpenProductsDrawer(false);
           onChange('draftProductIds', []);
+          dispatch(clearAppliedFilter());
         }}
         columns={columns}
         assignedProductIds={assignedProductIds}
@@ -414,6 +449,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         onSearchSelectEnter={onSearchSelectEnter}
         handleSearchSelectCancelSearch={handleSearchSelectCancelSearch}
       />
-    </div>
+    </>
   );
 };

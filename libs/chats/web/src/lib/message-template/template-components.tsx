@@ -1,4 +1,4 @@
-import React from 'react';
+import { Fragment } from 'react';
 import { chatStyles } from '@zonofi/chats-common/styles';
 import { MessageVariant } from '@zonofi/chats-common/components/interface';
 import { ImageView } from './image-view/image-view';
@@ -9,7 +9,7 @@ import {
   TemplateComponentsProps,
   ContactItem,
 } from '@zonofi/common';
-import { VideoView } from './video-view';
+import { VideoView } from './video-view/video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
@@ -24,6 +24,7 @@ export const TemplateComponents = (
   header: (_: string, text: string) =>
     text.length > 0 ? (
       <div
+        key={'header'}
         className={`message-header message-header-${variant} comms-font-size-regular`}
         style={chatStyles.fontSemiBold14Primary}
       >
@@ -31,7 +32,7 @@ export const TemplateComponents = (
       </div>
     ) : null,
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <Fragment key={'image'}>
       {text.length > 0 && (
         <div
           className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -43,11 +44,11 @@ export const TemplateComponents = (
       {file?.map((f, index) => (
         <ImageView key={index} {...f} templateName={templateName} />
       ))}
-    </div>
+    </Fragment>
   ),
   video: (_: string, text: string, file?: FileParams[]) => {
     return (
-      <div>
+      <Fragment key={'video'}>
         {text.length > 0 && (
           <div
             className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -59,22 +60,24 @@ export const TemplateComponents = (
         {file?.map((f, index) => (
           <VideoView key={index} {...f} />
         ))}
-      </div>
+      </Fragment>
     );
   },
-  body: (_: string, text: string) => <MessageBody text={text} />,
-  footer: (_: string, text: string) => <MessageBody text={text} />,
+  body: (_: string, text: string) => <MessageBody key={'body'} text={text} />,
+  footer: (_: string, text: string) => (
+    <MessageBody key={'footer'} text={text} />
+  ),
   audio: (_x: string, _y: string, file?: FileParams[]) => {
     return (
-      <div>
+      <Fragment key={'audio'}>
         {file?.map((f, index) => (
           <AudioBubble key={index} {...f} />
         ))}
-      </div>
+      </Fragment>
     );
   },
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <Fragment key={'document'}>
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"
@@ -90,10 +93,10 @@ export const TemplateComponents = (
           filename={f.filename || templateName}
         />
       ))}
-    </div>
+    </Fragment>
   ),
   banner: (type: string, text: string) => (
-    <Banner type={type as BannerTypeKeys} timetoken={text} />
+    <Banner key={'banner'} type={type as BannerTypeKeys} timetoken={text} />
   ),
   button: (_x: string, _y: string) => null,
   location: (_: string, text: string, locationData?: any) => {
@@ -124,7 +127,7 @@ export const TemplateComponents = (
         </div>
       );
     }
-    return <MessageBody text={text} />;
+    return <MessageBody key={'location'} text={text} />;
   },
   contact: (_: string, text: string, contactData?: any) => {
     // Handle both single contact and array of contacts
@@ -135,7 +138,7 @@ export const TemplateComponents = (
         : [];
 
     if (contacts.length === 0) {
-      return <MessageBody text={text} />;
+      return <MessageBody key={'contact'} text={text} />;
     }
 
     // Single contact - show full card
@@ -204,6 +207,12 @@ export const TemplateComponents = (
     }
 
     // Multiple contacts - show compact view with "View all" button
-    return <ContactView contacts={contacts} userName={userName || ''} />;
+    return (
+      <ContactView
+        key="contact-card"
+        contacts={contacts}
+        userName={userName || ''}
+      />
+    );
   },
 });

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Switch from 'react-js-switch';
 
 export const ToggleSwitch = ({
   isDevMode,
@@ -16,7 +17,7 @@ export const ToggleSwitch = ({
       style={{
         display: 'flex',
         gap: '8px',
-        padding: '8px 12px',
+        padding: '6px 8px',
         alignItems: 'center',
         background: '#FFFFFF',
         boxSizing: 'border-box',
@@ -24,37 +25,16 @@ export const ToggleSwitch = ({
         borderRadius: '50px',
       }}
     >
-      <div
-        onClick={toggleSwitch}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          boxSizing: 'border-box',
-          padding: '2px',
-          borderRadius: '50px',
-          background: isDevMode ? '#2ABB7F' : '#F0F0F0',
-          width: '36px',
-          height: '20px',
-          position: 'relative',
-          transition: 'background 0.3s ease',
+      <Switch
+        value={isDevMode}
+        backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+        borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+        color={isDevMode ? '#FFFFFF' : '#8C8C8C'}
+        size={34}
+        onChange={() => {
+          setIsDevMode(!isDevMode);
         }}
-      >
-        <div
-          style={{
-            width: '16px',
-            height: '16px',
-            borderRadius: '50%',
-            position: 'absolute',
-            background: '#FFFFFF',
-            boxShadow: '0px 0px 2px 0px rgba(0, 0, 0, 0.25)',
-            cursor: 'pointer',
-            alignItems: 'center',
-            ...(isDevMode ? { right: '0px' } : { left: '0px' }),
-            transition: 'all 0.3s ease',
-          }}
-        />
-      </div>
+      />
       <span
         className="primary-font-semibold"
         style={{

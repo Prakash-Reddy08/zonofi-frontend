@@ -1,146 +1,136 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ImageViewProps,
-  MediaAction,
-  useHandleMediaDownload,
-} from '@zonofi/chats-common';
+import { chatStyles, ImageViewProps, MediaAction } from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
-import { useFileDownloader } from '../../helpers';
 import { ActivityIndicator } from 'react-native';
 import { SHARED_SVGS } from '@zonofi/shared';
-import {
-  dispatch,
-  MultiToastType,
-  updateActionToastData,
-} from '@zonofi/seller-rtk-store';
-import { v4 as uuidv4 } from 'uuid';
 import { loadImageBlob, getCachedImageBlob } from './imageBlobCache';
+import { useMediaHandler } from '../../helpers/handle-media';
 
-const MAX_RETRIES = 2;
+const MAX_RETRIES = 3;
 
-export const ImageView: React.FC<ImageViewProps> = ({
-  messageId,
-  link = '',
-  filename = '',
-  templateName,
-  caption,
-  generateLinkParams,
-}) => {
+export const ImageView: React.FC<ImageViewProps> = (props) => {
+  const {
+    messageId,
+    filename = '',
+    templateName,
+    caption,
+    generateLinkParams,
+  } = props;
+
   const [imageSrc, setImageSrc] = useState<string | null>(null);
-  const retryCount = useRef(0);
+  const [hasFailed, setHasFailed] = useState(false);
+  const retryRef = useRef(0);
+  const forceRef = useRef(false);
 
-  const { downloadFile, loading } = useFileDownloader();
+  const { handleMedia, isLoading } = useMediaHandler({
+    ...props,
+    maxRetries: 0,
+    onRender: async (url) => {
+      try {
+        const isPrivate = url.includes('?');
 
-  const onSuccess = async (url: string, action: MediaAction) => {
-    if (action === 'open') {
-      window.open(url, '_blank');
-      return;
-    }
-
-    if (action === 'download') {
-      downloadFile(url, filename || uuidv4());
-      return;
-    }
-
-    if (action === 'render') {
-      const blobUrl = await loadImageBlob(messageId, url);
-
-      // ✅ If blob failed → retry with forced S3 presign
-      if (!blobUrl) {
-        if (retryCount.current >= MAX_RETRIES) {
-          onError();
+        if (!isPrivate) {
+          setImageSrc(url);
           return;
         }
 
-        retryCount.current += 1;
+        const blobUrl = await loadImageBlob(messageId, url);
+        if (!blobUrl) {
+          if (retryRef.current < MAX_RETRIES) {
+            retryRef.current += 1;
+            await callHandleMedia('render', true);
+          } else {
+            console.error('Image failed to load after max retries.');
+            setHasFailed(true);
+          }
+          return;
+        }
 
-        console.warn(
-          `Image blob load failed (attempt ${retryCount.current}). Retrying with forced S3`
-        );
-
-        await new Promise((r) => setTimeout(r, 300 * retryCount.current));
-
-        await getMedia(generateLinkParams, 'render', true);
-        return;
+        retryRef.current = 0;
+        setHasFailed(false);
+        setImageSrc(blobUrl);
+      } catch (err) {
+        if (retryRef.current < MAX_RETRIES) {
+          retryRef.current += 1;
+          await callHandleMedia('render', true);
+        } else {
+          console.error('Image failed to load after max retries:', err);
+          setHasFailed(true);
+        }
       }
-
-      setImageSrc(blobUrl);
-      retryCount.current = 0;
-    }
-  };
-
-  const onError = () =>
-    dispatch(
-      updateActionToastData({
-        visibility: true,
-        title: 'Error downloading media',
-        description: 'Unable to load media at the moment, please try again.',
-        type: MultiToastType.ERROR,
-      })
-    );
-
-  const { getMedia, isLoading } = useHandleMediaDownload({
-    onSuccess,
-    onError,
-    filename,
-    link,
+    },
   });
 
+  const callHandleMedia = async (action: MediaAction, force = false) => {
+    if (action === 'render' && force) {
+      forceRef.current = true;
+    }
+
+    await handleMedia(action, force || forceRef.current);
+  };
+
+  // ✅ Load cached image or trigger render
   useEffect(() => {
     const cached = getCachedImageBlob(messageId);
-
     if (cached) {
       setImageSrc(cached);
+      setHasFailed(false);
       return;
     }
 
-    getMedia(generateLinkParams, 'render');
+    callHandleMedia('render');
   }, [messageId]);
 
+  const openImage = async () => {
+    await callHandleMedia('open');
+  };
+
+  const downloadImage = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    await callHandleMedia('download');
+  };
+
   const handleImageError = async () => {
-    if (retryCount.current >= MAX_RETRIES) {
-      onError();
-      return;
+    console.warn(
+      'Image failed to load — retrying via media handler (forced S3)'
+    );
+    if (retryRef.current < MAX_RETRIES) {
+      retryRef.current += 1;
+      await handleMedia('render', true);
+    } else {
+      setHasFailed(true);
     }
-
-    retryCount.current += 1;
-
-    await new Promise((r) => setTimeout(r, 300 * retryCount.current));
-
-    console.warn(`Image element error retry #${retryCount.current}`);
-
-    getMedia(generateLinkParams, 'render');
   };
 
-  const onMediaLink = async (action: 'open' | 'download') => {
-    await getMedia(generateLinkParams, action);
-  };
+  const isCurrentlyLoading = (!imageSrc && !hasFailed) || isLoading;
 
   return (
     <div className="image-wrapper">
-      {!imageSrc || isLoading ? (
+      {isCurrentlyLoading ? (
         <ActivityIndicator size={20} color={theme.text.secondary} />
+      ) : hasFailed ? (
+        <div style={{ ...chatStyles.fontRegular12Failure, marginRight: 35 }}>
+          Failed to load image
+        </div>
       ) : (
         <img
           className="template-image"
-          src={imageSrc}
+          src={imageSrc!}
           alt={filename || templateName}
           onError={handleImageError}
-          onClick={() => onMediaLink('open')}
+          onClick={openImage}
         />
       )}
 
-      <div className="image-caption">{caption || ''}</div>
+      {caption && <div className="image-caption">{caption}</div>}
 
       {generateLinkParams && (
         <button
           className="download-button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onMediaLink('download');
-          }}
+          onClick={downloadImage}
+          disabled={isLoading}
         >
-          {isLoading || loading ? (
+          {isLoading ? (
             <ActivityIndicator size={20} color={theme.text.secondary} />
           ) : (
             <SHARED_SVGS.DownloadComponent className="custom-download-icon" />

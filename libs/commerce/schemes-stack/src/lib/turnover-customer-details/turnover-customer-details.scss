@@ -1,0 +1,324 @@
+.turnover-customer-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  flex: 1;
+
+  /* Header */
+  .turnover-customer-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #ffffff;
+    border: 1px solid #e6e8ee;
+    border-radius: 12px;
+  }
+
+  .turnover-customer-details-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .turnover-customer-details-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .turnover-customer-details-back-btn:hover {
+    background: #ebf6fd;
+  }
+
+  .turnover-customer-details-back-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .turnover-customer-details-header-title {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .turnover-customer-details-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .turnover-customer-details-subtitle-row {
+    margin-top: 2px;
+  }
+
+  /* Summary */
+  .turnover-customer-details-summary-card {
+    background: #ffffff;
+    border: 1px solid #e6e8ee;
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+
+  .turnover-customer-details-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .turnover-customer-details-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  /* Tabs */
+  .turnover-customer-details-tabs-row {
+    display: flex;
+    gap: 10px;
+    padding: 0 4px;
+  }
+
+  .turnover-customer-details-tab {
+    background: #ffffff;
+    border: 1px solid #d9d9d9;
+    border-radius: 999px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+
+  .turnover-customer-details-tab--active {
+    border-color: #32a7e8;
+    background: #ceeaf9;
+  }
+
+  /* Table Card */
+  .turnover-customer-details-table-card {
+    background: #ffffff;
+    border: 1px solid #e6e8ee;
+    border-radius: 12px;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .turnover-customer-details-table-header {
+    padding: 0px 16px;
+    border-bottom: 1px solid #eef1f6;
+  }
+
+  .turnover-customer-details-table-wrapper {
+    flex: 1;
+    display: flex;
+    overflow: auto;
+  }
+
+  .turnover-customer-details-icon-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .turnover-customer-details-icon-btn:hover {
+    background: #ebf6fd;
+  }
+
+  .turnover-customer-details-invoice-filters {
+    display: flex;
+    gap: 10px;
+    padding: 12px 0px;
+  }
+
+  .turnover-customer-details-chip {
+    background: #ffffff;
+    border: 1px solid #d9d9d9;
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+
+  .turnover-customer-details-chip--active {
+    border-color: #32a7e8;
+    background: #ceeaf9;
+  }
+
+  /* Scheme Cells */
+  .turnover-customer-details-scheme-name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .turnover-customer-details-scheme-validity {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .turnover-customer-details-scheme-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 4px;
+    line-height: 1;
+    border: 1px solid transparent;
+  }
+
+  .turnover-customer-details-scheme-status--active {
+    background: #d6f5e8;
+    color: #135439 !important;
+  }
+
+  .turnover-customer-details-scheme-status--expired {
+    background: #ffe8e5;
+    color: #631805 !important;
+  }
+
+  .turnover-customer-details-scheme-status--upcoming {
+    background: #ebf6fd;
+    color: #1f4c7a !important;
+  }
+
+  .turnover-customer-details-slab-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .turnover-customer-details-slab-ring {
+    height: 24px;
+    width: 24px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2abb7f; /* default */
+    --turnover-customer-details-progress: 0%;
+    background: conic-gradient(
+      currentColor 0 var(--turnover-customer-details-progress),
+      #e9edf3 0
+    );
+  }
+
+  .turnover-customer-details-slab-ring--slab1 {
+    color: #2abb7f;
+  }
+  .turnover-customer-details-slab-ring--slab2 {
+    color: #f0a22e;
+  }
+  .turnover-customer-details-slab-ring--slab3 {
+    color: #32a7e8;
+  }
+
+  .turnover-customer-details-slab-ring-inner {
+    height: 16px;
+    width: 16px;
+    border-radius: 999px;
+    background: #ffffff;
+  }
+
+  .turnover-customer-details-action-link {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .turnover-customer-details-action-link:hover {
+    text-decoration: underline;
+    text-decoration-color: #32a7e8;
+  }
+
+  /* Invoice Status Tags */
+  .turnover-customer-details-invoice-status {
+    display: inline-flex;
+    padding: 6px 10px;
+    border-radius: 4px;
+    line-height: 1;
+    border: 1px solid transparent;
+  }
+
+  .turnover-customer-details-invoice-status--approved {
+    background: #d6f5e8;
+    color: #135439 !important;
+  }
+
+  .turnover-customer-details-invoice-status--rejected {
+    background: #ffe8e5;
+    color: #631805 !important;
+  }
+
+  .turnover-customer-details-invoice-status--pending {
+    background: #fff3d6;
+    color: #7a5a12 !important;
+  }
+
+  .turnover-customer-details-invoice-status--duplicate {
+    background: #efe8ff;
+    color: #4a2a85 !important;
+  }
+
+  .turnover-customer-details-applied-scheme {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .turnover-customer-details-applied-scheme-name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .turnover-customer-details-mini-tag {
+    display: inline-flex;
+    padding: 2px 6px;
+    border-radius: 4px;
+    line-height: 1;
+    border: 1px solid transparent;
+    font-size: 12px;
+  }
+
+  .turnover-customer-details-mini-tag--active {
+    background: #d6f5e8;
+    color: #135439;
+  }
+
+  .turnover-customer-details-mini-tag--expired {
+    background: #ffe8e5;
+    color: #631805;
+  }
+
+  .turnover-customer-details-submitted-by {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .turnover-customer-details-kpi-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}
+

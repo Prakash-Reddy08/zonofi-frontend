@@ -28,6 +28,7 @@ export interface CustomWebpackOptions {
 export function applyCommonConfig(
   config: Configuration,
   appName: string,
+  isDevelopment: boolean,
   customOptions: CustomWebpackOptions = {}
 ): Configuration {
   console.log(`using webpack - ${appName}`);
@@ -66,7 +67,7 @@ export function applyCommonConfig(
 
   config.plugins.push(
     new webpack.DefinePlugin({
-      __DEV__: process.env.NODE_ENV !== 'production',
+      __DEV__: isDevelopment,
       ...Object.keys(envObject).reduce(
         (acc, key) => {
           acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
@@ -90,9 +91,11 @@ export function applyCommonConfig(
   if (customOptions.enableBundleAnalyzer) {
     config.plugins.push(
       new BundleAnalyzerPlugin({
-        analyzerMode: 'disabled', // don't open browser
+        analyzerMode: customOptions.openAnalyzer ? 'server' : 'disabled', // don't open browser
         generateStatsFile: true, // write stats.json
         statsFilename: 'stats.json',
+        openAnalyzer: Boolean(customOptions.openAnalyzer),
+        reportFilename: `report-${appName.replace(/\s+/g, '_')}.html`,
       })
     );
   }
@@ -176,17 +179,6 @@ export function createBabelRule(
       !/\/react-native-easy-icon\//.test(content) &&
       !/\/@react-native\/assets-registry\//.test(content),
     use: [
-      {
-        loader: 'thread-loader',
-        options: {
-          workers: os.cpus().length - 1, // Leave one CPU free, max 4 workers
-          workerParallelJobs: 2000, // Reduce parallel jobs
-          poolTimeout: 10000, // Increase timeout
-          poolParallelJobs: 300, // Reduce parallel jobs
-          poolRespawn: false,
-          workerNodeArgs: ['--max-old-space-size=16384'],
-        },
-      },
       {
         loader: 'babel-loader',
         options: {

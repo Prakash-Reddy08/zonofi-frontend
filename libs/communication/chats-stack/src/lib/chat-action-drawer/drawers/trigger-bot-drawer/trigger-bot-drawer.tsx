@@ -799,7 +799,14 @@ export const TriggerBotDrawer: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="message-bots" style={{ margin: 16 }}>
+          <div
+            className="message-bots"
+            style={{
+              margin: 16,
+              borderRadius: '12px',
+              border: '1px solid #d9d9d9',
+            }}
+          >
             <div className="message-bots-header">
               <CustomHeader
                 left={['tabs']}

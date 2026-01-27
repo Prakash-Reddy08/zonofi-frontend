@@ -12,17 +12,20 @@ import {
   useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CurrentPage } from './interface';
+import { CurrentPage, FooterFocusedAction } from './interface';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { triggerToastMessage } from '../utils/utils';
+import { useOuterClick } from '@zonofi/shared';
 
 interface ChatActionCreateOrderFooterProps {
   cartAPIResponse: ReturnType<typeof useLazyGetCartQuery>[1];
   callCartAPI: (val: any) => void;
+  setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
 }
 export const useChatActionCreateOrderFooter = ({
   cartAPIResponse,
   callCartAPI,
+  setFooterFocusedAction,
 }: ChatActionCreateOrderFooterProps) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -30,7 +33,11 @@ export const useChatActionCreateOrderFooter = ({
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
   const { entityId: orderId, orderStatus } = actionDrawer;
-  const popupRef = useRef<PopupActions>(null);
+  const popupRef = useOuterClick(() => {
+    if (isPopupOpen) {
+      setIsPopupOpen(false);
+    }
+  });
 
   const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
@@ -117,7 +124,6 @@ export const useChatActionCreateOrderFooter = ({
   );
   const onPopupClose = () => {
     setIsPopupOpen(false);
-    popupRef?.current?.close();
   };
 
   useEffect(() => {
@@ -132,6 +138,11 @@ export const useChatActionCreateOrderFooter = ({
         sellerWorkspaceId: currentChannel?.workspaceId,
       });
       setAddPoNumber(false);
+      if (updatePOFileAPIResponse?.originalArgs?.body?.poNumber === '') {
+        setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+      } else {
+        setFooterFocusedAction(FooterFocusedAction.MODIFY_PO_NUMBER);
+      }
     }
   }, [updatePOFileAPIResponse]);
 

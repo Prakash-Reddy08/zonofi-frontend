@@ -1,6 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import Popup from 'reactjs-popup';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
+import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/forward-icon.svg';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { SVGS } from '../../assets';
 import { TouchableOpacity } from '../../common';
@@ -8,11 +9,13 @@ import { TouchableOpacity } from '../../common';
 interface InvoiceActionsProps {
   onInvoicePress: () => void;
   onPaymentRequest: () => void;
+  onShareInvoice?: () => void;
 }
 
 export const InvoiceActions: React.FC<InvoiceActionsProps> = ({
   onInvoicePress,
   onPaymentRequest,
+  onShareInvoice,
 }) => {
   const popupRef = useRef<PopupActions>(null);
 
@@ -30,8 +33,18 @@ export const InvoiceActions: React.FC<InvoiceActionsProps> = ({
         text: 'Send Invoices',
         onPress: onInvoicePress,
       },
+      ...(onShareInvoice
+        ? [
+            {
+              key: 'shareInvoice',
+              icon: ShareIcon,
+              text: 'Share Invoice',
+              onPress: onShareInvoice,
+            },
+          ]
+        : []),
     ],
-    [onPaymentRequest, onInvoicePress]
+    [onPaymentRequest, onInvoicePress, onShareInvoice]
   );
 
   return (
@@ -53,13 +66,17 @@ export const InvoiceActions: React.FC<InvoiceActionsProps> = ({
             key={index}
             className="tool-tip-container--content"
             onPress={() => {
-              item.onPress();
+              item?.onPress();
               popupRef.current?.close();
             }}
           >
-            <img src={item.icon} alt="" />
+            {typeof item.icon === 'string' ? (
+              <img src={item.icon} alt="" />
+            ) : (
+              <item.icon width={20} height={20} />
+            )}
             <span className="tool-tip-container--text font-regular">
-              {item.text}
+              {item?.text}
             </span>
           </TouchableOpacity>
         ))}

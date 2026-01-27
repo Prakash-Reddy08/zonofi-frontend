@@ -1,0 +1,102 @@
+import Box from '@mui/material/Box';
+import SwipeableDrawer from '@mui/material/SwipeableDrawer';
+import './trip-check-out-modal.scss';
+import { SVGS } from '../../assets';
+import { CommonButton } from '../../components';
+import {
+  dispatch,
+  ErrorVariants,
+  getCheckInInfo,
+  getCurrentCustomer,
+  showToast,
+  updateCheckInInfo,
+  useAppSelector,
+  OfflineTaskType,
+  getCustomerInfo,
+  OfflineCurrentCustomerMetadata,
+} from '@zonofi/zono-money-store';
+import { useState } from 'react';
+import { addTaskToQueue } from '../../queue/offline';
+
+interface TripCheckOutModalProps {
+  open: boolean;
+  onClose: () => void;
+  customerId: string;
+}
+
+export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
+  open,
+  onClose,
+  customerId,
+}) => {
+  const checkInInfo = useAppSelector(getCheckInInfo);
+  const previousCustomer = useAppSelector(getCustomerInfo);
+  const currentCustomer = useAppSelector(getCurrentCustomer);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const onCheckOutPress = async () => {
+    setIsLoading(true);
+    await addTaskToQueue({
+      type: OfflineTaskType.CHECK_OUT,
+      entityKey: `${OfflineTaskType.CHECK_OUT.toLowerCase()}:${customerId}-${Date.now().toString()}`,
+      payload: { checkInId: checkInInfo?.checkInId },
+      customer:
+        (previousCustomer as OfflineCurrentCustomerMetadata | undefined) ??
+        currentCustomer,
+      onSuccess: onCheckOutSuccess,
+    });
+    setIsLoading(false);
+  };
+
+  const onCheckOutSuccess = () => {
+    dispatch(updateCheckInInfo(undefined));
+    onClose?.();
+    setTimeout(() => {
+      dispatch(
+        showToast({
+          message: 'Check-Out Successful',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    }, 100);
+  };
+
+  return (
+    <SwipeableDrawer
+      anchor="bottom"
+      open={open}
+      onClose={onClose}
+      onOpen={() => {}}
+      disableSwipeToOpen
+      PaperProps={{ className: 'checkout-modal__drawer' }}
+    >
+      <Box className="checkout-modal__container">
+        <>
+          <div className="check-out__pending">
+            <img src={SVGS.ConfirmCheckOut} width={135} height={135} />
+
+            <div className="check-out__required-message">
+              <span className="check-out__required-message__heading font-semibold">
+                {'Check Out'}
+              </span>
+              <br />
+              <span className="check-out__required-message__sub-heading font-regular">
+                {'Are you sure you want to check-out?'}
+              </span>
+            </div>
+          </div>
+
+          <CommonButton
+            text={'Yes, Check Out'}
+            onPress={onCheckOutPress}
+            buttonStyle={'check-out-modal__confirm-btn'}
+            loading={isLoading}
+            spinnerColor="white"
+          />
+        </>
+      </Box>
+    </SwipeableDrawer>
+  );
+};

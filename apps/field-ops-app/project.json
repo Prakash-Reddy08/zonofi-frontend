@@ -58,6 +58,12 @@
       "options": {
         "lintFilePatterns": ["apps/field-ops-app/**/*.{ts,tsx,js,jsx}"]
       }
+    },
+    "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js field-ops-app && node scripts/rename-build-files.js field-ops-app"
+      }
     }
   },
   "tags": []

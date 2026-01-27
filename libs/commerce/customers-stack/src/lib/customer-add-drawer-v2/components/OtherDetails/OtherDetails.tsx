@@ -29,6 +29,7 @@ import CfaDivision from './CfaDivision';
 import { PriceListDropdown } from '@zonofi/shared';
 import { CustomFieldsTab } from './custom-fields-tab';
 import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
+import { CustomerContact } from '@zonofi/seller-design-system';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -412,6 +413,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         >
           <Tab label="Details" />
           <Tab label="CFA's/Divisions" />
+          <Tab label="Contacts" />
           <Tab label="Custom Fields" />
         </Tabs>
       )}
@@ -522,7 +524,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('stateCode', each[0]?.value);
                   }}
                   required={false} // Set `true` if the field is required
-                  endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
+                  // endAdornment={<CustomDropdownIcon />}
+                  customMenuStyles={{ maxHeight: '280px' }}
                 />
               </div>
               <div className="form-field">
@@ -694,7 +697,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section>
           <section className="credit-settings">
-            <h3 style={{ paddingBottom: 4, marginBottom: 0 }}>
+            <h3 style={{ paddingBottom: '16px', marginBottom: 0 }}>
               Language Setting
             </h3>
             <div
@@ -839,7 +842,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </section>
         </div>
       )}
-      {selectedTab === 2 && (
+      {selectedTab === 2 && <CustomerContact />}
+      {selectedTab === 3 && (
         <CustomFieldsTab
           customFields={customFields}
           updateCustomFieldValue={updateCustomFieldValue}
@@ -870,19 +874,21 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           alignItems: 'center',
         }}
       >
-        {isSwitchEnabled && (
-          <ZoButton
-            className="font-semiBold"
-            style={{ width: '48%' }}
-            label="Cancel"
-            variant="secondaryDanger"
-            size="medium"
-            shape="squared"
-            startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
-            // endIcon={<ArrowForwardIcon />}
-            onClick={onClose}
-          />
-        )}
+        <div style={{ width: '48%' }}>
+          {isSwitchEnabled && (
+            <ZoButton
+              className="font-semiBold"
+              style={{ width: '100%' }}
+              label="Cancel"
+              variant="secondaryDanger"
+              size="medium"
+              shape="squared"
+              startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
+              // endIcon={<ArrowForwardIcon />}
+              onClick={onClose}
+            />
+          )}
+        </div>
         <ZoButton
           className="font-semiBold"
           style={{ width: !isSwitchEnabled ? '90%' : '48%' }}
@@ -910,7 +916,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             }
           }}
         />
-        :
       </div>
     </div>
   );

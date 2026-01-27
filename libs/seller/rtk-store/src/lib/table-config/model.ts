@@ -1257,6 +1257,17 @@ export type CustomerSegmentColumnKey =
   | 'dispatchDate'
   | 'teamMemberNames';
 
+export type TurnoverInvoiceDetailsColumnKey =
+  | 'skuCode'
+  | 'productName'
+  | 'hsn'
+  | 'appliedScheme'
+  | 'price'
+  | 'qty'
+  | 'discount'
+  | 'totalAmount'
+  | 'parsingStatus';
+
 export type TableKey =
   | 'priceProductListConfig'
   | 'priceProductListConfig2'
@@ -1383,6 +1394,7 @@ export type TableKey =
   | 'productCFATableKey'
   | 'agentAudienceConfig'
   | 'agentKnowledgeConfig'
+  | 'turnoverInvoiceDetailsConfig'
   | 'salesTeamClockInReportConfig';
 
 export type BankAccountColumnKey =

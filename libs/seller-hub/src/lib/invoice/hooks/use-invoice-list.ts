@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import {
   useAppSelector,
   getWorkspaceId,
@@ -11,6 +16,8 @@ import {
   updateSearchKey,
   APP_TYPE,
   getAppState,
+  getExtraDetails,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -21,11 +28,14 @@ import {
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import moment from 'moment';
 import {
+  createBlobObj,
   getInvoiceStatus,
   getTextFromRange,
+  handleShare,
   invoiceStatusList,
 } from '../../helper';
 import { debounce } from 'lodash';
+import { useInvoiceDownload } from './use-invoice-download';
 
 export const useInvoiceList = ({
   selectInvoice = false,
@@ -36,16 +46,22 @@ export const useInvoiceList = ({
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { customerId: customerIdParam } = useParams();
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
 
   const appState = useAppSelector(getAppState);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
-  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+  const customerDetails = useAppSelector(getExtraDetails);
 
   const [fetchInvoicesApi, invoicesApiResponse] = useLazyGetInvoiceListQuery();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
+  const { updateBlobStateAndGetInvoiceBlob } = useInvoiceDownload();
+
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
@@ -98,15 +114,30 @@ export const useInvoiceList = ({
 
   const onInvoiceItemPress = (invoice: Invoice) => {
     dispatch(updateSelectedItemsMap(invoice));
-    !selectInvoice &&
-      (() => {
-        const baseRouteToNavigate =
-          appState === APP_TYPE.FIELDS_OPS
-            ? FIELD_OPS_ROUTES
-            : SELLER_WEBAPP_ROUTES;
-        pathname === baseRouteToNavigate.INVOICES_LIST &&
-          navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
-      })();
+    dispatch(
+      updateExtraDetails({
+        customerName: invoice?.customerName,
+        customerId: invoice?.inviteId,
+      })
+    );
+    if (!selectInvoice) {
+      const baseRouteToNavigate =
+        appState === APP_TYPE.FIELDS_OPS
+          ? FIELD_OPS_ROUTES
+          : SELLER_WEBAPP_ROUTES;
+      if (pathname === baseRouteToNavigate.INVOICES_LIST) {
+        navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
+      }
+      if (
+        pathname ===
+        FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(
+          ':customerId',
+          customerIdParam ?? ''
+        )
+      ) {
+        navigate(`${invoice.id}`);
+      }
+    }
   };
 
   const handleSelectAll = (invoiceData: Invoice[]) => {
@@ -126,7 +157,7 @@ export const useInvoiceList = ({
         pageSize,
         startDate: `${moment(appliedDateRange?.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
-        )} 23:59:59`,
+        )} 00:00:00`,
         endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 23:59:59`,
@@ -137,9 +168,12 @@ export const useInvoiceList = ({
         dispatchFilter: true,
         ...(searchKey &&
           searchKey?.length && { searchKey: debouncedSearchValue }),
+        ...((customerId || customerIdParam) && {
+          inviteId: customerId ?? customerIdParam,
+        }),
       });
     },
-    [appliedDateRange, appliedStatus, debouncedSearchValue]
+    [appliedDateRange, appliedStatus, debouncedSearchValue, customerId]
   );
 
   const {
@@ -173,6 +207,24 @@ export const useInvoiceList = ({
     dispatch(updateSearchKey(''));
   };
 
+  const handleShareInvoice = async (invoiceItem: Invoice) => {
+    console.log('Sharing invoice:', invoiceItem?.id);
+    const invoiceDocUrl = invoiceItem?.docs?.[0]?.url;
+    let blob: Blob | undefined;
+    if (invoiceDocUrl) {
+      blob = await createBlobObj(invoiceDocUrl);
+    }
+
+    if (blob) {
+      handleShare(
+        blob,
+        `${customerDetails?.customerName ? `${customerDetails.customerName}_invoice` : `invoice_${invoiceItem?.id}_${Date.now().toString()}`}.pdf`
+      );
+    } else {
+      console.error('Failed to generate invoice blob');
+    }
+  };
+
   return {
     invoiceData,
     pageNo,
@@ -190,5 +242,6 @@ export const useInvoiceList = ({
     onSearchCancel,
     isEndOfList,
     chips,
+    handleShareInvoice,
   };
 };

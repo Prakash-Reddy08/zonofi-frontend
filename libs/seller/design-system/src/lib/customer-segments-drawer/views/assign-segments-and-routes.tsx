@@ -1,11 +1,7 @@
-import React, { useCallback, useMemo } from 'react';
-
+import React, { useMemo } from 'react';
 import {
-  addToken,
   AssignRouterCustomer,
-  Channel,
   CustomerGroupListItem,
-  RootCustomerGroups,
 } from '@zonofi/seller-rtk-store';
 import { useAssignSegmentsAndRoutes } from '../hooks/useAssignSegmentsAndRoutes';
 import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routes';
@@ -65,8 +61,6 @@ export const AssignSegmentsAndRoutes: React.FC<
     toggleSelectedSegments,
     addCustomersToChannels,
     isAssigningCustomers,
-    createNewChannel,
-    creatingNewChannel,
     routeFolders,
     routeGroups,
     segmentFolders,
@@ -211,9 +205,6 @@ export const AssignSegmentsAndRoutes: React.FC<
       <SearchOrAddSegment
         setSearchText={setSearchText}
         setAddText={setAddText}
-        addText={addText}
-        onAddRoute={createNewChannel}
-        isAdding={creatingNewChannel}
         searchText={searchText}
         selectedTab={selectedTab}
       />

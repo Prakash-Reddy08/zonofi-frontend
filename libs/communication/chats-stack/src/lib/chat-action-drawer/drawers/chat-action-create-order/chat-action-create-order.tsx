@@ -12,7 +12,10 @@ import { UploadedMediaDrawer } from './components/uploaded-media-drawer/uploaded
 import { UploadedMediaDrawerToggle } from './components/uploaded-media-drawer-toggle/uploaded-media-drawer-toggle';
 import { WarningModal } from '@zonofi/shared';
 import { DualDrawer } from '@zonofi/seller-design-system';
+import { triggerToastMessage } from './utils/utils';
+import { ParsingLoader } from './components/parsing-loader/parsing-loader';
 
+const primaryDrawerWidth = '65%';
 const getCategoryStyles = (category: string) => {
   switch (category) {
     case 'Masala':
@@ -128,6 +131,9 @@ export const ChatActionCreateOrder: React.FC = () => {
     shippingAddress,
     otherDetails,
     updateDetails,
+    isPublishingToBot,
+    selectedPriceList,
+    setSelectedPriceList,
   } = useChatActionCreateOrder();
 
   return (
@@ -196,6 +202,9 @@ export const ChatActionCreateOrder: React.FC = () => {
                     setFooterFocusedAction={setFooterFocusedAction}
                     onChangePrice={onChangePrice}
                     replaceUnmappedProductAPIResponse={addToCartAPIResponse}
+                    triggerToastMessage={triggerToastMessage}
+                    selectedPriceList={selectedPriceList}
+                    setSelectedPriceList={setSelectedPriceList}
                   />
                 ) : tab === 1 && campaignId ? (
                   <CreateOrderRecommendedProducts
@@ -217,6 +226,8 @@ export const ChatActionCreateOrder: React.FC = () => {
                     handleChangeQuantity={handleChangeQuantity}
                     editOrderResponse={editOrderResponse}
                     addToCartAPIResponse={addToCartAPIResponse}
+                    selectedPriceList={selectedPriceList}
+                    setSelectedPriceList={setSelectedPriceList}
                   />
                 )}
                 <ChatActionCreateOrderFooter
@@ -238,6 +249,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                   isCancellingOrder={isCancellingOrder}
                 />
               </div>
+              {isPublishingToBot && <ParsingLoader />}
             </div>
           )
         }
@@ -257,8 +269,13 @@ export const ChatActionCreateOrder: React.FC = () => {
         }
         haveSecondaryDrawer={true}
         isSecondaryDrawerOpen={isReferenceDrawerOpen}
-        width="90%"
-        primaryDrawerWidth="65%"
+        width={
+          isReferenceDrawerOpen
+            ? '90%'
+            : `calc(${primaryDrawerWidth} - calc(10% - 68px))`
+        }
+        primaryDrawerWidth={isReferenceDrawerOpen ? primaryDrawerWidth : '100%'}
+        secondaryDrawerWidth="25%"
       />
       <WarningModal
         open={showCancelPopup}

@@ -30,7 +30,7 @@ interface CustomerListCardProps {
   customer: Customer;
   onCheckboxToggle?: (customer: string) => void;
   onCustomerSelect?: (
-    customer: string,
+    customerId: string,
     customerName: string,
     companyName: string,
     mobile?: string

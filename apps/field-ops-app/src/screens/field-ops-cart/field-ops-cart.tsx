@@ -19,6 +19,7 @@ import {
   getAllCustomersCart,
   getWorkspaceId,
   showToast,
+  updateExtraDetails,
   useAddItemToActiveOrderMutation,
   useAppSelector,
   useCheckoutOrdersMutation,
@@ -38,7 +39,13 @@ export const FieldOpsCart: React.FC = () => {
   const [cartCheckoutAPI, cartCheckoutAPIResponse] =
     useCheckoutOrdersMutation();
 
-  const onCardClick = (customerId: string) => {
+  const onCardClick = (customerId: string, customerName: string) => {
+    dispatch(
+      updateExtraDetails({
+        customerId,
+        customerName,
+      })
+    );
     navigate(FIELD_OPS_ROUTES.OFFLINE_CART.replace(':customerId', customerId));
   };
 
@@ -63,7 +70,6 @@ export const FieldOpsCart: React.FC = () => {
               quantity: i?.quantity || 1,
             };
           }) || [];
-        console.log('lines: ', lines);
         if (lines && lines?.length > 0) {
           return addItemToActiveOrderAPI({
             customerId: customerId || '',
@@ -161,12 +167,15 @@ export const FieldOpsCart: React.FC = () => {
       });
   };
 
-  console.log('carts: , isSynced : ', carts, isSynced);
-
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Sync or Check out Pending Cart(s)',
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
         rightIcons: [
           {
             icon: <NetworkStatus />,
@@ -192,7 +201,9 @@ export const FieldOpsCart: React.FC = () => {
             return (
               <div
                 className="field-ops-cart-customer-card"
-                onClick={() => onCardClick(customerId)}
+                onClick={() =>
+                  onCardClick(customerId, details?.customerName ?? '')
+                }
               >
                 <div className="field-ops-cart-customer-card-section-1">
                   <Avatar
@@ -208,7 +219,7 @@ export const FieldOpsCart: React.FC = () => {
                       {details?.customerName}
                     </span>
                     <span className="field-ops-cart-customer-card-section-1-info-orderId font-medium">
-                      #{details?.poFileId || '-'}
+                      #{details?.orderId || '-'}
                     </span>
                   </div>
                   <ArrowRightIcon color="#8C8C8C" width={16} />

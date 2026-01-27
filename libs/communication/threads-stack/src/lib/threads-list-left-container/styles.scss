@@ -225,9 +225,10 @@
 .threads-tab-list-item {
   display: flex;
   align-items: center;
-  padding: 6px 8px;
+  padding: 8px;
   cursor: pointer;
   box-sizing: border-box;
+  will-change: height;
 
   &:hover {
     background-color: #f0f0f0; /* Optional: hover background */
@@ -250,7 +251,7 @@
     .avatar-with-icon {
       position: relative;
       display: inline-block;
-      margin-right: 6px;
+      margin-right: 12px;
     }
 
     .avatar-icon-badge {
@@ -266,10 +267,21 @@
       justify-content: center;
       // box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 
-      img {
-        width: 12px;
-        height: 12px;
-        object-fit: contain;
+      &.waha {
+        position: absolute;
+        bottom: -8px;
+        right: -2px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .waha-icon {
+          width: 24px;
+          height: 24px;
+        }
       }
     }
 
@@ -282,14 +294,14 @@
     .contents-column {
       display: flex;
       flex-direction: column;
-      width: 85%;
+      width: 80%;
     }
 
     .text-ellipsis {
       overflow: hidden; /* Hides overflowed content */
       white-space: nowrap; /* Prevents text from wrapping to a new line */
       text-overflow: ellipsis; /* Displays "..." for overflowed text */
-      width: 70%; /* Set the width of the container as needed */
+      // width: 70%; /* Set the width of the container as needed */
       text-align: left;
     }
 
@@ -297,10 +309,18 @@
       overflow: hidden; /* Hides overflowed content */
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2; /* Limits text to 2 lines */
       text-overflow: ellipsis; /* Displays "..." for overflowed text */
       width: 70%; /* Set the width of the container as needed */
       text-align: left;
+    }
+
+    .thread-customer-name {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      font-size: 12px;
+      line-height: 16px;
+      color: #595959;
     }
 
     .thread-title {
@@ -310,6 +330,7 @@
     }
 
     .thread-description {
+      color: var(--text-black-black7, #595959);
       line-height: 20px;
       letter-spacing: -0.12px;
     }
@@ -334,14 +355,14 @@
       display: flex;
       gap: 4px;
       flex-direction: row;
+      flex-wrap: wrap;
     }
   }
 }
 
 .thread-tag {
-  padding-inline: 4px;
-  padding-right: 6px;
-  font-weight: 600;
+  padding-inline: 6px;
+  padding-bottom: 2px;
   font-size: 10px;
   letter-spacing: -0.08px;
   line-height: 12px;
@@ -355,11 +376,14 @@
   border-radius: 2px;
   padding-inline: 4px;
   padding-right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .more-threads-tags-popup {
   box-shadow: 0px 3px 12px #00000029;
-  width: 100px;
+  // width: 100px;
   padding: 4px;
   gap: 4px;
   align-items: flex-start;
@@ -404,6 +428,7 @@
       padding-left: 12px;
       transform-origin: 0 0;
       transition: transform 0.2s ease-out;
+      min-height: 68px;
     }
   }
 }
@@ -414,6 +439,13 @@
   flex: 1;
   align-items: center;
   justify-content: center;
+}
+
+.threads-side-panel-list-loading-indicator {
+  text-align: center;
+  position: absolute;
+  height: 44px;
+  width: 100%;
 }
 
 .new-group-btn {

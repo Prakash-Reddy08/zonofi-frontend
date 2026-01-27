@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import moment from 'moment';
 import {
   useListOrdersMutation,
@@ -17,6 +22,7 @@ import {
   getSearchParameter,
   getShowSearchWindow,
   getSearchKey,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -24,7 +30,7 @@ import {
   SortDirection,
 } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
-import { SVGS } from '../../assets';
+import { PNGS, SVGS } from '../../assets';
 import { searchCriterias, statusMap } from '../constants';
 import { shallowEqual } from 'react-redux';
 import { getOrderStatusText, getTextFromRange } from '../../helper';
@@ -34,6 +40,9 @@ import { debounce } from 'lodash';
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { customerId: customerIdFromParam } = useParams();
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
 
   const appState = useAppSelector(getAppState);
   const searchKey = useAppSelector(getSearchKey);
@@ -63,7 +72,7 @@ export const useOrderList = () => {
   );
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
-  console.log('pathname ; ', pathname);
+  console.log('lastPath : ', lastPath);
 
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
@@ -71,6 +80,7 @@ export const useOrderList = () => {
       ![
         SELLER_WEBAPP_ROUTES.ORDERS_LIST,
         FIELD_OPS_ROUTES.ORDERS_LIST,
+        FIELD_OPS_ROUTES.CUSTOMER_PROFILE_ORDER,
       ].includes(pathname) &&
       status !== statusMap[lastPath as string]?.[0]
     ) {
@@ -78,7 +88,10 @@ export const useOrderList = () => {
         appState === APP_TYPE.FIELDS_OPS
           ? FIELD_OPS_ROUTES
           : SELLER_WEBAPP_ROUTES;
-      navigate(baseRouteToNavigateTo.ORDERS_LIST);
+      const fullRouteToNavigateTo = customerIdFromParam
+        ? undefined
+        : baseRouteToNavigateTo.ORDERS_LIST;
+      fullRouteToNavigateTo && navigate(fullRouteToNavigateTo);
     }
   };
 
@@ -89,30 +102,44 @@ export const useOrderList = () => {
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
+    dispatch(
+      updateExtraDetails({
+        customerName:
+          order?.customerName?.length > 0
+            ? order?.customerName
+            : order?.customerFirmName,
+        customerId: order?.customerId,
+      })
+    );
     const baseRouteToNavigate =
       appState === APP_TYPE.FIELDS_OPS
         ? FIELD_OPS_ROUTES
         : SELLER_WEBAPP_ROUTES;
-    navigate(
-      `${baseRouteToNavigate.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`
-    );
+    const routeToNavigate = customerIdFromParam
+      ? `${order.poFile.id}`
+      : `${baseRouteToNavigate.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`;
+    navigate(routeToNavigate);
   };
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {
     submitted: {
-      image: SVGS.NoAcceptOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No Orders Found',
     },
     draft: {
-      image: SVGS.NoDraftOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No Draft Orders Found',
     },
     accepted: {
-      image: SVGS.NoFulfillOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No orders to fulfil',
     },
     orders: {
-      image: SVGS.NoFulfillOrder,
+      image: PNGS.NoOrdersFound,
+      message: 'No orders found',
+    },
+    order: {
+      image: PNGS.NoOrdersFound,
       message: 'No orders found',
     },
   };
@@ -173,13 +200,21 @@ export const useOrderList = () => {
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
       const { parameterId, updateSearchValue = '' } = searchParameter!;
       fetchOrdersApi({
-        params: { workspaceId: sellerWorkspaceId },
+        params: {
+          workspaceId: sellerWorkspaceId,
+          customerId: customerId ?? undefined,
+          searchKey: searchKey ?? undefined,
+          startDate: appliedDateRange?.startDate?.toString() ?? undefined,
+          endDate: appliedDateRange?.endDate.toString() ?? undefined,
+        },
         body: {
           workspaceId: sellerWorkspaceId,
           customerId:
             parameterId === 'customerId' && updateSearchValue
               ? (updateSearchValue as string)
-              : '',
+              : customerId
+                ? customerId
+                : (customerIdFromParam ?? ''),
           skip: pageNo,
           sortBy: appliedFilters?.sortOptions?.field ?? 'orderPlacedAt',
           sortDirection:
@@ -213,7 +248,13 @@ export const useOrderList = () => {
         },
       });
     },
-    [appliedDateRange, statusFilter, searchParameter]
+    [
+      appliedDateRange,
+      statusFilter,
+      searchParameter,
+      customerId,
+      customerIdFromParam,
+    ]
   );
 
   const {
@@ -247,7 +288,12 @@ export const useOrderList = () => {
   useEffect(() => {
     fetchOrdersFilter({
       workspaceId: sellerWorkspaceId,
-      customerId: '',
+      ...(customerIdFromParam && {
+        filterModel: {
+          customerIds: [customerIdFromParam],
+        },
+      }),
+      customerId: customerIdFromParam ?? '',
       startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
       endDate: moment(appliedDateRange?.endDate)
         .add(1, 'days')
@@ -258,6 +304,7 @@ export const useOrderList = () => {
     JSON.stringify(appliedDateRange?.startDate),
     JSON.stringify(appliedDateRange?.endDate),
     lastPath,
+    customerIdFromParam,
   ]);
 
   useEffect(() => {

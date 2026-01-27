@@ -41,7 +41,7 @@ export const MessageBotsList: React.FC<MessageBotsListProps> = ({
         <AllInclusiveTable
           columns={columns}
           data={getData(data) || []}
-          wrapperClassName={'fixActionColumn'}
+          wrapperClassName={'fixActionColumn order-data-table orderReceipt'}
         />
       )}
     </div>

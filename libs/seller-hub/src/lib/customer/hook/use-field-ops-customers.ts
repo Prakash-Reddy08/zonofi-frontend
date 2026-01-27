@@ -22,24 +22,35 @@ import {
   getIsSelectedAll,
   updateIsSelectedAll,
   clearSelectedItemIds,
+  getSearchKey,
+  getAvailableCustomersCount,
+  updateBeatPlanScheduleIds,
+  updateCurrentCustomer,
+  removeSearchKey,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { FIELD_OPS_ROUTES, SortDirection } from '../../constants';
-import { useNotificationToast } from '../../notification';
-import { DisplayNotificationObject } from '../../types';
+import { FIELD_OPS_ROUTES } from '../../constants';
+import { NotificationData, useNotificationToast } from '../../notification';
+import { ChipFilterSection } from '../../types';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
-import { customApiQueue } from '../../helper/request-queue';
+import { customApiQueue } from '../../queue/request';
+import { searchComponents } from '../../components/search/search';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const paramTab = Number(searchParams?.get('tab'));
-  const [showCalender, setShowCalender] = useState(false);
-  const [showCheckboxes, setShowCheckboxes] = useState(false);
+
+  const [showCalender, setShowCalender] = useState<boolean>(false);
+  const [showCheckboxes, setShowCheckboxes] = useState<boolean>(false);
   const [selectedTab, setSelectedTab] = useState<number>(paramTab || 0);
+  const [showSearch, setShowSearch] = useState<boolean>(false);
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
+  const [searchResults, setSearchResults] = useState<
+    FieldOpsCustomerListData[] | RouteScheduleResponse[]
+  >([]);
 
   const { onShowToast, onCloseToast } = useNotificationToast();
 
@@ -48,6 +59,8 @@ export const useFieldOpsCustomers = () => {
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
   const allCustomerProfilesSynced = useAppSelector(getAllCustomerProfileSynced);
+  const availableCustomersCount = useAppSelector(getAvailableCustomersCount);
+  const searchKey = useAppSelector(getSearchKey);
 
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
     useLazyGetBeatPlanCustomerListQuery();
@@ -58,13 +71,19 @@ export const useFieldOpsCustomers = () => {
   const { fetchProfileLowPriority, fetchProfileHighPriority } =
     useCustomerProfileFetcher();
 
-  const onCartClick = () => {
-    navigate(FIELD_OPS_ROUTES.OFFLINE_CART_LIST);
+  const onActivityClick = () => {
+    navigate(FIELD_OPS_ROUTES.SYNC);
   };
 
   const onClickRoute = (route: Route) => {
+    dispatch(
+      updateExtraDetails({
+        routeName: route.name,
+        routeId: route.id,
+      })
+    );
     navigate(
-      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}`
+      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}?tab=${1}`
     );
   };
 
@@ -88,12 +107,14 @@ export const useFieldOpsCustomers = () => {
     }
   }, [selectedTab, dateRangeSelection]);
 
-  const onClickCustomer = (
-    customerId: string,
-    customerName: string,
-    companyName: string,
-    mobile?: string
-  ) => {
+  const onClickCustomer = ({
+    id: customerId,
+    name: customerName,
+    companyName,
+    phone,
+    beatPlanScheduleCustomerId,
+    beatPlanScheduleRouteId,
+  }: FieldOpsCustomerListData) => {
     customApiQueue.cancelTaskById(customerId);
     fetchProfileHighPriority(customerId)
       .then(() => {
@@ -115,29 +136,38 @@ export const useFieldOpsCustomers = () => {
         customerId: customerId,
         customerName: customerName,
         companyName: companyName,
-        ...(mobile && { mobile: mobile }),
+        ...(phone && { mobile: phone }),
+      })
+    );
+    dispatch(
+      updateBeatPlanScheduleIds({
+        beatPlanScheduleCustomerId,
+        beatPlanScheduleRouteId,
       })
     );
     navigate(
       `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
     );
+    dispatch(
+      updateCurrentCustomer({
+        customerId,
+        customerName: companyName ?? customerName,
+        phone,
+      })
+    );
   };
 
-  const displayNotification = useCallback(
-    (payload: { title: string; body: string }) => {
-      const data = payload as unknown as DisplayNotificationObject;
+  const displayNotification = useCallback((data: NotificationData) => {
+    onShowToast({
+      body: data.body,
+      title: data.title,
+      type: 'download',
+    });
 
-      onShowToast({
-        body: data.body,
-        title: data.title,
-      });
-
-      setTimeout(() => {
-        onCloseToast();
-      }, 8000);
-    },
-    []
-  );
+    setTimeout(() => {
+      onCloseToast();
+    }, 8000);
+  }, []);
 
   const fetchFieldOpsCustomerList = useCallback(
     (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
@@ -173,23 +203,47 @@ export const useFieldOpsCustomers = () => {
     [getFieldOpsCustomerListResponse?.data?.data]
   );
 
+  const searchConfig = useMemo(
+    () => ({
+      enabled: showSearch,
+      onSearchAction: () => {
+        setShowSearch(false);
+      },
+    }),
+    [showSearch]
+  );
+
   const memoizedRouteList = useMemo(
     () => getFieldOpsRouteListAPIResponse?.data ?? [],
     [getFieldOpsRouteListAPIResponse?.data]
   );
 
-  const tabs: { id: number; name: string }[] = useMemo(
+  const tabs: ChipFilterSection[] = useMemo(
     () => [
       {
-        id: 0,
-        name: 'All Customers',
-      },
-      {
-        id: 1,
-        name: 'Sort By Route',
+        items: [
+          {
+            id: '0',
+            value: 'All Customers',
+            selected: selectedTab === 0,
+          },
+          {
+            id: '1',
+            value: 'Sort By Route',
+            selected: selectedTab === 1,
+          },
+        ],
+        onItemPress: ({ id }: { id: string }) => {
+          if (selectedTab !== Number(id)) {
+            dispatch(removeSearchKey());
+            setShowSearch(false);
+          }
+          setSelectedTab(Number(id));
+          setSearchParams(`?tab=${id}`);
+        },
       },
     ],
-    []
+    [selectedTab]
   );
 
   const {
@@ -213,7 +267,13 @@ export const useFieldOpsCustomers = () => {
       totalCount:
         getFieldOpsCustomerListResponse?.data?.pagination?.totalItems || 0,
     },
+    searchText: searchKey,
+    searchPaths: ['name'],
   });
+
+  const searchProp = {
+    search: searchComponents({ searchConfig, setShowSearch, resetAll }),
+  };
 
   const {
     data: routeData,
@@ -228,6 +288,8 @@ export const useFieldOpsCustomers = () => {
     maxPageSize: 100,
     dependencies: [selectedTab],
     paginationMeta: undefined,
+    searchText: searchKey,
+    searchPaths: ['route.name'],
   });
 
   // const customerIds = useMemo(
@@ -260,7 +322,13 @@ export const useFieldOpsCustomers = () => {
   };
 
   useEffect(() => {
-    if (selectedTab === 0 && completed && !allCustomerProfilesSynced) {
+    if (
+      selectedTab === 0 &&
+      completed &&
+      (!allCustomerProfilesSynced ||
+        (allCustomerProfilesSynced &&
+          fieldOpsCustomer?.length > availableCustomersCount))
+    ) {
       dispatch(
         addCatalogDownloadItems(
           fieldOpsCustomer?.map((customer) => customer?.id) || []
@@ -273,6 +341,7 @@ export const useFieldOpsCustomers = () => {
     allCustomerProfilesSynced,
     fieldOpsCustomer,
     isSelectedAll,
+    availableCustomersCount,
   ]);
 
   useEffect(() => {
@@ -280,7 +349,9 @@ export const useFieldOpsCustomers = () => {
       selectedTab === 0 &&
       !isPageLoading &&
       completed &&
-      !allCustomerProfilesSynced
+      (!allCustomerProfilesSynced ||
+        (allCustomerProfilesSynced &&
+          fieldOpsCustomer?.length > availableCustomersCount))
     ) {
       let fieldOpsCustomerListForProfileDownload =
         Object.entries(catalogDownloadStatusMap)
@@ -317,10 +388,7 @@ export const useFieldOpsCustomers = () => {
 
       displayNotification({
         title: 'Downloading : Customer Profiles',
-        body:
-          `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? 'all' : 'remaining'} ` +
-          fieldOpsCustomerListForProfileDownload?.length +
-          ` customer${fieldOpsCustomerListForProfileDownload?.length === 1 ? '' : 's'}.`,
+        body: `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? `all ${fieldOpsCustomer?.length} customers` : `remaining ${fieldOpsCustomerListForProfileDownload?.length} customer${fieldOpsCustomerListForProfileDownload?.length > 1 ? 's' : ''}`}.`,
       });
 
       profileCalls?.length > 0 &&
@@ -332,7 +400,7 @@ export const useFieldOpsCustomers = () => {
               title: 'Download Success',
               body:
                 'Successfully downloaded profiles for all ' +
-                totalCustomers +
+                profileCalls?.length +
                 ' customers.',
             });
 
@@ -348,6 +416,7 @@ export const useFieldOpsCustomers = () => {
     allCustomerProfilesSynced,
     isPageLoading,
     completed,
+    availableCustomersCount,
   ]);
 
   return {
@@ -375,9 +444,12 @@ export const useFieldOpsCustomers = () => {
     routeData,
     isPageLoadingRoute,
     onClickRoute,
-    onCartClick,
+    onActivityClick,
     displayNotification,
     handleToggleSelectAll,
     handleClearSelection,
+    showSearch,
+    setShowSearch,
+    searchProp,
   };
 };

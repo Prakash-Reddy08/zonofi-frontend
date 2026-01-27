@@ -121,8 +121,51 @@ import BillIcon from './bill.svg';
 import EmptyCart from './empty-cart.svg';
 import ProductsIcon from './products-icon.svg';
 import OrderIcon from './order-icon.svg';
+import ZotokLoc from './zotok-loc.svg';
+import CalendarSchedule from './calendar-schedule.svg';
+import NoInternet from './no-internet.svg';
+import NoClockInIcon from './no-clock-in.svg';
+import GpsLocation from './gps-location.svg';
+import ConfirmCheckOut from './confirm-check-out.svg';
+import CurrentLocation from './current-location.svg';
+import CustomerSuccess from './customer-success.svg';
+import AddCircle from './add-circle.svg';
+import NoCustomerList from './no-customer-list.svg';
+import CfasIcon from './cfas-icon.svg';
+import CheckboxBlack from './checkbox-black.svg';
+import CustomersTree from './customers-tree.svg';
+import CheckIn from './checkin.svg';
+import CheckOut from './checkout.svg';
+import CartTransaction from './cart-transaction.svg';
+import PaymentTransaction from './payment-transaction.svg';
+import ArrowRightBlackFill from './arrow-right-black.svg';
+import DownloadNotification from './download-notification.svg';
+import SyncFailNotification from './sync-fail-notification.svg';
+import PaymentsIcon from './payments-icon.svg';
+import InvoicesIcon from './invoices-icon.svg';
+import LedgerIcon from './ledger-icon.svg';
+import OrdersIcon_ from './orders-icon.svg';
+import ReplaceBlueIcon from './Replace.svg';
+import addBlueIcon from './addblue.svg';
+import minusBlueIcon from './minusblue.svg';
+import NoAssignRoutes from './no-assign-routes.svg';
 
 export const SVGS = {
+  ArrowRightBlackFill,
+  NoAssignRoutes,
+  CustomersTree,
+  CheckboxBlack,
+  CfasIcon,
+  NoCustomerList,
+  AddCircle,
+  CustomerSuccess,
+  CurrentLocation,
+  ConfirmCheckOut,
+  GpsLocation,
+  NoClockInIcon,
+  NoInternet,
+  CalendarSchedule,
+  ZotokLoc,
   PhoneIcon,
   LockIcon,
   ArrowDown,
@@ -246,4 +289,17 @@ export const SVGS = {
   EmptyCart,
   ProductsIcon,
   OrderIcon,
+  CheckIn,
+  CheckOut,
+  CartTransaction,
+  PaymentTransaction,
+  DownloadNotification,
+  SyncFailNotification,
+  PaymentsIcon,
+  InvoicesIcon,
+  LedgerIcon,
+  OrdersIcon_,
+  ReplaceBlueIcon,
+  addBlueIcon,
+  minusBlueIcon,
 };

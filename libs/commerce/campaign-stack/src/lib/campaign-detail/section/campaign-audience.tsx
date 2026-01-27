@@ -19,7 +19,8 @@ import React from 'react';
 import moment from 'moment';
 import { SearchSelectAudienceDrawer } from '../views/search-select-audience-drawer';
 import { PublishCampaignPayload } from '../hooks/useCampaignDetail';
-
+import { CreateCampaignDropdown } from '../../create-campaigns/views/create-campaign-dropdown';
+import { DetailsDrawerData } from '../hooks/useCampaignDetail';
 interface CampaignAudienceProps {
   campaignDetails?: CampaignDetails;
   onAddCustomers: () => void;
@@ -35,6 +36,9 @@ interface CampaignAudienceProps {
     }>
   >;
   onClickPublish: (data: PublishCampaignPayload) => void;
+  setDetailsDrawerData?: React.Dispatch<
+    React.SetStateAction<DetailsDrawerData>
+  >;
   // onClickPublish: (sendNow: any, ids: string[]) => void;
 }
 
@@ -46,6 +50,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
   setOpenAudienceDrawer,
   setWarningModal,
   onClickPublish,
+  setDetailsDrawerData,
 }) => {
   const {
     pageNo,
@@ -96,7 +101,27 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
   ];
 
   const renderAddButton = () => {
-    return (
+    return audienceType === 'Customers' ? (
+      <CreateCampaignDropdown
+        setOpenUploadDrawer={() => {
+          setDetailsDrawerData &&
+            setDetailsDrawerData((prevState) => ({
+              ...prevState,
+              openCustomerUploadDrawer: true,
+            }));
+          onAddCustomers();
+        }}
+        selectAndSearchClick={() => {
+          setDetailsDrawerData &&
+            setDetailsDrawerData((prevState) => ({
+              ...prevState,
+              openCustomersDrawer: true,
+            }));
+          onAddCustomers();
+        }}
+        type={'Customer'}
+      />
+    ) : (
       <div
         style={{
           maxHeight: 32,
@@ -109,11 +134,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
           cursor: 'pointer',
         }}
         onClick={() => {
-          if (audienceType === 'Customers') {
-            onAddCustomers();
-          } else {
-            onAddAudience();
-          }
+          onAddAudience();
         }}
       >
         <img
@@ -301,6 +322,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                 ? 'customers are selected.'
                 : 'customer on this page are selected.'
             }
+            variant={'customers'}
             isSelectedAll={allCustomerSelection}
             onClearAction={() => {
               if (allCustomerSelection) {
@@ -371,6 +393,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
           }}
           customStyles={{ position: 'absolute', bottom: 0 }}
           // position=''
+          marginLeft={'0px'}
           left={
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <GetString

@@ -94,7 +94,36 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           ? moment(ledger?.transactionDate).format('DD/MM/YYYY')
           : '-',
         division: ledger?.divisionName ?? '-',
-        documentType: getLedgerDocType(ledger?.transactionType),
+        documentType: (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+            }}
+          >
+            <span
+              className="primary-font-regular"
+              style={{
+                fontSize: '14px',
+                lineHeight: '20px',
+                color: '#262626',
+              }}
+            >
+              {ledger?.transactionTypeName || '-'}
+            </span>
+            <span
+              className="primary-font-regular"
+              style={{
+                fontSize: '12px',
+                lineHeight: '18px',
+                color: '#8c8c8c',
+              }}
+            >
+              {getLedgerDocType(ledger?.transactionType || '-')}
+            </span>
+          </div>
+        ),
         credited: (
           <Text
             style={{

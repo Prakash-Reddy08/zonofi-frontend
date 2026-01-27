@@ -1,14 +1,14 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable prefer-const */
 import {
   ErrorVariants,
   Line,
+  OfflineTaskType,
   ProductCardVariant,
   ProductVariant,
   addBulkItemsToCart,
   clearCartByCustomer,
   dispatch,
   getCartByCustomer,
+  getCurrentCustomer,
   getWorkspaceId,
   removeItemFromCart,
   showToast,
@@ -26,10 +26,12 @@ import { useEffect, useMemo } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNetworkContext } from '../../network';
 import { CartSyncAndCheckout } from '../cart-footer-button/cart-sync-and-checkout';
+import { addTaskToQueue, removeTaskFromQueue } from '../../queue/offline';
 
 export const OfflineCartScreenContent: React.FC = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
+  const currentCustomer = useAppSelector(getCurrentCustomer);
 
   const { networkStatus } = useNetworkContext();
 
@@ -42,6 +44,23 @@ export const OfflineCartScreenContent: React.FC = () => {
     useAddItemToActiveOrderMutation();
   const [cartCheckoutAPI, cartCheckoutAPIResponse] =
     useCheckoutOrdersMutation();
+
+  const addToOffline = async () => {
+    await addTaskToQueue({
+      type: OfflineTaskType.PLACE_ORDER,
+      customer: currentCustomer,
+      payload: {},
+    });
+  };
+
+  useEffect(() => {
+    if (!cartData || cartData.lines.length === 0) {
+      removeTaskFromQueue({
+        type: OfflineTaskType.PLACE_ORDER,
+        customerId: currentCustomer?.customerId!,
+      });
+    }
+  }, [cartData]);
 
   const onProductRemoveAndUpdate = (
     productVariant: ProductVariant,
@@ -71,6 +90,7 @@ export const OfflineCartScreenContent: React.FC = () => {
         })
       );
     }
+    addToOffline();
   };
 
   const orderSummary = useMemo(() => {
@@ -105,7 +125,7 @@ export const OfflineCartScreenContent: React.FC = () => {
     [cartData]
   );
 
-  const onClickSync = () => {
+  const onClickSync = async () => {
     let lines: Line[] =
       cartData?.lines?.map((i) => {
         return {
@@ -114,18 +134,23 @@ export const OfflineCartScreenContent: React.FC = () => {
           quantity: i?.quantity || 1,
         };
       }) || [];
-    console.log('lines: ', lines);
-    lines &&
+    if (lines && networkStatus) {
       lines?.length > 0 &&
-      addItemToActiveOrderAPI({
-        customerId: customerId || '',
-        sellerWorkspaceId: sellerWorkspaceId,
-        lines: lines,
-      });
+        addItemToActiveOrderAPI({
+          customerId: customerId || '',
+          sellerWorkspaceId: sellerWorkspaceId,
+          lines: lines,
+        });
+    }
+    await addTaskToQueue({
+      type: OfflineTaskType.PLACE_ORDER,
+      customer: currentCustomer,
+      payload: { itemsSynced: true },
+    });
   };
 
   const onClickCheckout = () => {
-    if (cartData?.poFileId) {
+    if (cartData?.poFileId && networkStatus) {
       cartCheckoutAPI({
         customerId: customerId || '',
         sellerWorkspaceId: sellerWorkspaceId,
@@ -144,6 +169,7 @@ export const OfflineCartScreenContent: React.FC = () => {
           tax: Number(orderInfo?.taxAmount),
           poFileId: orderInfo?.pofileId,
           lines: orderInfo?.orderLine || [],
+          ...(orderInfo?.id && { orderId: orderInfo?.id }),
         })
       );
       dispatch(
@@ -171,13 +197,6 @@ export const OfflineCartScreenContent: React.FC = () => {
       navigate(`/customers/profile/${customerId}`);
     }
   }, [cartCheckoutAPIResponse]);
-
-  console.log(
-    'addItemToActiveOrderAPIResponse?.data: ',
-    addItemToActiveOrderAPIResponse?.data,
-    ' networkStatus : ',
-    networkStatus
-  );
 
   return (
     <div className="offline-cart-content">
@@ -260,55 +279,60 @@ export const OfflineCartScreenContent: React.FC = () => {
       </div>
 
       {/* BILL SUMMARY */}
-      <div className="offline-cart-billing-summary">
-        <div className="offline-cart-billing-summary-header font-semibold">
-          <img src={SVGS.BillIcon} alt="bill summary icon" /> Order Summary
-        </div>
-
-        <div className="offline-cart-billing-summary-bill">
-          {/* Row 1 */}
-          <div className="offline-cart-billing-summary-bill-section font-regular">
-            <SummaryRow label="Total Items" value={orderSummary.skuCount} />
-            <SummaryRow label="Total Quantity" value={orderSummary.quantity} />
+      <div className="offline-cart-billing-summary-wrapper">
+        <div className="offline-cart-billing-summary">
+          <div className="offline-cart-billing-summary-header font-semibold">
+            <img src={SVGS.BillIcon} alt="bill summary icon" /> Order Summary
           </div>
 
-          {/* Row 2 */}
-          <div className="offline-cart-billing-summary-bill-section font-regular">
-            <SummaryRow
-              label="Order Amount"
-              value={getFormattedAmount(orderSummary.orderAmount)}
-            />
-            <SummaryRow
-              label="Scheme Savings"
-              value={`-${getFormattedAmount(orderSummary.schemeSaving)}`}
-              valueClass="green"
-            />
-          </div>
+          <div className="offline-cart-billing-summary-bill">
+            {/* Row 1 */}
+            <div className="offline-cart-billing-summary-bill-section font-regular">
+              <SummaryRow label="Total Items" value={orderSummary.skuCount} />
+              <SummaryRow
+                label="Total Quantity"
+                value={orderSummary.quantity}
+              />
+            </div>
 
-          {/* Row 3 */}
-          <div className="offline-cart-billing-summary-bill-section font-regular">
-            <SummaryRow
-              label="Gross Amount"
-              value={getFormattedAmount(orderSummary.grossAmount)}
-            />
-            <SummaryRow
-              label="GST Tax"
-              value={`+${getFormattedAmount(orderSummary.tax)}`}
-            />
-          </div>
+            {/* Row 2 */}
+            <div className="offline-cart-billing-summary-bill-section font-regular">
+              <SummaryRow
+                label="Order Amount"
+                value={getFormattedAmount(orderSummary.orderAmount)}
+              />
+              <SummaryRow
+                label="Scheme Savings"
+                value={`-${getFormattedAmount(orderSummary.schemeSaving)}`}
+                valueClass="green"
+              />
+            </div>
 
-          {/* FINAL TOTAL */}
-          <div className="offline-cart-billing-summary-bill-section font-semibold">
-            <div className="offline-cart-billing-summary-bill-section-content">
-              <div className="offline-cart-billing-summary-bill-section-content-total">
-                <span className="font-semibold">Estimated Order Value</span>
-                <span className="offline-cart-billing-summary-bill-section-content-total-subKey">
-                  Incl. all taxes and charges
+            {/* Row 3 */}
+            <div className="offline-cart-billing-summary-bill-section font-regular">
+              <SummaryRow
+                label="Gross Amount"
+                value={getFormattedAmount(orderSummary.grossAmount)}
+              />
+              <SummaryRow
+                label="GST Tax"
+                value={`+${getFormattedAmount(orderSummary.tax)}`}
+              />
+            </div>
+
+            {/* FINAL TOTAL */}
+            <div className="offline-cart-billing-summary-bill-section font-semibold">
+              <div className="offline-cart-billing-summary-bill-section-content">
+                <div className="offline-cart-billing-summary-bill-section-content-total">
+                  <span className="font-semibold">Estimated Order Value</span>
+                  <span className="offline-cart-billing-summary-bill-section-content-total-subKey">
+                    Incl. all taxes and charges
+                  </span>
+                </div>
+                <span className="offline-cart-billing-summary-bill-section-content-totalValue font-semibold">
+                  {getFormattedAmount(orderSummary.orderValue)}
                 </span>
               </div>
-              <span className="offline-cart-billing-summary-bill-section-content-totalValue font-semibold">
-                {getFormattedAmount(orderSummary.orderValue)}
-              </span>
             </div>
           </div>
         </div>

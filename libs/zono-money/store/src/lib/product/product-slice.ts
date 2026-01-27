@@ -228,10 +228,15 @@ export const allCustomerCatalogDownloadStatus = createSelector(
 
 export const getAllCustomerProfileSynced = createSelector(
   getproductsSliceState,
-  (state) => state.allCustomerProfileSynced
+  (state) =>
+    Object.values(state.catalogDownloadStatus)?.every((x) => x.profile === true)
 );
 
 export const getAllCustomerGroupProfileSynced = createSelector(
   getproductsSliceState,
   (state) => state.allCustomerGroupProfileSynced
+);
+export const getAvailableCustomersCount = createSelector(
+  getproductsSliceState,
+  (state) => Object.keys(state.catalogDownloadStatus).length ?? 0
 );

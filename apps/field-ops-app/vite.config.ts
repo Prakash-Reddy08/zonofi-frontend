@@ -1,4 +1,5 @@
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
+import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
 import path from 'path';
 import { analyzer } from 'vite-bundle-analyzer';
 import { createViteConfig } from '../../tools/vite/vite.common';
@@ -11,7 +12,8 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
   scope: '/',
   injectManifest: {
     swSrc: 'src/sw/fo-sw.js',
-    globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+    globIgnores: ['**/*.br', '**/*.gz', 'app-version.json', '**/*.ttf'],
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   },
   includeAssets: [
@@ -69,10 +71,31 @@ export default createViteConfig({
     },
   },
   svgrPlugin: {
-    svgrOptions: { exportType: 'named' },
+    svgrOptions: {
+      exportType: 'named',
+      svgo: true,
+      svgoConfig: {
+        plugins: [
+          {
+            name: 'preset-default',
+            params: {
+              overrides: {
+                removeViewBox: false,
+              },
+            },
+          },
+        ],
+      },
+    },
     include: ['**/svg-kit/src/icons/**/*.svg'],
   },
   plugins: [
+    ViteImageOptimizer({
+      png: { quality: 80 },
+      jpeg: { quality: 80 },
+      webp: { quality: 80 },
+      svg: { multipass: true },
+    }),
     VitePWA(VitePWAPluginOptions),
     analyzer({
       analyzerMode: 'json',

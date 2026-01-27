@@ -19,7 +19,7 @@ import {
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { useLogin } from '@zonofi/auth/login/hooks/use-login';
+import { useLogin } from '@zonofi/auth-core';
 import { digitCounts } from '@zonofi/i18n';
 import { isEmpty } from 'lodash';
 

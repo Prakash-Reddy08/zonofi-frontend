@@ -174,7 +174,13 @@ export const SecondarySidebar: Record<
       displayText: 'Schemes',
       icon: 'Schemes',
       section: 'section3',
-      activePaths: [CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST],
+      activePaths: [
+        CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+      ],
     },
     {
       key: 'pricelist',
@@ -458,7 +464,12 @@ export const SecondarySidebar: Record<
       permissions: CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions,
       displayText: 'Schemes',
       icon: 'Schemes',
-      activePaths: [],
+      activePaths: [
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+        CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+      ],
     },
     {
       key: 'returns',

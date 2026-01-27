@@ -14,8 +14,12 @@ import {
   dispatch,
   ChannelTypeEnum,
   IssueTransactionType,
+  GroupSubTypeEnum,
+  GroupTypeEnum,
+  updateShortCut,
 } from '@zonofi/seller-rtk-store';
 import { IssueAvatarMap } from '../helpers';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface ChatHeaderWebProps extends ChatHeaderProps {
   rightSection: JSX.Element;
@@ -39,6 +43,8 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
     optedOut,
     type,
     channelMembersCount,
+    channelSubType,
+    channelType,
   } = useGetCurrentChannelData();
 
   const goBack = () => {
@@ -63,13 +69,57 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
           )}
           <div className="chat-flexRowAlCenter" onClick={onOpenDetails}>
             {type !== ChannelTypeEnum.ISSUETHREAD ? (
-              <Avatar
-                id={channelId}
-                size={'small'}
-                title={channelName}
-                variant={locked ? 'locked' : 'user'}
-                isChannel={true}
-              />
+              <div
+                className="avatar-with-icon"
+                style={{
+                  ...(channelSubType === GroupSubTypeEnum.CUST
+                    ? { marginRight: '10px' }
+                    : {}),
+                }}
+              >
+                <Avatar
+                  id={channelId}
+                  size={'small'}
+                  title={channelName}
+                  isChannel={true}
+                  variant={
+                    locked
+                      ? 'locked'
+                      : channelSubType === GroupSubTypeEnum.CUST ||
+                          channelType === 'THG' ||
+                          channelType === 'INT' ||
+                          channelType === GroupTypeEnum.WAHA ||
+                          channelType === GroupTypeEnum.WAGR
+                        ? 'group'
+                        : 'user'
+                  }
+                />
+                {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
+                  <div className="avatar-icon-badge waha">
+                    <img
+                      src={
+                        channelSubType === 'THG'
+                          ? ChatSVGS.ZotokWhiteBorder
+                          : channelType === 'WAGR' && channelSubType === 'BROD'
+                            ? ChatSVGS.BroadcastWhiteBorder
+                            : ChatSVGS.WhatsappWhiteBorder
+                      }
+                      alt="waha-icon"
+                      className="waha-icon"
+                    />
+                  </div>
+                )}
+                {channelType === GroupTypeEnum.WAHA &&
+                  channelSubType === GroupSubTypeEnum.CUST && (
+                    <div className={`avatar-icon-badge waha`}>
+                      <img
+                        src={ChatSVGS.WhatsappWhiteBorder}
+                        alt="status"
+                        className="waha-icon"
+                      />
+                    </div>
+                  )}
+              </div>
             ) : (
               <img
                 src={IssueAvatarMap?.[transactionType]}
@@ -101,6 +151,20 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
         {!isApp && (
           <div className="pn-header__right">
             {rightSection}
+            <span
+              className="pn-header__right__button"
+              onClick={() => dispatch(updateShortCut(true))}
+            >
+              <Tooltip title="Keyboard">
+                <ChatSVGS.ShortCutKeyWord
+                  style={{ transform: 'translateY(2px)' }}
+                  color="#ffffff"
+                  height={32}
+                  width={32}
+                />
+              </Tooltip>
+            </span>
+
             <span onClick={onOpenDetails} className="pn-header__right__button">
               <Tooltip title="Info">
                 <ChatSVGS.InfoIcon

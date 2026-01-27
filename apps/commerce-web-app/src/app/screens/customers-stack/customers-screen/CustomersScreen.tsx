@@ -71,6 +71,7 @@ import {
   useGetIsUserPermitted,
   DeleteStatusEnum,
   useLazyDataFlushQuery,
+  clearCustomerContacts,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -259,6 +260,11 @@ const Customers: React.FC = () => {
 
     setOpenAddActionModal(true);
   };
+  useEffect(() => {
+    if (!isCustomerDetailsDrawerOpen) {
+      dispatch(clearCustomerContacts());
+    }
+  }, [isCustomerDetailsDrawerOpen]);
 
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
   const [popup, setPopup] = useState<boolean>(false);
@@ -319,6 +325,11 @@ const Customers: React.FC = () => {
   useEffect(() => {
     getPreferences();
   }, []);
+  useEffect(() => {
+    if (!isOpenDrawer?.open) {
+      dispatch(clearCustomerContacts());
+    }
+  }, [isOpenDrawer]);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
@@ -375,13 +386,19 @@ const Customers: React.FC = () => {
   React.useEffect(() => {
     if (
       searchText.length === 0 &&
-      !getUserViewPreferenceResponse?.isUninitialized &&
-      !getUserViewPreferenceResponse?.isFetching
+      // !getUserViewPreferenceResponse?.isUninitialized &&
+      // !getUserViewPreferenceResponse?.isFetching &&
+      response?.data?.totalCount !== totalCount
     ) {
       setIsSearchShow(false);
       buildData();
     }
-  }, [searchText, getUserViewPreferenceResponse]);
+  }, [
+    searchText,
+    // getUserViewPreferenceResponse,
+    response?.data?.totalCount,
+    totalCount,
+  ]);
 
   React.useEffect(() => {
     updatePreferences({
@@ -825,7 +842,7 @@ const Customers: React.FC = () => {
     {
       tabName: 'Customers',
       tabIcon: SHARED_SVGS.CustomersTabIconComponent,
-      tabWidth: 145,
+      tabWidth: 135,
     },
     {
       tabName: 'Groups',
@@ -1194,20 +1211,18 @@ const Customers: React.FC = () => {
   }, [currentTourStepIndex, isTourActive]);
 
   useEffect(() => {
-    if (
-      (response?.isSuccess && response?.data?.customers) ||
-      (isSearchShow &&
-        customerSearchEnterListRes?.isSuccess &&
-        customerSearchEnterListRes?.data?.customers)
-    ) {
-      console.log('calling getCustomerOutstanding');
+    const shouldCall =
+      response?.isSuccess ||
+      (isSearchShow && customerSearchEnterListRes?.isSuccess);
+
+    if (shouldCall) {
       getCustomerOutstanding();
     }
-  }, [response, customerSearchEnterListRes, isSearchShow]);
-
-  useEffect(() => {
-    console.log('customerOutstandingResponse', customerOutstandingResponse);
-  }, [customerOutstandingResponse]);
+  }, [
+    response?.isSuccess,
+    customerSearchEnterListRes?.isSuccess,
+    isSearchShow,
+  ]);
 
   useEffect(() => {
     if (!isTourActive)

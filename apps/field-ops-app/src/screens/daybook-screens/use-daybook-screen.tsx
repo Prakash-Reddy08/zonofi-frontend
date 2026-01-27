@@ -28,6 +28,7 @@ import {
   getSelectedItemIds,
   getSendInvoiceType,
   getShowSearchWindow,
+  removeSearchKey,
   updateIsSelectedAll,
   updateSendInvoiceType,
   updateShowSearchWindow,
@@ -167,7 +168,12 @@ export const useDaybookScreen = () => {
           className={`daybook-navigation-tab ${
             selectedTab === idx ? 'active' : ''
           }`}
-          onClick={() => navigate(tab.route)}
+          onClick={() => {
+            dispatch(removeSearchKey());
+            setShowSearch(false);
+            setShowFilter(false);
+            navigate(tab.route);
+          }}
         >
           {tab.title}
         </div>
@@ -176,7 +182,6 @@ export const useDaybookScreen = () => {
   );
 
   const renderTabContent = () => {
-    console.log('path : ', path);
     switch (path) {
       case FIELD_OPS_ROUTES.ORDERS_LIST:
         return (
@@ -234,6 +239,8 @@ export const useDaybookScreen = () => {
         return FilterRoute.Invoice;
       case FIELD_OPS_ROUTES.PAYMENT:
         return FilterRoute.Payment;
+      case FIELD_OPS_ROUTES.DISPATCH_NOTES:
+        return FilterRoute.Dispatch;
     }
   }, [path]);
 

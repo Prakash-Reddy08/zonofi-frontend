@@ -1,12 +1,8 @@
 import React, { useEffect, useMemo } from 'react';
 import { TouchableOpacity } from '../../common';
 import { isEmpty, isUndefined } from 'lodash';
-import {
-  FilterRoute,
-  FiltersPayload,
-  ListFilterKey,
-} from '@zonofi/zono-money-store';
-import { countSelectedListFilter, hasSelectedSort } from './helpers';
+import { FilterRoute, FiltersPayload } from '@zonofi/zono-money-store';
+import { countSelectedFilters, hasSelectedSort } from './helpers';
 import { useUrlDateRange } from '../../hooks';
 import { showDateFilter } from '../../helper';
 
@@ -25,8 +21,8 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   route,
   filterPage,
 }) => {
-  const { sortOptions = {}, listFilter = {} } = filters;
-  const { dateRangeFromUrl = {} } = useUrlDateRange();
+  const { sortOptions = {}, listFilter = {}, treeFilter = {} } = filters;
+  const { dateRangeFromUrl } = useUrlDateRange();
 
   const hasSortFilters = useMemo(() => !isEmpty(sortOptions), [sortOptions]);
   const hasDateRangeFilter = useMemo(
@@ -35,12 +31,16 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   );
 
   const allFilters = useMemo(() => {
-    const filters = [...Object.keys(listFilter)];
+    const filters: string[] = [
+      ...Object.keys(listFilter),
+      ...Object.keys(treeFilter),
+    ];
+
     if (hasDateRangeFilter && showDateFilter(route as FilterRoute)) {
       filters.push('DateRange');
     }
     return filters;
-  }, [hasDateRangeFilter, listFilter]);
+  }, [listFilter, treeFilter, hasDateRangeFilter]);
 
   useEffect(() => {
     const filters = [...allFilters];
@@ -99,9 +99,9 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
             >
               {item}
             </span>
-            {countSelectedListFilter(listFilter, item as ListFilterKey) > 0 && (
+            {countSelectedFilters(filters, item) > 0 && (
               <div className="selected-count font-semibold">
-                {countSelectedListFilter(listFilter, item as ListFilterKey)}
+                {countSelectedFilters(filters, item)}
               </div>
             )}
           </TouchableOpacity>

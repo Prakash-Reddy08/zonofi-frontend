@@ -17,12 +17,7 @@ import {
 import { ChatActionViewInvoiceDrawer } from '@zonofi/commerce-common';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { ChatActionType } from '@zonofi/common';
-import {
-  AddChannelMembers,
-  ChannelDetailsDrawerV2,
-} from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
-import { OpenMemberDrawerProps } from '@zonofi/sales-team-stack';
 
 interface ThreadsRightProps {
   viewportWidth: number;
@@ -35,22 +30,31 @@ interface ThreadsRightProps {
     displayName: string,
     phoneNumber: string
   ) => void;
+  setOpenAddMembersDrawer?: (args: { open: boolean; type: string }) => void;
   onAddCustomer?: (
     id?: string,
     displayName?: string,
     phoneNumber?: string
   ) => void;
   onAddMembersClick?: () => void;
-  setTagCustomerWarningData?: ({
+  setTagCustomerWarningData: ({
     open,
     content,
+    isLoading,
     onConfirm,
   }: {
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  tagCustomerWarningData: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  };
 }
 
 export const ThreadsRight: React.FC<ThreadsRightProps> = ({
@@ -65,11 +69,14 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   onAddMembersClick,
   setTagCustomerWarningData,
   setGroupCreationToast,
+  setOpenAddMembersDrawer,
+  tagCustomerWarningData,
 }) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
   const currentChannel = useAppSelector(getCurrentChannel);
   const channelType = currentChannel?.type;
+  const channelSubType = currentChannel?.channelSubType;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const showOrderDrawer = useMemo(() => {
     return (
@@ -178,36 +185,16 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           isBackShow={viewportWidth <= 766}
           onIdentifyPress={onIdentifyPress}
           channelType={channelType as ChannelTypeEnum}
+          channelSubType={channelSubType}
           openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
           onAddCustomer={onAddCustomer}
           onAddMembersClick={onAddMembersClick}
           setTagCustomerWarningData={setTagCustomerWarningData}
           setGroupCreationToast={setGroupCreationToast}
+          setOpenAddMembersDrawer={setOpenAddMembersDrawer}
+          tagCustomerWarningData={tagCustomerWarningData}
         />
       )}
-
-      {/* {detailsDrawerState &&
-        actionDrawer.type === ChatActionType.DETAILS &&
-        channelType !== ChannelTypeEnum.CUSTOMERTHREAD && (
-          <>
-          
-            <AddChannelMembers
-              open={openModal}
-              onClose={() => {
-                setOpenModal(false);
-                setTabSelection('');
-              }}
-              isNewChannel={false}
-              tabSelection={tabSelection}
-              variant="thread"
-            />
-            <ChannelDetailsDrawerV2
-              openChannelDetails={detailsDrawerState && !openModal}
-              setOpenChannelDetails={() => setDetailsDrawer(false)}
-              screen="thread-issues"
-            />
-          </>
-        )} */}
     </React.Fragment>
   );
 };

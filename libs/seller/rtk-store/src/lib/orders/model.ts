@@ -79,6 +79,8 @@ export interface CreateOrderResponse {
   tags?: { id: number; name: string }[];
   shippingAddress: any;
   notes?: Record<string, any>;
+  priceListId?: string;
+  priceListName?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -263,6 +265,8 @@ export interface ProductVariant {
   cfas: Cfa[];
   assets: Asset[];
   productVariantId?: number;
+  additionalUOM?: string;
+  baseUOM?: string;
 }
 
 export interface ProductDetails {
@@ -978,6 +982,7 @@ export interface AddItemToActiveOrderRequest {
   poFileId?: string;
   lines: Line[];
   notes?: Record<string, any>;
+  priceListId?: string;
 }
 
 export interface Line {
@@ -1120,6 +1125,11 @@ export interface InvoiceData {
   totalItems: number;
 }
 
+export interface OrderLineFacet {
+  facetName: string;
+  facetValue: string;
+  facetValueCode: string;
+}
 export interface POLineData {
   id: string;
   divisionName: string;
@@ -1155,6 +1165,7 @@ export interface POLineData {
   assetUrl?: string;
   assetUrls?: { redirectUrl: string; filename: string }[];
   sequence?: number;
+  facets?: OrderLineFacet[];
 }
 
 export interface PoProduct {
@@ -1165,6 +1176,8 @@ export interface PoProduct {
   packSize?: number;
   productVariantId?: number;
   dtProductName?: string;
+  additionalUOM?: string;
+  baseUOM?: string;
 }
 
 export interface PoSummary {
@@ -1262,6 +1275,8 @@ export interface POLines {
     assetUrl?: string;
     facetValues?: FacetValues[];
     segments?: ProductSegment[];
+    additionalUOM?: string;
+    baseUOM?: string;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1421,6 +1436,8 @@ export interface PoOrderDetailsResponse {
   }[];
   subTotal?: string;
   notes?: Record<string, any>;
+  priceListName?: string;
+  priceListId?: string;
 }
 
 export interface PoDetailsSummaryData {
@@ -1730,6 +1747,7 @@ export interface UpdateOrderRequest {
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
+    priceListId?: string;
   };
   isDispatchPOFile?: boolean;
   actionIntention?: ActionIntention;

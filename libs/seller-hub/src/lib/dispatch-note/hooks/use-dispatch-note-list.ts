@@ -14,8 +14,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { debounce } from 'lodash';
 import { ChipFilterSection } from '../../types';
+import { getTextFromRange } from '../../helper';
+import { useParams } from 'react-router-dom';
 
 export const useDispatchNoteList = () => {
+  const { customerId } = useParams();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
 
@@ -86,8 +89,8 @@ export const useDispatchNoteList = () => {
     isLoading: dispatchNoteListResponse.isLoading,
     uniqueKey: 'id',
     dependencies: [
-      // appliedDateRange?.startDate.toString(),
-      // appliedDateRange?.endDate.toString(),
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
       debouncedSearchValue,
       appliedStatus,
     ],
@@ -117,18 +120,22 @@ export const useDispatchNoteList = () => {
   const chips: ChipFilterSection[] = useMemo(
     () => [
       {
+        items: [
+          {
+            id: '',
+            value: getTextFromRange(appliedDateRange),
+            selected: true,
+          },
+        ],
+        onItemPress: () => {},
+      },
+      {
         items: statusFilters,
         onItemPress: ({ id, value }) =>
           setAppliedStatus(value as DispatchNoteStatus),
       },
     ],
     [appliedDateRange, statusFilters]
-  );
-
-  console.log(
-    'appliedStatus : ',
-    debouncedSearchValue,
-    typeof debouncedSearchValue
   );
 
   return {

@@ -18,10 +18,15 @@ import {
   addItemToCart,
   removeItemFromCart,
   updateItemInCart,
+  OfflineTaskType,
+  getCurrentCustomer,
+  getCartByCustomer,
+  getCustomerInfo,
+  OfflineCurrentCustomerMetadata,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
-import { useLoadAllApiData } from '../../hooks';
-import { debounce, isEmpty } from 'lodash';
+import { FilterConfig, useLoadAllApiData } from '../../hooks';
+import { isEmpty, isNil } from 'lodash';
 import { useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
 import {
@@ -30,9 +35,12 @@ import {
   PriceUpdatedProduct,
   ProductPriceUpdateMap,
 } from '../../types';
+import { addTaskToQueue, removeTaskFromQueue } from '../../queue/offline';
 
 export const useCustomerProductListForCart = () => {
   const { customerId } = useParams();
+  const previousCustomer = useAppSelector(getCustomerInfo);
+  const currentCustomer = useAppSelector(getCurrentCustomer);
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -42,6 +50,9 @@ export const useCustomerProductListForCart = () => {
   );
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();
+  const customerCart = useAppSelector((state) =>
+    getCartByCustomer(state, customerId!)
+  );
 
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -52,7 +63,6 @@ export const useCustomerProductListForCart = () => {
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [successState, setSuccessState] = useState(false);
-  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [selectedSegment, setSelectedSegment] = useState('');
 
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
@@ -62,16 +72,7 @@ export const useCustomerProductListForCart = () => {
   const totalRef = useRef<number | null>(null);
   const initialLoadRef = useRef<boolean>(true);
 
-  const debouncedFunction = useMemo(
-    () =>
-      debounce((value: string) => {
-        setDebouncedSearchValue(value);
-      }, 500),
-    []
-  );
-
   const onSearchCancel = () => {
-    debouncedFunction('');
     dispatch(updateSearchKey(''));
   };
 
@@ -85,10 +86,6 @@ export const useCustomerProductListForCart = () => {
     }),
     [showSearch]
   );
-
-  useEffect(() => {
-    debouncedFunction(searchKey);
-  }, [searchKey]);
 
   useEffect(() => {
     return () => {
@@ -153,10 +150,6 @@ export const useCustomerProductListForCart = () => {
         return;
       }
 
-      const categoryCodes = selectedCategories
-        ?.map((i) => i?.categoryCode)
-        .filter(Boolean);
-
       getProductsListApi({
         workspaceId: sellerWorkspaceId,
         params: {
@@ -169,9 +162,6 @@ export const useCustomerProductListForCart = () => {
           sortDirection: SortDirection.ASCENDING,
           customerId: customerId,
           includeCategoryTreeList: true,
-          ...(searchKey && {
-            searchKey: debouncedSearchValue,
-          }),
         },
       });
 
@@ -179,12 +169,7 @@ export const useCustomerProductListForCart = () => {
         initialLoadRef.current = false;
       }
     },
-    [
-      debouncedSearchValue,
-      selectedCategories,
-      appliedFilters?.sortOptions,
-      selectedSegment,
-    ]
+    [selectedCategories, appliedFilters?.sortOptions, selectedSegment]
   );
 
   const memoizedProducts = useMemo(() => {
@@ -194,6 +179,32 @@ export const useCustomerProductListForCart = () => {
       ) ?? []
     );
   }, [getProductsListApiResponse?.data?.products]);
+
+  const categoryCodes = useMemo(
+    () => selectedCategories?.map((i) => i?.categoryCode).filter(Boolean),
+    [selectedCategories]
+  );
+
+  const filterParams: FilterConfig<ProductVariant>[] = useMemo(
+    () => [
+      {
+        type: 'array-object',
+        field: 'segments',
+        matchOn: 'segmentId',
+        values:
+          isNil(selectedSegment) || isEmpty(selectedSegment)
+            ? []
+            : [selectedSegment],
+      },
+      {
+        type: 'array-object',
+        field: 'categories',
+        matchOn: 'categoryCode',
+        values: categoryCodes,
+      },
+    ],
+    [selectedSegment, categoryCodes]
+  );
 
   const {
     data: productsData,
@@ -205,33 +216,61 @@ export const useCustomerProductListForCart = () => {
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
     maxPageSize: 200,
-    dependencies: [
-      debouncedSearchValue,
-      selectedCategories,
-      appliedFilters,
-      selectedSegment,
-    ],
+    dependencies: [appliedFilters],
     isError: getProductsListApiResponse.isError,
     paginationMeta: {
       startRecord: getProductsListApiResponse?.data?.startRecord || 0,
       endRecord: getProductsListApiResponse?.data?.endRecord || 0,
       totalCount: getProductsListApiResponse?.data?.total || 0,
     },
+    searchText: searchKey,
+    searchPaths: ['name'],
+    filters: filterParams,
   });
 
-  const onAddProductToCart = (product: ProductVariant) => {
-    lastActionRef.current = 'addToCart';
-    const orderLineForCart: ActiveOrderLine = {
+  const createOrderLine = (
+    product: ProductVariant,
+    qty: number
+  ): ActiveOrderLine => {
+    return {
       sku: product?.sku,
       skuName: product?.name,
       divisionId: product?.division?.[0]?.divisionId,
       description: product?.shortDescription,
       unitPrice: product?.price?.toString(),
       productVariantId: product?.productVariantId,
-      quantity: product?.minOrderQty ?? 1,
+      quantity: qty,
       linePrice: product?.price?.toString(),
       minOrderQty: product?.minOrderQty || 1,
     };
+  };
+
+  const addToOffline = async () => {
+    await addTaskToQueue({
+      type: OfflineTaskType.PLACE_ORDER,
+      customer:
+        (previousCustomer as OfflineCurrentCustomerMetadata | undefined) ??
+        currentCustomer,
+      payload: {},
+      onSuccess: showProductAddedToCardToast,
+    });
+  };
+
+  useEffect(() => {
+    if (!customerCart || customerCart.lines.length === 0) {
+      removeTaskFromQueue({
+        type: OfflineTaskType.PLACE_ORDER,
+        customerId: currentCustomer?.customerId!,
+      });
+    }
+  }, [customerCart]);
+
+  const onAddProductToCart = (product: ProductVariant) => {
+    lastActionRef.current = 'addToCart';
+    const orderLineForCart: ActiveOrderLine = createOrderLine(
+      product,
+      product.minOrderQty ?? 1
+    );
 
     const itemToAddInCart = {
       customerId: customerId!,
@@ -241,25 +280,14 @@ export const useCustomerProductListForCart = () => {
     };
     console.log('itemToAddInCart: ', itemToAddInCart);
     dispatch(addItemToCart(itemToAddInCart));
-
-    showProductAddedToCardToast();
+    addToOffline();
   };
 
   const onProductRemoveAndUpdate = (
     product: ProductVariant,
     type: OrderProductActionType
   ) => {
-    const line = {
-      sku: product?.sku,
-      skuName: product?.name,
-      divisionId: product?.division?.[0]?.divisionId,
-      description: product?.shortDescription,
-      unitPrice: product?.price?.toString(),
-      productVariantId: product?.productVariantId,
-      quantity: product?.newQty ?? product?.quantity,
-      linePrice: product?.price?.toString(),
-      minOrderQty: product?.minOrderQty || 1,
-    };
+    const line = createOrderLine(product, product?.newQty ?? product?.quantity);
     lastActionRef.current = 'updateOrRemove';
     if (type === OrderProductActionType.REMOVE) {
       dispatch(
@@ -271,24 +299,14 @@ export const useCustomerProductListForCart = () => {
     } else if (type === OrderProductActionType.EDIT) {
       dispatch(updateItemInCart({ customerId: customerId!, line: line }));
     }
+    addToOffline();
   };
 
   const onReplaceProductPress = (product: ProductVariant) => {};
 
   useEffect(() => {
-    if (debouncedSearchValue?.length !== 0) {
-      setSelectedCategories([]);
-    }
-  }, [debouncedSearchValue]);
-
-  useEffect(() => {
     initialLoadRef.current = true;
-  }, [
-    debouncedSearchValue,
-    selectedCategories,
-    appliedFilters?.sortOptions,
-    selectedSegment,
-  ]);
+  }, [selectedCategories, appliedFilters?.sortOptions, selectedSegment]);
 
   const onUpdatePrice = (item: PriceUpdatedProduct) => {
     const { price, pvId, ptr } = item;
@@ -334,7 +352,7 @@ export const useCustomerProductListForCart = () => {
     categoryTree,
     setSelectedCategories,
     onSearchCancel,
-    searchKey: debouncedSearchValue,
+    searchKey,
     isLoading:
       (getProductsListApiResponse.isUninitialized ||
         getProductsListApiResponse.isLoading) &&

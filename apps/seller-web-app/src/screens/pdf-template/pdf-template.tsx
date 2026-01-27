@@ -1,7 +1,7 @@
 import React from 'react';
 import './pdf-template.scss';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
-import { KebabMenu, ZoButton } from '@zonofi/zo-components';
+import { KebabMenu, ZoButton, ZoInputText } from '@zonofi/zo-components';
 
 import { useNavigate } from 'react-router-dom';
 
@@ -10,6 +10,100 @@ import {
   FileRenameModal,
   HtmlTemplateContainer,
 } from '@zonofi/seller-components';
+import { invoiceDynamicParams } from './constants';
+import { triggerToastMessage } from '@zonofi/seller-design-system';
+
+export interface DynamicParamNode {
+  key: string;
+  label: string;
+  children?: DynamicParamNode[];
+}
+const matches = (
+  node: DynamicParamNode,
+  search: string,
+  path: string
+): boolean => {
+  if (!search) return true;
+
+  const text = `${node.label} ${node.key} ${path}`.toLowerCase();
+  if (text.includes(search.toLowerCase())) return true;
+
+  return node.children?.some((child) =>
+    matches(child, search, `${path}.${child.key}`)
+  );
+};
+const TreeNode: React.FC<{
+  node: DynamicParamNode;
+  parentPath?: string;
+  search: string;
+  copiedPath: string | null;
+  setCopiedPath: (path: string) => void;
+  level?: number;
+}> = ({
+  node,
+  parentPath = '',
+  search,
+  copiedPath,
+  setCopiedPath,
+  level = 0,
+}) => {
+  const fullPath = parentPath ? `${parentPath}.${node.key}` : node.key;
+  const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+
+  if (!matches(node, search, fullPath)) return null;
+
+  const onCopy = () => {
+    navigator.clipboard.writeText(fullPath);
+    setCopiedPath(fullPath);
+    triggerToastMessage({
+      message: 'Copied to clipboard',
+      type: 'success',
+    });
+    setTimeout(() => setCopiedPath(null), 1200);
+  };
+
+  return (
+    <div
+      style={{
+        paddingLeft: level === 0 ? 0 : '12px',
+      }}
+    >
+      <div className="tree-row">
+        <span
+          className={`tree-label ${level === 0 ? 'primary-font-semibold' : 'primary-font-regular child-label'} seller-font-size-regular`}
+        >
+          {node.label}
+        </span>
+
+        {!hasChildren &&
+          (copiedPath === fullPath ? (
+            <SHARED_SVGS.ApprovalIcon width={16} height={16} />
+          ) : (
+            <img
+              src={SHARED_SVGS.CopyGrey}
+              onClick={onCopy}
+              width={16}
+              height={16}
+              className="pdf-template-dynamic-param-copy-icon"
+            />
+          ))}
+      </div>
+
+      {hasChildren &&
+        node.children!.map((child) => (
+          <TreeNode
+            key={child.key}
+            node={child}
+            parentPath={fullPath}
+            search={search}
+            copiedPath={copiedPath}
+            setCopiedPath={setCopiedPath}
+            level={level + 1}
+          />
+        ))}
+    </div>
+  );
+};
 
 export const PdfTemplate: React.FC = () => {
   const {
@@ -32,6 +126,15 @@ export const PdfTemplate: React.FC = () => {
     handleRenameFileName,
     fetchTEmplateFolderRes,
     uploadRef,
+    openMenuId,
+    setOpenMenuId,
+    handleSave,
+    copiedPath,
+    setCopiedPath,
+    search,
+    setSearch,
+    showSearch,
+    setShowSearch,
   } = usePdfTemplate();
   const navigate = useNavigate();
   return (
@@ -46,6 +149,7 @@ export const PdfTemplate: React.FC = () => {
               onClick={() => {
                 navigate(ALL_ROUTES.FILE_MANAGER.path);
               }}
+              width={24}
             />
             <span className="pdf-template-container-left-container-arrow-text primary-font-semibold">
               PDF Templates
@@ -57,8 +161,9 @@ export const PdfTemplate: React.FC = () => {
                 setIsDropdownOpen(!isDropdownOpen);
               }}
               className="upload-file-container"
-              label="upload"
+              label="Upload"
               size="small"
+              shape="rounded"
               startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
             />
           </span>
@@ -114,13 +219,22 @@ export const PdfTemplate: React.FC = () => {
                     {each?.name}
                   </span>
                 </div>
-                <div className="default-template-container-list-each-icon">
+                <div
+                  className={`default-template-container-list-each-icon ${openMenuId === each?.id ? 'active-id' : ''}`}
+                >
                   <KebabMenu
                     options={[
                       {
                         icon: SHARED_SVGS.CloneIcon,
                         text: 'Clone',
-                        onClick: () => {},
+                        onClick: () => {
+                          console.log('actvateClone');
+                          setActiveTemplate((prev) => ({
+                            ...each,
+                            isDefault: true,
+                          }));
+                          handleSave();
+                        },
                         fontColor: 'black',
                       },
                     ]}
@@ -132,6 +246,8 @@ export const PdfTemplate: React.FC = () => {
                       vertical: 'top',
                       horizontal: 'right',
                     }}
+                    onOpen={() => setOpenMenuId(each.id)}
+                    onClose={() => setOpenMenuId(null)}
                   />
                 </div>
               </div>
@@ -167,7 +283,9 @@ export const PdfTemplate: React.FC = () => {
                     {each?.name}
                   </span>
                 </div>
-                <div className="default-template-container-list-each-icon">
+                <div
+                  className={`default-template-container-list-each-icon ${openMenuId === each?.id ? 'active-id' : ''}`}
+                >
                   <KebabMenu
                     options={[
                       {
@@ -203,6 +321,8 @@ export const PdfTemplate: React.FC = () => {
                       vertical: 'top',
                       horizontal: 'right',
                     }}
+                    onOpen={() => setOpenMenuId(each.id)}
+                    onClose={() => setOpenMenuId(null)}
                   />
                 </div>
               </div>
@@ -216,6 +336,7 @@ export const PdfTemplate: React.FC = () => {
             activeTemplate={activeTemplate}
             content={content}
             setContent={setContent}
+            handleSave={handleSave}
           />
         ) : (
           <div
@@ -244,6 +365,71 @@ export const PdfTemplate: React.FC = () => {
           </div>
         )}
       </div>
+      {activeTemplate?.name?.toLowerCase().includes('invoice') &&
+        !activeTemplate?.isDefault && (
+          <div className="template-container-dynamic-params">
+            <div
+              className="template-container-dynamic-params-header-container"
+              style={{
+                padding: showSearch ? '9px 16px' : '16px',
+              }}
+            >
+              {showSearch ? (
+                <ZoInputText
+                  name="search"
+                  onBlur={() => {}}
+                  inputFieldProps={{
+                    placeholder: 'Search',
+                    value: search,
+                    onChange: (e) => {
+                      setSearch(e.target.value);
+                    },
+                    autoFocus: true,
+                  }}
+                  inputStyles={{
+                    height: '38px',
+                  }}
+                  focusInput
+                  startAdornment={
+                    <img src={SHARED_SVGS.searchIcon} alt="search" />
+                  }
+                  endAdornment={
+                    <img
+                      src={SHARED_SVGS.CloseCrossIcon}
+                      alt="close"
+                      onClick={() => setShowSearch(false)}
+                      style={{ cursor: 'pointer' }}
+                    />
+                  }
+                />
+              ) : (
+                <>
+                  <div className="template-container-dynamic-params-header-container-title primary-font-semibold seller-font-size-medium">
+                    <img src={SHARED_SVGS.Filter} alt="dynamicParamIcon" />{' '}
+                    Dynamic Params
+                  </div>
+                  <img
+                    src={SHARED_SVGS.searchIcon}
+                    alt="search"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setShowSearch(true)}
+                  />
+                </>
+              )}
+            </div>
+            <div className="template-container-dynamic-params-list">
+              {invoiceDynamicParams.map((node) => (
+                <TreeNode
+                  key={node.key}
+                  node={node}
+                  search={search}
+                  copiedPath={copiedPath}
+                  setCopiedPath={setCopiedPath}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       <FileRenameModal
         fileName={activeTemplate?.name}
         onClose={() => {

@@ -6,7 +6,7 @@ import {
   ThemeContext,
   Tooltip,
 } from '@zonofi/shared';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import {
   OrderStatusEnum,
@@ -22,6 +22,7 @@ import { CreateOrderImageUploadHeader } from './create-order-image-upload-header
 import { CurrentPage, FileDetails } from '../hooks/interface';
 import { isEmpty } from 'lodash';
 import { OrderStatusTags } from '@zonofi/commerce-common';
+import Popup from 'reactjs-popup';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
@@ -71,6 +72,7 @@ export const ChatActionCreateOrderHeader: React.FC<
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { orderStatus } = actionDrawer;
+  const [open, setOpen] = useState(false);
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
@@ -100,26 +102,15 @@ export const ChatActionCreateOrderHeader: React.FC<
   };
 
   const channelTitle = useMemo(() => {
-    if (
-      currentPage === CurrentPage.THREADS &&
-      isEmpty(currentChannel?.channelName)
-    ) {
-      return currentChannel?.companyName;
-    } else if (currentPage === CurrentPage.GROUP_THREADS) {
-      return selectedCustomer?.name || '';
-    }
-    return currentPage === CurrentPage.THREADS
-      ? currentChannel?.channelName
-      : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
-          currentChannel?.customerId
-          ? currentChannel?.customerId
-          : selectedCustomer?.name || ''
-        : '';
-  }, [currentChannel, currentPage, selectedCustomer]);
+    return (
+      selectedCustomer?.name ||
+      currentChannel?.customerName ||
+      currentChannel?.channelName ||
+      currentChannel?.companyName ||
+      ''
+    );
+  }, [currentChannel, selectedCustomer]);
+
   return (
     <div className="chat-action-create-order-header">
       {imageUploadOpen ? (
@@ -242,6 +233,51 @@ export const ChatActionCreateOrderHeader: React.FC<
                 />
               </div>
             </Tooltip>
+            <Popup
+              onOpen={() => setOpen(true)}
+              onClose={() => setOpen(false)}
+              trigger={
+                <div className={`workbook-shortcuts ${open ? 'active' : ''}`}>
+                  <img src={SHARED_SVGS.KeyboardShortcut} width={24} />
+                </div>
+              }
+              position={'bottom right'}
+              on={['hover', 'click']}
+              offsetX={5}
+              offsetY={-2}
+              className="workbook-shortcuts-popup"
+            >
+              <div className="workbook-shortcuts-popup-content-header">
+                <img
+                  src={SHARED_SVGS.KeyboardShortcut}
+                  width={20}
+                  height={20}
+                />
+                <div className="primary-font-semibold seller-font-size-sub-heading">
+                  Keyboard Shortcuts
+                </div>
+              </div>
+              <div className="workbook-shortcuts-popup-content-shortcut primary-font-regular seller-font-size-medium">
+                <COMMS_SVGS.EnterKey width={12} height={12} />
+                <span className="primary-font-semibold">Enter</span> to replace
+              </div>
+              <div className="workbook-shortcuts-popup-content-shortcut primary-font-regular seller-font-size-medium">
+                <COMMS_SVGS.UpArrowKey width={12} height={12} />
+                <COMMS_SVGS.DownArrowKey width={12} height={12} />
+                <COMMS_SVGS.RightArrowKey width={12} height={12} />
+                <COMMS_SVGS.LeftArrowKey width={12} height={12} />
+                <span className="primary-font-semibold">Arrow</span> to move
+                cells
+              </div>
+              <div className="workbook-shortcuts-popup-content-shortcut primary-font-regular seller-font-size-medium">
+                <COMMS_SVGS.DeleteKey width={12} height={12} />
+                <span className="primary-font-semibold">Del</span> to remove
+              </div>
+              <div className="workbook-shortcuts-popup-content-shortcut primary-font-regular seller-font-size-medium">
+                <COMMS_SVGS.EscapeKey width={12} height={12} />
+                <span className="primary-font-semibold">Escape</span> to close
+              </div>
+            </Popup>
             <div className="separator"></div>
             <Tooltip title="Download">
               <div className="download" onClick={handleDownloadXLSX}>

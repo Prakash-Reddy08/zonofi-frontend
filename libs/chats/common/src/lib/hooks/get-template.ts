@@ -6,7 +6,6 @@ import {
   NoIntentTemplate,
   messageTemplateSchema,
   MsgTemplate,
-  templateParams,
   TemplateKeys,
   getTextTemplate,
   getInteractiveTemplateWithButtons,
@@ -22,7 +21,7 @@ import {
   contactTemplateSchema,
 } from '@zonofi/common';
 import { isEmpty } from 'lodash';
-import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
+import { TemplateTypeButtonsMap } from '../constants';
 import {
   TemplateButtonKeys,
   TemplateButtonsMapType,
@@ -145,22 +144,6 @@ const processTemplate = (
         template,
         templateButtons,
         currentTemplateName: curr,
-        isProcessed: true,
-      };
-    }
-
-    // Handle template params
-    if (
-      templateParams.safeParse(Object.values(template)?.[0]?.params).success
-    ) {
-      const currentTemplate = Object.entries(template)?.[0] || {};
-      const name = templateName ?? (currentTemplate[0] as TemplateKeys);
-      const params = currentTemplate[1]?.params || [];
-      const components = TemplateComponentsMap?.[name] || [];
-
-      return {
-        template: { [name]: { params, components } },
-        currentTemplateName: name,
         isProcessed: true,
       };
     }

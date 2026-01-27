@@ -37,10 +37,7 @@ import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 import { ThreadsFilter } from '../threads-filter/threads-filter';
 import { ThreadsSpotlightSearch } from '../threads-spotlight-search/threads-spotlight-search';
-import {
-  ChannelCustomType,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
+import { ChannelCustomType } from '@zonofi/chats-common';
 import { ThreadNewCustomerDrawer } from '../thread-search-view/thread-new-customer';
 import { useLocation } from 'react-router-dom';
 
@@ -121,10 +118,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     useState(false);
-
-  // const { fetchChannelMetadata } = useGetPaginatedThreadsList(
-  //   ChannelCustomType.Zoai
-  // );
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
@@ -309,29 +302,27 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                     aria-labelledby="composition-button"
                     onKeyDown={handleListKeyDown}
                   >
-                    {getInitialValue() === ChannelTypeEnum.GROUPTHREAD && (
-                      <MenuItem
-                        onClick={(e) => {
-                          handleClose(e);
-                          onOpenCreateGroupDrawer();
-                        }}
-                        className="comms-font-size-regular"
-                        sx={{
-                          '&.MuiMenuItem-root:hover': {
-                            background: '#DCF0FB 0% 0% no-repeat padding-box',
-                          },
-                          ...theme.fontConfig.regular,
-                        }}
-                      >
-                        <SHARED_SVGS.AddCircleUnfilled
-                          width={20}
-                          height={20}
-                          style={{ marginLeft: 4, marginRight: 8 }}
-                          color="#808285"
-                        />
-                        Create New Group
-                      </MenuItem>
-                    )}
+                    <MenuItem
+                      onClick={(e) => {
+                        handleClose(e);
+                        onOpenCreateGroupDrawer();
+                      }}
+                      className="comms-font-size-regular"
+                      sx={{
+                        '&.MuiMenuItem-root:hover': {
+                          background: '#DCF0FB 0% 0% no-repeat padding-box',
+                        },
+                        ...theme.fontConfig.regular,
+                      }}
+                    >
+                      <SHARED_SVGS.AddCircleUnfilled
+                        width={20}
+                        height={20}
+                        style={{ marginLeft: 4, marginRight: 8 }}
+                        color="#808285"
+                      />
+                      Create New Group
+                    </MenuItem>
                     <MenuItem
                       onClick={(e) => {
                         handleClose(e);

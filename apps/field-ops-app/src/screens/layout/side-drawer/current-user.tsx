@@ -1,8 +1,14 @@
 import { Avatar } from '@zonofi/seller-hub';
-import { getUserData, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  getUserData,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 export const CurrentUserCard: React.FC = () => {
   const userData = useAppSelector(getUserData);
+  const workspace = useAppSelector(getWorkspace);
+
   return (
     <div className="side-drawer-header--left">
       <Avatar
@@ -14,6 +20,9 @@ export const CurrentUserCard: React.FC = () => {
       <div className="side-drawer-header-text-container">
         <span className="side-drawer-header--text font-semibold">
           {userData.firstName}
+        </span>
+        <span className="side-drawer-header--subtext font-regular">
+          {`+${userData.mobile}`} • {workspace.spaceName}
         </span>
       </div>
     </div>

@@ -43,6 +43,7 @@ import {
   updateTourProgress,
   CampaignItem,
   StringInputItemOptions,
+  useCreateCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import moment from 'moment';
@@ -54,6 +55,8 @@ export const useCampaingScreen = () => {
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [campaignName, setCampaignName] = useState('');
+  const [campaignDescription, setCampaignDescription] = useState('');
   const {
     userViewPreference,
     updatePreferences,
@@ -66,6 +69,7 @@ export const useCampaingScreen = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
   );
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
   const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
   const [publishNow, setPublishNow] = useState(false);
@@ -201,6 +205,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
+      setPublishNow((prev) => true);
       setSuccessModal(true);
     }
   }, [publishCampaignResponse]);
@@ -402,6 +407,20 @@ export const useCampaingScreen = () => {
     });
   };
 
+  const createJourneyCampaign = () => {
+    const formData = new FormData();
+    formData.append('name', campaignName);
+    formData.append('description', campaignDescription);
+    //@ts-ignore
+    formData.append('sendNow', false);
+    formData.append('imagePreview', 'CUSTOM');
+    createCampaign({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: formData,
+    });
+  };
+
   const debounceSearch = useCallback(
     debounce((searchKey) => {
       if (activeSearchScreen === 'campaignScreen') {
@@ -482,6 +501,14 @@ export const useCampaingScreen = () => {
     getUserViewPreferenceResponse,
     appliedFilters?.stringInputItem,
   ]);
+
+  useEffect(() => {
+    if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
+      const campaignId = createCampaignResponse?.data?.id;
+      setOpenCreateCampaign(true);
+      navigate(`/admin/campaigns?journeyId=${campaignId}`);
+    }
+  }, [createCampaignResponse]);
 
   //   useEffect(() => {
   //     setPageNo(1);
@@ -621,5 +648,10 @@ export const useCampaingScreen = () => {
     viewCampaignGraph,
     selectedDraftCampaign,
     setSelectedDraftCampaign,
+    campaignName,
+    setCampaignName,
+    campaignDescription,
+    setCampaignDescription,
+    createJourneyCampaign,
   };
 };

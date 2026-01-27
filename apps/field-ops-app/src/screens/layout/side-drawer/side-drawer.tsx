@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import Drawer from '@mui/material/Drawer';
 
 import {
   dispatch,
@@ -18,15 +17,26 @@ import {
   logOut,
   APP_TYPE,
   updateAppType,
+  getClockInInfo,
+  getCheckInInfo,
+  clearAllOfflineEvents,
 } from '@zonofi/zono-money-store';
 
-import { useInstaller } from '@zonofi/seller-hub';
+import {
+  TripInfoTaskType,
+  tripModalGroupRef,
+  useInstaller,
+} from '@zonofi/seller-hub';
 
 import './side-drawer.scss';
 import { isEmpty } from 'lodash';
 import { FIELD_OPS_DRAWER_ITEMS } from './drawer-items';
 import { WorkspaceSwitcher } from './workspace-switcher';
 import { DrawerView } from './drawer-view';
+import moment from 'moment';
+import ClockOutIcon from '../../../assets/svgs/clock-out.svg';
+import ClockInIcon from '../../../assets/svgs/clock-In.svg';
+import { SideDrawerBase } from '@zonofi/mobile-web-common';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -39,7 +49,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const workspacesList = useAppSelector(getWorkspaces);
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
-
+  const clockInInfo = useAppSelector(getClockInInfo);
+  const checkInInfo = useAppSelector(getCheckInInfo);
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const [regenerateToken] = useRegenerateTokenMutation();
   const [logoutApi] = useLogoutMutation();
@@ -50,7 +61,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const [loadingWorkspaceId, setLoadingWorkspaceId] = useState('');
 
   const currentPath = location.pathname;
-  const currentPathWithParams = `${location.pathname}${location.search}`;
 
   const filteredWorkspaces = useMemo(() => {
     return workspacesList?.filter((w) => w.id !== currentWorkspace?.id);
@@ -68,6 +78,26 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       })
     );
   }, [currentPath, open]);
+
+  useEffect(() => {
+    const isClockedIn = !!clockInInfo?.tripId;
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.actionType !== 'CLOCK_TOGGLE') return item;
+
+        return {
+          ...item,
+          label: isClockedIn ? 'Clock Out' : 'Clock In',
+          icon: isClockedIn ? ClockOutIcon : ClockInIcon,
+          sublabel: isClockedIn
+            ? `Clock in at ${moment
+                .tz(clockInInfo?.clockIn, 'Asia/Kolkata')
+                .format('hh:mm A')}`
+            : '',
+        };
+      })
+    );
+  }, [clockInInfo]);
 
   const onWorkspaceSelect = async (workspace: Workspace) => {
     setLoadingWorkspaceId(workspace.id);
@@ -97,29 +127,17 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     } finally {
       setTimeout(() => {
         dispatch(logOut());
+        dispatch(clearAllOfflineEvents());
         dispatch(updateAppType(APP_TYPE.FIELDS_OPS));
       }, 100);
     }
   };
 
   return (
-    <Drawer
-      anchor="left"
+    <SideDrawerBase.Root
       open={open}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          width: '80vw',
-          bgcolor: '#000000ff',
-          color: '#fff',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: '16px',
-          height: '100dvh',
-          boxSizing: 'border-box',
-        },
-      }}
+      backgroundColor="#000000ff"
     >
       {switchWorkspace ? (
         <WorkspaceSwitcher
@@ -132,11 +150,19 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       ) : (
         <DrawerView
           drawerItems={items}
-          path={currentPath}
-          pathWithParams={currentPathWithParams}
-          workspace={currentWorkspace as Workspace}
           workspacesList={filteredWorkspaces}
-          onDrawerItemPress={(route, label) => {
+          onDrawerItemPress={(route, label, actionType) => {
+            if (actionType === 'CLOCK_TOGGLE') {
+              if (checkInInfo?.checkInId) {
+                tripModalGroupRef?.current?.openTripInfoModal(
+                  TripInfoTaskType.NOT_CHECKED_OUT
+                );
+              } else {
+                tripModalGroupRef?.current?.openClockInModal();
+              }
+              onClose?.();
+              return;
+            }
             if (route) {
               navigate(route);
               onClose?.();
@@ -155,6 +181,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           onLogOutPress={handleLogout}
         />
       )}
-    </Drawer>
+    </SideDrawerBase.Root>
   );
 };

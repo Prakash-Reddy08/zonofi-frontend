@@ -11,14 +11,16 @@ import { onClickBackToWhatsapp } from '../../helper';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 
-interface SendInvoiceSuccessContentProps {}
+interface SendInvoiceSuccessContentProps {
+  btnText?: string;
+  btnAction?: () => void;
+}
 
 export const SendInvoiceSuccessDrawer: React.FC<
   SendInvoiceSuccessContentProps
-> = () => {
+> = ({ btnText = 'Go To WhatsApp', btnAction }) => {
   const navigate = useNavigate();
   const sentInvoices = useAppSelector(getSelectedItemIds);
-  console.log('selectedInvoicesMap [1] : ', sentInvoices);
   const inviteDetails = useAppSelector(getCustomerInvite);
 
   const { seller, waConfig } = inviteDetails;
@@ -55,9 +57,15 @@ export const SendInvoiceSuccessDrawer: React.FC<
           </div>
         </div>
         <CommonButton
-          text="Go To WhatsApp"
+          text={btnText}
           buttonStyle="send-invoice-success-drawer-content-button"
-          onPress={handleGoToWhatsAppClick}
+          onPress={() => {
+            if (btnAction) {
+              btnAction();
+            } else {
+              handleGoToWhatsAppClick();
+            }
+          }}
           textStyle="send-invoice-success-drawer-content-button-text font-semibold"
         />
       </div>

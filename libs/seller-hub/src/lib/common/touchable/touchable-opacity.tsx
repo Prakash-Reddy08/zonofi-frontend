@@ -26,50 +26,49 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   allowAnimation = true,
   dataAction = '',
 }) => {
-  const rippleRef = useRef<HTMLDivElement>(null);
-
-  const createRipple = (event: MouseEvent<HTMLDivElement>) => {
-    if (disabled) return;
-
-    const container = rippleRef.current;
-    if (!container) return;
-
-    const circle = document.createElement('span');
-    const diameter = Math.max(container.clientWidth, container.clientHeight);
-    const radius = diameter / 2;
-
-    circle.style.width = circle.style.height = `${diameter}px`;
-    circle.style.left = `${event.clientX - container.getBoundingClientRect().left - radius}px`;
-    circle.style.top = `${event.clientY - container.getBoundingClientRect().top - radius}px`;
-    circle.className = 'ripple';
-
-    const existingRipple = container.getElementsByClassName('ripple')[0];
-    if (existingRipple) {
-      existingRipple.remove();
-    }
-
-    container.appendChild(circle);
-  };
+  // const rippleRef = useRef<HTMLDivElement>(null);
+  // const createRipple = (event: MouseEvent<HTMLDivElement>) => {
+  //   if (disabled) return;
+  //   const container = rippleRef.current;
+  //   if (!container) return;
+  //   const circle = document.createElement('span');
+  //   const diameter =
+  //     Math.max(container.clientWidth, container.clientHeight) * 0.6;
+  //   const radius = diameter / 2;
+  //   circle.style.width = circle.style.height = `${diameter}px`;
+  //   circle.style.left = `${event.clientX - container.getBoundingClientRect().left - radius}px`;
+  //   circle.style.top = `${event.clientY - container.getBoundingClientRect().top - radius}px`;
+  //   circle.className = 'ripple';
+  //   const existingRipple = container.getElementsByClassName('ripple')[0];
+  //   if (existingRipple) {
+  //     existingRipple.remove();
+  //   }
+  //   container.appendChild(circle);
+  // };
 
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (!disabled) {
+    if (disabled) {
       event.stopPropagation();
-      allowAnimation && createRipple(event);
-      onPress?.(event);
+      event.preventDefault();
+      return;
     }
+    onPress?.(event);
   };
 
   return (
     <div
-      ref={rippleRef}
-      className={`touchable-opacity ${className}`}
+      className={`touchable-opacity ${className} ${disabled ? 'disabled' : ''}`}
       onClick={handleClick}
       tabIndex={disabled ? -1 : 0}
-      style={style}
-      onTouchCancel={(e) => onTouchCancel?.(e)}
-      onTouchStart={(e) => onTouchStart?.(e)}
-      onTouchEnd={(e) => onTouchEnd?.(e)}
+      style={{
+        ...style,
+        pointerEvents: disabled ? 'none' : 'auto',
+      }}
+      onTouchStart={(e) => !disabled && onTouchStart?.(e)}
+      onTouchEnd={(e) => !disabled && onTouchEnd?.(e)}
+      onTouchCancel={(e) => !disabled && onTouchCancel?.(e)}
       data-action={dataAction}
+      aria-disabled={disabled}
     >
       {children}
     </div>

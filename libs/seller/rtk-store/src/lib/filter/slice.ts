@@ -153,10 +153,17 @@ const initialState: FiltersState = {
     [SiftScreenEnum.PRODUCTS_SCREEN]: undefined,
     [SiftScreenEnum.DYNAMIC_SEGMENT_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
+    [SiftScreenEnum.PRINCIPAL_ORDER_SCREEN]: undefined,
+    [SiftScreenEnum.PRINCIPAL_INVOICE_SCREEN]: undefined,
     [SiftScreenEnum.PAYMENTS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_SCREEN]: undefined,
     [SiftScreenEnum.GROUPS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_DETAILS_SCREEN]: undefined,
+    [SiftScreenEnum.TURNOVER_CUSTOMERS]: undefined,
+    [SiftScreenEnum.TURNOVER_SCHEMES]: undefined,
+    [SiftScreenEnum.TURNOVER_SCHEME_DETAILS]: undefined,
+    [SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS]: undefined,
+    [SiftScreenEnum.TURNOVER_PENDING_INVOICES]: undefined,
     [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
       taskStatus: [
         {
@@ -187,6 +194,7 @@ const initialState: FiltersState = {
       Dispatch: [],
       Whatsapp: [],
     },
+    channelType: [],
     routes: [],
     customerSegment: [],
     teamMember: [],

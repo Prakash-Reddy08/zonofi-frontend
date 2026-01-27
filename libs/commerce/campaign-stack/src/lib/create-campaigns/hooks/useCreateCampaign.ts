@@ -21,9 +21,10 @@ import {
   campaignInitialState,
   AdSource,
   CampaignItem,
+  CampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
@@ -31,8 +32,6 @@ import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 import { TemMemberListState } from './useTeamMembers';
 import moment from 'moment';
-
-const steps = ['Template', 'Details', 'Products', 'Audience', 'Settings'];
 interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -76,7 +75,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   } = props;
   const location = useLocation();
   const workspace = useAppSelector(getWorkspace);
-  const [currentStep, setCurrentStep] = useState<string>(steps[0]);
+
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [createDraftCampaign, createDraftCampaignResponse] =
     useCreateCampaignMutation();
@@ -104,6 +103,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   });
   const actionToastData = useAppSelector(getActionToastData);
   const [teamMembers, setTeamMembers] = useState<TemMemberListState[]>([]);
+  const [warningModalTemplate, setWarningModalTemplate] = useState(false);
 
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const navigate = useNavigate();
@@ -113,11 +113,21 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
 
+  const [params] = useSearchParams();
+  const journeyId = params?.get('journeyId');
+
+  const steps = journeyId
+    ? ['Templates', 'Designer', 'Audience', 'settings']
+    : ['Templates', 'Details', 'Products', 'Audience', 'Settings'];
+  const [currentStep, setCurrentStep] = useState<string>(steps[0]);
+
   const campaignId =
     actionType === CampaignActionType.CREATE_CAMPAIGN
       ? selectedDraftCampaign
         ? selectedDraftCampaign.id
-        : ''
+        : location?.pathname?.split('/')?.at(-1) === 'campaigns'
+          ? campaignData?.selectedCampaignId || ''
+          : location?.pathname?.split('/')?.at(-1) || ''
       : location?.pathname?.split('/')?.at(-1) || '';
 
   const {
@@ -132,6 +142,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setSelectedLanguage,
     handleKeyEnter,
     isNoRecords,
+    getTemplates,
   } = useTemplates(actionType);
 
   const cancelUpload = () => {
@@ -173,10 +184,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const getCampaignDetails = () => {
     getCampaign({
       workspaceId: workspace.id,
-      campaignId,
+      campaignId: journeyId ?? campaignId,
       sellerWorkspaceId: workspace.id,
     });
   };
+
+  useEffect(() => {
+    if (selectedDraftCampaign && selectedDraftCampaign.id) {
+      onChange('selectedCampaignId', selectedDraftCampaign.id);
+    }
+  }, [selectedDraftCampaign]);
 
   const getAllowedMemeTypes = () => {
     if (campaignData?.productView === 'CUSTOM') {
@@ -259,16 +276,20 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
+      if (journeyId) {
+        getCampaignDetails();
+      }
       setCurrentStep(steps[0]);
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       if (selectedDraftCampaign) {
         setCurrentStep('Audience');
-      } else {
-        setCurrentStep(steps[1]);
+      } else if (location?.pathname?.split('/')?.at(-1) === 'campaigns') {
+        setCurrentStep('Details');
+      } else if (campaignId) {
+        getCampaignDetails();
+        getTemplates();
+        setCurrentStep('Details');
       }
-    } else if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
-      getCampaignDetails();
-      setCurrentStep(steps[1]);
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
       getCampaignDetails();
       setCurrentStep(steps[3]);
@@ -288,7 +309,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (data_?.source && !_.isEmpty(data_?.source)) {
         setFileUploaded(true);
       }
-      const campaign = data_?.template;
+      const campaign = data_?.template as any;
       const campaignBody = campaign?.components?.find(
         (x) => x?.type === 'BODY'
       );
@@ -323,6 +344,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           /\*?\{\{(\d)\}\}\*?/g,
           (_, index) => bodyTextValues[index - 1]
         ) ?? '';
+      const campaignDescription_ = journeyId
+        ? (data_?.description ?? '')
+        : (campaignDescription ?? '');
 
       const productList =
         carouselBody?.cards?.map((x) => {
@@ -399,10 +423,38 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         return { id: each?.memberId, name: each?.memberName };
       });
 
+      setSelectedTemplate({
+        ...selectedTemplate,
+        productView: productView,
+        templateDescription: campaignBody?.text ?? '',
+        headerDetails,
+        productList: productList ?? [],
+        buttons,
+        footerText,
+        isfooterIncludes,
+        messages,
+        ...(data_?.template ? { template: campaign } : {}),
+      });
+
+      const dynamicSegmentIds =
+        data_?.dynamicSegments?.map((x) => x?.segmentId) ?? [];
+      const customerSegmentIds =
+        data_?.customerGroups
+          ?.filter((x) => x?.customerGroupType === 'segments')
+          ?.map((x) => x?.customerGroupId) ?? [];
+      const routeIds =
+        data_?.customerGroups
+          ?.filter((x) => x?.customerGroupType === 'routes')
+          ?.map((x) => x?.customerGroupId) ?? [];
+      const lifecycleIds =
+        data_?.customerGroups
+          ?.filter((x) => x?.customerGroupType === 'life_cycle')
+          ?.map((x) => x?.customerGroupId) ?? [];
+
       setCampaignData({
         ...campaignData,
         campaignName: data_?.campaignName ?? '',
-        campaignDescription: campaignDescription ?? '',
+        campaignDescription: campaignDescription_ ?? '',
         messages,
         campaignType: data_.type,
         productView: productView,
@@ -416,22 +468,41 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileError: false,
         publishNow: false,
         headerDetails,
-        teamMemberEnable: teamMemberRes?.length > 0,
         adSource: data_.adSource,
         buttons,
         footerText,
+        teamMemberEnable: data_?.teamMembers?.length > 0,
         teamMembers: teamMemberRes ?? [],
         isfooterIncludes,
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
+        audienceType: data_.isCTWAEnabled
+          ? 'ctwa'
+          : !_.isNull(data_.eventTriggers)
+            ? 'events'
+            : data_.audienceType === 'static'
+              ? 'static'
+              : 'dynamic',
+        ...(data_.audienceType === 'dynamic'
+          ? {
+              selectedTab:
+                data_?.customerGroups?.[0]?.customerGroupType === 'routes'
+                  ? 2
+                  : data_?.customerGroups?.[0]?.customerGroupType === 'segments'
+                    ? 1
+                    : data_?.customerGroups?.[0]?.customerGroupType ===
+                        'life_cycle'
+                      ? 3
+                      : 0,
+            }
+          : {}),
+        dynamicSegmentIds,
+        customerSegmentIds,
+        routeIds,
+        lifecycleIds,
         botEnable:
           data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
-            ? true
-            : false,
-        campaignFrequencyEnable:
-          !_.isUndefined(data_.schedule?.repeatFrequency) &&
-          !_.isNull(data_.schedule?.repeatFrequency)
             ? true
             : false,
         ...(data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
@@ -467,10 +538,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         },
         scheduleEnable:
           _.isNull(data_.schedule?.repeatFrequency) &&
-          !_.isNull(data_.startDate) &&
-          !_.isEmpty(data_.startDate),
+          !_.isNull(data_.schedule?.startDate) &&
+          !_.isEmpty(data_.schedule?.startDate),
+        campaignFrequencyEnable:
+          !_.isUndefined(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.schedule?.startDate) &&
+          !_.isEmpty(data_.schedule?.startDate),
         productList,
-        ...(!_.isEmpty(data_.startDate)
+        ...(!_.isEmpty(data_?.startDate)
           ? { startDate: start }
           : { startDate: '' }),
         ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
@@ -482,26 +558,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         dateError,
         ...(productsData && { productsData }),
       });
-      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
-        const mappedMembers: TemMemberListState[] = data_?.teamMembers.map(
-          (member: any) => ({
-            id: member.memberId,
-            name: member.memberName,
-            email: '',
-            roletitle: '',
-            mobile: '',
-            employeeCode: '',
-            plannedMeeting: '',
-            acheivedMeeting: '',
-            TotalSales: '',
-            beatPlanning: 0,
-            isActive: true,
-            beatPlansCount: 0,
-            lastUpdateDate: '',
-          })
-        );
-        setTeamMembers(mappedMembers);
-      }
     }
   }, [getCampaignDetailsResponse]);
 
@@ -553,30 +609,51 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (selectedTemplate) {
-      setCampaignData({
-        ...campaignData,
-        campaignName: selectedTemplate?.campaignName ?? '',
-        campaignDescription: selectedTemplate?.campaignDescription ?? '',
-        productView: selectedTemplate?.productView ?? '',
-        template: selectedTemplate?.template,
-        messages: selectedTemplate?.messages,
-        productList: selectedTemplate?.productList,
-        templateDescription: selectedTemplate?.templateDescription,
-        buttons: selectedTemplate?.buttons,
-        headerDetails: selectedTemplate?.headerDetails,
-        isfooterIncludes: selectedTemplate?.isfooterIncludes,
-        footerText: selectedTemplate?.footerText,
-        postId: '',
-        AddId: '',
-        scheduleId: '',
-        whatsAddEnabled: false,
-        scheduleEnable: false,
-        startDate: '',
-        endDate: '',
-        startTime: '',
-        endTime: '',
-        selectedCampaignId: '',
-      });
+      if (campaignId) {
+        setCampaignData((prevState) => ({
+          ...prevState,
+          template: selectedTemplate?.template,
+          messages: selectedTemplate?.messages,
+          productList: selectedTemplate?.productList,
+          productView: selectedTemplate?.productView ?? '',
+          templateDescription: selectedTemplate?.templateDescription,
+          buttons: selectedTemplate?.buttons,
+          headerDetails: selectedTemplate?.headerDetails,
+          isfooterIncludes: selectedTemplate?.isfooterIncludes,
+          footerText: selectedTemplate?.footerText,
+          ...((campaignId &&
+            selectedTemplate?.template?.id !==
+              getCampaignDetailsResponse?.data?.data?.template?.id) ||
+          (campaignId && location?.pathname?.split('/')?.at(-1) === 'campaigns')
+            ? { imageUri: '' }
+            : {}),
+        }));
+      } else {
+        setCampaignData({
+          ...campaignData,
+          campaignName: selectedTemplate?.campaignName ?? '',
+          campaignDescription: selectedTemplate?.campaignDescription ?? '',
+          productView: selectedTemplate?.productView ?? '',
+          template: selectedTemplate?.template,
+          messages: selectedTemplate?.messages,
+          productList: selectedTemplate?.productList,
+          templateDescription: selectedTemplate?.templateDescription,
+          buttons: selectedTemplate?.buttons,
+          headerDetails: selectedTemplate?.headerDetails,
+          isfooterIncludes: selectedTemplate?.isfooterIncludes,
+          footerText: selectedTemplate?.footerText,
+          postId: '',
+          AddId: '',
+          scheduleId: '',
+          whatsAddEnabled: false,
+          scheduleEnable: false,
+          startDate: '',
+          endDate: '',
+          startTime: '',
+          endTime: '',
+          selectedCampaignId: '',
+        });
+      }
     }
   }, [selectedTemplate]);
 
@@ -622,10 +699,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
       const campaignDescription =
-        campaignBody?.text.replace(
+        campaignBody?.text?.replace(
           /\*?\{\{(\d)\}\}\*?/g,
           (_, index) => bodyTextValues[index - 1]
         ) ?? '';
+
+      const campaignDescription_ = journeyId
+        ? (data_?.description ?? '')
+        : (campaignDescription ?? '');
 
       const productList =
         carouselBody?.cards?.map((x) => {
@@ -678,7 +759,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       setCampaignData({
         ...campaignData,
         campaignName: data_?.name ?? '',
-        campaignDescription: campaignDescription ?? '',
+        campaignDescription: campaignDescription_ ?? '',
         messages,
         campaignType: data_.type,
         productView: productView,
@@ -801,7 +882,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
-      currentStep === 'Details'
+      currentStep === 'Details' ||
+      currentStep === 'Templates'
     ) {
       // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
       formData.append('name', campaignData?.campaignName);
@@ -817,7 +899,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
         //@ts-ignore
         formData.append('sendNow', false);
-        if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        if (
+          actionType === CampaignActionType.CAMPAIGN_EDIT ||
+          campaignData?.selectedCampaignId
+        ) {
           UploadFileToS3(campaignId || campaignData?.selectedCampaignId || '');
           return;
         } else {
@@ -832,8 +917,20 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         }
       }
     }
-
+    if (journeyId) {
+      formData.append('name', campaignData?.campaignName);
+      formData.append('description', campaignData?.campaignDescription);
+    }
     if (
+      campaignData?.selectedCampaignId ||
+      !_.isEmpty(campaignId) ||
+      journeyId
+    ) {
+      formData.append(
+        'id',
+        campaignData?.selectedCampaignId || campaignId || journeyId
+      );
+    } else if (
       campId &&
       !_.isEmpty(campId) &&
       actionType !== CampaignActionType.CAMPAIGN_EDIT
@@ -845,10 +942,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Audience' ||
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
-      if (
-        campaignData?.audienceType === 'ctwa' ||
-        campaignData?.whatsAddEnabled
-      ) {
+      if (campaignData?.audienceType === 'ctwa') {
         //@ts-ignore
         formData.append('isCTWAEnabled', true);
         formData.append('adSource', campaignData?.adSource ?? '');
@@ -861,14 +955,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           campaignData?.audienceType &&
             formData.append('audienceType', campaignData?.audienceType);
           //@ts-ignore
-          formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
+          formData.append('isCTWAEnabled', false);
         }
 
         if (campaignData?.audienceType === 'dynamic') {
           campaignData?.audienceType &&
             formData.append('audienceType', campaignData?.audienceType);
           //@ts-ignore
-          formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
+          formData.append('isCTWAEnabled', false);
           if (campaignData?.selectedTab === 0) {
             campaignData?.dynamicSegmentIds?.map((id) => {
               formData.append('dynamicSegmentIds[]', id);
@@ -1059,18 +1153,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
-    if (campaignData?.teamMemberEnable) {
-      campaignData?.teamMembers?.map((item) => {
-        formData.append(
-          'teamMembers[]',
-          JSON.stringify({ id: item?.id, name: item?.name })
-        );
-      });
-    }
-    if (campaignData?.selectedCampaignId || !_.isEmpty(campaignId)) {
-      formData.append('id', campaignData?.selectedCampaignId || campaignId);
-    }
-
     formData.append(
       'sendNow',
       //@ts-ignore
@@ -1079,7 +1161,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         ? false
         : publishedNow
     );
-    if (publishedNow && campaignData?.whatsAddEnabled) {
+    if (publishedNow && campaignData?.audienceType === 'ctwa') {
       previewCompletedFn();
       return;
     }
@@ -1093,7 +1175,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
-      if (currentStep === 'Details') {
+      if (currentStep === 'Templates') {
+        setCurrentStep('Details');
+      } else if (currentStep === 'Details') {
         setCurrentStep('Products');
       }
 
@@ -1175,13 +1259,31 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         previewCompletedFn();
       }
     } else if (createCampaignResponse.isError) {
+      let errorMessage;
+      //@ts-ignore
+      if (createCampaignResponse?.error?.data?.message) {
+        //@ts-ignore
+        if (typeof createCampaignResponse.error.data.message === 'string') {
+          //@ts-ignore
+          errorMessage = createCampaignResponse.error.data.message;
+        } else if (
+          //@ts-ignore
+          typeof createCampaignResponse.error.data.message === 'object' &&
+          //@ts-ignore
+          createCampaignResponse.error.data.message?.message
+        ) {
+          //@ts-ignore
+          errorMessage = createCampaignResponse.error.data.message.message;
+        } else {
+          errorMessage = 'Failed to Send Campaign';
+        }
+      } else {
+        errorMessage = 'Failed to Send Campaign';
+      }
       dispatch(
         updateActionToastData({
           visibility: true,
-          title:
-            //@ts-ignore
-            createCampaignResponse?.error?.data?.message ??
-            'Failed to Send Campaign',
+          title: errorMessage,
           description: '',
           type: MultiToastType.ERROR,
         })
@@ -1285,6 +1387,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setCurrentStep,
     onClickPublish,
     campaignData,
+    currentCampaignTemplateId:
+      getCampaignDetailsResponse?.data?.data?.template?.id,
+    isCreationPage: location?.pathname?.split('/')?.at(-1) === 'campaigns',
     setCampaignData,
     warningModal,
     setWarningModal,
@@ -1337,5 +1442,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     isSendCampaignLoading,
     teamMembers,
     setTeamMembers,
+    warningModalTemplate,
+    setWarningModalTemplate,
+    isJourneyFlow: journeyId && !_.isEmpty(journeyId) ? true : false,
   };
 };

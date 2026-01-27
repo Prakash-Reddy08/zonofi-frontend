@@ -88,7 +88,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [copied, setCopied] = useState(false);
   const apiEndpoint = getConfigValue('API_ENDPOINT');
-  const link = `${apiEndpoint}/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
+  const link = `${apiEndpoint}hub/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
 
   const handleCopy = async () => {
     try {
@@ -1419,9 +1419,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 onChange={onChange}
                 setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
                 openTeamMemberDrawer={openTeamMemberDrawer}
-                teamMembers={teamMembers}
-                setTeamMembers={setTeamMembers}
-                actionType={actionType}
               />
             )}
           </div>

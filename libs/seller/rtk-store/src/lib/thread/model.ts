@@ -249,7 +249,7 @@ export interface ThreadFiltersRequest {
   workspaceId: string;
   body: {
     filter: {
-      channelType: string;
+      channelType: string | string[];
       status?: Record<string, string[]>;
     };
   };
@@ -281,6 +281,7 @@ export interface ThreadFilterResponse {
   issueStatus?: string[];
   transactionType?: string[];
   customers?: ThreadFilterCustomer[];
+  channelType: any[];
   customerStatus?: Record<string, number>;
   whatsapp?: Record<string, number>;
   type?: Record<string, number>;
@@ -351,7 +352,7 @@ export interface ThreadsListBody {
 }
 
 export interface ThreadsFilterRequest {
-  channelType: string;
+  channelType: string[] | string;
   teamMemberIds?: string[];
   divisionIds?: string[];
   cfaIds?: string[];
@@ -389,6 +390,9 @@ export interface ThreadListChannel {
   visitedAt?: string;
   tags?: ThreadListTags[];
   optedOut?: boolean;
+  channelSubType?: string;
+  channelType?: string;
+  conversationTags?: string[];
 }
 
 export type ThreadTagTypes =
@@ -423,6 +427,7 @@ export interface ThreadsFitlers {
 
   teamMember: string[];
   customer: string[];
+  channelType: string[];
   cfaList: string[];
   divisionList: string[];
   issueThreadTransaction: string[];
@@ -457,6 +462,7 @@ export const threadsFiltersInitialState = {
   teamMember: [],
   cfaList: [],
   divisionList: [],
+  channelType: [],
   customer: [],
   customerSegment: [],
   customerLifeCycle: [],
@@ -563,6 +569,7 @@ export interface UpdateGroupMembersRequest {
     channelId: string;
     workspaceId: string;
     groupMembers?: {
+      inviteDetailsUpdate?: any;
       updateMembers?: {
         teamMemberId?: string;
         customerId?: string;

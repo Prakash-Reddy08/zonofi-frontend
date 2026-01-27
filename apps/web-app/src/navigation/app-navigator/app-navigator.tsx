@@ -24,6 +24,10 @@ import {
   PaymentAdvice,
   InvoicePreviewScreen,
   InvoiceScreen,
+  PaymentScreen,
+  PaymentDetailsScreen,
+  SideDrawer,
+  LedgerScreen,
 } from '../../screens';
 import {
   APP_TYPE,
@@ -45,7 +49,6 @@ import { i18nService, SupportedCurrency } from '@zonofi/i18n';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import axios from 'axios';
 import { getConfigValue } from '@zonofi/common';
-import { SideDrawer } from '../../screens/v2/side-drawer/side-drawer';
 
 export const AppNavigator: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -142,6 +145,37 @@ export const AppNavigator: React.FC = () => {
     dispatch(updateAppType(APP_TYPE.ZONO_MONEY));
   }, []);
 
+  useEffect(() => {
+    function getLocalWithExpiry<T>(key: string, fallback: boolean): boolean {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+
+      try {
+        const expiresAt = JSON.parse(raw);
+
+        if (Date.now() > expiresAt) {
+          localStorage.removeItem(key);
+          return fallback;
+        }
+
+        return true;
+      } catch {
+        localStorage.removeItem(key);
+        return fallback;
+      }
+    }
+    const isTeamMember = getLocalWithExpiry('isTeamMember', false);
+    if (isTeamMember) {
+      const parsedUrl = new URL(window.location.href);
+      const poFileId = parsedUrl.searchParams.get('poFileId');
+      if (poFileId) {
+        window.location.href = `/seller/order/details/${poFileId}?source=external`;
+      } else {
+        window.location.href = '/seller/login?source=external';
+      }
+    }
+  }, []);
+
   if (isLoading) {
     return (
       <div className="invite-loading-screen">
@@ -177,6 +211,7 @@ export const AppNavigator: React.FC = () => {
           path={WEBROUTES.CATALOGUE_IMAGE_SEARCH}
           element={<CatalogImageSearchScreen />}
         />
+        <Route path={WEBROUTES.LEDGER} element={<LedgerScreen />} />
         <Route
           path={WEBROUTES.PRODUCT_DETAILS}
           element={<ProductDetailsScreen />}
@@ -185,6 +220,12 @@ export const AppNavigator: React.FC = () => {
         </Route>
         <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreenV2 />}>
           <Route path=":orderId" element={<OrderDetailsScreenV2 />} />
+        </Route>
+        <Route path={WEBROUTES.PAYMENTS} element={<PaymentScreen />}>
+          <Route path=":paymentId" element={<PaymentScreen />} />
+        </Route>
+        <Route path={WEBROUTES.PAYMENT} element={<PaymentDetailsScreen />}>
+          <Route path=":paymentId" element={<PaymentDetailsScreen />} />
         </Route>
         <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />}>
           <Route path=":invoiceId" element={<InvoiceScreen />} />

@@ -3,13 +3,14 @@ import './ai-agent.scss';
 import { ALL_ROUTES, NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
-import { MessageBots } from '@zonofi/seller-agent-stack';
+import { AgentIntents, MessageBots } from '@zonofi/seller-agent-stack';
 import { AgentSettings } from '@zonofi/seller-agent-stack';
 import { AgentTasks } from '@zonofi/seller-agent-stack';
 import { Guidance } from '@zonofi/seller-agent-stack';
 import { Audience } from '@zonofi/seller-agent-stack';
 import { Knowledge } from '@zonofi/seller-agent-stack';
 import { Button } from '@mui/material';
+import { Tab } from 'react-bootstrap';
 
 const Tabs = (
   isOpenDrawer?: boolean,
@@ -19,6 +20,11 @@ const Tabs = (
     tabName: 'Workflows',
     Component: <MessageBots />,
     route: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
+  },
+  {
+    tabName: 'Intents',
+    Component: <AgentIntents />,
+    route: ALL_ROUTES.AI_AGENT_INTENTS.path,
   },
   {
     tabName: 'Tasks',

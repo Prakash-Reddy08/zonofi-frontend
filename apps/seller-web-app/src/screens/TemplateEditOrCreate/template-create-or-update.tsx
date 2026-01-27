@@ -13,6 +13,8 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
     updatedDate,
     uploadedFile,
     setUploadedFile,
+    cardUploadedFile,
+    setCardUploadedFile,
     wabaTemplateDetails,
     selectedPrincipal,
     screen,
@@ -20,6 +22,7 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
     getTemplateWithIdResponse,
     headerMedia,
     setHeaderMedia,
+    isCarouselCampaign,
   } = useTemplateCreateOrUpdate();
 
   console.log('Received wabaTemplateDetails : ', wabaTemplateDetails);
@@ -34,6 +37,8 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
       wabaUser={wabaTemplateDetails?.displayName}
       uploadedFile={uploadedFile}
       setUploadedFile={setUploadedFile}
+      cardUploadedFile={cardUploadedFile}
+      setCardUploadedFile={setCardUploadedFile}
       selectedPrincipal={selectedPrincipal}
       templateId={id}
       navigateBack={navigateBack}
@@ -42,6 +47,7 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
       getTemplateWithIdResponse={getTemplateWithIdResponse}
       headerMedia={headerMedia}
       setHeaderMedia={setHeaderMedia}
+      isCarouselCampaign={isCarouselCampaign}
     />
   );
 };

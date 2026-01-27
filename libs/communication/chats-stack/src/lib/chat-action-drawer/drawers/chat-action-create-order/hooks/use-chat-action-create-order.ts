@@ -26,7 +26,8 @@ import {
   getCurrentTooltipId,
   getCurrentTooltipIndex,
   updateCurrentTooltipIndex,
-  GroupSubTypeEnum,
+  updateChatActionDrawer,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -37,11 +38,13 @@ import {
   CurrentPage,
   FooterFocusedAction,
 } from './interface';
-import { ALL_ROUTES, getDocumentAsync } from '@zonofi/shared';
+import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
 import { downloadOrder } from '@zonofi/commerce-orders-stack';
+import { getFileFromMessage } from '@zonofi/chats-common';
+import { ChatActionType } from '@zonofi/common';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -57,7 +60,7 @@ export const useChatActionCreateOrder = () => {
   const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
   const currentTooltipId = useAppSelector(getCurrentTooltipId);
   const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
-  const { entityId: orderId, orderStatus } = actionDrawer;
+  const { entityId: orderId, orderText, orderStatus } = actionDrawer;
   const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [fileDetails, setFileDetails] = useState<FileDetails>({
@@ -103,6 +106,14 @@ export const useChatActionCreateOrder = () => {
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
   const [showCancelPopup, setShowCancelPopup] = useState(false);
+  const [selectedPriceList, setSelectedPriceList] = useState<{
+    id: string;
+    name: string;
+  }>({
+    id: '',
+    name: '',
+  });
+  const { error, file, loading } = getFileFromMessage();
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
@@ -134,18 +145,12 @@ export const useChatActionCreateOrder = () => {
 
   const communicationChannelId = useMemo(
     () =>
-      [CurrentPage.GROUP_THREADS, CurrentPage.GROUP_THREADS].includes(
-        currentPage
-      )
+      [CurrentPage.GROUP_THREADS, CurrentPage.THREADS].includes(currentPage)
         ? currentChannel?.id
         : undefined,
     [currentChannel, currentPage]
   );
 
-  console.log(
-    customerId,
-    'customerId ========================================>'
-  );
   const {
     callOrderOrCartAPI,
     productsInCart,
@@ -278,6 +283,7 @@ export const useChatActionCreateOrder = () => {
       productsQuantity: '',
       type: undefined,
     });
+    dispatch(updateSelectedCustomerDetails({ id: '', name: '' }));
   };
 
   const toggleMicrophonePopup = () => {
@@ -397,6 +403,9 @@ export const useChatActionCreateOrder = () => {
               operator: 'add',
             },
           ],
+          ...(selectedProduct?.priceListId
+            ? { priceListId: selectedProduct?.priceListId }
+            : {}),
         },
         sellerWorkspaceId: workspaceId,
       });
@@ -422,7 +431,9 @@ export const useChatActionCreateOrder = () => {
       selectedLine,
       selectedProduct?.newQty || 0,
       workspaceId,
-      customerId || ''
+      customerId || '',
+      undefined,
+      selectedProduct?.priceListId
     );
   };
   const handleDownloadXLSX = () => {
@@ -435,13 +446,14 @@ export const useChatActionCreateOrder = () => {
       type: 'sheet',
     });
   };
-  const onUploadSelectedFile = () => {
-    console.log('==========> uploadedFile: ', uploadedFile);
-    if (uploadedFile) {
+  const onUploadSelectedFile = (file?: File) => {
+    const selectedFile = file ?? uploadedFile;
+    console.log('==========> uploadedFile: ', selectedFile);
+    if (selectedFile) {
       const formData = new FormData();
-      formData.append('file', uploadedFile);
+      formData.append('file', selectedFile);
 
-      if (!uploadedFile?.type?.toLowerCase()?.includes('csv')) {
+      if (!selectedFile?.type?.toLowerCase()?.includes('csv')) {
         console.log('parse and create order');
         parseFileAPI({
           sellerWorkspaceId: workspaceId,
@@ -627,6 +639,62 @@ export const useChatActionCreateOrder = () => {
   };
 
   useEffect(() => {
+    if (workspaceId) {
+      if (orderText) {
+        const activity = {
+          type: 'create',
+          intent: 'order',
+          conversation: { id: uuidv4() },
+          channelId: currentChannel?.id,
+          inviteId: customerId,
+          workspaceId: workspaceId,
+          sellerInviteId: userInviteId,
+          text: orderText,
+        };
+        const formData = new FormData();
+        formData.append('activity', JSON.stringify(activity));
+        publishToBotAPI({
+          body: { formData: formData, sellerWorkspaceId: workspaceId },
+        })
+          .unwrap()
+          .then((res: any) => {
+            dispatch(
+              updateChatActionDrawer({
+                open: true,
+                type: ChatActionType.CREATE_ORDER,
+                customerId: customerId || actionDrawer?.customerId,
+                orderText: undefined,
+              })
+            );
+          });
+      } else {
+        callOrderOrCartAPI();
+      }
+    }
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (publishToBotAPIResponse?.isSuccess) {
+      callOrderOrCartAPI();
+    }
+  }, [publishToBotAPIResponse]);
+
+  useEffect(() => {
+    if (error) {
+      setIsFileError(true);
+    } else {
+      setIsFileError(false);
+    }
+    if (file) {
+      const fileInfo = getFileSizeNameType(file);
+      setFileDetails(fileInfo);
+      setUploadedFile(file);
+      onUploadSelectedFile(file);
+      setImageUploadOpen(true);
+    }
+  }, [file]);
+
+  useEffect(() => {
     if (
       checkoutOrderAPIResponse?.isSuccess ||
       editOrderResponse?.isSuccess ||
@@ -704,6 +772,15 @@ export const useChatActionCreateOrder = () => {
         setReferenceFiles(imgs);
       } else {
         setReferenceFiles([]);
+      }
+      if (
+        orderOrCartAPIResponse?.data &&
+        'priceListId' in orderOrCartAPIResponse.data
+      ) {
+        setSelectedPriceList({
+          id: orderOrCartAPIResponse?.data?.priceListId || '',
+          name: orderOrCartAPIResponse?.data?.priceListName || '',
+        });
       }
     }
   }, [orderOrCartAPIResponse]);
@@ -789,5 +866,11 @@ export const useChatActionCreateOrder = () => {
     shippingAddress,
     updateDetails,
     otherDetails,
+    isPublishingToBot:
+      publishToBotAPIResponse?.isLoading ||
+      parseFileAPIResponse?.isLoading ||
+      loading,
+    selectedPriceList,
+    setSelectedPriceList,
   };
 };
