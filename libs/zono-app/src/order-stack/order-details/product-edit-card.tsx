@@ -30,6 +30,7 @@ import {
   getFormattedAmount,
   isIos,
   toMajorCurrency,
+  toMinorCurrency,
 } from '@zonofi/common';
 
 const size = 46;
@@ -58,7 +59,9 @@ export const ProductEditCard: React.FC<Props> = ({
   onRemap,
   onOpenDiscountModal,
 }) => {
-  const [price, setPrice] = React.useState(data.price.toString());
+  const [price, setPrice] = React.useState(
+    toMajorCurrency(Number(data?.price)).toString()
+  );
   const [isEdit, setIsEdit] = React.useState(false);
   const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
   const priceTextInputRef = React.useRef<RNTextInput>(null);
@@ -69,6 +72,12 @@ export const ProductEditCard: React.FC<Props> = ({
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
   ]);
+
+  React.useEffect(() => {
+    if (!isEdit) {
+      setPrice(toMajorCurrency(data.newPrice).toString());
+    }
+  }, [data.newPrice, isEdit]);
 
   const isPriceOrDiscountEdit =
     !isDistributor &&
@@ -92,7 +101,7 @@ export const ProductEditCard: React.FC<Props> = ({
     onSave?.(
       {
         ...data,
-        newPrice: Number(price),
+        newPrice: toMinorCurrency(Number(price)),
       },
       true,
       OrderEditActionType.PRICE
@@ -103,10 +112,6 @@ export const ProductEditCard: React.FC<Props> = ({
   const onFocus = () => {
     setIsEdit(true);
   };
-
-  React.useEffect(() => {
-    setPrice(String(data.newPrice));
-  }, [data]);
 
   React.useEffect(() => {
     const onKeyboardHide = () => {
@@ -311,11 +316,7 @@ export const ProductEditCard: React.FC<Props> = ({
                   <TextInput
                     ref={priceTextInputRef}
                     style={styles.priceTextInput}
-                    value={`${
-                      isEdit
-                        ? toMajorCurrency(Number(price)).toString()
-                        : toMajorCurrency(data.newPrice)
-                    }`}
+                    value={price}
                     onChangeText={(text) => {
                       onChangePrice(text);
                     }}

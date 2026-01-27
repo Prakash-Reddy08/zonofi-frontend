@@ -25,9 +25,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
-import { CustomerSelectionDropdown, SubtypeClassification } from './components';
+import {
+  CustomerSelectionDropdown,
+  SubtypeClassification,
+  SubtypeConfirmationModal,
+} from './components';
 import { ThreadSummary } from '../thread-summary/thread-summary';
-import { PhoneNumber } from 'libphonenumber-js/mobile';
 import { CustomerContactDrawer } from 'libs/seller/design-system/src/lib/customer-contact-drawer/customer-contact-drawer';
 
 interface GroupThreadDetailsProps {
@@ -94,18 +97,22 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     channelSubtype,
     channelType,
     companyTeamMembers,
+    confirmNonBusinessGroup,
     customers,
     description,
     groupName,
+    isUpdating,
     nonPlatformMembers,
     contacts,
     onRemoveCustomerFromGroup,
     onDeleteContact,
     onUpdateChannelSubtype,
+    openBusinessGroupConfirmation,
     profilePic,
     selectedCustomer,
     selectedDetailsTab,
     setChannelSubtype,
+    setOpenBusinessGroupConfirmation,
     setSelectedCustomer,
     setSelectedDetailsTab,
     setShowSubtypeEdit,
@@ -222,7 +229,9 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
           open: true,
           content: `Are you sure you want to remove ${displayName} from this group?`,
           onConfirm: () => {
-            onDeleteContact(id);
+            if (id) {
+              onDeleteContact(id);
+            }
           },
         });
       },
@@ -754,6 +763,15 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
           />
         </div>
       )}
+      <SubtypeConfirmationModal
+        open={openBusinessGroupConfirmation}
+        onClose={() => {
+          setOpenBusinessGroupConfirmation(false);
+        }}
+        groupName={groupName}
+        isLoading={isUpdating}
+        onSave={confirmNonBusinessGroup}
+      />
     </div>
   );
 };

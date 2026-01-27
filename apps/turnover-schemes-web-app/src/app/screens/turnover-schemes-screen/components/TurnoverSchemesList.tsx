@@ -9,6 +9,8 @@ import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -50,6 +52,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
@@ -103,23 +106,101 @@ const calculateValidityDays = (
 const transformSchemeData = (
   schemes: TurnoverSchemeData[]
 ): TurnoverScheme[] => {
-  return schemes.map((scheme) => ({
-    id: scheme.id,
-    schemeCode: scheme.code,
-    schemeName: scheme.name,
-    startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
-    endDate: scheme.end_date
+  return schemes.map((scheme) => {
+    // Get aggregated data from customer_scheme_contributions
+    const schemeWithAggregates = scheme as any;
+    const contributionsAggregate =
+      schemeWithAggregates.customer_scheme_contributions_aggregate?.aggregate;
+    // Total invoices: count from contribution aggregate (each contribution = 1 invoice)
+    // This matches the scheme details page logic
+    const totalInvoices = contributionsAggregate?.count || 0;
+    const contributionAmount =
+      Number(contributionsAggregate?.sum?.contribution) || 0;
+    const contributionSKUs =
+      Number(contributionsAggregate?.sum?.contribution_sku) || 0;
+
+    // Get distinct customer count
+    const distinctCustomers =
+      schemeWithAggregates.customer_scheme_contributions?.length || 0;
+
+    // Get invoice data from turnoverinvoice_lines
+    // Get distinct invoices and sum their invoice_amount (matching scheme details logic)
+    const distinctInvoiceLines =
+      schemeWithAggregates.turnoverinvoice_lines || [];
+    // Sum invoice_amount from distinct invoices
+    const invoicesAmount =
+      distinctInvoiceLines.reduce((sum: number, line: any) => {
+        const invoiceAmount = Number(line.turnoverinvoice?.invoice_amount) || 0;
+        return sum + invoiceAmount;
+      }, 0) || 0;
+
+    return {
+      id: scheme.id,
+      schemeCode: scheme.code,
+      schemeName: scheme.name,
+      startDate: moment(scheme.start_date).format('DD MMM YYYY').toLowerCase(),
+      endDate: scheme.end_date
+        ? moment(scheme.end_date).format('DD MMM YYYY').toLowerCase()
+        : '-',
+      status: getSchemeStatus(scheme.start_date, scheme.end_date),
+      validityDays: calculateValidityDays(scheme.start_date, scheme.end_date),
+      customers: distinctCustomers,
+      totalInvoices: totalInvoices,
+      invoicesAmount: invoicesAmount,
+      contributionSKUs: contributionSKUs,
+      contributionAmount: contributionAmount,
+    };
+  });
+};
+
+// Transform scheme data for sort order modal
+type SchemeStatusForModal = 'Active' | 'Coming Soon' | 'Upcoming' | 'Expired';
+
+interface SortOrderScheme {
+  id: string;
+  name: string;
+  validity: string;
+  status: SchemeStatusForModal;
+  schemeCode?: string;
+  startDate?: string;
+  endDate?: string;
+  sortOrder?: number | null;
+  createdAt?: string | null;
+}
+
+const transformSchemeForSortOrder = (
+  schemes: TurnoverSchemeData[]
+): SortOrderScheme[] => {
+  // Don't sort here - let the modal handle sorting based on sort_order
+  return schemes.map((scheme) => {
+    const startDate = moment(scheme.start_date).format('DD/MM/YYYY');
+    const endDate = scheme.end_date
       ? moment(scheme.end_date).format('DD/MM/YYYY')
-      : '-',
-    status: getSchemeStatus(scheme.start_date, scheme.end_date),
-    validityDays: calculateValidityDays(scheme.start_date, scheme.end_date),
-    // These fields need to come from aggregated data or related tables
-    customers: 0,
-    totalInvoices: 0,
-    invoicesAmount: 0,
-    contributionSKUs: scheme.turnover_scheme_slabs?.length || 0,
-    contributionAmount: 0,
-  }));
+      : null;
+    const validity = endDate ? `${startDate} - ${endDate}` : startDate;
+    const statusValue = getSchemeStatus(scheme.start_date, scheme.end_date);
+    // Map status values to match modal's expected types
+    const status: SchemeStatusForModal =
+      statusValue === 'Upcoming'
+        ? 'Upcoming'
+        : statusValue === 'Expired'
+          ? 'Expired'
+          : statusValue === 'Active'
+            ? 'Active'
+            : 'Coming Soon';
+
+    return {
+      id: scheme.id,
+      name: scheme.name,
+      validity,
+      status,
+      schemeCode: scheme.code,
+      startDate: scheme.start_date,
+      endDate: scheme.end_date || undefined,
+      sortOrder: scheme.sort_order ?? null,
+      createdAt: scheme.created_at ?? null,
+    };
+  });
 };
 
 const columnConfig: any = {
@@ -183,6 +264,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   // GraphQL API hooks
   const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
     useLazyGetTurnoverSchemesQuery();
+  const [
+    fetchAllSchemesForSort,
+    { data: allSchemesResponse, isLoading: isLoadingAllSchemes },
+  ] = useLazyGetTurnoverSchemesQuery();
   const [deleteTurnoverScheme, { isLoading: isDeleting }] =
     useDeleteTurnoverSchemeMutation();
 
@@ -253,6 +338,51 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       }
     }
 
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+      : [];
+
+    // Check if calendarInputItem has valid (non-empty) values
+    // When calendar is cleared, calendarInputItem values are set to empty strings
+    // selectedDateFilters will be the key (date string) or empty string when cleared
+    const hasValidDateFilter =
+      !_.isEmpty(selectedDateFilters) &&
+      typeof selectedDateFilters === 'string' &&
+      selectedDateFilters.trim() !== '';
+
+    // Only apply date filter if user has explicitly selected dates from calendar
+    // When cleared, show all records (no date filter)
+    // Use dateSelectionRange for the actual date values
+    if (hasValidDateFilter && dateSelectionRange) {
+      let startDate: string;
+      let endDate: string;
+
+      // Use dates from dateSelectionRange state (the actual date range)
+      startDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
+      endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
+
+      // Filter by created_at (submitted date) instead of invoice_date
+      // Add one day to endDate and use _lt to include the entire end date
+      const endDateExclusive = moment(endDate)
+        .add(1, 'day')
+        .format('YYYY-MM-DD');
+      const dateCondition = {
+        created_at: {
+          _gte: startDate,
+          _lt: endDateExclusive,
+        },
+      };
+
+      if (where._and) {
+        where._and.push(dateCondition);
+      } else if (where._or) {
+        where._and = [{ _or: where._or }, dateCondition];
+        delete where._or;
+      } else {
+        Object.assign(where, dateCondition);
+      }
+    }
+
     return where;
   }, [workspaceId, searchKey, getSelectedStatusFilter]);
 
@@ -275,7 +405,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           turnover_scheme: {
             __args: {
               where: whereClause,
-              order_by: [{ created_at: 'desc' }],
+              // Don't apply GraphQL ordering - let JavaScript sorting handle it
+              // to ensure consistent sorting logic (treating 0 and null the same)
+              order_by: [{ created_at: 'desc' as const }],
               limit: pageSize,
               offset: offset,
             },
@@ -287,12 +419,37 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             end_date: true,
             workspace_id: true,
             scheme_rule: true,
+            sort_order: true,
             created_at: true,
             updated_at: true,
             turnover_scheme_slabs: {
               id: true,
               value: true,
               reward: true,
+            },
+            customer_scheme_contributions_aggregate: {
+              aggregate: {
+                count: true,
+                sum: {
+                  contribution: true,
+                  contribution_sku: true,
+                },
+              },
+            },
+            customer_scheme_contributions: {
+              __args: {
+                distinct_on: ['customer_id'],
+              },
+              customer_id: true,
+            },
+            turnoverinvoice_lines: {
+              __args: {
+                distinct_on: ['invoice_id'],
+              },
+              invoice_id: true,
+              turnoverinvoice: {
+                invoice_amount: true,
+              },
             },
           },
           turnover_scheme_aggregate: {
@@ -311,26 +468,90 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
 
   // Fetch schemes on mount and when dependencies change
   useEffect(() => {
+    if (searchKey) return;
     fetchSchemesData();
-  }, [workspaceId, pageNo, pageSize]);
+  }, [workspaceId, pageNo, pageSize, searchKey]);
 
   // Re-fetch when filters change
   useEffect(() => {
     fetchSchemesData(true);
   }, [appliedFilters]);
 
-  // Re-fetch when search key changes (including when cleared)
+  // Fetch all schemes for sort order modal (without pagination)
+  const fetchAllSchemesForSortOrder = useCallback(() => {
+    if (!workspaceId) return;
+
+    const whereClause = buildWhereClause();
+
+    fetchAllSchemesForSort({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        turnover_scheme: {
+          __args: {
+            where: whereClause,
+            // Don't apply GraphQL ordering - let the modal handle sorting
+            // to match the list's JavaScript sorting logic
+            order_by: [{ created_at: 'desc' as const }],
+            // Fetch all schemes without pagination for sort order
+          },
+          id: true,
+          code: true,
+          name: true,
+          description: true,
+          start_date: true,
+          end_date: true,
+          workspace_id: true,
+          scheme_rule: true,
+          sort_order: true,
+          created_at: true,
+          updated_at: true,
+          turnover_scheme_slabs: {
+            id: true,
+            value: true,
+            reward: true,
+          },
+        },
+      },
+    });
+  }, [workspaceId, buildWhereClause, fetchAllSchemesForSort]);
+
+  // Fetch all schemes when opening sort order modal
   useEffect(() => {
-    if (searchKey) return;
-    fetchSchemesData(true);
-  }, [fetchSchemesData, searchKey]);
+    if (openSortOrderModal) {
+      fetchAllSchemesForSortOrder();
+    }
+  }, [openSortOrderModal, fetchAllSchemesForSortOrder]);
 
   // Transform API data to display format
   const schemes = useMemo(() => {
     if (!schemesResponse?.turnover_scheme) return [];
-    return transformSchemeData(
+    const transformed = transformSchemeData(
       schemesResponse.turnover_scheme as TurnoverSchemeData[]
     );
+    // Sort schemes: items with sort_order > 0 first (ascending), then items with 0/null at bottom (by created_at desc)
+    return transformed.sort((a, b) => {
+      const schemeA = (
+        schemesResponse.turnover_scheme as TurnoverSchemeData[]
+      ).find((s) => s.id === a.id);
+      const schemeB = (
+        schemesResponse.turnover_scheme as TurnoverSchemeData[]
+      ).find((s) => s.id === b.id);
+
+      const sortOrderA = schemeA?.sort_order ?? 0;
+      const sortOrderB = schemeB?.sort_order ?? 0;
+
+      // Items with sort_order > 0 come first, sorted ascending
+      if (sortOrderA > 0 && sortOrderB > 0) {
+        return sortOrderA - sortOrderB;
+      }
+      // Items with sort_order > 0 come before items with 0/null
+      if (sortOrderA > 0 && sortOrderB <= 0) {
+        return -1;
+      }
+      if (sortOrderA <= 0 && sortOrderB > 0) {
+        return 1;
+      }
+    });
   }, [schemesResponse]);
 
   // Calculate pagination
@@ -432,7 +653,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
-              {item.schemeCode}
+              {item.schemeName}
             </div>
             <div
               style={{
@@ -441,7 +662,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {item.schemeName}
+              {item.schemeCode}
             </div>
           </div>
         ),
@@ -543,7 +764,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            0
+            {item.contributionSKUs}
           </span>
         ),
         contributionAmount: (
@@ -554,7 +775,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            {getFormattedAmount(item.contributionAmount * 100)}
+            {getFormattedAmount(item.contributionAmount)}
           </span>
         ),
         actions: (
@@ -714,7 +935,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         />
         <AppliedSmartFilterView />
       </div>
-      <div style={{ flex: 1, overflow: 'auto' }}>
+      <div style={{ display: 'flex', flex: 1, overflow: 'auto' }}>
         {isLoading || isFetching ? (
           <div
             style={{
@@ -722,21 +943,16 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               justifyContent: 'center',
               alignItems: 'center',
               height: '200px',
+              flex: 1,
             }}
           >
             <span>Loading schemes...</span>
           </div>
         ) : schemes.length === 0 ? (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              height: '200px',
-            }}
-          >
-            <span>No schemes found</span>
-          </div>
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoSchemesImage}
+            text={'No Schemes Available to Show'}
+          />
         ) : (
           <AllInclusiveTable
             columns={columns}
@@ -841,6 +1057,20 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       {openSortOrderModal && (
         <SequenceSortOrderModal
           onCloseDrawer={() => setOpenSortOrderModal(false)}
+          schemes={
+            allSchemesResponse?.turnover_scheme
+              ? transformSchemeForSortOrder(
+                  allSchemesResponse.turnover_scheme as TurnoverSchemeData[]
+                )
+              : []
+          }
+          isLoading={isLoadingAllSchemes}
+          onSaveSuccess={() => {
+            // Refetch both the main schemes list and the modal's schemes after successful save
+            fetchSchemesData(true);
+            // Also refetch the schemes for the modal to show updated sort order
+            fetchAllSchemesForSortOrder();
+          }}
         />
       )}
     </div>

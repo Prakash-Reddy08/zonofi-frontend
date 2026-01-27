@@ -36,9 +36,9 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
   );
 
   const ids =
-    selectedTab === 1
+    selectedTab === 2
       ? (customerSegmentIds ?? [])
-      : selectedTab === 2
+      : selectedTab === 3
         ? (routeIds ?? [])
         : (lifecycleIds ?? []);
 
@@ -78,7 +78,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               !fromCreate
                 ? {
                     text: `Search and Select ${
-                      selectedTab === 1
+                      selectedTab === 2
                         ? 'Segments'
                         : selectedTab === 2
                           ? 'Routes'
@@ -100,7 +100,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
                 paddingBottom: 0,
               },
               tabTextStyle: {
-                fontSize: '16px',
+                fontSize: '14px',
                 lineHeight: '22px',
               },
               tabButtonStyle: {
@@ -121,9 +121,9 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               isLoading: false,
               showEnterIcon: true,
               placeholderText:
-                selectedTab === 1
+                selectedTab === 2
                   ? 'Search by Segment Name'
-                  : selectedTab === 2
+                  : selectedTab === 3
                     ? 'Search by Route Name'
                     : 'Search by Life Cycle Name',
             }}
@@ -159,9 +159,9 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <GetString
                   text={`${ids?.length} ${
-                    selectedTab === 1
+                    selectedTab === 2
                       ? 'customer segments'
-                      : selectedTab === 2
+                      : selectedTab === 3
                         ? 'routes'
                         : 'life cycles'
                   } Selected`}
@@ -172,11 +172,11 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
                 />
                 <div
                   onClick={() => {
-                    if (selectedTab === 1) {
+                    if (selectedTab === 2) {
                       onChange('customerSegmentIds', []);
-                    } else if (selectedTab === 2) {
-                      onChange('routeIds', []);
                     } else if (selectedTab === 3) {
+                      onChange('routeIds', []);
+                    } else if (selectedTab === 4) {
                       onChange('lifecycleIds', []);
                     }
                   }}

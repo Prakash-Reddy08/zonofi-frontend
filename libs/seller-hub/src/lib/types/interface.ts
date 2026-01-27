@@ -103,3 +103,10 @@ export interface AddCustomerModalGroupRef {
   openSuccessModal: () => void;
   openFilterModal: () => void;
 }
+
+export enum CustomerListActionType {
+  NO_TYPE = 'null',
+  SEND_LEDGER = 'send-ledger',
+  CREATE_ORDER = 'create-order',
+  COLLECT_PAYMENT = 'collect-payment',
+}

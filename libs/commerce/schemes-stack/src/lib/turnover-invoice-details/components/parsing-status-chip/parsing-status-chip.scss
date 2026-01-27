@@ -7,11 +7,11 @@
   font-size: 12px;
   line-height: 16px;
 
-  &.failed-product {
+  &.unmapped {
     background-color: #f7cfc5;
   }
 
-  &.existing-product {
+  &.mapped {
     background-color: #ccefe0;
   }
 }

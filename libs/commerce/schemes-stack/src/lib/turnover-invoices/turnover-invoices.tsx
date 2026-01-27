@@ -1,20 +1,26 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import './turnover-invoices.scss';
 
 import {
   AllInclusiveTable,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
+  EmptyViewNew,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
-import { GetString } from '@zonofi/zo-components';
+import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum, ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  SiftScreenEnum,
+  ListInputItemOptions,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 import { TurnoverChipFilters } from '../turnover-chip-filters/turnover-chip-filters';
@@ -25,6 +31,12 @@ import {
   TurnOverInvoiceValidationStatus,
   useTurnoverPendingInvoices,
 } from '../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
+import {
+  useAppSelector,
+  dispatch,
+  updateColumnToggleState,
+  getConfigByTableKey,
+} from '@zonofi/seller-rtk-store';
 
 type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
@@ -38,7 +50,7 @@ const getInvoiceStatusClass = (status: TurnOverInvoiceStatus) => {
     case 'Pending':
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
     case 'Approved':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success';
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success approved-chip';
     case 'Rejected':
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
     default:
@@ -54,7 +66,7 @@ const getValidationStatusClass = (
   }
   switch (validationStatus) {
     case 'Successful':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success';
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success approved-chip';
     case 'Parsing Failed':
     case 'Distributor Not Found':
     case 'Buyer Not Found':
@@ -96,7 +108,80 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
     statusFilter: ['Pending', 'Approved', 'Rejected'],
   });
 
-  const columns = useReactTableCell(turnOverPendingConfig as any);
+  // Get table config from Redux for column visibility state
+  const tableConfig = useAppSelector(
+    getConfigByTableKey('turnoverInvoiceDetailsConfig')
+  );
+
+  // Extract available columns from config (non-additional columns)
+  const availableColumns = useMemo(() => {
+    return Object.entries(turnOverPendingConfig)
+      .filter(([key, config]) => !config.isAdditional)
+      .map(([key, config]) => ({
+        id: key as ColumnKey,
+        name: config.name || key,
+        isVisible: tableConfig?.[key]?.isVisible ?? config.isVisible !== false,
+      }));
+  }, [tableConfig]);
+
+  // Extract additional columns from config
+  const additionalColumns = useMemo(() => {
+    return Object.keys(turnOverPendingConfig)
+      .filter((key) => turnOverPendingConfig[key].isAdditional)
+      .map((filteredKey) => ({
+        ...turnOverPendingConfig[filteredKey],
+        id: filteredKey as ColumnKey,
+        key: filteredKey as ColumnKey,
+        isVisible: tableConfig?.[filteredKey]?.isVisible ?? false,
+      }));
+  }, [tableConfig]);
+
+  // Handle column visibility changes for additional columns
+  const handleSetColumns = useCallback(
+    (val: { key: ColumnKey; value: boolean }) => {
+      dispatch(
+        updateColumnToggleState({
+          key: 'turnoverInvoiceDetailsConfig',
+          toggleColumn: val.key,
+        })
+      );
+    },
+    []
+  );
+
+  const toCapitalized = (text = '') =>
+    text.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+
+  // Filter config based on column visibility (including additional columns)
+  const filteredColumnConfig = useMemo(() => {
+    const filtered: Record<string, any> = {};
+
+    // Add regular columns
+    Object.entries(turnOverPendingConfig).forEach(([key, config]) => {
+      if (!config.isAdditional) {
+        const isVisible =
+          tableConfig?.[key]?.isVisible ?? config.isVisible !== false;
+        if (isVisible) {
+          filtered[key] = config;
+        }
+      }
+    });
+
+    // Add visible additional columns
+    additionalColumns.forEach((col) => {
+      if (col.isVisible) {
+        filtered[col.key] = {
+          name: col.name,
+          isAdditional: true,
+          alignment: col.alignment || 'flex-start',
+        };
+      }
+    });
+
+    return filtered;
+  }, [tableConfig, additionalColumns]);
+
+  const columns = useReactTableCell(filteredColumnConfig as any);
 
   const AddSchemeButton = () => (
     <div
@@ -138,9 +223,9 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               className="turnover-pending-invoices-invoice-link"
               onClick={() => {
                 navigate(
-                  PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                  `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
                     inv.id
-                  )
+                  )}?type=invoices`
                 );
               }}
             >
@@ -179,10 +264,16 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
         ),
         distributorCfa: (
           <div className="turnover-pending-invoices-name-cell">
-            <Avatar size={32} title={inv.distributorName} cfa={true} />
+            {/* <Avatar size={32} title={inv.distributorName} cfa={true} /> */}
+            <ZoAvatar
+              title={inv.distributorName}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
             <div className="turnover-pending-invoices-name-cell-text">
               <GetString
-                text={inv.distributorName}
+                // text={inv.distributorName}
+                text={toCapitalized(inv.distributorName)}
                 fontSize="14px"
                 fontColor="#595959"
                 fontStyle="semibold"
@@ -190,9 +281,35 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
             </div>
           </div>
         ),
-        buyerName: inv.buyerName,
+        // buyerName: inv.buyerName,
+        buyerName: toCapitalized(inv.buyerName),
         invoiceSkus: String(inv.invoiceSkus),
         invoiceAmount: getFormattedAmount(inv.invoiceAmount),
+        taxableValue:
+          inv.taxableValue !== null
+            ? getFormattedAmount(inv.taxableValue)
+            : '-',
+        gst_percentage:
+          inv.gst_percentage !== null ? `${inv.gst_percentage}%` : '-',
+        gst_amount:
+          inv.gst_amount !== null ? getFormattedAmount(inv.gst_amount) : '-',
+        discount:
+          inv.discount !== null ? getFormattedAmount(inv.discount) : '-',
+        secondary_discount:
+          inv.secondary_discount !== null
+            ? getFormattedAmount(inv.secondary_discount)
+            : '-',
+        cumulative_discount:
+          inv.cumulative_discount !== null
+            ? getFormattedAmount(inv.cumulative_discount)
+            : '-',
+        discount_amount:
+          inv.discount_amount !== null
+            ? getFormattedAmount(inv.discount_amount)
+            : '-',
+        cess: inv.cess !== null ? String(inv.cess) : '-',
+        approved_rejected_by: inv.approved_rejected_by || '-',
+        remarks: inv.remark || '-',
       };
     });
   }, [invoices, navigate]);
@@ -206,6 +323,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
             right={[
               'search',
               'filter',
+              'columns',
               'calendar',
               'customComponent',
               'break',
@@ -223,7 +341,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
             }}
             filter={{
               listInputItemOptions: [
-                // ListInputItemOptions.turnoverInvoiceStatus,
+                ListInputItemOptions.turnoverInvoiceStatus,
                 ListInputItemOptions.turnoverInvoiceValidationStatus,
                 ListInputItemOptions.turnoverInvoiceSeller,
                 ListInputItemOptions.turnoverInvoiceBuyer,
@@ -231,8 +349,8 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               showInvoiceDateFilter: true,
             }}
             columnsFilter={{
-              columns: [],
-              setColumns: () => {},
+              columns: additionalColumns,
+              setColumns: handleSetColumns,
             }}
             customComponents={[<AddSchemeButton key="add-scheme" />]}
             extraJSXElements={[
@@ -282,18 +400,10 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               <span>Loading invoices...</span>
             </div>
           ) : invoices.length === 0 ? (
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                width: '100%',
-                minHeight: '400px',
-                padding: '40px 16px',
-              }}
-            >
-              <span>No invoices found</span>
-            </div>
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoInvoicesImage}
+              text={'No Invoices Available to Show'}
+            />
           ) : (
             <AllInclusiveTable
               columns={columns}

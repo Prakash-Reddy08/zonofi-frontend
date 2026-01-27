@@ -146,6 +146,10 @@ export const commsSlice = createSlice({
           );
           if (oldTarget[cId]) {
             delete oldTarget[cId];
+
+            if (updatedData?.channelSubType === 'NONB') {
+              return;
+            }
           }
         }
 

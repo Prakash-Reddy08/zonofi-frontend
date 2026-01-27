@@ -247,7 +247,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 </div>
               ) : (
                 <GetString
-                  text={campaignId ? 'Edit Campaign' : 'Create Campaign'}
+                  text={
+                    location?.pathname?.split('/')?.at(-1) === 'campaigns'
+                      ? 'Create Campaign'
+                      : 'Edit Campaign'
+                  }
                   fontSize="16px"
                   fontStyle="semibold"
                 />

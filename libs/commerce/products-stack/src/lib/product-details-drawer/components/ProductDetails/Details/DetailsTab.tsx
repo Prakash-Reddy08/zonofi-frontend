@@ -476,6 +476,14 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               {product?.sortOrder ? product?.sortOrder : '-'}
             </span>
           </div>
+          <div className="details-tab-item-product-container-item">
+            <span className="details-tab-item-product-container-item-heading">
+              Shelf-life in days
+            </span>
+            <span className="details-tab-item-product-container-item-value seller-font-size-regular">
+              {product?.minRemShelfLife ? product?.minRemShelfLife : '-'}
+            </span>
+          </div>
         </div>
       </div>
       <div className="details-tab-item">

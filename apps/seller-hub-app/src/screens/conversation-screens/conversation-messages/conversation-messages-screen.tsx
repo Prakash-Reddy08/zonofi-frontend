@@ -55,7 +55,7 @@ export const ConversationMessagesScreen: React.FC = () => {
     useGetConversationMessageList({
       conversationId,
     });
-  const phoneNumber = currentConversation?.customerPhone?.slice(1);
+  const phoneNumber = currentConversation?.customerPhone;
   const {
     findStatusCategory,
     onActionPress,

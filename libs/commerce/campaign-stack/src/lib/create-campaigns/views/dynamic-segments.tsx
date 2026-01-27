@@ -71,7 +71,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
     setWarningModal,
     updatePreferences,
     getUserViewPreferenceResponse,
-  } = useDynamicSegments({ onChange, dynamicSegmentIds });
+  } = useDynamicSegments({ onChange, dynamicSegmentIds, selectedTab });
 
   const renderColseIcon = () => (
     <div
@@ -88,23 +88,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   const getSegmentTitle = (name: string, id: string) => (
     <Hoverable>
       {(hovered) => (
-        <GetString
-          text={titleTruncate(name, 35)}
-          fontSize={'14px'}
-          onClick={() => {
-            navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
-          }}
-          style={{
-            cursor: 'pointer',
-            ...(hovered
-              ? {
-                  color: '#32A7E8',
-                  textDecoration: 'underline',
-                  textDecorationColor: '#32A7E8',
-                }
-              : {}),
-          }}
-        />
+        <GetString text={titleTruncate(name, 35)} fontSize={'14px'} />
       )}
     </Hoverable>
   );
@@ -225,7 +209,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
               paddingBottom: 0,
             },
             tabTextStyle: {
-              fontSize: '16px',
+              fontSize: '14px',
               lineHeight: '22px',
             },
             tabButtonStyle: {
@@ -362,7 +346,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
           right={<div />}
         />
       )}
-      {actionToastData.visibility && (
+      {/* {actionToastData.visibility && (
         <SuccessModal
           open={actionToastData.visibility}
           onClose={() => dispatch(updateActionToastDataVisibility(false))}
@@ -375,7 +359,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
             },
           }}
         />
-      )}
+      )} */}
 
       <WarningModal
         open={warningModal?.open}

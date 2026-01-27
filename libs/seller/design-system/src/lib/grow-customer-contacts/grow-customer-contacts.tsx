@@ -11,6 +11,7 @@ import {
 import { useGrowCustomerContacts } from './use-grow-customer-contacts';
 import { CustomerContactDrawer } from 'libs/seller/design-system/src/lib/customer-contact-drawer/customer-contact-drawer';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { splitPhoneNumber } from '@zonofi/common';
 
 interface GrowCustomerContactsProps {
   module?: string;
@@ -103,14 +104,15 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                 <ZoAvatar title={each.profileName} />
                 <div className="grow-customer-contact-list-each-left-details">
                   <span className="grow-customer-contact-list-each-left-details-name primary-font-regular">
-                    {each?.displayName}
+                    {each?.displayName || each?.profileName || ''}
                   </span>
                   <span className="grow-customer-contact-list-each-left-details-mobile primary-font-regular">
-                    {each?.mobile}
+                    {splitPhoneNumber(each?.mobile ?? '')?.dialCode}{' '}
+                    {splitPhoneNumber(each?.mobile ?? '')?.phone}
                   </span>
                 </div>
               </div>
-              {!each?.isPlatForm && module === 'grow' && (
+              {!each?.isPlatForm && (
                 <span className="grow-customer-contact-list-each-right">
                   {' '}
                   <KebabMenu
@@ -192,7 +194,7 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                           fontWeight: '600',
                         }}
                       >
-                        Delete
+                        Remove
                       </button>
                     </div>
                   </div>

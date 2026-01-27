@@ -1,0 +1,64 @@
+.confirm-modal {
+  &__drawer-paper {
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    margin: 0 auto;
+    padding: 40px;
+    gap: 20px;
+  }
+
+  &-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  &-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    text-align: center;
+
+    .message {
+      color: #091e42;
+      font-size: 20px;
+    }
+
+    .description {
+      color: #44546f;
+      font-size: 14px;
+    }
+  }
+
+  &-buttons {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    .cancel-view {
+      border-radius: 12px;
+      border: 1px solid #262626;
+      background-color: #fff;
+
+      &-text {
+        font-size: 16px;
+        color: #262626;
+      }
+    }
+
+    .confirm-view {
+      border-radius: 12px;
+      background-color: #262626;
+
+      &-text {
+        font-size: 16px;
+        color: #fff;
+      }
+    }
+  }
+}

@@ -169,7 +169,7 @@
       justify-content: center;
 
       &:disabled {
-        background-color: #8c8c8c;
+        background-color: #8c8c8c !important;
       }
 
       .btn-text {
@@ -189,4 +189,8 @@
       }
     }
   }
+}
+
+button:disabled {
+  background-color: #8c8c8c;
 }

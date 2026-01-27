@@ -431,7 +431,7 @@ export interface CampaignDetails {
   adSource?: AdSource;
   source: string;
   botId: string;
-  audienceType: 'static' | 'dynamic';
+  audienceType: 'static' | 'dynamic' | 'dynamic_algo' | 'dynamic_rule';
   schedule: CampaignScheduleDetails;
   imagePreview: string;
   isCTWAEnabled: boolean;
@@ -1018,7 +1018,13 @@ export interface CampaignDataProps {
     triggers: string;
     botId: string;
   };
-  audienceType?: 'static' | 'dynamic' | 'ctwa' | 'events';
+  audienceType?:
+    | 'static'
+    | 'dynamic_algo'
+    | 'dynamic_rule'
+    | 'dynamic'
+    | 'ctwa'
+    | 'events';
   footerText?: string;
   isfooterIncludes?: boolean;
   teamMemberEnable?: boolean;
@@ -1172,7 +1178,7 @@ export interface DeleteCampaignAudienceRequest {
   workspaceId: string;
   sellerWorkspaceId?: string;
   body: {
-    audienceType: 'static' | 'dynamic';
+    audienceType: 'static' | 'dynamic' | 'dynamic_rule' | 'dynamic_algo';
     customerGroupIds?: string[];
     dynamicSegmentIds?: string[];
     customerIds?: string[];

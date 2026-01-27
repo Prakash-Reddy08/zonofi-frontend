@@ -29,15 +29,63 @@ export const turnOverPendingConfig: Record<any, ColumnConfig> = {
     alignment: 'flex-end',
   },
   invoiceAmount: {
-    name: 'Invoices Amount',
+    name: 'Invoice Amount',
     alignment: 'flex-end',
   },
-  // contributionSkus: {
-  //   name: "Contribution SKU's",
-  //   alignment: 'flex-start',
-  // },
-  // contributionAmount: {
-  //   name: 'Contribution Amount',
-  //   alignment: 'flex-end',
-  // },
+  taxableValue: {
+    name: 'Taxable Value',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  gst_percentage: {
+    name: 'GST Percentage',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  gst_amount: {
+    name: 'GST Amount',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  discount: {
+    name: 'Discount',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  secondary_discount: {
+    name: 'Secondary Discount',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  cumulative_discount: {
+    name: 'Cumulative Discount',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  discount_amount: {
+    name: 'Discount Amount',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  cess: {
+    name: 'CESS',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  approved_rejected_by: {
+    name: 'Approved/Rejected By',
+    isVisible: false,
+    isAdditional: true,
+  },
+  remarks: {
+    name: 'Remarks',
+  },
 };

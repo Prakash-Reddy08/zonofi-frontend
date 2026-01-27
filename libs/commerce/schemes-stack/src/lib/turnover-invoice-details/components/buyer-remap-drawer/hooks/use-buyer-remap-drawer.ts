@@ -1,14 +1,40 @@
 import {
+  clearAppliedFilter,
+  dispatch,
+  getAppliedFilters,
   getSearchKey,
   getWorkspaceId,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  TreeInputItemOptions,
+  updateSearchActiveScreen,
   useAppSelector,
+  useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useUpdateTurnoverInvoiceMutation } from '@zonofi/graph-ql-store';
+import { getSelectedPaths } from '@zonofi/commerce-common';
 
-export const useBuyerRemapDrawer = ({ open }: { open: boolean }) => {
+export const useBuyerRemapDrawer = ({
+  open,
+  invoiceId,
+  onSuccess,
+  setToastObj,
+}: {
+  open: boolean;
+  invoiceId: string;
+  onSuccess?: () => void;
+  setToastObj: (val: {
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }) => void;
+}) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
   const [pagination, setPagination] = useState<{
@@ -22,6 +48,10 @@ export const useBuyerRemapDrawer = ({ open }: { open: boolean }) => {
   });
   const [getCustomersReq, getCustomersRes] =
     useLazyGetCustomerListSearchQuery();
+  const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
+    useUpdateTurnoverInvoiceMutation();
+  const [getCustomerFiltersReq, getCustomerFiltersRes] =
+    useLazyGetCustomerFilterQuery();
 
   const onSearchBuyer = () => {
     getCustomersReq({
@@ -30,15 +60,277 @@ export const useBuyerRemapDrawer = ({ open }: { open: boolean }) => {
     });
   };
 
+  const handleReplaceBuyer = async (customer: {
+    id: string;
+    companyName?: string;
+    name?: string;
+    address?: string;
+    gstin?: string;
+    email?: string;
+    phone?: string;
+  }) => {
+    if (!invoiceId || !workspaceId) {
+      console.error('Missing required data for buyer remap');
+      return;
+    }
+
+    try {
+      // Build buyer details JSON object
+      const buyerDetails = {
+        name: customer.companyName || customer.name || '-',
+        address: customer.address || '-',
+        gstin: customer.gstin || '',
+        email: customer.email || '',
+        phone_number: customer.phone || '',
+      };
+
+      // Build the mutation query to update both turnover_invoice and turnover_invoice_details
+      const mutationQuery = {
+        update_turnoverinvoice_by_pk: {
+          __args: {
+            pk_columns: {
+              id: invoiceId,
+            },
+            _set: {
+              customerId: customer.id,
+              buyername: buyerDetails?.name,
+            },
+          },
+          id: true,
+          customerId: true,
+        },
+        update_turnoverinvoice_details: {
+          __args: {
+            where: {
+              invoice_id: {
+                _eq: invoiceId,
+              },
+            },
+            _set: {
+              buyerdetails: buyerDetails,
+            },
+          },
+          affected_rows: true,
+        },
+      };
+
+      const query = {
+        update_turnoverinvoice_by_pk: {
+          __args: {
+            pk_columns: {
+              id: invoiceId,
+            },
+            _set: {
+              evaluate_status: false,
+            },
+          },
+          evaluate_status: true,
+        },
+      };
+
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: mutationQuery,
+      }).unwrap();
+
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: query,
+      }).unwrap();
+
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Buyer Remapped Successfully',
+        type: 'success',
+      });
+      // Call success callback if provided
+      if (onSuccess) {
+        onSuccess();
+      }
+    } catch (error) {
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Something went wrong while remapping the buyer',
+        type: 'error',
+      });
+      console.error('Error updating buyer:', error);
+      throw error;
+    }
+  };
+
+  const payloadFn = () => {
+    let payloadObj: any = {
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
+      includeTeamCustomerCount: true,
+    };
+
+    const selectedCustomers: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
+          (x) => x.selected
+        )) ??
+      [];
+
+    const selectedRoutes: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
+          (x) => x.selected
+        )) ??
+      [];
+
+    const selectedDivisions: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+          (x) => x.selected
+        )) ??
+      [];
+
+    const selectedCFAList: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+          (x) => x.selected
+        )) ??
+      [];
+
+    const selectRoutes =
+      (appliedFilters?.treeInputItem &&
+        getSelectedPaths(
+          appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] || []
+        )) ||
+      [];
+
+    const selectDynamicSegments =
+      (appliedFilters?.treeInputItem &&
+        getSelectedPaths(
+          appliedFilters?.treeInputItem[
+            TreeInputItemOptions.threadDynamicSegments
+          ] || []
+        )) ||
+      [];
+
+    const selectedSegment =
+      (appliedFilters?.treeInputItem &&
+        getSelectedPaths(
+          appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments] ||
+            []
+        )) ||
+      [];
+    const customerLifecycle =
+      (appliedFilters?.treeInputItem &&
+        getSelectedPaths(
+          appliedFilters?.treeInputItem[
+            TreeInputItemOptions.threadCustomerLifeCycleGroups
+          ] || []
+        )) ||
+      [];
+
+    const customerCode =
+      (appliedFilters?.stringInputItem &&
+        appliedFilters?.stringInputItem[StringInputItemOptions.customerCode]) ??
+      [];
+
+    const mobileNumber =
+      (appliedFilters?.stringInputItem &&
+        appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber]) ??
+      [];
+
+    const onboardingStatus =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.onboardingStatus
+      ]?.filter((x) => x.selected)?.[0]?.id;
+
+    if (customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCodes: customerCode };
+    }
+    if (mobileNumber?.length > 0) {
+      payloadObj = { ...payloadObj, mobileNumbers: mobileNumber };
+    }
+
+    if (selectedRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (customerLifecycle?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customerLifeCycleGroups: customerLifecycle,
+      };
+    }
+    if (selectRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        routes: selectRoutes,
+      };
+    }
+    if (selectDynamicSegments?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        dynamicSegments: selectDynamicSegments,
+      };
+    }
+    if (selectedSegment?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customer_segment: selectedSegment,
+      };
+    }
+    if (selectedCustomers?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        inviteIds: selectedCustomers.map((x) => x.id),
+      };
+    }
+    if (selectedDivisions?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        divisionIds: selectedDivisions.map((x) => x.id),
+      };
+    }
+    if (selectedCFAList?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        cfaIds: selectedCFAList.map((x) => x?.id),
+      };
+    }
+
+    if (onboardingStatus) {
+      payloadObj = { ...payloadObj, onboardingStatus };
+    }
+
+    return payloadObj;
+  };
+
   useEffect(() => {
-    if (open) {
+    getCustomerFiltersReq({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (open && searchKey === '') {
+      const payload = payloadFn();
       getCustomersReq({
+        ...payload,
         workspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
       });
     }
-  }, [open, pageNo, pageSize, workspaceId]);
+  }, [appliedFilters, open, pageNo, pageSize, searchKey, workspaceId]);
+
+  useEffect(() => {
+    if (open) {
+      dispatch(updateSearchActiveScreen('buyer-remap-drawer'));
+    } else {
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchActiveScreen(''));
+    }
+  }, [open]);
 
   useEffect(() => {
     if (getCustomersRes?.isSuccess) {
@@ -54,7 +346,10 @@ export const useBuyerRemapDrawer = ({ open }: { open: boolean }) => {
 
   return {
     customers: getCustomersRes?.data?.customers || [],
-    isLoading: getCustomersRes?.isFetching || getCustomersRes?.isLoading,
+    isLoading:
+      getCustomersRes?.isFetching ||
+      getCustomersRes?.isLoading ||
+      updateTurnoverInvoiceResponse?.isLoading,
     onSearchBuyer,
     pageNo,
     pageSize,
@@ -63,5 +358,7 @@ export const useBuyerRemapDrawer = ({ open }: { open: boolean }) => {
     setPageNo,
     setPageSize,
     setPagination,
+    handleReplaceBuyer,
+    isUpdating: updateTurnoverInvoiceResponse?.isLoading,
   };
 };

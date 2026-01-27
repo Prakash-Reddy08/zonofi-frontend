@@ -16,7 +16,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { MessageType } from '@zonofi/common';
 import JSZip from 'jszip';
-import set from 'date-fns/esm/fp/set/index.js';
 
 export const useInvoiceDownload = (id?: string) => {
   const selectedInvoicesMap = useAppSelector(getSelectedItems);

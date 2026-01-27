@@ -115,8 +115,6 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
                 invoiceItem={invoiceItem}
                 onInvoiceItemPress={onInvoiceItemPress}
                 showSelection={showSelection}
-                setSelectInvoice={setSelectInvoice}
-                selectionModeEnabled={selectionModeEnabled}
               />
             ))}
             <div ref={lastItemRef} className="invoice-last-item" />

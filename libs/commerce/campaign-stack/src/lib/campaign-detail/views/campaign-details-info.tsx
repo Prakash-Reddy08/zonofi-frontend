@@ -73,7 +73,11 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
                     ? 'Standard'
                     : campaginDetails?.data?.audienceType === 'dynamic'
                       ? 'Segments'
-                      : ''
+                      : campaginDetails?.data?.audienceType === 'dynamic_rule'
+                        ? 'Dynamic Rule'
+                        : campaginDetails?.data?.audienceType === 'dynamic_algo'
+                          ? 'Dynamic Algo'
+                          : ''
             }
           />
         )}

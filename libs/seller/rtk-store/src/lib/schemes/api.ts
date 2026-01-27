@@ -19,6 +19,14 @@ import {
   CreateSchemeDiscountRequest,
   CreateTrailSchemeResponse,
   CreateTrailSchemeRequest,
+  UpdateTurnoverInvoiceStatusRequest,
+  UpdateTurnoverInvoiceStatusResponse,
+  UpdateTurnoverSchemeSortOrderRequest,
+  UpdateTurnoverSchemeSortOrderResponse,
+  GetTurnoverInvoiceActivityLogsRequest,
+  TurnoverInvoiceActivityLogResponse,
+  EvaluateTurnoverInvoiceResponse,
+  EvaluateTurnoverInvoiceRequest,
 } from './model';
 
 export const schemesApi = Api.injectEndpoints({
@@ -175,6 +183,66 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
+    updateTurnoverInvoiceStatus: builder.mutation<
+      UpdateTurnoverInvoiceStatusResponse,
+      UpdateTurnoverInvoiceStatusRequest
+    >({
+      query(arg) {
+        const { invoiceId, sellerWorkspaceId, status, remarks } = arg;
+        return {
+          url: `hub/proxy/api/turnover-invoices/${invoiceId}/update-status`,
+          method: 'PUT',
+          body: {
+            status,
+            remarks,
+          },
+          params: {
+            sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+    updateTurnoverSchemeSortOrder: builder.mutation<
+      UpdateTurnoverSchemeSortOrderResponse,
+      UpdateTurnoverSchemeSortOrderRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, schemes } = arg;
+        return {
+          url: `hub/proxy/api/turnover-schemes/update/sort-order`,
+          method: 'PUT',
+          body: schemes,
+          params: {
+            sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+    getTurnoverInvoiceActivityLogs: builder.query<
+      TurnoverInvoiceActivityLogResponse,
+      GetTurnoverInvoiceActivityLogsRequest
+    >({
+      query(arg) {
+        const { invoiceId, sellerWorkspaceId } = arg;
+        return {
+          url: `hub/proxy/api/turnover-invoices/${sellerWorkspaceId}/${invoiceId}/activity-logs?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    evaluateTurnoverInvoice: builder.mutation<
+      EvaluateTurnoverInvoiceResponse,
+      EvaluateTurnoverInvoiceRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/proxy/api/turnover-invoices/evaluate`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -185,4 +253,8 @@ export const {
   useGetAllSchemesMutation,
   useCreateTrailSchemeMutation,
   useUpdateProductSchemeMutation,
+  useUpdateTurnoverInvoiceStatusMutation,
+  useUpdateTurnoverSchemeSortOrderMutation,
+  useLazyGetTurnoverInvoiceActivityLogsQuery,
+  useEvaluateTurnoverInvoiceMutation,
 } = schemesApi;

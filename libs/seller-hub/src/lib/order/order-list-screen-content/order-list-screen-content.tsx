@@ -25,6 +25,7 @@ import { OrderCard } from '../order-card';
 import { useOrderList } from '../hooks';
 import { SearchConfig } from '../../constants';
 import { useLocation } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 export interface OrderListScreenContentProps {
   searchResult?:
@@ -118,7 +119,12 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
       />
       {isLoading ? (
         <ListSkeleton className="order-list-screen-skeleton" />
-      ) : dataToRender?.length > 0 ? (
+      ) : isEmpty(dataToRender) ? (
+        <EmptyStateView
+          imageSrc={emptyStateMap[lastPath as string]?.image}
+          message={emptyStateMap[lastPath as string]?.message}
+        />
+      ) : (
         <>
           {(dataToRender as OrderDataResponse[])?.map(
             (orderItem: OrderDataResponse) => (
@@ -133,11 +139,6 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
           {!isEndOfList && <SpinnerLoader />}
           {isEndOfList && <EndListView />}
         </>
-      ) : (
-        <EmptyStateView
-          imageSrc={emptyStateMap[lastPath as string]?.image}
-          message={emptyStateMap[lastPath as string]?.message}
-        />
       )}
     </div>
   );

@@ -48,7 +48,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     description: '',
     fromDate: '',
     toDate: '',
-    sortOrder: '',
   });
   const [showJsonView, setShowJsonView] = useState(false);
   const [jsonPayload, setJsonPayload] = useState<any>(null);
@@ -115,7 +114,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         toDate: schemeDetails.end_date
           ? dayjs(schemeDetails.end_date).format('YYYY-MM-DD')
           : '',
-        sortOrder: schemeDetails.sort_order?.toString() || '',
       });
 
       // Set initial rules data from scheme_rule
@@ -397,7 +395,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         ) {
           return {
             fact: 'categories',
-            operator: 'in',
+            operator: 'intersects',
             value: rule.selectedCategories.map((id: any) => String(id)),
           };
         } else if (
@@ -406,7 +404,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         ) {
           return {
             fact: 'customerSegmentIds',
-            operator: 'in',
+            operator: 'intersects',
             value: rule.selectedSegments.map((id: any) => String(id)),
           };
         } else if (
@@ -559,9 +557,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       description: schemeData.description,
       start_date: formatDate(schemeData.fromDate),
       end_date: formatDate(schemeData.toDate),
-      sort_order: schemeData.sortOrder
-        ? parseInt(schemeData.sortOrder, 10)
-        : undefined,
       workspace_id: workspaceId,
       scheme_rule: schemeRule,
       turnover_scheme_slabs: { data: formattedSlabs },
@@ -596,9 +591,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             end_date: formatDate(schemeData.toDate),
             scheme_rule: schemeRule,
             turnover_scheme_slabs: { data: formattedSlabs },
-            sort_order: schemeData.sortOrder
-              ? parseInt(schemeData.sortOrder, 10)
-              : undefined,
           },
         }).unwrap();
 
@@ -660,9 +652,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             workspace_id: workspaceId,
             scheme_rule: schemeRule,
             turnover_scheme_slabs: { data: formattedSlabs },
-            sort_order: schemeData.sortOrder
-              ? parseInt(schemeData.sortOrder, 10)
-              : undefined,
           },
         }).unwrap();
 
@@ -1063,24 +1052,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                       />
                     </div>
                   </div>
-                </div>
-                <div className="form-field sort-order-field">
-                  <ZoInputText
-                    name="Sort Order"
-                    title="Sort Order"
-                    value={schemeData.sortOrder}
-                    inputFieldProps={{
-                      name: 'Sort Order',
-                      value: schemeData.sortOrder,
-                      onChange: (e) =>
-                        handleChange('sortOrder', e.target.value),
-                      type: 'number',
-                    }}
-                    placeholder="Enter"
-                    required={true}
-                    onFocus={() => {}}
-                    onBlur={() => {}}
-                  />
                 </div>
               </div>
             </div>

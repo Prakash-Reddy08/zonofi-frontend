@@ -58,7 +58,6 @@
           display: none;
         }
         scrollbar-width: none;
-        .customer-products-list: none;
         .dynamic-segment-rules-card {
           background-color: #fff;
           border-radius: 8px;
@@ -68,6 +67,28 @@
           display: flex;
           flex-direction: column;
           padding: 16px;
+          .segment-rules-tabs {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            .segment-rules-tab {
+              padding: 4px 8px;
+              border-radius: 50px;
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              cursor: pointer;
+              gap: 4px;
+            }
+            .segment-rules-tab-active {
+              border: 1px solid #32a7e8;
+              background: #ceeaf9;
+            }
+            .segment-rules-tab-inactive {
+              border: 1px solid #d9d9d9;
+            }
+          }
           .segment-rules-container {
             border-radius: 8px;
             border: 1px solid #d9d9d9;

@@ -106,6 +106,7 @@ export interface Location {
   numberOfCustomers?: number;
   numberOfDivisions?: number;
   phone?: any;
+  email?: any;
   isActive?: boolean;
   divisionData?: DivisionDaum[];
   city?: string;

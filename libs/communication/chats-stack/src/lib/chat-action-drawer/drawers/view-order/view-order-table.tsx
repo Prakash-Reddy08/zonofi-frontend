@@ -539,6 +539,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       customStyles={{ borderTop: 'none' }}
       currentActiveIndex={activeIndex}
       overrideCellWidth={true}
+      wrapperClassName={'fixActionColumn view-order-data-table'}
     />
   );
 };
