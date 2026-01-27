@@ -44,9 +44,8 @@ export const useProductRemapDrawer = ({
   });
 
   const [getProductsReq, getProductsRes] = useGetProductsListMutation();
-  const [remapProductReq, remapProductRes] = useUpdateTurnoverInvoiceMutation();
-  const [getExistingProductDataReq, getExistingProductDataRes] =
-    useLazyGetTurnoverInvoicesDetailsQuery();
+  const [remapProductReq] = useUpdateTurnoverInvoiceMutation();
+  const [getExistingProductDataReq] = useLazyGetTurnoverInvoicesDetailsQuery();
 
   const onSearchEnter = useCallback(() => {
     getProductsReq({
