@@ -321,7 +321,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                     ? { width: '100%' }
                     : currentStep === 'Details'
                       ? { width: '70%' }
-                      : {}),
+                      : currentStep === 'Audience'
+                        ? { width: '96%' }
+                        : {}),
                 }}
               >
                 {renderCampaign()}
