@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
   useLazyGetTurnoverSchemeByIdQuery,
   TurnoverSchemeData,
@@ -187,6 +187,12 @@ const transformToSummaryDetails = (
 
 export const useTurnoverSchemeDetails = () => {
   const { id: schemeId } = useParams<{ id: string }>();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const type =
+    searchParams.get('type') === 'customer_invoices' ? 'invoices' : 'customers';
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey) || '';
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -223,7 +229,7 @@ export const useTurnoverSchemeDetails = () => {
 
   // UI state
   const [selectedTab, setSelectedTab] =
-    useState<TurnoverSchemeDetailsTab>('customers');
+    useState<TurnoverSchemeDetailsTab>(type);
   const [invoiceFilter, setInvoiceFilter] =
     useState<TurnoverSchemeInvoiceFilter>('all');
   const [pageNo, setPageNo] = useState(1);
@@ -233,6 +239,10 @@ export const useTurnoverSchemeDetails = () => {
     startDate: new Date(),
     endDate: new Date(),
   });
+
+  useEffect(() => {
+    setSelectedTab(type);
+  }, [type]);
 
   // Fetch scheme details when schemeId changes
   useEffect(() => {

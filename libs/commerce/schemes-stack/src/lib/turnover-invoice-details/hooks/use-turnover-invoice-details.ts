@@ -24,7 +24,11 @@ import {
   useUpdateTurnoverInvoiceMutation,
 } from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+} from '@zonofi/shared';
 import {
   getFormattedAmount,
   toMajorCurrency,
@@ -78,6 +82,7 @@ const toInvoiceStatusEnum = (status?: string | null): InvoiceStatusEnum => {
 export const useTurnoverInvoiceDetails = () => {
   const params = new URLSearchParams(window.location.search);
   const type = params.get('type');
+  const fromSchemeId = params.get('fromScheme');
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
     useLazyGetTurnoverInvoicesDetailsQuery();
@@ -792,7 +797,11 @@ export const useTurnoverInvoiceDetails = () => {
   }, [apiInvoice]);
 
   const navigateBack = () => {
-    const url = `${CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES}${type === 'invoices' ? '?type=' + type : ''}`;
+    let routeUrl =
+      type === 'invoices'
+        ? CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES
+        : CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(fromSchemeId);
+    const url = `${routeUrl}${type === 'invoices' || type === 'customer_invoices' ? '?type=' + type : ''}`;
     navigate(url);
   };
 
