@@ -1353,3 +1353,23 @@ export enum ErpSystemsAppEnum {
   ZOTOKAPIS = 'ZOTOKAPIS',
   THIRD_PARTY = 'THIRD_PARTY',
 }
+
+export interface GetZosyncSettingsResponse {
+  workspaceId: string;
+  syncDate: string;
+  syncSettings: Record<string, any>;
+  tax_mapping: Record<string, string>;
+  version: string;
+  lastSyncedAt: string;
+  deletionStatus: string;
+  taxRates: Array<string>;
+}
+
+export interface UpdateZosyncSettingsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    tax_mapping: Record<string, string>;
+  };
+}
