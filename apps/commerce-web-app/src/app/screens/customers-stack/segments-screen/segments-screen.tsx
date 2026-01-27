@@ -72,7 +72,23 @@ export const SegmentsScreen: React.FC = () => {
   const getSegmentTitle = (name: string, id: string) => (
     <Hoverable>
       {(hovered) => (
-        <GetString text={titleTruncate(name, 35)} fontSize={'14px'} />
+        <GetString
+          text={titleTruncate(name, 35)}
+          fontSize={'14px'}
+          onClick={() => {
+            navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
+          }}
+          style={{
+            cursor: 'pointer',
+            ...(hovered
+              ? {
+                  color: '#32A7E8',
+                  textDecoration: 'underline',
+                  textDecorationColor: '#32A7E8',
+                }
+              : {}),
+          }}
+        />
       )}
     </Hoverable>
   );

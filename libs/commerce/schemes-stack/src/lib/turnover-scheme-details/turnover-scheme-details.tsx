@@ -307,9 +307,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
           style={{
             display: 'flex',
             flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
             gap: '16px',
           }}
         >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <img src={SHARED_PNGS.DeleteSchemeIcon} width={80} />
+          </div>
           <div
             style={{
               fontSize: '18px',
@@ -322,7 +333,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
           <div
             style={{
               fontSize: '14px',
-              fontFamily: 'Segoe-UI-Regular',
+              fontFamily: 'Segoe-UI-VF',
               color: '#667085',
             }}
           >
@@ -343,10 +354,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
             <Button
               onClick={handleDeleteCancel}
               disabled={isDeleting}
+              variant="outlined"
               sx={{
                 textTransform: 'none',
                 color: '#667085',
-                fontFamily: 'Segoe-UI-Regular',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               Cancel
