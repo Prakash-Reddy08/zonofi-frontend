@@ -1,24 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import {
   ConversationData,
-  CustomerTypeKey,
   dispatch,
-  TagsIcon,
-  TagsKey,
   updateAlreadyAssignedMembers,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomerClassMap,
-  findStatusCategory,
-  findTagType,
-  StatusClassMap,
-  TagClassMap,
-} from '../conversation-utils';
+import { findStatusCategory, StatusClassMap } from '../conversation-utils';
 import { colors, globalStyles } from '../../../../styles';
 import { Text } from '../../../../common';
 import { SVGS } from '../../../../assets';
-import { camelCase, startCase } from 'lodash';
+import { startCase } from 'lodash';
 import { formatRelativeTime, titleTruncate } from '@zonofi/common';
 import { ACTUAL_WIDTH } from '../../../../constants';
 import { Strings } from '../../../../locales';
@@ -28,6 +19,7 @@ import Reanimated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
+import { ConversationTags } from './conversation-tags';
 
 interface ConversationCardProps {
   item: ConversationData;
@@ -49,16 +41,13 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   isEnabledSwipe = true,
 }) => {
   const statusClass = StatusClassMap[findStatusCategory(item?.status)];
-  const {
-    assignedTo = [],
-    tags = [],
-    customerType = '',
-  } = item?.metadata || {};
+  const { assignedTo = [], tags = [] } = item?.metadata || {};
+  const { customerLifeCyclePaths = [] } = item;
 
-  const [showAllTags, setShowAllTags] = useState(false);
-  const visibleTags = showAllTags ? tags : tags.slice(0, 2);
   const islockedWidgetChat = useMemo(
-    () => item?.isWidgetChat && item?.chatId === item?.customerId,
+    () =>
+      (item?.isWidgetChat && item?.chatId === item?.customerId) ||
+      !item?.customerId,
     [item?.isWidgetChat, item?.chatId, item?.customerId]
   );
 
@@ -262,94 +251,10 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         </View>
 
         {/* Tags + CustomerType */}
-        {(tags.length > 0 || customerType) && (
-          <View
-            style={[
-              globalStyles.flexRowAlCenter,
-              globalStyles.mT4,
-              globalStyles.gap6,
-              globalStyles.flexShrink1,
-              globalStyles.flexWrap,
-            ]}
-          >
-            {customerType && (
-              <View
-                style={[
-                  globalStyles.p4,
-                  globalStyles.borderRd4,
-                  {
-                    backgroundColor:
-                      CustomerClassMap[customerType as CustomerTypeKey]
-                        .backgroundColor,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold12,
-                    {
-                      color:
-                        CustomerClassMap[customerType as CustomerTypeKey].color,
-                    },
-                  ]}
-                >
-                  {startCase(camelCase(customerType))}
-                </Text>
-              </View>
-            )}
-
-            {tags.length > 0 && (
-              <>
-                {visibleTags.map((tag, index) => {
-                  const tagKey = TagClassMap[findTagType(tag)];
-                  return (
-                    <View
-                      key={index}
-                      style={[
-                        globalStyles.pH6,
-                        globalStyles.pV4,
-                        globalStyles.borderRd4,
-                        { backgroundColor: tagKey.backgroundColor },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          globalStyles.ttHovesDemiBold12,
-                          { color: tagKey.color },
-                        ]}
-                      >
-                        {TagsIcon[tagKey?.key as TagsKey]}{' '}
-                        {startCase(camelCase(tag))}
-                      </Text>
-                    </View>
-                  );
-                })}
-
-                {tags.length > 2 && !showAllTags && (
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    style={[
-                      globalStyles.pH6,
-                      globalStyles.pV2,
-                      globalStyles.borderRd4,
-                      { backgroundColor: colors['lightTheme'].black },
-                    ]}
-                    onPress={() => setShowAllTags(true)}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesDemiBold12,
-                        { color: colors['lightTheme'].white },
-                      ]}
-                    >
-                      +{tags.length - 2}
-                    </Text>
-                  </TouchableOpacity>
-                )}
-              </>
-            )}
-          </View>
-        )}
+        <ConversationTags
+          customerLifeCyclePaths={customerLifeCyclePaths}
+          tags={tags}
+        />
       </TouchableOpacity>
     </ReanimatedSwipeable>
   );

@@ -16,7 +16,7 @@ import {
   CustomHeader,
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
-import { GetString } from '@zonofi/zo-components';
+import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   SiftScreenEnum,
@@ -152,6 +152,9 @@ export const TurnoverPendingInvoices: React.FC<
     []
   );
 
+  const toCapitalized = (text = '') =>
+    text.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+
   // Filter config based on column visibility (including additional columns)
   const filteredColumnConfig = useMemo(() => {
     const filtered: Record<string, any> = {};
@@ -264,10 +267,16 @@ export const TurnoverPendingInvoices: React.FC<
         ),
         distributorCfa: (
           <div className="turnover-pending-invoices-name-cell">
-            <Avatar size={32} title={inv.distributorName} cfa={true} />
+            {/* <Avatar size={32} title={inv.distributorName} cfa={true} /> */}
+            <ZoAvatar
+              title={inv.distributorName}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
             <div className="turnover-pending-invoices-name-cell-text">
               <GetString
-                text={inv.distributorName}
+                // text={inv.distributorName}
+                text={toCapitalized(inv.distributorName)}
                 fontSize="14px"
                 fontColor="#595959"
                 fontStyle="semibold"
@@ -281,7 +290,8 @@ export const TurnoverPendingInvoices: React.FC<
             </div>
           </div>
         ),
-        buyerName: inv.buyerName,
+        // buyerName: inv.buyerName,
+        buyerName: toCapitalized(inv.buyerName),
         invoiceSkus: String(inv.invoiceSkus),
         invoiceAmount: getFormattedAmount(inv.invoiceAmount),
         taxableValue:

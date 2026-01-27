@@ -495,6 +495,7 @@ export interface TeamMembersRequest {
 }
 
 export interface teamsSearchResponse {
+  phone?: any;
   id: string;
   name: string;
   email: string;

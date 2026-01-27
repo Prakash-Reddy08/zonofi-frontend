@@ -33,13 +33,13 @@ const getSchemeStatusTagClass = (status: TurnOverCustomerSchemeStatus) => {
 
 const getInvoiceStatusTagClass = (status: TurnOverCustomerInvoiceStatus) => {
   switch (status) {
-    case 'Approved':
+    case 'APPROVED':
       return 'turnover-customer-details-invoice-status turnover-customer-details-invoice-status--approved';
-    case 'Rejected':
+    case 'REJECTED':
       return 'turnover-customer-details-invoice-status turnover-customer-details-invoice-status--rejected';
-    case 'Duplicate':
+    case 'DUPLICATE':
       return 'turnover-customer-details-invoice-status turnover-customer-details-invoice-status--duplicate';
-    case 'Pending':
+    case 'PENDING':
     default:
       return 'turnover-customer-details-invoice-status turnover-customer-details-invoice-status--pending';
   }

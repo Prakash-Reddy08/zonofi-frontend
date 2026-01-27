@@ -129,6 +129,7 @@ export interface TurnoverInvoiceDetail {
     invoice_file?: string | null;
     evaluate_status?: boolean | null;
     approved_rejected_date?: string | null;
+    approved_rejected_by_name?: string | null;
     turnoverinvoice_lines_aggregate: {
       aggregate: {
         count: number;

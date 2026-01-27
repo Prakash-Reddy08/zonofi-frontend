@@ -112,8 +112,6 @@ export const Campaign: React.FC<CampaignProps> = ({
     />
   );
 
-  console.log('check47', campaignData?.selectedTab, campaignData?.audienceType);
-
   const renderProductsList = () => (
     <ProductsList
       campaignData={campaignData}
@@ -157,8 +155,12 @@ export const Campaign: React.FC<CampaignProps> = ({
                     ? campaignData?.selectedTab === 0
                       ? 'Choose your audiences by dynamic segments'
                       : campaignData?.selectedTab === 1
-                        ? 'Choose your audiences by customer segments'
-                        : 'Choose your audiences by routes'
+                        ? 'Choose your audiences by Algorithm'
+                        : campaignData?.selectedTab === 2
+                          ? 'Choose your audiences by customer segments'
+                          : campaignData?.selectedTab === 3
+                            ? 'Choose your audiences by routes'
+                            : 'Choose your audiences by Life Cycles'
                     : campaignData?.audienceType === 'events'
                       ? 'Events'
                       : 'Smart Lead Sources'

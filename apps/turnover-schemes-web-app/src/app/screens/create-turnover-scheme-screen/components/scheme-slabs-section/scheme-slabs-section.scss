@@ -30,6 +30,7 @@
   display: flex;
   flex-direction: column;
   overflow: visible;
+  margin-bottom: 12px;
 
   .scheme-slab-header {
     display: flex;
@@ -47,6 +48,8 @@
     background-color: white;
     position: relative;
     overflow: visible;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
   }
 
   .scheme-slab-fields {
@@ -279,4 +282,3 @@
     }
   }
 }
-

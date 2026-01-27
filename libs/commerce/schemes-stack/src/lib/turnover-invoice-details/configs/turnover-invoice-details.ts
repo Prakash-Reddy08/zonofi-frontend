@@ -26,7 +26,7 @@ export const turnoverInvoiceDetailsConfig: Record<string, ColumnConfig> = {
     isComponent: true,
   },
   discountPercentage: {
-    name: 'Discount Percentage',
+    name: 'Discount(%)',
     isComponent: true,
   },
   totalAmount: {
