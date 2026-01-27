@@ -200,6 +200,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
       return {
+        sNo: item?.sNo || '-',
         skuCode: item?.skuCode || '-',
         productName: (
           <div className="product">
