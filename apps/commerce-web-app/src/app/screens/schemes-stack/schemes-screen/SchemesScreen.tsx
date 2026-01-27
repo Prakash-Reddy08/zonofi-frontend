@@ -668,7 +668,7 @@ export const SchemesScreen: React.FC = () => {
 
   const handleTabChange = (tab: number) => {
     if (tab === 1) {
-      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST);
+      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
     }
   };
 
@@ -697,7 +697,7 @@ export const SchemesScreen: React.FC = () => {
                 color: '#2C9AD9',
               }}
             >
-              Turnover Schemes
+              Schemes
             </span>
           </div>
           <div
@@ -712,7 +712,7 @@ export const SchemesScreen: React.FC = () => {
                 color: '#626F86',
               }}
             >
-              Schemes
+              Turnover Schemes
             </span>
           </div>
         </div>
