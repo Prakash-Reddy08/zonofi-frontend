@@ -953,7 +953,7 @@ import ReplaceBlueIcon from './svgs/replace-blue-icon.svg';
 import SequenceChangeIconComponent from './svgs/sequence-change.svg?component';
 import UnavailableIcon from './svgs/unavailable-icon.svg';
 import Unavailable from './pngs/unavailable.png';
-
+import SaveIconWhite from './svgs/save-icon-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1897,6 +1897,7 @@ export const SHARED_SVGS = {
   ReplaceBlueIcon,
   SequenceChangeIconComponent,
   UnavailableIcon,
+  SaveIconWhite,
 };
 
 export * from './svgs/sidebar-icons';

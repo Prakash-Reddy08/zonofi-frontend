@@ -24,7 +24,11 @@ import {
   useUpdateTurnoverInvoiceMutation,
 } from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+} from '@zonofi/shared';
 import {
   getFormattedAmount,
   toMajorCurrency,
@@ -42,6 +46,7 @@ type UiInvoiceObj = {
   rejectedBy?: string;
   rejectedDate?: string;
   remarks?: string;
+  validationStatus?: string;
 };
 
 type UiPartyDetails = {
@@ -77,6 +82,7 @@ const toInvoiceStatusEnum = (status?: string | null): InvoiceStatusEnum => {
 export const useTurnoverInvoiceDetails = () => {
   const params = new URLSearchParams(window.location.search);
   const type = params.get('type');
+  const fromSchemeId = params.get('fromScheme');
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
     useLazyGetTurnoverInvoicesDetailsQuery();
@@ -179,6 +185,7 @@ export const useTurnoverInvoiceDetails = () => {
             invoice_number: true,
             sellername: true,
             status: true,
+            validationStatus: true,
             cfa_id: true,
             submittedby: true,
             invoice_file: true,
@@ -189,6 +196,7 @@ export const useTurnoverInvoiceDetails = () => {
             lastUpdatedBy: true,
             evaluate_status: true,
             turnoverinvoice_lines: {
+              serial_no: true,
               created_at: true,
               discount: true,
               hsn_code: true,
@@ -227,12 +235,18 @@ export const useTurnoverInvoiceDetails = () => {
                 where: {
                   ...(searchText && searchActiveScreen === ''
                     ? {
-                        product_name: {
-                          _ilike: `%${searchText}%`,
-                        },
-                        sku_code: {
-                          _ilike: `%${searchText}%`,
-                        },
+                        _or: [
+                          {
+                            product_name: {
+                              _ilike: `%${searchText}%`,
+                            },
+                          },
+                          {
+                            sku_code: {
+                              _ilike: `%${searchText}%`,
+                            },
+                          },
+                        ],
                       }
                     : {}),
                   ...(selectedStatusIds.length > 0
@@ -489,6 +503,7 @@ export const useTurnoverInvoiceDetails = () => {
       // Refetch invoice details to get updated data
       refetchInvoiceDetails();
     } catch (error) {
+      setApproveConfirmDialogOpen(false);
       console.error('Error approving invoice:', error);
       setToastObj({
         displayToast: true,
@@ -561,6 +576,7 @@ export const useTurnoverInvoiceDetails = () => {
       // Refetch invoice details to get updated data
       refetchInvoiceDetails();
     } catch (error) {
+      setRejectConfirmDialogOpen(false);
       console.error('Error rejecting invoice:', error);
       setToastObj({
         displayToast: true,
@@ -724,6 +740,7 @@ export const useTurnoverInvoiceDetails = () => {
       (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
 
     const status = apiInvoice?.status || 'PENDING';
+    const validationStatus = apiInvoice?.validationStatus;
     const submittedBy = apiInvoice?.submittedby ?? '-';
     const submittedDate = apiInvoice?.created_at ?? '-';
 
@@ -738,6 +755,7 @@ export const useTurnoverInvoiceDetails = () => {
       return {
         name,
         status,
+        validationStatus,
         submittedBy,
         submittedDate,
         invoiceDate,
@@ -750,6 +768,7 @@ export const useTurnoverInvoiceDetails = () => {
       return {
         name,
         status,
+        validationStatus,
         submittedBy,
         submittedDate,
         invoiceDate,
@@ -762,6 +781,7 @@ export const useTurnoverInvoiceDetails = () => {
     return {
       name,
       status,
+      validationStatus,
       submittedBy,
       submittedDate,
       invoiceDate,
@@ -770,11 +790,18 @@ export const useTurnoverInvoiceDetails = () => {
   }, [apiInvoice, invoiceId]);
 
   const isEditable = useMemo(() => {
-    return apiInvoice?.status === 'PENDING';
+    return (
+      apiInvoice?.status === 'PENDING' ||
+      apiInvoice?.validationStatus === 'DUPLICATE_INVOICE'
+    );
   }, [apiInvoice]);
 
   const navigateBack = () => {
-    const url = `${CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES}${type === 'invoices' ? '?type=' + type : ''}`;
+    let routeUrl =
+      type === 'invoices'
+        ? CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES
+        : CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(fromSchemeId);
+    const url = `${routeUrl}${type === 'invoices' || type === 'customer_invoices' ? '?type=' + type : ''}`;
     navigate(url);
   };
 
@@ -1134,7 +1161,10 @@ export const useTurnoverInvoiceDetails = () => {
     navigateBack,
     setToastObj,
     toastObj,
-    evaluationStatus: apiInvoice?.evaluate_status ?? false,
+    evaluationStatus:
+      (apiInvoice?.evaluate_status ||
+        apiInvoice?.validationStatus === 'DUPLICATE_INVOICE') ??
+      false,
     onEvaluateClick,
   };
 };

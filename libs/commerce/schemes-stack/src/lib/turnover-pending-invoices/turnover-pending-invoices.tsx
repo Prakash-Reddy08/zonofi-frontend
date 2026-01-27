@@ -318,6 +318,8 @@ export const TurnoverPendingInvoices: React.FC<
             : '-',
         cess: inv.cess !== null ? String(inv.cess) : '-',
         approved_rejected_by: inv.approved_rejected_by || '-',
+        contributionSkus: inv.contributionSkus || '-',
+        contributionAmount: getFormattedAmount(inv.contributionAmount) || '-',
       };
     });
   }, [invoices, navigate]);
@@ -333,6 +335,7 @@ export const TurnoverPendingInvoices: React.FC<
               'filter',
               'columns',
               'calendar',
+              'break',
               'customComponent',
               'break',
               'pagination',

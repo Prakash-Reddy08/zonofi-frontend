@@ -64,7 +64,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     distributorDetails,
     invoiceObj,
     invoiceId,
-    schemeId,
     openRejectPopup,
     pageNo,
     pageSize,
