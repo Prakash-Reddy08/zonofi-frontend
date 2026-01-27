@@ -10,6 +10,7 @@ import * as semver from 'semver';
 export default class UpdateEvents {
   private static progressWindow: BrowserWindow | null = null;
   private static updateDialog: BrowserWindow | null = null;
+  private static isAutoDownloading: boolean = false;
 
   static setMainWindow(window: BrowserWindow) {
     log.info('Setting main window in UpdateEvents');
@@ -184,6 +185,13 @@ export default class UpdateEvents {
     }
   }
 
+  private static isMajorUpdate(
+    currentVersion: string,
+    newVersion: string
+  ): boolean {
+    return semver.major(newVersion) > semver.major(currentVersion);
+  }
+
   static async clearPendingUpdateCacheIfPresent() {
     try {
       const appDataLocalPath = path.join(app.getPath('appData'), '..', 'Local');
@@ -249,21 +257,40 @@ export default class UpdateEvents {
             log.info('Update check result:', updateCheckResult.updateInfo);
 
             if (semver.gt(newVersion, currentVersion)) {
-              const shouldDownload = await this.showUpdateDialog();
+              const isMajor = this.isMajorUpdate(currentVersion, newVersion);
 
-              if (shouldDownload) {
-                log.info('User chose to download update');
+              if (isMajor) {
+                // Major update: show dialog and ask for user confirmation
+                log.info('Major update detected, showing download dialog');
+                const shouldDownload = await this.showUpdateDialog();
+
+                if (shouldDownload) {
+                  log.info('User chose to download update');
+                  this.isAutoDownloading = false; // User-initiated, show progress
+                  await this.clearPendingUpdateCacheIfPresent();
+                  try {
+                    await autoUpdater.downloadUpdate();
+                  } catch (error) {
+                    log.error('Error downloading update:', error);
+                    log.info('Continuing with normal app operations');
+                  }
+                } else {
+                  log.info('User cancelled update');
+                  if (App.mainWindow && App.mainWindow.isVisible()) {
+                    App.mainWindow.show();
+                  }
+                }
+              } else {
+                // Minor/Patch update: automatically download
+                log.info('Minor/Patch update detected, auto-downloading');
+                this.isAutoDownloading = true;
                 await this.clearPendingUpdateCacheIfPresent();
                 try {
                   await autoUpdater.downloadUpdate();
                 } catch (error) {
                   log.error('Error downloading update:', error);
+                  this.isAutoDownloading = false;
                   log.info('Continuing with normal app operations');
-                }
-              } else {
-                log.info('User cancelled update');
-                if (App.mainWindow && App.mainWindow.isVisible()) {
-                  App.mainWindow.show();
                 }
               }
             } else {
@@ -303,25 +330,36 @@ export default class UpdateEvents {
         try {
           // Only show update dialog if the new version is greater than current version
           if (semver.gt(info.version, currentVersion)) {
-            // Only show dialog if app window is visible, otherwise let background check handle it
-            if (App.mainWindow && App.mainWindow.isVisible()) {
-              const shouldDownload = await this.showUpdateDialog();
+            const isMajor = this.isMajorUpdate(currentVersion, info.version);
 
-              if (shouldDownload) {
-                log.info('User chose to download update');
-                await this.clearPendingUpdateCacheIfPresent();
-                // Clear any pending update cache before starting download
-                autoUpdater.downloadUpdate();
-              } else {
-                log.info('User cancelled update');
-                if (App.mainWindow && App.mainWindow.isVisible()) {
-                  App.mainWindow.show();
+            if (isMajor) {
+              // Major update: show dialog and ask for user confirmation
+              log.info('Major update detected');
+              if (App.mainWindow && App.mainWindow.isVisible()) {
+                const shouldDownload = await this.showUpdateDialog();
+
+                if (shouldDownload) {
+                  log.info('User chose to download update');
+                  this.isAutoDownloading = false; // User-initiated, show progress
+                  await this.clearPendingUpdateCacheIfPresent();
+                  autoUpdater.downloadUpdate();
+                } else {
+                  log.info('User cancelled update');
+                  if (App.mainWindow && App.mainWindow.isVisible()) {
+                    App.mainWindow.show();
+                  }
                 }
+              } else {
+                log.info(
+                  'Major update available but app is in tray, notification will be shown by background check'
+                );
               }
             } else {
-              log.info(
-                'Update available but app is in tray, notification will be shown by background check'
-              );
+              // Minor/Patch update: automatically download
+              log.info('Minor/Patch update detected, auto-downloading');
+              this.isAutoDownloading = true;
+              await this.clearPendingUpdateCacheIfPresent();
+              autoUpdater.downloadUpdate();
             }
           } else {
             log.info(
@@ -340,12 +378,16 @@ export default class UpdateEvents {
 
       autoUpdater.on('download-progress', (progressObj) => {
         log.info(`Download progress: ${progressObj.percent}%`);
-        this.showProgressDialog(progressObj.percent);
+        // Only show progress dialog for user-initiated downloads (major updates)
+        if (!this.isAutoDownloading) {
+          this.showProgressDialog(progressObj.percent);
+        }
       });
 
       autoUpdater.on('update-downloaded', async (info) => {
         log.info('Update downloaded:', info);
         this.closeProgressWindow();
+        this.isAutoDownloading = false;
 
         // Add a small delay before installation
         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -412,6 +454,7 @@ export default class UpdateEvents {
       autoUpdater.on('error', (err) => {
         log.error('Error in auto-updater:', err);
         this.closeProgressWindow();
+        this.isAutoDownloading = false;
 
         log.info('Continuing with normal app operations');
 
@@ -441,18 +484,30 @@ export default class UpdateEvents {
         const newVersion = updateCheckResult.updateInfo.version;
 
         if (semver.gt(newVersion, currentVersion)) {
-          log.info('Update available in background, showing notification');
+          const isMajor = this.isMajorUpdate(currentVersion, newVersion);
 
-          // Show notification when app is in tray
-          if (Notification.isSupported()) {
-            const notification = new Notification({
-              title: 'ZoSync',
-              body: 'A new version is available for ZoSync.',
-              icon: path.join(__dirname, '..', 'assets', 'icon.png'),
-              silent: false,
-            });
-
-            notification.show();
+          if (isMajor) {
+            // Major update: show notification
+            log.info(
+              'Major update available in background, showing notification'
+            );
+            if (Notification.isSupported()) {
+              const notification = new Notification({
+                title: 'ZoSync',
+                body: 'A new version is available for ZoSync.',
+                icon: path.join(__dirname, '..', 'assets', 'icon.png'),
+                silent: false,
+              });
+              notification.show();
+            }
+          } else {
+            // Minor/Patch update: automatically download
+            log.info(
+              'Minor/Patch update detected in background, auto-downloading'
+            );
+            this.isAutoDownloading = true;
+            await this.clearPendingUpdateCacheIfPresent();
+            autoUpdater.downloadUpdate();
           }
         }
       }
