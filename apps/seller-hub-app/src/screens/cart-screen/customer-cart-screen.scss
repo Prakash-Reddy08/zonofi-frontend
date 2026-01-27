@@ -79,3 +79,31 @@
     }
   }
 }
+
+.cart-details-bottom-container {
+  &-view {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-bottom: 5px;
+  }
+
+  &-discount {
+    flex: 1;
+    font-size: 12px;
+    color: #0067ff;
+    text-align: center;
+    align-items: center;
+    display: flex;
+    gap: 2px;
+  }
+
+  &-text {
+    flex: 1;
+    font-size: 12px;
+    color: #8c3cff;
+    text-align: center;
+  }
+}

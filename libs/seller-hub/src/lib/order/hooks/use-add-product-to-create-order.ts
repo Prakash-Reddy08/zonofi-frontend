@@ -56,6 +56,9 @@ export const useAddProductToCreateOrder = (customerId: string) => {
       fetchCartApi();
       onCloseUomModal();
     }
+    if (addItemToActiveOrderAPIResponse.isError) {
+      setAddingProductId(null);
+    }
   }, [addItemToActiveOrderAPIResponse]);
 
   useEffect(() => {

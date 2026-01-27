@@ -43,7 +43,7 @@ export const CustomerProductsListScreen: React.FC = () => {
     setSelectedSegment,
     isEndOfList,
     onScroll,
-  } = useProductByCustomerList();
+  } = useProductByCustomerList({ customerId });
 
   const {
     customerName,
