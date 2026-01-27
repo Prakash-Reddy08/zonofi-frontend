@@ -431,7 +431,7 @@ export interface CampaignDetails {
   adSource?: AdSource;
   source: string;
   botId: string;
-  audienceType: 'static' | 'dynamic';
+  audienceType: 'static' | 'dynamic' | 'dynamic_algo' | 'dynamic_rule';
   schedule: CampaignScheduleDetails;
   imagePreview: string;
   isCTWAEnabled: boolean;

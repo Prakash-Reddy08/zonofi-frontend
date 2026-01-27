@@ -34,7 +34,7 @@ export interface campaignState {
   campaignScheduleDetails: CampaignScheduleDetails | undefined;
 }
 
-const getNextHalfHourTime = () => {
+export const getNextHalfHourTime = () => {
   const now = moment();
 
   const remainder = now.minutes() % 30;

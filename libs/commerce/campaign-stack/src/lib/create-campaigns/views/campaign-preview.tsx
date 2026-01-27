@@ -234,7 +234,9 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                     backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                     borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                     color={
-                      campaignData?.campaignFrequencyEnable
+                      campaignData?.campaignFrequencyEnable ||
+                      (campaignData?.audienceType === 'dynamic' &&
+                        campaignData?.selectedTab === 1)
                         ? '#FFFFFF'
                         : '#8C8C8C'
                     }
