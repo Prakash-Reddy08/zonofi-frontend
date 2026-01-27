@@ -52,10 +52,10 @@ export type TurnOverCustomerScheme = {
 };
 
 export type TurnOverCustomerInvoiceStatus =
-  | 'Pending'
-  | 'Approved'
-  | 'Rejected'
-  | 'Duplicate';
+  | 'PENDING'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'DUPLICATE';
 
 export type TurnOverCustomerInvoice = {
   id: string;
@@ -354,9 +354,9 @@ export const useTurnoverCustomerDetails = () => {
     // Add status filter
     if (invoiceFilter !== 'all') {
       const statusMap: Record<string, string[]> = {
-        pending: ['Pending', 'Duplicate'],
-        approved: ['Approved'],
-        rejected: ['Rejected'],
+        pending: ['PENDING', 'Duplicate'],
+        approved: ['APPROVED'],
+        rejected: ['REJECTED'],
       };
       where.status = { _in: statusMap[invoiceFilter] };
     }
@@ -751,19 +751,16 @@ export const useTurnoverCustomerDetails = () => {
       const upperStatus = (inv.status || '').toUpperCase();
       const upperValidationStatus = (inv.validationStatus || '').toUpperCase();
 
-      let invoiceStatus: TurnOverCustomerInvoiceStatus = 'Pending';
-      if (
-        upperValidationStatus === 'SUCCESSFUL' ||
-        upperStatus === 'APPROVED'
-      ) {
-        invoiceStatus = 'Approved';
+      let invoiceStatus: TurnOverCustomerInvoiceStatus = 'PENDING';
+      if (upperStatus === 'APPROVED') {
+        invoiceStatus = 'APPROVED';
       } else if (upperStatus === 'REJECTED') {
-        invoiceStatus = 'Rejected';
+        invoiceStatus = 'REJECTED';
       } else if (
         upperStatus.includes('DUPLICATE') ||
         upperValidationStatus === 'DUPLICATE_INVOICE'
       ) {
-        invoiceStatus = 'Duplicate';
+        invoiceStatus = 'DUPLICATE';
       }
 
       // Calculate contribution SKUs (lines with scheme_id) and contribution amount
