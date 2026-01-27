@@ -75,6 +75,7 @@ export interface TurnoverInvoiceLine {
   created_at: string; // ISO string
   discount: number;
   hsn_code: string | null;
+  serial_no: number | null;
   id: string;
   invoice_id: string;
   unit_price: number;

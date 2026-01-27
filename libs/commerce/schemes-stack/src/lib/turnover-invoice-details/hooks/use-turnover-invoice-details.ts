@@ -644,6 +644,7 @@ export const useTurnoverInvoiceDetails = () => {
   useEffect(() => {
     // When API updates, replace the base data; keep edits in `localItems` layered on top via `currentInvoicedItems`.
     const mapped: InvoiceItem[] = apiLines.map((line) => ({
+      sNo: line?.serial_no,
       id: line?.id,
       rowId: line?.id ?? '',
       skuCode: line?.sku_code ?? '',
