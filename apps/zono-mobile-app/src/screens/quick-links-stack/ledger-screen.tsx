@@ -1,12 +1,4 @@
-import { useFocusEffect } from '@react-navigation/native';
-import {
-  ListFilterKeys,
-  MobileSiftScreen,
-  dispatch,
-  getSelectedPrincipalAccount,
-  updateSelectedTransactionType,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { ListFilterKeys, MobileSiftScreen } from '@zonofi/seller-rtk-store';
 import {
   FilterSelectionItemOptions,
   LedgerScreenModalGroup,
@@ -15,7 +7,6 @@ import {
   MoreOptionTootlip,
   QuickLinksStackNavProps,
   SVGS,
-  ScreenHeaderModalGroupRefObject,
   ScreenWrapper,
   SearchFilterHeader,
   Strings,
@@ -23,41 +14,42 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  useLedgerScreen,
 } from '@zonofi/zono-app';
-import React, { useCallback, useState } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
 > = ({ navigation }) => {
-  const ref = React.useRef<ScreenHeaderModalGroupRefObject>(null);
-  const showSearchModal = () => ref?.current?.showSearchModal();
-  const showFilter = () => ref?.current?.showFilterModal();
-  const showAppliedFilterModal = (filter: FilterSelectionItemOptions) =>
-    ref?.current?.showAppliedFilterModal(filter);
-  const showDownloadModal = () => ref?.current?.showDownloadModal();
-
-  const [menuOptions, setMenuOptions] = useState(false);
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const {
+    headerModalRef,
+    paymentModalRef,
+    headerModals,
+    menuOptions,
+    setMenuOptions,
+    summaryVM,
+    summaryLoading,
+    ledgerList,
+    config,
+    nextPage,
+    refreshing,
+    onRefresh,
+    openPaymentDetails,
+    paymentDetailsResponse,
+    selectedPrincipal,
+  } = useLedgerScreen();
 
   const moreOptionActionItems = [
     {
       text: Strings.DOWNLOAD,
+      icon: <SVGS.DownloadArrow />,
       onPress: () => {
         setMenuOptions(false);
-        showDownloadModal();
+        headerModals.showDownload();
       },
-      icon: <SVGS.DownloadArrow />,
     },
   ];
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(updateSelectedTransactionType({ id: '', value: 'All' }));
-      };
-    }, [])
-  );
 
   return (
     <ScreenWrapper
@@ -66,18 +58,18 @@ export const LedgerScreen: React.FC<
         globalStyles.mB12,
       ]}
     >
+      {/* ───────────── Header ───────────── */}
       <TopHeader
         headerText={Strings.LEDGER}
-        onGoBack={() => {
-          navigation?.canGoBack() && navigation?.goBack();
-        }}
-        subHeaderText={selectedPrincipalAccount?.spaceName}
+        subHeaderText={selectedPrincipal?.spaceName}
+        onGoBack={() => navigation.canGoBack() && navigation.goBack()}
         onMenuOptionClick={() => setMenuOptions(!menuOptions)}
-        onFilterClick={showFilter}
-        onSearchClick={showSearchModal}
+        onFilterClick={headerModals.showFilter}
+        onSearchClick={headerModals.showSearch}
       />
-      <View style={[globalStyles.mV2]}>
-        <LedgerSummary />
+      {/* ───────────── Summary ───────────── */}
+      <View style={globalStyles.mV2}>
+        <LedgerSummary summaryVM={summaryVM} isLoading={summaryLoading} />
       </View>
       <View style={[globalStyles.mB8, globalStyles.pH12]}>
         <Text
@@ -90,17 +82,31 @@ export const LedgerScreen: React.FC<
         </Text>
       </View>
       <SearchFilterHeader
-        openFilters={showAppliedFilterModal}
+        openFilters={(filter: FilterSelectionItemOptions) =>
+          headerModals.showAppliedFilter(filter)
+        }
         screen={MobileSiftScreen.LEDGER}
         chipfilterKey={ListFilterKeys.LedgerTransaction}
       />
-      <LedgerView containerStyle={globalStyles.pH12} />
-      <LedgerScreenModalGroup ref={ref} />
+
+      {/* ───────────── Ledger list ───────────── */}
+      <LedgerView
+        data={ledgerList}
+        loadingConfig={config}
+        onEndReached={nextPage}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onPaymentPress={openPaymentDetails}
+        containerStyle={globalStyles.pH12}
+        paymentModalRef={paymentModalRef}
+        paymentDetailsResponse={paymentDetailsResponse}
+      />
+
+      {/* ───────────── Modals ───────────── */}
+      <LedgerScreenModalGroup ref={headerModalRef} />
       <MoreOptionTootlip
         showToolTip={menuOptions}
-        onClose={() => {
-          setMenuOptions(false);
-        }}
+        onClose={() => setMenuOptions(false)}
         tooltipItems={moreOptionActionItems}
       />
     </ScreenWrapper>
