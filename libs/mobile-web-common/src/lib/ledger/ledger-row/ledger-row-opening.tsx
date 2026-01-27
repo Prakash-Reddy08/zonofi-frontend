@@ -21,10 +21,10 @@ export const LedgerRowOpening: React.FC<LedgerRowOpeningProps> = ({
         </span>
       </div>
       <span className="ledger-view-opening-text debit">
-        {debit ? getFormattedAmount(debit, true) : '-'}
+        {debit ? getFormattedAmount(Math.abs(debit), true) : '-'}
       </span>
       <span className="ledger-view-opening-text credit">
-        {credit ? getFormattedAmount(credit, true) : '-'}
+        {credit ? getFormattedAmount(Math.abs(credit), true) : '-'}
       </span>
     </div>
   );
