@@ -110,7 +110,7 @@ export const CustomerProductsListScreen: React.FC = () => {
             updateSelectedSegments={setSelectedSegment}
           />
           {isLoading ? (
-            <ListSkeleton />
+            <ListSkeleton className="customer-products-list-skeleton" />
           ) : isEmpty(productsData) ? (
             <EmptyStateView
               imageSrc={SVGS.NoProductIcon}

@@ -4,7 +4,12 @@
   align-items: center;
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   scroll-behavior: smooth;
+}
+
+.customer-products-list-skeleton {
+  width: 94%;
 }
 
 .cart-icon-view-style {

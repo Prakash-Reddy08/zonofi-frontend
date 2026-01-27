@@ -122,7 +122,24 @@ export const useProductByCustomerList = (props?: {
     return prevCategoryTreeRef.current;
   }, [getProductsListApiResponse?.data?.categoryTree, selectedCategories]);
 
-  // const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
+  const segmentFilters: ChipFilterSection[] = useMemo(() => {
+    const filters: ChipDataItem[] = (
+      getProductsListApiResponse.data?.segmentsSummary || []
+    )?.map(({ segmentId, segmentName }) => ({
+      id: segmentId,
+      selected: selectedSegment === segmentId,
+      value: segmentName,
+    }));
+    return [
+      {
+        items: [
+          { id: '', selected: selectedSegment === '', value: 'All' },
+          ...filters,
+        ],
+        onItemPress: ({ id }) => setSelectedSegment(id),
+      },
+    ];
+  }, [getProductsListApiResponse.data?.segmentsSummary, selectedSegment]);
 
   const fetchProducts = useCallback(
     (pageParams: { pageNo: number; pageSize: number }) => {
@@ -465,24 +482,6 @@ export const useProductByCustomerList = (props?: {
       );
     }
   }, [createUpdatePriceListres]);
-  const segmentFilters: ChipFilterSection[] = useMemo(() => {
-    const filters: ChipDataItem[] = (
-      getProductsListApiResponse.data?.segmentsSummary || []
-    )?.map(({ segmentId, segmentName }) => ({
-      id: segmentId,
-      selected: selectedSegment === segmentId,
-      value: segmentName,
-    }));
-    return [
-      {
-        items: [
-          { id: '', selected: selectedSegment === '', value: 'All' },
-          ...filters,
-        ],
-        onItemPress: ({ id }) => setSelectedSegment(id),
-      },
-    ];
-  }, [getProductsListApiResponse.data?.segmentsSummary, selectedSegment]);
 
   return {
     productsData,
