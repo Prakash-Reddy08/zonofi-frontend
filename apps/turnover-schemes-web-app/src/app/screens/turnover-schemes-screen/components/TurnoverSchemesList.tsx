@@ -13,6 +13,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   ThemeContext,
+  Tooltip,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
@@ -53,6 +54,7 @@ import {
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
 import _ from 'lodash';
+import './turnoverSchemesList.scss';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
@@ -106,23 +108,51 @@ const calculateValidityDays = (
 const transformSchemeData = (
   schemes: TurnoverSchemeData[]
 ): TurnoverScheme[] => {
-  return schemes.map((scheme) => ({
-    id: scheme.id,
-    schemeCode: scheme.code,
-    schemeName: scheme.name,
-    startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
-    endDate: scheme.end_date
-      ? moment(scheme.end_date).format('DD/MM/YYYY')
-      : '-',
-    status: getSchemeStatus(scheme.start_date, scheme.end_date),
-    validityDays: calculateValidityDays(scheme.start_date, scheme.end_date),
-    // These fields need to come from aggregated data or related tables
-    customers: 0,
-    totalInvoices: 0,
-    invoicesAmount: 0,
-    contributionSKUs: scheme.turnover_scheme_slabs?.length || 0,
-    contributionAmount: 0,
-  }));
+  return schemes.map((scheme) => {
+    // Get aggregated data from customer_scheme_contributions
+    const schemeWithAggregates = scheme as any;
+    const contributionsAggregate =
+      schemeWithAggregates.customer_scheme_contributions_aggregate?.aggregate;
+    // Total invoices: count from contribution aggregate (each contribution = 1 invoice)
+    // This matches the scheme details page logic
+    const totalInvoices = contributionsAggregate?.count || 0;
+    const contributionAmount =
+      Number(contributionsAggregate?.sum?.contribution) || 0;
+    const contributionSKUs =
+      Number(contributionsAggregate?.sum?.contribution_sku) || 0;
+
+    // Get distinct customer count
+    const distinctCustomers =
+      schemeWithAggregates.customer_scheme_contributions?.length || 0;
+
+    // Get invoice data from turnoverinvoice_lines
+    // Get distinct invoices and sum their invoice_amount (matching scheme details logic)
+    const distinctInvoiceLines =
+      schemeWithAggregates.turnoverinvoice_lines || [];
+    // Sum invoice_amount from distinct invoices
+    const invoicesAmount =
+      distinctInvoiceLines.reduce((sum: number, line: any) => {
+        const invoiceAmount = Number(line.turnoverinvoice?.invoice_amount) || 0;
+        return sum + invoiceAmount;
+      }, 0) || 0;
+
+    return {
+      id: scheme.id,
+      schemeCode: scheme.code,
+      schemeName: scheme.name,
+      startDate: moment(scheme.start_date).format('DD MMM YYYY').toLowerCase(),
+      endDate: scheme.end_date
+        ? moment(scheme.end_date).format('DD MMM YYYY').toLowerCase()
+        : '-',
+      status: getSchemeStatus(scheme.start_date, scheme.end_date),
+      validityDays: calculateValidityDays(scheme.start_date, scheme.end_date),
+      customers: distinctCustomers,
+      totalInvoices: totalInvoices,
+      invoicesAmount: invoicesAmount,
+      contributionSKUs: contributionSKUs,
+      contributionAmount: contributionAmount,
+    };
+  });
 };
 
 // Transform scheme data for sort order modal
@@ -232,6 +262,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   );
   const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
   const navigate = useNavigate();
+
+  const [isHovered, setIsHovered] = useState(false);
+  const [isSortOrderActive, setIsSortOrderActive] = useState(false);
+  const [isSortOrderHovered, setIsSortOrderHovered] = useState(false);
 
   // GraphQL API hooks
   const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
@@ -377,10 +411,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           turnover_scheme: {
             __args: {
               where: whereClause,
-              order_by: [
-                { sort_order: 'asc_nulls_last' as const },
-                { created_at: 'desc' as const },
-              ],
+              // Don't apply GraphQL ordering - let JavaScript sorting handle it
+              // to ensure consistent sorting logic (treating 0 and null the same)
+              order_by: [{ created_at: 'desc' as const }],
               limit: pageSize,
               offset: offset,
             },
@@ -399,6 +432,30 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               id: true,
               value: true,
               reward: true,
+            },
+            customer_scheme_contributions_aggregate: {
+              aggregate: {
+                count: true,
+                sum: {
+                  contribution: true,
+                  contribution_sku: true,
+                },
+              },
+            },
+            customer_scheme_contributions: {
+              __args: {
+                distinct_on: ['customer_id'],
+              },
+              customer_id: true,
+            },
+            turnoverinvoice_lines: {
+              __args: {
+                distinct_on: ['invoice_id'],
+              },
+              invoice_id: true,
+              turnoverinvoice: {
+                invoice_amount: true,
+              },
             },
           },
           turnover_scheme_aggregate: {
@@ -419,7 +476,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   useEffect(() => {
     if (searchKey) return;
     fetchSchemesData();
-  }, [workspaceId, pageNo, pageSize, , searchKey]);
+  }, [workspaceId, pageNo, pageSize, searchKey]);
 
   // Re-fetch when filters change
   useEffect(() => {
@@ -438,10 +495,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         turnover_scheme: {
           __args: {
             where: whereClause,
-            order_by: [
-              { sort_order: 'asc_nulls_last' as const },
-              { created_at: 'desc' as const },
-            ],
+            // Don't apply GraphQL ordering - let the modal handle sorting
+            // to match the list's JavaScript sorting logic
+            order_by: [{ created_at: 'desc' as const }],
             // Fetch all schemes without pagination for sort order
           },
           id: true,
@@ -501,14 +557,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       if (sortOrderA <= 0 && sortOrderB > 0) {
         return 1;
       }
-      // Both have 0/null, sort by created_at desc
-      const createdA = schemeA?.created_at
-        ? new Date(schemeA.created_at).getTime()
-        : 0;
-      const createdB = schemeB?.created_at
-        ? new Date(schemeB.created_at).getTime()
-        : 0;
-      return createdB - createdA;
     });
   }, [schemesResponse]);
 
@@ -652,7 +700,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             style={{
               backgroundColor:
                 item.status === 'Active'
-                  ? '#D6F5E8'
+                  ? '#CCEFE0'
                   : item.status === 'Upcoming'
                     ? '#FFF3E0'
                     : '#FFE8E5',
@@ -663,18 +711,20 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               borderRadius: 4,
               alignSelf: 'flex-start',
               width: 'fit-content',
+              lineHeight: '16px',
             }}
           >
             <span
               style={{
-                fontSize: 14,
+                fontSize: 12,
                 color:
                   item.status === 'Active'
-                    ? '#2ABB7F'
+                    ? '#135439'
                     : item.status === 'Upcoming'
                       ? '#F57C00'
                       : '#DD360C',
                 fontFamily: theme.fontConfig.regular.fontFamily,
+                fontWeight: 500,
               }}
             >
               {item.status}
@@ -722,7 +772,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            0
+            {item.contributionSKUs}
           </span>
         ),
         contributionAmount: (
@@ -733,7 +783,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            {getFormattedAmount(item.contributionAmount * 100)}
+            {getFormattedAmount(item.contributionAmount)}
           </span>
         ),
         actions: (
@@ -753,7 +803,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 { isDivider: true },
                 {
                   text: 'Edit Scheme',
-                  icon: SHARED_SVGS.EditIcon,
+                  icon: SHARED_SVGS.EditIconNew,
                   onClick: () =>
                     navigate(
                       `${CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME}?edit=${item.id}`
@@ -798,16 +848,23 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
 
   const AddSchemeButton = () => (
     <Pressable
+      onHoverIn={() => setIsHovered(true)}
+      onHoverOut={() => setIsHovered(false)}
       style={{
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        padding: 10,
-        marginHorizontal: 2,
-        marginVertical: 4,
+        padding: 5,
+        paddingHorizontal: 15,
+        // marginHorizontal: 2,
+        // marginVertical: 4,
+        height: 38,
         cursor: 'pointer',
+        borderRadius: '4px',
         backgroundColor: '#EBF6FD',
+        borderWidth: 1,
+        borderColor: isHovered ? 'rgb(51, 167, 232)' : 'transparent',
       }}
       onPress={() => setPopup(!popup)}
     >
@@ -825,6 +882,21 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     </Pressable>
   );
 
+  const HeaderPipe = () => (
+    <span
+      style={{
+        margin: '0 8px',
+        backgroundColor: '#D9D9D9',
+        color: '#D9D9D9',
+        width: '2px',
+        height: '20px',
+        display: 'inline-block',
+      }}
+    >
+      |
+    </span>
+  );
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div
@@ -838,15 +910,45 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           left={['other']}
           right={customHeaderRightOptions}
           customComponents={[
-            <CustomSvg
-              svg={SHARED_SVGS.SequenceChangeIconComponent}
-              onClick={() => {
-                setOpenSortOrderModal(true);
-              }}
-              colors={{
-                fill: '#000',
-              }}
-            />,
+            <Tooltip title="Sequence Change" arrow>
+              <span
+                onMouseEnter={() => setIsSortOrderHovered(true)}
+                onMouseLeave={() => setIsSortOrderHovered(false)}
+                onClick={() => setOpenSortOrderModal(true)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  cursor: 'pointer',
+                  height: 32,
+                  marginRight: 2,
+                  width: 32,
+                  borderRadius: 5,
+                  backgroundColor:
+                    isSortOrderActive || isSortOrderHovered
+                      ? '#e8f4fb'
+                      : 'transparent',
+                  // border: isSortOrderActive || isSortOrderHovered
+                  //   ? '1.2px solid #78c4ef'
+                  //   : '1.2px solid transparent',
+                  transition: 'all 0.15s ease-in-out',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <CustomSvg
+                  svg={SHARED_SVGS.SequenceChangeIconComponent}
+                  // onClick={() => {
+                  //   setOpenSortOrderModal(true);
+                  // }}
+                  colors={{
+                    fill:
+                      isSortOrderActive || isSortOrderHovered
+                        ? '#33A7E8'
+                        : '#000',
+                  }}
+                />
+              </span>
+            </Tooltip>,
+            <HeaderPipe key="divider" />,
             <AddSchemeButton key="add-scheme" />,
           ]}
           extraJSXElements={[
@@ -915,7 +1017,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(schemes)}
-            wrapperClassName="turnover-schemes-table"
+            wrapperClassName="turnover-schemes-table turnover-schemes-list-table"
           />
         )}
       </div>
@@ -935,9 +1037,20 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           style={{
             display: 'flex',
             flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
             gap: '16px',
           }}
         >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <img src={SHARED_PNGS.DeleteSchemeIcon} width={80} />
+          </div>
           <div
             style={{
               fontSize: '18px',
@@ -971,6 +1084,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             <Button
               onClick={handleDeleteCancel}
               disabled={isDeleting}
+              variant="outlined"
               sx={{
                 textTransform: 'none',
                 color: theme.text.secondary,

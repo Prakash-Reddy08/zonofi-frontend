@@ -10,6 +10,7 @@
 
 .fixActionColumn.order-data-table .generic-table.table tr td:last-child {
   background-color: #fff !important;
+  min-width: 60px !important;
 }
 
 .fixActionColumn.order-data-table .generic-table.table tr th {
@@ -19,6 +20,10 @@
 
 .fixActionColumn.order-data-table .generic-table.table tr th:first-child {
   padding-left: 16px !important;
+}
+
+.fixActionColumn.order-data-table .generic-table.table tr th:last-child {
+  min-width: 60px !important;
 }
 
 .fixActionColumn.order-data-table .generic-table.table tr:hover {

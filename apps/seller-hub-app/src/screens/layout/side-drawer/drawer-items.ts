@@ -6,6 +6,7 @@ import PaymentIcon from '../../../assets/svgs/payment.svg';
 import CustomersIcon from '../../../assets/svgs/customers.svg';
 import DaybookIcon from '../../../assets/svgs/daybook-icon.svg';
 import UploadSummaryIcon from '../../../assets/svgs/upload-icon.svg';
+import DispatchNote from '../../../assets/svgs/dispatch-note.svg';
 
 import {
   FIELD_OPS_ROUTES,
@@ -106,6 +107,16 @@ export const DRAWER_ITEMS: DrawerItems[] = [
     children: [
       { label: 'Send Ledger', route: SELLER_WEBAPP_ROUTES.SEND_LEDGER },
     ],
+  },
+  {
+    label: 'Dispatch Notes',
+    icon: DispatchNote,
+    route: SELLER_WEBAPP_ROUTES.DISPATCH_NOTES,
+  },
+  {
+    label: 'Create Order',
+    icon: OrdersIcon,
+    route: SELLER_WEBAPP_ROUTES.CREATE_ORDER,
   },
 ];
 

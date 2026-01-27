@@ -31,10 +31,10 @@ export const LedgerRowContent: React.FC<LedgerRowProps> = ({
       </div>
     </div>
     <span className="ledger-view-content-row-text debit">
-      {debit ? getFormattedAmount(debit, true) : '-'}
+      {debit ? getFormattedAmount(Math.abs(debit), true) : '-'}
     </span>
     <span className="ledger-view-content-row-text credit">
-      {credit ? getFormattedAmount(credit, true) : '-'}
+      {credit ? getFormattedAmount(Math.abs(credit), true) : '-'}
     </span>
   </div>
 );

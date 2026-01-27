@@ -22,6 +22,9 @@ import {
   CampaignDataProps,
   TreeInput,
   getActiveCustomerContactDetails,
+  clearAppliedFiltersByScreen,
+  SiftScreenEnum,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 
 import React, { useEffect, useState } from 'react';
@@ -93,6 +96,15 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
 
     return selectedItems;
   };
+
+  useEffect(() => {
+    dispatch(
+      clearAppliedFiltersByScreen({
+        screen: SiftScreenEnum.CUSTOEMER_CONTACT_SELECTION,
+      })
+    );
+    dispatch(clearAppliedFilter());
+  }, []);
 
   useEffect(() => {
     buildData();

@@ -140,6 +140,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               'search',
               'filter',
               'calendar',
+              'break',
               'customComponent',
               'break',
               'pagination',

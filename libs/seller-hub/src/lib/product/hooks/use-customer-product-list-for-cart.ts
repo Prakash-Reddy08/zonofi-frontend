@@ -249,8 +249,8 @@ export const useCustomerProductListForCart = () => {
     await addTaskToQueue({
       type: OfflineTaskType.PLACE_ORDER,
       customer:
-        (previousCustomer as OfflineCurrentCustomerMetadata | undefined) ??
-        currentCustomer,
+        currentCustomer ??
+        (previousCustomer as OfflineCurrentCustomerMetadata | undefined),
       payload: {},
       onSuccess: showProductAddedToCardToast,
     });

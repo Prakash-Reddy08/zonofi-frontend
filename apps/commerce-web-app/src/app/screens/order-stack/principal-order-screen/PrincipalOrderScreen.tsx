@@ -14,6 +14,9 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   SHARED_PNGS,
   EmptyViewNew,
+  CustomSvg,
+  SHARED_SVGS,
+  Tooltip,
 } from '@zonofi/shared';
 
 import React, { useContext, useState, useEffect, useMemo } from 'react';
@@ -61,6 +64,7 @@ import {
   CustomHeader,
   Mode,
   OrderNoteDrawer,
+  Z_SVGS,
 } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import _, { isEmpty } from 'lodash';
@@ -98,6 +102,8 @@ export const PrincipalOrderScreen: React.FC = () => {
   const companyCode = workspaceDetails?.code;
   const selectedOrderTab = location.state && location.state.selectedTab;
   const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
+  const [isRefreshHovered, setIsRefreshHovered] = useState(false);
+
   const {
     userViewPreference,
     updatePreferences,
@@ -666,13 +672,30 @@ export const PrincipalOrderScreen: React.FC = () => {
   const ReloadBtn = () => {
     return (
       <div className="erp-refresh-btn">
-        <span
-          style={theme.fontConfig.semiBold}
-          className="erp-refresh-text"
-          onClick={getBulkUploads}
-        >
-          Refresh
-        </span>
+        <Tooltip title="Refresh" arrow>
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              padding: 6,
+              borderRadius: 4,
+              backgroundColor: isRefreshHovered ? '#EBF6FD' : 'transparent',
+            }}
+            className="erp-refresh-text"
+            onClick={getBulkUploads}
+            onMouseEnter={() => setIsRefreshHovered(true)}
+            onMouseLeave={() => setIsRefreshHovered(false)}
+          >
+            <CustomSvg
+              svg={Z_SVGS.Refresh}
+              height={24}
+              width={24}
+              colors={{ fill: isRefreshHovered ? '#32A7E8' : '#262626' }}
+            />
+          </span>
+        </Tooltip>
       </div>
     );
   };
@@ -791,7 +814,22 @@ export const PrincipalOrderScreen: React.FC = () => {
             extraJSXElements={
               isUserPermittedToCreateOrder
                 ? [
-                    ...(selectedTab === 3 ? [<ReloadBtn />] : []),
+                    ...(selectedTab === 3
+                      ? [
+                          <ReloadBtn key="refresh" />,
+                          <span
+                            key="refresh-break"
+                            className="header-divider"
+                            style={{
+                              display: 'inline-block',
+                              width: '2px',
+                              height: '20px',
+                              backgroundColor: '#d9d9d9',
+                              margin: '0 8px',
+                            }}
+                          />,
+                        ]
+                      : []),
                     <CreateOrderDropdown
                       setHandleCheckBox={setHandleCheckBox}
                       showCheckbox={handleCheckBox}

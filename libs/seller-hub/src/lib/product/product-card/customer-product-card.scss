@@ -1,0 +1,77 @@
+.customer-product-card {
+  padding: 12px 10px;
+  background-color: #fff;
+  border: 1px solid #d9d9d9;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-product-card-data {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.customer-product-card-name {
+  font-size: 16px;
+  color: #091e42;
+}
+
+.customer-product-card-price {
+  font-size: 16px;
+  color: #8c8c8c;
+
+  &-value {
+    color: #000;
+  }
+}
+
+.customer-product-meta-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+
+.customer-product-meta-divider {
+  display: flex;
+  flex-direction: column;
+  width: 1px;
+  height: 16px;
+  background-color: #d9d9d9;
+  flex-shrink: 0;
+}
+
+.customer-product-card-add-button {
+  background-color: #fff;
+  border-radius: 6px;
+  border: 1px solid #000;
+  border-bottom: 2px solid #000;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.loading {
+    padding: 0px 26px;
+  }
+
+  &.normal {
+    padding: 8px 30px;
+  }
+
+  &-text {
+    font-size: 16px;
+    color: #000;
+  }
+}
+
+
+.customer-product-card-edit-card {
+  align-self: flex-end;
+}

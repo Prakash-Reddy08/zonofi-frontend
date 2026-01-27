@@ -17,7 +17,7 @@ interface CfaDetailsDrawerProps {
   open: boolean;
   onClose: () => void;
   locationId: string;
-  cfaCode: string;
+  cfaCode?: string;
 }
 
 export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({

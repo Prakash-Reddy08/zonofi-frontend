@@ -454,20 +454,47 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       case BulkImportStatus.CONFIRMED:
       case BulkImportStatus.PROCESSING:
       case BulkImportStatus.SENT_TO_QUEUE:
-      case BulkImportStatus.EXTRACTED:
       case BulkImportStatus.TRANSFORMED:
         return (
           <View
             style={{
               backgroundColor: '#5100C61A',
               borderRadius: 4,
-              padding: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
             }}
           >
             <Text
-              style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
+              style={{
+                color: '#5100C6',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
             >
               {status}
+            </Text>
+          </View>
+        );
+      case BulkImportStatus.EXTRACTED:
+        return (
+          <View
+            style={{
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
+            }}
+          >
+            <Text
+              style={{
+                color: '#5100C6',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
+            >
+              Extracted
             </Text>
           </View>
         );
@@ -477,13 +504,19 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             style={{
               backgroundColor: '#C936311A',
               borderRadius: 4,
-              padding: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
             }}
           >
             <Text
-              style={{ color: '#C93631', fontSize: 10, fontWeight: 'bold' }}
+              style={{
+                color: '#C93631',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
             >
-              FAILED
+              Failed
             </Text>
           </View>
         );
@@ -491,15 +524,21 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         return (
           <View
             style={{
-              backgroundColor: '#4F9E521A',
+              backgroundColor: 'rgb(204, 239, 224)',
               borderRadius: 4,
-              padding: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
             }}
           >
             <Text
-              style={{ color: '#4F9E52', fontSize: 10, fontWeight: 'bold' }}
+              style={{
+                color: 'rgb(19, 84, 57)',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
             >
-              SUCCESSFUL
+              Successful
             </Text>
           </View>
         );
@@ -509,13 +548,19 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             style={{
               backgroundColor: '#FFF3DC',
               borderRadius: 4,
-              padding: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
             }}
           >
             <Text
-              style={{ color: '#B27800', fontSize: 10, fontWeight: 'bold' }}
+              style={{
+                color: '#B27800',
+                fontSize: 12,
+                fontFamily: 'Segoe-UI-VF',
+                fontWeight: 500,
+              }}
             >
-              SKIPPED
+              Skipped
             </Text>
           </View>
         );

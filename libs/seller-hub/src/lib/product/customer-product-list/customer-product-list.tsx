@@ -70,7 +70,6 @@ export const CustomerProductList: React.FC<ProductListProps> = ({
       ? { search: searchComponents({ searchConfig, setShowSearch }) }
       : undefined;
 
-  console.log('searchProp : ', searchProp);
   return (
     <>
       <div

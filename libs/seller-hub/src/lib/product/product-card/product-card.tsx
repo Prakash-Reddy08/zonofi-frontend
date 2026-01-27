@@ -1,6 +1,7 @@
 import React, { useMemo, useCallback } from 'react';
 import './product-card.scss';
 import {
+  AddLineItems,
   CatalogueView,
   dispatch,
   getCatalogConfig,
@@ -38,6 +39,7 @@ export interface ProductCardProps {
   onUpdatePrice?: (item: PriceUpdatedProduct) => void;
   selectedProducts?: Set<number>;
   onSelectProduct?: (val: number) => void;
+  lineItems?: AddLineItems[];
 }
 
 // Constants for better maintainability
@@ -64,6 +66,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onUpdatePrice,
   selectedProducts,
   onSelectProduct,
+  lineItems,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
 
@@ -202,12 +205,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               onAddProductPress={onAddProductPress}
               onReplaceProductPress={onReplaceProductPress}
               onProductRemoveAndUpdate={onProductRemoveAndUpdate}
+              lineItems={lineItems}
             />
           )}
         </div>
-
         {renderOrderFlowContent()}
-        <ProductFacets product={product} isProductPricing={isProductPricing} />
+        <ProductFacets
+          facets={product?.facets}
+          isProductPricing={isProductPricing}
+        />
         {renderPriceDisplay()}
         {((product?.segments ?? [])?.length > 0 ||
           product?.categories?.length > 0) && (

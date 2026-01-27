@@ -34,14 +34,13 @@ import {
   ProductPriceUpdateMap,
 } from '../../types';
 import moment from 'moment';
-import { useCustomNavigate } from '../../helper';
 
 export const useProductByCustomerList = (props?: {
+  customerId?: string;
   onReplaceSuccess?: () => void;
 }) => {
-  const { onReplaceSuccess = () => {} } = props || {};
+  const { onReplaceSuccess = () => {}, customerId = '' } = props || {};
   const { orderId } = useParams();
-  const { onBack } = useCustomNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -88,12 +87,22 @@ export const useProductByCustomerList = (props?: {
     debouncedFunction(searchKey);
   }, [searchKey]);
 
+  const resolvedCustomerId = useMemo(
+    () =>
+      orderInfo?.customerId && orderInfo.customerId.trim()
+        ? orderInfo.customerId
+        : customerId,
+    [orderInfo?.customerId, customerId]
+  );
+
   const categoryTree = useMemo(() => {
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
       (category) => category?.categoryCode === '__root_category__'
     );
     if (!rootCategory || !isEmpty(selectedCategories))
       return prevCategoryTreeRef?.current;
+
+    const hasChildren = rootCategory && rootCategory.children?.length;
 
     const hasSingleChildWithChildren =
       rootCategory &&
@@ -102,9 +111,9 @@ export const useProductByCustomerList = (props?: {
       rootCategory.children[0]?.children?.length > 0;
 
     const hasMultipleChildren =
-      rootCategory?.children?.length && rootCategory?.children?.length > 1;
+      rootCategory.children?.length && rootCategory?.children?.length > 1;
 
-    if (hasSingleChildWithChildren || hasMultipleChildren) {
+    if (hasChildren || hasSingleChildWithChildren || hasMultipleChildren) {
       const newValue = rootCategory;
       prevCategoryTreeRef.current = newValue;
       return newValue;
@@ -128,7 +137,7 @@ export const useProductByCustomerList = (props?: {
       getProductsListApi({
         workspaceId: sellerWorkspaceId,
         params: {
-          customerId: orderInfo.customerId ?? '',
+          customerId: resolvedCustomerId,
           ...pageParams,
         },
         body: {
@@ -136,7 +145,7 @@ export const useProductByCustomerList = (props?: {
           sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
           sortDirection:
             appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
-          customerId: orderInfo.customerId ?? '',
+          customerId: resolvedCustomerId,
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
           ...(selectedSegment.length > 0
@@ -210,7 +219,7 @@ export const useProductByCustomerList = (props?: {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo?.customerId ?? '',
+        customerId: resolvedCustomerId,
         orderId: orderId,
         lines: [
           {
@@ -264,7 +273,7 @@ export const useProductByCustomerList = (props?: {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo.customerId ?? '',
+        customerId: resolvedCustomerId,
         orderId: orderInfo.orderId ?? orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],

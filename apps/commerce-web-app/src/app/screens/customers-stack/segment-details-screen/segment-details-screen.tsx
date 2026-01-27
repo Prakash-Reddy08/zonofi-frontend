@@ -1177,7 +1177,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                           sx={{
                             color: '#fff',
                             textTransform: 'none',
-                            backgroundColor: !applyFilterButttonStatus
+                            backgroundColor: _.isEmpty(selectedAlgoType)
                               ? '#7EC8F1'
                               : '#32A7E8',
                             '&:hover': {
@@ -1203,7 +1203,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                   )}
                 </>
               ) : (
-                <div className="segment-rule-text">
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexColumn,
+                  }}
+                >
                   <div
                     style={{
                       ...globalStyles.displayFlex,
@@ -1223,23 +1228,60 @@ export const SegmentDetailsScreen: React.FC = () => {
                       fontColor="#262626"
                     />
                   </div>
-                  {selectedTab === 'Create Rule' ? (
-                    segmentDetailsState?.segmentRules?.map((rules, index) => (
-                      <>
+                  <div className="segment-rule-text">
+                    {selectedTab === 'Create Rule' ? (
+                      segmentDetailsState?.segmentRules?.map((rules, index) => (
+                        <>
+                          <GetString
+                            text={`${
+                              metricOptions?.metricNames?.find(
+                                (x) => x?.value === rules?.metricId
+                              )?.label
+                            } ${getMetricOperator(rules.operator)} ${
+                              rules.metricValue
+                            }${
+                              rules?.metricName ===
+                              'Number of days since last order'
+                                ? ''
+                                : `in Last ${rules.metricPeriod} days`
+                            }`}
+                            fontSize="14px"
+                            style={{
+                              backgroundColor: '#F5F5F5',
+                              border: '1px solid #D9D9D9',
+                              padding: '4px 8px',
+                              borderRadius: '4px',
+                            }}
+                          />
+                          {segmentDetailsState?.segmentRules?.length !==
+                            index + 1 && (
+                            <GetString
+                              text={rules.groupOperator}
+                              fontSize="14px"
+                              fontStyle="semibold"
+                              style={{ ...globalStyles.mL8 }}
+                            />
+                          )}
+                        </>
+                      ))
+                    ) : (
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexColumn,
+                        }}
+                      >
                         <GetString
-                          text={`${
-                            metricOptions?.metricNames?.find(
-                              (x) => x?.value === rules?.metricId
-                            )?.label
-                          } ${getMetricOperator(rules.operator)} ${
-                            rules.metricValue
-                          }${
-                            rules?.metricName ===
-                            'Number of days since last order'
-                              ? ''
-                              : `in Last ${rules.metricPeriod} days`
-                          }`}
+                          text={`Rule`}
+                          fontSize="12px"
+                          fontStyle={'semibold'}
+                          fontColor="#8C8C8C"
+                        />
+
+                        <GetString
+                          text={toReadableText(selectedAlgoType)}
                           fontSize="14px"
+                          fontColor="#262626"
                           style={{
                             backgroundColor: '#F5F5F5',
                             border: '1px solid #D9D9D9',
@@ -1247,49 +1289,14 @@ export const SegmentDetailsScreen: React.FC = () => {
                             borderRadius: '4px',
                           }}
                         />
-                        {segmentDetailsState?.segmentRules?.length !==
-                          index + 1 && (
-                          <GetString
-                            text={rules.groupOperator}
-                            fontSize="14px"
-                            fontStyle="semibold"
-                            style={{ ...globalStyles.mL8 }}
-                          />
-                        )}
-                      </>
-                    ))
-                  ) : (
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexColumn,
-                      }}
-                    >
-                      <GetString
-                        text={`Rule`}
-                        fontSize="12px"
-                        fontStyle={'semibold'}
-                        fontColor="#8C8C8C"
-                      />
-
-                      <GetString
-                        text={toReadableText(selectedAlgoType)}
-                        fontSize="14px"
-                        fontColor="#262626"
-                        style={{
-                          backgroundColor: '#F5F5F5',
-                          border: '1px solid #D9D9D9',
-                          padding: '4px 8px',
-                          borderRadius: '4px',
-                        }}
-                      />
-                      <GetString
-                        text={getAlgoDescription(selectedAlgoType)}
-                        fontSize="12px"
-                        fontColor="#595959"
-                      />
-                    </div>
-                  )}
+                        <GetString
+                          text={getAlgoDescription(selectedAlgoType)}
+                          fontSize="12px"
+                          fontColor="#595959"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
