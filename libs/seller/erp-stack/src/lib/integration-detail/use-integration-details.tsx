@@ -73,6 +73,7 @@ export const useIntegrationDetail = ({
   const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
   const [openConfigSettings, setOpenConfigSettings] = useState(false);
+  const [openTallyConfigSettings, setOpenTallyConfigSettings] = useState(false);
   const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
   const [uploadPdfApi, uploadPdfApiResponse] = useUploadPdfTemplateMutation();
   const [isPreview, setIsPreview] = useState(false);
@@ -675,5 +676,7 @@ export const useIntegrationDetail = ({
     generateSFTPPasswordAPIResponse,
     triggerToastMessage,
     onOpenPdfPreview,
+    openTallyConfigSettings,
+    setOpenTallyConfigSettings,
   };
 };
