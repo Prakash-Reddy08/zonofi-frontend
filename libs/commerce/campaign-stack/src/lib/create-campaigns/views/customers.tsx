@@ -9,20 +9,14 @@ import {
   Avatar,
   CustomFooter,
   CustomSvg,
-  HoverToolTip,
-  Hoverable,
   SHARED_SVGS,
   TableSkeleton,
   TexWithTruncate,
-  Tooltip,
   globalStyles,
 } from '@zonofi/shared';
-import Popup from 'reactjs-popup';
-import Switch from 'react-js-switch';
 import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
-import { DualButton, GetString, ZoButton } from '@zonofi/zo-components';
-import { ZoDateTimePicker } from '@zonofi/zo-components';
+import { DualButton, GetString } from '@zonofi/zo-components';
 import {
   clearAppliedFilter,
   dispatch,
@@ -31,6 +25,7 @@ import {
   StringInputItemOptions,
   TreeInputItemOptions,
   CampaignCustomer,
+  updateActionToastDataVisibility,
   CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
@@ -116,10 +111,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     onClearSelection,
     parsedSelectedCustomers,
     updateIntoSelectedPage,
-    setPopup,
-    popup,
-    scheduleNow,
-    setScheduleNow,
   } = useCustomersList({
     campaignData,
     onChange,
@@ -136,7 +127,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   }, []);
 
   const getCustomerData = (customerList: CampaignCustomer[]) => {
-    return customerList?.map((item, index) => {
+    return customerList?.map((item) => {
       const segmentsChips: ChipsListItem[] =
         item?.customerChannels && item?.customerChannels.length > 0
           ? item.customerChannels
@@ -230,67 +221,21 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             />
           ),
         },
+
         segments:
           segmentsChips.length > 0 ? <Chips tags={segmentsChips} /> : '-',
+        // segment: (
+        //   <TexWithTruncate
+        //     title={
+        //       item?.customerChannels && !_.isEmpty(item?.customerChannels)
+        //         ? item?.customerChannels?.map((x) => x?.channelName)?.join(',')
+        //         : '-'
+        //     }
+        //     truncateValue={20}
+        //   />
+        // ),
 
         routes: routesChips.length > 0 ? <Chips tags={routesChips} /> : '-',
-        sendAt: (
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenter,
-              gap: '4px',
-            }}
-          >
-            <ZoDateTimePicker
-              title={''}
-              label={''}
-              error={false}
-              onChange={(val) => {
-                const newData =
-                  campaignData?.customerLevelCampaignFrequency?.map((x) => {
-                    if (x?.inviteId === item?.inviteId) {
-                      return { ...x, startDate: val };
-                    } else {
-                      return x;
-                    }
-                  }) ?? [];
-                onChange('customerLevelCampaignFrequency', newData);
-              }}
-              containerFieldProps={{
-                backgroundColor: '#fff',
-              }}
-              value={
-                campaignData?.customerLevelCampaignFrequency?.find(
-                  (x) => x?.inviteId === item?.inviteId
-                )?.startDate ?? ''
-              }
-              placeholder="Select"
-              disablePast={true}
-              isRequired
-              inputFieldProps={{ padding: '8px 10px' }}
-              dateFeildStyleProps={{ padding: '8px 10px' }}
-            />
-            <div style={{ width: 1, height: 12, background: '#D9D9D9' }} />
-            <HoverToolTip
-              icon={
-                <Hoverable>
-                  {(hovered) => (
-                    <CustomSvg
-                      svg={SHARED_SVGS.CalendarIconComponent}
-                      colors={{
-                        fill: hovered ? '#32A7E8' : '#262626',
-                      }}
-                    />
-                  )}
-                </Hoverable>
-              }
-              bgColor={'#595959'}
-              color={'#fff'}
-              content={'Schedule Recurrence'}
-            />
-          </div>
-        ),
         action: (
           <div
             style={{ cursor: 'pointer' }}
@@ -305,188 +250,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     });
   };
 
-  const renderCustomerLevelSchedulingComponent = () => {
-    return (
-      <Popup
-        trigger={
-          <div
-            style={{
-              ...globalStyles.p2,
-              ...globalStyles.borderRd4,
-              background:
-                'linear-gradient(to right, #32A7E8, #8C3CFF, #0067FF)',
-            }}
-          >
-            <div
-              style={{
-                height: 32,
-                width: 229,
-                padding: '6px 12px',
-                backgroundColor: '#fff',
-                gap: '8px',
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenterJcSpaceBetn,
-              }}
-            >
-              <GetString text="Schedule Campaign" fontSize="14px" />
-              <Switch
-                value={campaignData?.scheduleCustomerLevel}
-                backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                color={
-                  campaignData?.scheduleCustomerLevel ? '#FFFFFF' : '#8C8C8C'
-                }
-                size={34}
-                onChange={() => {
-                  if (campaignData?.scheduleCustomerLevel) {
-                    onChange('scheduleCustomerLevel', false);
-                  }
-                  setPopup(!popup);
-                }}
-              />
-            </div>
-          </div>
-        }
-        on={[]}
-        position={['bottom center', 'bottom right', 'bottom left']}
-        closeOnDocumentClick={false}
-        contentStyle={{
-          zIndex: 99999,
-          maxWidth: 315,
-        }}
-        arrowStyle={{
-          color: '#132C45',
-        }}
-        keepTooltipInside={false}
-        arrow
-        open={popup}
-        offsetY={8}
-        disabled={false}
-      >
-        {!scheduleNow ? (
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexColumn,
-              ...globalStyles.borderRd6,
-              width: 315,
-            }}
-          >
-            <img
-              src={
-                'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/customer-level.png'
-              }
-              style={{ width: 315 }}
-            />
-            <div
-              style={{
-                ...globalStyles.p16,
-                backgroundColor: '#132C45',
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexColumn,
-                gap: '12px',
-              }}
-            >
-              <GetString
-                fontColor="#fff"
-                text={'Customer-Level Scheduling Available'}
-                fontStyle="semibold"
-              />
-              <GetString
-                text={
-                  'Send this campaign at different times for each customer —turn this on to schedule here, or keep it off to use the campaign level schedule in settings step.'
-                }
-                fontColor="#fff"
-                fontSize="12px"
-              />
-              <div
-                style={{
-                  ...globalStyles.flexRow,
-                  ...globalStyles.flexRowAlCenterJcSpaceBetn,
-                  width: '100%',
-                }}
-              >
-                <GetString
-                  fontColor="#fff"
-                  text={'Ok, Got it'}
-                  fontStyle="semibold"
-                  style={{ margin: '6px 12px', cursor: 'pointer' }}
-                />
-                <ZoButton
-                  variant="primary"
-                  label="Scheduling Now"
-                  style={{ width: 140 }}
-                  onClick={() => {
-                    setScheduleNow(true);
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div
-            style={{
-              ...globalStyles.p16,
-              backgroundColor: '#132C45',
-              height: 192,
-              ...globalStyles.flexRow,
-              ...globalStyles.flexColumnJcSpaceBetn,
-            }}
-          >
-            <div>
-              <GetString
-                fontColor="#fff"
-                text={'When will this campaign be sent?'}
-                fontStyle="semibold"
-              />
-              <GetString
-                text={
-                  'Select the date and time to trigger campaign to customers instantly'
-                }
-                fontColor="#fff"
-                fontSize="12px"
-              />
-            </div>
-            <ZoDateTimePicker
-              title={''}
-              label={''}
-              error={false}
-              onChange={(val) => {
-                onChange('startDate', val);
-              }}
-              containerFieldProps={{
-                backgroundColor: '#fff',
-              }}
-              value={campaignData?.startDate ?? ''}
-              placeholder="Select"
-              disablePast={true}
-              isRequired
-              inputFieldProps={{ padding: '8px 10px' }}
-              dateFeildStyleProps={{ padding: '8px 10px' }}
-            />
-
-            <div
-              style={{
-                ...globalStyles.flexRow,
-                ...globalStyles.flexRowAlCenterJcFlexEnd,
-              }}
-            >
-              <ZoButton
-                variant="primary"
-                label="Turn On Customer-Level"
-                style={{ width: 190 }}
-                onClick={() => {
-                  setPopup(false);
-                  onChange('scheduleCustomerLevel', true);
-                }}
-              />
-            </div>
-          </div>
-        )}
-      </Popup>
-    );
-  };
-
   return (
     <>
       {detailsDrawerData?.openCustomersDrawer ||
@@ -498,7 +261,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             right={
               customersData?.length === 0 || _.isUndefined(customersData)
                 ? []
-                : ['search', 'pagination', 'break', 'other', 'action']
+                : ['search', 'pagination', 'break', 'other']
             }
             heading={{
               text: `${
@@ -507,7 +270,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               fontSize: 16,
             }}
             customHeight={64}
-            actionJsxElement={renderCustomerLevelSchedulingComponent()}
             pagination={{
               startRecord:
                 campaignCustomersResponse?.data?.data?.startRecord ?? 0,
