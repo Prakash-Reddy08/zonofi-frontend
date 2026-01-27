@@ -138,9 +138,9 @@ const transformSchemeData = (
       id: scheme.id,
       schemeCode: scheme.code,
       schemeName: scheme.name,
-      startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
+      startDate: moment(scheme.start_date).format('DD MMM YYYY').toLowerCase(),
       endDate: scheme.end_date
-        ? moment(scheme.end_date).format('DD/MM/YYYY')
+        ? moment(scheme.end_date).format('DD MMM YYYY').toLowerCase()
         : '-',
       status: getSchemeStatus(scheme.start_date, scheme.end_date),
       validityDays: calculateValidityDays(scheme.start_date, scheme.end_date),

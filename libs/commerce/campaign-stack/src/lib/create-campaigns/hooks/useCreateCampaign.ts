@@ -566,7 +566,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           ? 'ctwa'
           : !_.isNull(data_.eventTriggers)
             ? 'events'
-            : data_.audienceType,
+            : _.isNull(data_.audienceType)
+              ? 'static'
+              : data_.audienceType,
         ...(data_.audienceType === 'dynamic_algo' ||
         data_.audienceType === 'dynamic_rule' ||
         data_.audienceType === 'dynamic'
@@ -581,7 +583,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
                       ? 4
                       : 0,
             }
-          : {}),
+          : {
+              selectedTab: 0,
+            }),
         dynamicSegmentIds,
         customerSegmentIds,
         routeIds,
