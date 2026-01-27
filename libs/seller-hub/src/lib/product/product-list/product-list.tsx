@@ -80,7 +80,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           <ListSkeleton />
         ) : (
           <>
-            {searchKey?.length > 0 && total > 0 && (
+            {data.length > 0 && searchKey?.length > 0 && total > 0 && (
               <span className="product-list-total-text font-semibold">{`${total} Products Found`}</span>
             )}
             <div className="product-card-container">

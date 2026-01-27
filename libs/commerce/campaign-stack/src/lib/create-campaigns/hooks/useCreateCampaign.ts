@@ -45,6 +45,7 @@ interface CreateCampaignProps {
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
+  setTemplate?: React.Dispatch<React.SetStateAction<any>>;
   productsData?: Product[];
   selectedDraftCampaign?: CampaignItem;
 }
@@ -71,6 +72,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     selectedDraftCampaign,
     successModal,
     setCampaignId,
+    setTemplate,
     productsData,
   } = props;
   const location = useLocation();
@@ -346,6 +348,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [uploadedFileDetails]);
 
   useEffect(() => {
+    console.log(
+      'triggered',
+      actionType,
+      location?.pathname?.split('/')?.at(-1) === 'campaigns',
+      campaignId
+    );
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       if (journeyId) {
         getCampaignDetails();
@@ -366,7 +374,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       getCampaignDetails();
       setCurrentStep(steps[2]);
     }
-  }, [actionType, selectedDraftCampaign, campaignId]);
+  }, [actionType, selectedDraftCampaign]);
 
   useEffect(() => {
     if (
@@ -862,6 +870,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileName: '',
       });
       setCampaignId && setCampaignId(data_.id);
+      setTemplate && setTemplate(data_.template);
       setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
     }
   }, [selectedDraftCampaign]);
@@ -1121,14 +1130,22 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           );
         }
       } else {
-        if (!campaignData?.campaignFrequencyEnable) {
+        if (
+          !campaignData?.campaignFrequencyEnable &&
+          campaignData?.selectedTab !== 1
+        ) {
           //@ts-ignore
           formData.append('isRecurring', false);
         }
       }
     }
 
-    if (campaignData?.campaignFrequencyEnable) {
+    if (
+      currentStep === 'Settings' &&
+      (campaignData?.campaignFrequencyEnable ||
+        (campaignData?.audienceType === 'dynamic' &&
+          campaignData?.selectedTab === 1))
+    ) {
       //@ts-ignore
       formData.append('isRecurring', true);
       if (campaignData?.campaignFrequency?.startDate) {
@@ -1158,7 +1175,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
       formData.append(
         'repeatType',
-        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? ''
+        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? 'DAY'
       );
 
       if (campaignData?.scheduleId && !_.isEmpty(campaignData?.scheduleId)) {
@@ -1412,6 +1429,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
     }
   }, [createCampaignResponse]);
+
+  console.log('');
 
   const openFileSelector = () => {
     getDocumentAsync({})

@@ -43,7 +43,7 @@ export const CustomerProductsListScreen: React.FC = () => {
     setSelectedSegment,
     isEndOfList,
     onScroll,
-  } = useProductByCustomerList();
+  } = useProductByCustomerList({ customerId });
 
   const {
     customerName,
@@ -137,7 +137,9 @@ export const CustomerProductsListScreen: React.FC = () => {
         <TouchableOpacity
           className="bottom-view-cart-button-view"
           onPress={() =>
-            navigate(`${SELLER_WEBAPP_ROUTES.CART}/${customerId ?? ''}`)
+            navigate(
+              SELLER_WEBAPP_ROUTES.CART.replace(':customerId', customerId ?? '')
+            )
           }
         >
           <div className="view-cart-button-view">

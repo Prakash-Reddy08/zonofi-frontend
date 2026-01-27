@@ -393,6 +393,7 @@ import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
 import SendArrowComponent from './svgs/sendArrowBlack.svg?component';
 import Delete from './pngs/delete.png';
+import DeleteSchemeIcon from './pngs/Delete-Icon-New.png';
 import DeleteWhiteIcon from './svgs/delete-white-icon.svg';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
@@ -980,6 +981,7 @@ export const SHARED_PNGS = {
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
   Delete: Delete,
+  DeleteSchemeIcon: DeleteSchemeIcon,
   cfaLocationIcon,
   NoSegmentChart,
   Disconnect: Disconnect,

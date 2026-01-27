@@ -26,6 +26,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 interface CustomersUploadHookProps {
   campaignData: CampaignDataProps;
   onClose: () => void;
+  draftCampaignId?: string;
 }
 
 export interface fileData {
@@ -36,7 +37,7 @@ export interface fileData {
 }
 
 export const useCustomersUpload = (props: CustomersUploadHookProps) => {
-  const { onClose, campaignData } = props;
+  const { onClose, campaignData, draftCampaignId } = props;
   const [uploadCustomer, uploadCustomerResponse] =
     useCampaignCustomerUploadMutation();
   const [mapCustomer, mapCustomerResponse] =
@@ -45,6 +46,8 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   const [fileUploaded, setFileUploaded] = useState(false);
   const [error, setError] = useState('');
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
+  const [params] = useSearchParams();
+  const journeyId = params?.get('journeyId');
 
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -142,7 +145,10 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
       ) {
         formData?.append(
           'campaign[id]',
-          campaignData?.selectedCampaignId || campaignId
+          draftCampaignId ||
+            campaignData?.selectedCampaignId ||
+            journeyId ||
+            campaignId
         );
       }
 

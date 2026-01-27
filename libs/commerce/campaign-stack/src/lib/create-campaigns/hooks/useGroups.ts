@@ -57,9 +57,9 @@ export const useGroups = (props: GroupsProps) => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
       customerGroupTypes:
-        selectedTab === 1
+        selectedTab === 2
           ? ['SEGMENT']
-          : selectedTab === 2
+          : selectedTab === 3
             ? ['ROUTE']
             : ['CUSTOMER_LIFE_CYCLE'],
     });

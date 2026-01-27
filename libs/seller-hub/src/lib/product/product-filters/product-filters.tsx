@@ -1,4 +1,4 @@
-import { APP_TYPE, CategoryTreeItem } from '@zonofi/zono-money-store';
+import { CategoryTreeItem } from '@zonofi/zono-money-store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ChipFilters, SearchComponent } from '../../components';
 import { ChipFilterSection } from '../../types';
