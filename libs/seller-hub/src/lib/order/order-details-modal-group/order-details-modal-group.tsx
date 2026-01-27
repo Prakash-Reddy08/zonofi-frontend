@@ -15,6 +15,7 @@ import {
 import { OrderDiscountLevel } from '../../constants';
 import { SuccessModal } from '../../components';
 import { onClickBackToWhatsapp } from '@zonofi/seller-hub/helper';
+import { ConfirmModal } from './confrim-modal';
 
 interface ModalBaseProps {
   open: boolean;
@@ -49,6 +50,12 @@ interface OrderDetailsModalGroupProps {
     onUomChange: (uom: UOM) => void;
     currentLine?: POLine;
   };
+  comfirm?: ModalBaseProps & {
+    heading: string;
+    description: string;
+    onConfirmPress: () => void;
+    isLoading?: boolean;
+  };
   success?: ModalBaseProps & {
     message: string;
     description: string;
@@ -61,6 +68,7 @@ export const OrderDetailsModalGroup: React.FC<OrderDetailsModalGroupProps> = ({
   replaceProduct,
   pricelist,
   uom,
+  comfirm,
   success,
 }) => {
   return (
@@ -85,6 +93,7 @@ export const OrderDetailsModalGroup: React.FC<OrderDetailsModalGroupProps> = ({
           }
         />
       )}
+      {comfirm && <ConfirmModal {...comfirm} />}
     </>
   );
 };

@@ -36,9 +36,10 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = (props?: {
+  customerId?: string;
   onReplaceSuccess?: () => void;
 }) => {
-  const { onReplaceSuccess = () => {} } = props || {};
+  const { onReplaceSuccess = () => {}, customerId = '' } = props || {};
   const { orderId } = useParams();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -86,6 +87,14 @@ export const useProductByCustomerList = (props?: {
     debouncedFunction(searchKey);
   }, [searchKey]);
 
+  const resolvedCustomerId = useMemo(
+    () =>
+      orderInfo?.customerId && orderInfo.customerId.trim()
+        ? orderInfo.customerId
+        : customerId,
+    [orderInfo?.customerId, customerId]
+  );
+
   const categoryTree = useMemo(() => {
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
       (category) => category?.categoryCode === '__root_category__'
@@ -128,7 +137,7 @@ export const useProductByCustomerList = (props?: {
       getProductsListApi({
         workspaceId: sellerWorkspaceId,
         params: {
-          customerId: orderInfo.customerId ?? '',
+          customerId: resolvedCustomerId,
           ...pageParams,
         },
         body: {
@@ -136,7 +145,7 @@ export const useProductByCustomerList = (props?: {
           sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
           sortDirection:
             appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
-          customerId: orderInfo.customerId ?? '',
+          customerId: resolvedCustomerId,
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
           ...(selectedSegment.length > 0
@@ -210,7 +219,7 @@ export const useProductByCustomerList = (props?: {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo?.customerId ?? '',
+        customerId: resolvedCustomerId,
         orderId: orderId,
         lines: [
           {
@@ -264,7 +273,7 @@ export const useProductByCustomerList = (props?: {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo.customerId ?? '',
+        customerId: resolvedCustomerId,
         orderId: orderInfo.orderId ?? orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
