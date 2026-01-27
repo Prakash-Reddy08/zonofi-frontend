@@ -325,6 +325,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               'filter',
               'columns',
               'calendar',
+              'break',
               'customComponent',
               'break',
               'pagination',

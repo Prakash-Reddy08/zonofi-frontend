@@ -333,6 +333,7 @@ export const TurnoverPendingInvoices: React.FC<
               'filter',
               'columns',
               'calendar',
+              'break',
               'customComponent',
               'break',
               'pagination',
