@@ -101,7 +101,7 @@ export const useProductByCustomerList = (props?: {
   );
 
   useEffect(() => {
-    if (!isEmpty(categoryTree)) return;
+    if (!isEmpty(categoryTree) || !isEmpty(selectedCategories)) return;
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
       (category) => category?.categoryCode === '__root_category__'
     );
