@@ -351,7 +351,7 @@ export const BodyComponentWithMarkdown: React.FC<{
       screen === 'edit' || screen === 'view' || screen === 'add';
 
     if (shouldHydrate) {
-      setMarkdownValue(foundComponentBody.text);
+      setMarkdownValue(foundComponentBody?.text);
       isInitialMount.current = false;
     }
   }, [screen, foundComponentBody?.text]);
