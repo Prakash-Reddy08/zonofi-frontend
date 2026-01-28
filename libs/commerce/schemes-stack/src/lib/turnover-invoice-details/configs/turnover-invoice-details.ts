@@ -2,7 +2,7 @@ import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const turnoverInvoiceDetailsConfig: Record<string, ColumnConfig> = {
   sNo: {
-    name: 'Serial No.',
+    name: 'S. No.',
   },
   skuCode: {
     name: 'SKU Code',

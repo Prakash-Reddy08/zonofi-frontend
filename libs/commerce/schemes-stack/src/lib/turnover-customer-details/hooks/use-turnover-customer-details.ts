@@ -370,7 +370,7 @@ export const useTurnoverCustomerDetails = () => {
     if (dateRange.startDate && dateRange.endDate) {
       const startDate = moment(dateRange.startDate).format('YYYY-MM-DD');
       const endDate = moment(dateRange.endDate).format('YYYY-MM-DD');
-      where.invoice_date = {
+      where.created_at = {
         _gte: startDate,
         _lte: endDate,
       };

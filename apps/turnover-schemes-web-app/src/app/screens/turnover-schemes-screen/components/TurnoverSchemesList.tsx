@@ -36,6 +36,7 @@ import {
   useLazyGetTurnoverSchemesQuery,
   TurnoverSchemeData,
   useDeleteTurnoverSchemeMutation,
+  useUpdateTurnoverSchemeMutation,
 } from '@zonofi/graph-ql-store';
 import {
   useAppSelector,
@@ -76,6 +77,7 @@ interface TurnoverScheme {
   invoicesAmount: number;
   contributionSKUs: number;
   contributionAmount: number;
+  is_disabled?: boolean;
 }
 
 // Helper to determine scheme status based on dates
@@ -151,6 +153,7 @@ const transformSchemeData = (
       invoicesAmount: invoicesAmount,
       contributionSKUs: contributionSKUs,
       contributionAmount: contributionAmount,
+      is_disabled: scheme.is_disabled,
     };
   });
 };
@@ -201,6 +204,7 @@ const transformSchemeForSortOrder = (
       endDate: scheme.end_date || undefined,
       sortOrder: scheme.sort_order ?? null,
       createdAt: scheme.created_at ?? null,
+      is_disabled: scheme.is_disabled,
     };
   });
 };
@@ -270,6 +274,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   // GraphQL API hooks
   const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
     useLazyGetTurnoverSchemesQuery();
+  const [updateTurnoverScheme] = useUpdateTurnoverSchemeMutation();
   const [
     fetchAllSchemesForSort,
     { data: allSchemesResponse, isLoading: isLoadingAllSchemes },
@@ -428,6 +433,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             sort_order: true,
             created_at: true,
             updated_at: true,
+            is_disabled: true,
             turnover_scheme_slabs: {
               id: true,
               value: true,
@@ -638,6 +644,22 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     );
   };
 
+  const handleDisableToggle = async (scheme: TurnoverScheme) => {
+    try {
+      await updateTurnoverScheme({
+        sellerWorkspaceId: workspaceId,
+        input: {
+          id: scheme.id,
+          is_disabled: !scheme.is_disabled,
+        },
+      }).unwrap();
+
+      fetchSchemesData();
+    } catch (error) {
+      // TODO: Implement something on update failing
+    }
+  };
+
   const getRowCellDataMap = (data: TurnoverScheme[]) => {
     return data.map((item) => {
       return {
@@ -698,8 +720,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         status: (
           <div
             style={{
-              backgroundColor:
-                item.status === 'Active'
+              backgroundColor: item?.is_disabled
+                ? '#f0f0f0'
+                : item.status === 'Active'
                   ? '#CCEFE0'
                   : item.status === 'Upcoming'
                     ? '#FFF3E0'
@@ -717,8 +740,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             <span
               style={{
                 fontSize: 12,
-                color:
-                  item.status === 'Active'
+                color: item?.is_disabled
+                  ? '#8c8c8c'
+                  : item.status === 'Active'
                     ? '#135439'
                     : item.status === 'Upcoming'
                       ? '#F57C00'
@@ -727,7 +751,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 fontWeight: 500,
               }}
             >
-              {item.status}
+              {item?.is_disabled ? 'Disabled' : item.status}
             </span>
           </div>
         ),
@@ -800,7 +824,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                       )
                     ),
                 },
-                { isDivider: true },
                 {
                   text: 'Edit Scheme',
                   icon: SHARED_SVGS.EditIconNew,
@@ -813,6 +836,16 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                   text: 'Clone Scheme',
                   icon: SHARED_SVGS.CloneIcon,
                   onClick: () => handleCloneClick(item),
+                },
+                {
+                  text: item?.is_disabled ? 'Enable Scheme' : 'Disable Scheme',
+                  icon: item?.is_disabled
+                    ? SHARED_SVGS.ToggleOnActive
+                    : SHARED_SVGS.ToggleOffDeActive,
+                  onClick: () => {
+                    handleDisableToggle(item);
+                  },
+                  fontColor: item?.is_disabled ? '#000000' : '#DD360C',
                 },
                 { isDivider: true },
                 {
