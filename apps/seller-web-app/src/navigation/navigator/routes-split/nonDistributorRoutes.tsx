@@ -1,5 +1,6 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { lazy } from 'react';
+import { Route, Routes } from 'react-router-dom';
 const SalesMemberDetailsFromReportScreen = lazy(() =>
   import(
     '../../../screens/sales-member-details-from-report-screen/sales-member-details-from-report-screen'
@@ -104,92 +105,90 @@ const CampaignJTBDCreation = lazy(() =>
   }))
 );
 
-const nonDistrubutorRoutes = [
+export const nonDistrubutorRoutes = [
   // {
   //   value: ALL_ROUTES.BULK_IMPORT_DETAILS.path,
-  //   element: UploadedBulkFileView,
+  //   element: <UploadedBulkFileView />,
   //   permissions: ALL_ROUTES.BULK_IMPORT_DETAILS.permissions,
   // },
   {
-    value: ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path,
-    element: ERPDataSyncPreview,
+    path: ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path,
+    element: <ERPDataSyncPreview />,
     permissions: ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.permissions,
   },
   {
-    value: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path,
-    element: ERPDataSyncPreviewColumnMapping,
+    path: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path,
+    element: <ERPDataSyncPreviewColumnMapping />,
     permissions: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.permissions,
   },
   {
-    value: ALL_ROUTES.ORDER_UPLOAD.path,
-    element: OrdersUpload,
+    path: ALL_ROUTES.ORDER_UPLOAD.path,
+    element: <OrdersUpload />,
     permissions: ALL_ROUTES.ORDER_UPLOAD.permissions,
   },
   {
-    value: ALL_ROUTES.PRODUCTS_UPLOAD.path,
-    element: ProductsUpload,
+    path: ALL_ROUTES.PRODUCTS_UPLOAD.path,
+    element: <ProductsUpload />,
     permissions: ALL_ROUTES.PRODUCTS_UPLOAD.permissions,
   },
   {
-    value: ALL_ROUTES.CFA_UPLOAD.path,
-    element: CfasUpload,
+    path: ALL_ROUTES.CFA_UPLOAD.path,
+    element: <CfasUpload />,
     permissions: ALL_ROUTES.CFA_UPLOAD.permissions,
   },
   {
-    value: ALL_ROUTES.DIVISION_UPLOAD.path,
-    element: DivisionsUpload,
+    path: ALL_ROUTES.DIVISION_UPLOAD.path,
+    element: <DivisionsUpload />,
     permissions: ALL_ROUTES.DIVISION_UPLOAD.permissions,
   },
   {
-    value: ALL_ROUTES.CUSTOMERS_UPLOAD.path,
-    element: CustomersUpload,
+    path: ALL_ROUTES.CUSTOMERS_UPLOAD.path,
+    element: <CustomersUpload />,
     permissions: ALL_ROUTES.CUSTOMERS_UPLOAD.permissions,
   },
   {
-    value: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path,
-    element: ErpOrderUploadBatchDetails,
+    path: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path,
+    element: <ErpOrderUploadBatchDetails />,
     permissions: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.permissions,
   },
   {
-    value: ALL_ROUTES.ERP_PRODUCT_UPLOAD_BATCH_DETAILS.path,
-    element: ErpProductsUploadBatchDetails,
+    path: ALL_ROUTES.ERP_PRODUCT_UPLOAD_BATCH_DETAILS.path,
+    element: <ErpProductsUploadBatchDetails />,
     permissions: ALL_ROUTES.ERP_PRODUCT_UPLOAD_BATCH_DETAILS.permissions,
   },
   {
-    value: ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.path,
-    element: ErpCustomersUploadBatchDetails,
+    path: ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.path,
+    element: <ErpCustomersUploadBatchDetails />,
     permissions: ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.permissions,
   },
   {
-    value: ALL_ROUTES.SURVEYS_SCREEN.path,
-    element: SurveyScreen,
+    path: ALL_ROUTES.SURVEYS_SCREEN.path,
+    element: <SurveyScreen />,
     permissions: ALL_ROUTES.SURVEYS_SCREEN.permissions,
   },
   {
-    value: ALL_ROUTES.SURVEYS_DETAILS_SCREEN.path,
-    element: SurveyDetailsScreen,
+    path: ALL_ROUTES.SURVEYS_DETAILS_SCREEN.path,
+    element: <SurveyDetailsScreen />,
     permissions: ALL_ROUTES.SURVEYS_DETAILS_SCREEN.permissions,
   },
   {
-    value: ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path,
-    element: SurveyCreateScreen,
+    path: ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path,
+    element: <SurveyCreateScreen />,
     permissions: ALL_ROUTES.SURVEYS_CREATOR_SCREEN.permissions,
   },
   {
-    value: ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path,
-    element: SalesMemberDetailsFromReportScreen,
+    path: ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path,
+    element: <SalesMemberDetailsFromReportScreen />,
     permissions: ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.permissions,
   },
   {
-    value: ALL_ROUTES.BEAT_UPLOAD_SCREEN.path,
-    element: BeatUpload,
+    path: ALL_ROUTES.BEAT_UPLOAD_SCREEN.path,
+    element: <BeatUpload />,
     permissions: ALL_ROUTES.BEAT_UPLOAD_SCREEN.permissions,
   },
   {
-    value: ALL_ROUTES.CAMPAIGN_JTBD_CREATION.path,
-    element: CampaignJTBDCreation,
+    path: ALL_ROUTES.CAMPAIGN_JTBD_CREATION.path,
+    element: <CampaignJTBDCreation />,
     permissions: ALL_ROUTES.CAMPAIGN_JTBD_CREATION.permissions,
   },
 ];
-
-export default nonDistrubutorRoutes;

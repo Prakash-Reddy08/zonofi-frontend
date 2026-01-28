@@ -14,17 +14,15 @@ const TeamMemberAcceptInviteScreen = lazy(() =>
   )
 );
 
-const onboardingRoutes = [
+export const onboardingRoutes = [
   {
-    value: '/login',
-    element: LoginScreen,
+    path: '/login',
+    element: <LoginScreen />,
     permissions: [],
   },
   {
-    value: '/team-member-accept-invite',
-    element: TeamMemberAcceptInviteScreen,
+    path: '/team-member-accept-invite',
+    element: <TeamMemberAcceptInviteScreen />,
     permissions: [],
   },
 ];
-
-export default onboardingRoutes;
