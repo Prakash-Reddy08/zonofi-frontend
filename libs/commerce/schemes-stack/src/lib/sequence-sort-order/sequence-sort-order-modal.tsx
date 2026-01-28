@@ -10,6 +10,7 @@ import {
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { SlabSettingsTab, SlabSettingsTabFooter } from './slab-settings-tab';
 
 type SchemeStatus = 'Active' | 'Coming Soon' | 'Upcoming' | 'Expired';
 
@@ -38,11 +39,25 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
   isLoading: isLoadingSchemes = false,
   onSaveSuccess,
 }) => {
+  // TEST VARIABLE: Manually set scheme type for testing
+  // Set to 'POINTS' for point-based schemes, 'VALUE' for amount-based schemes
+  // TODO: Replace with workspace settings API integration
+  const TEST_SCHEME_TYPE = 'POINTS' as 'POINTS' | 'VALUE';
+
   const [schemes, setSchemes] = useState<TurnoverScheme[]>(initialSchemes);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
+  const [isSavingSlabs, setIsSavingSlabs] = useState(false);
+  const [isSlabEditMode, setIsSlabEditMode] = useState(false);
+  const slabSettingsTabRef = React.useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [updateSortOrder, { isLoading: isUpdating }] =
     useUpdateTurnoverSchemeSortOrderMutation();
+
+  // Handle edit mode change from slab settings tab
+  const handleSlabEditModeChange = (isEdit: boolean) => {
+    setIsSlabEditMode(isEdit);
+  };
 
   // Sort schemes based on sort_order: items with sort_order > 0 first (ascending), then items with 0/null at bottom (by created_at desc)
   const sortSchemesBySortOrder = React.useCallback(
@@ -218,15 +233,27 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
       <div className="sequence-sort-order-modal-header">
         <div className="sequence-sort-order-modal-header-text">
           <div className="sequence-sort-order-modal-header-text-title primary-font-semibold">
-            Sort Order (Sequence)
+            Settings
           </div>
         </div>
         <div className="sequence-sort-order-modal-header-right">
-          {!isEditMode && (
+          {activeTab === 0 && !isEditMode && (
             <img
               src={SHARED_SVGS.EditBlackIcon}
               alt=""
               onClick={() => setIsEditMode(true)}
+              className="sequence-sort-order-modal-header-right-edit-button"
+            />
+          )}
+          {activeTab === 1 && !isSlabEditMode && (
+            <img
+              src={SHARED_SVGS.EditBlackIcon}
+              alt=""
+              onClick={() => {
+                if (slabSettingsTabRef.current) {
+                  slabSettingsTabRef.current.handleEdit();
+                }
+              }}
               className="sequence-sort-order-modal-header-right-edit-button"
             />
           )}
@@ -240,103 +267,130 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
         </div>
       </div>
 
-      <div className="sequence-sort-order-modal-body">
-        {isLoadingSchemes ? (
-          <div className="sequence-sort-order-modal-body-empty">
-            Loading schemes...
-          </div>
-        ) : schemes.length === 0 ? (
-          <div className="sequence-sort-order-modal-body-empty">
-            No schemes found
-          </div>
-        ) : (
-          <>
-            <span className="sequence-sort-order-modal-body-text primary-font-regular">
-              Define the sort order(sequence) of the turnover schemes.
-            </span>
-            <div className="sequence-table">
-              <div className="sequence-table-header primary-font-semibold seller-font-size-regular">
-                <span>Scheme Name</span>
-                <span>Validity</span>
-                <span>Status</span>
-              </div>
+      <div className="sequence-sort-order-modal-tabs">
+        <div
+          className={`sequence-sort-order-modal-tab ${
+            activeTab === 0 ? 'active' : ''
+          }`}
+          onClick={() => setActiveTab(0)}
+        >
+          Sequence
+        </div>
+        <div
+          className={`sequence-sort-order-modal-tab ${
+            activeTab === 1 ? 'active' : ''
+          }`}
+          onClick={() => setActiveTab(1)}
+        >
+          Slabs
+        </div>
+      </div>
 
-              <DragDropContext onDragEnd={onDragEnd}>
-                <Droppable droppableId="schemes">
-                  {(provided) => (
-                    <div
-                      ref={provided.innerRef}
-                      {...provided.droppableProps}
-                      style={{
-                        background: '#fff',
-                        borderRadius: '0 0 8px 8px',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      {schemes.map((scheme, index) => {
-                        const isLast = index === schemes.length - 1;
-                        return (
-                          <Draggable
-                            key={scheme.id}
-                            draggableId={scheme.id}
-                            index={index}
-                            isDragDisabled={!isEditMode}
-                          >
-                            {(provided, snapshot) => (
-                              <div
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                className={`sequence-row ${snapshot.isDragging ? 'dragging' : ''}`}
-                                // style={{
-                                //   ...({
-                                //     borderRadius: isLast ? '0 0 8px 8px' : '',
-                                //   } as any),
-                                // }}
+      <div className="sequence-sort-order-modal-body">
+        {activeTab === 0 ? (
+          // Sort Order Tab
+          <>
+            {isLoadingSchemes ? (
+              <div className="sequence-sort-order-modal-body-empty">
+                Loading schemes...
+              </div>
+            ) : schemes.length === 0 ? (
+              <div className="sequence-sort-order-modal-body-empty">
+                No schemes found
+              </div>
+            ) : (
+              <>
+                <span className="sequence-sort-order-modal-body-text primary-font-regular">
+                  Define the sort order(sequence) of the turnover schemes.
+                </span>
+                <div className="sequence-table">
+                  <div className="sequence-table-header primary-font-semibold seller-font-size-regular">
+                    <span>Scheme Name</span>
+                    <span>Validity</span>
+                    <span>Status</span>
+                  </div>
+
+                  <DragDropContext onDragEnd={onDragEnd}>
+                    <Droppable droppableId="schemes">
+                      {(provided) => (
+                        <div
+                          ref={provided.innerRef}
+                          {...provided.droppableProps}
+                          style={{
+                            background: '#fff',
+                            borderRadius: '0 0 8px 8px',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {schemes.map((scheme, index) => {
+                            const isLast = index === schemes.length - 1;
+                            return (
+                              <Draggable
+                                key={scheme.id}
+                                draggableId={scheme.id}
+                                index={index}
+                                isDragDisabled={!isEditMode}
                               >
-                                <div className="sequence-row-name primary-font-regular seller-font-size-regular">
-                                  {isEditMode && (
-                                    <img
-                                      {...provided.dragHandleProps}
-                                      className="drag-handle"
-                                      src={SHARED_SVGS.GroupIcon}
-                                    />
-                                  )}
-                                  {scheme.name}
-                                </div>
-                                <div className="primary-font-regular seller-font-size-regular">
-                                  {scheme.validity}
-                                </div>
-                                <div>
-                                  <span
-                                    className={`status-pill primary-font-regular seller-font-size-regular ${
-                                      scheme.status === 'Active'
-                                        ? 'active'
-                                        : scheme.status === 'Upcoming'
-                                          ? 'coming'
-                                          : scheme.status === 'Expired'
-                                            ? 'expired'
-                                            : 'coming'
-                                    }`}
+                                {(provided, snapshot) => (
+                                  <div
+                                    ref={provided.innerRef}
+                                    {...provided.draggableProps}
+                                    className={`sequence-row ${snapshot.isDragging ? 'dragging' : ''}`}
                                   >
-                                    {scheme.status}
-                                  </span>
-                                </div>
-                              </div>
-                            )}
-                          </Draggable>
-                        );
-                      })}
-                      {provided.placeholder}
-                    </div>
-                  )}
-                </Droppable>
-              </DragDropContext>
-            </div>
+                                    <div className="sequence-row-name primary-font-regular seller-font-size-regular">
+                                      {isEditMode && (
+                                        <img
+                                          {...provided.dragHandleProps}
+                                          className="drag-handle"
+                                          src={SHARED_SVGS.GroupIcon}
+                                        />
+                                      )}
+                                      {scheme.name}
+                                    </div>
+                                    <div className="primary-font-regular seller-font-size-regular">
+                                      {scheme.validity}
+                                    </div>
+                                    <div>
+                                      <span
+                                        className={`status-pill primary-font-regular seller-font-size-regular ${
+                                          scheme.status === 'Active'
+                                            ? 'active'
+                                            : scheme.status === 'Upcoming'
+                                              ? 'coming'
+                                              : scheme.status === 'Expired'
+                                                ? 'expired'
+                                                : 'coming'
+                                        }`}
+                                      >
+                                        {scheme.status}
+                                      </span>
+                                    </div>
+                                  </div>
+                                )}
+                              </Draggable>
+                            );
+                          })}
+                          {provided.placeholder}
+                        </div>
+                      )}
+                    </Droppable>
+                  </DragDropContext>
+                </div>
+              </>
+            )}
           </>
+        ) : (
+          // Slab Settings Tab
+          <SlabSettingsTab
+            ref={slabSettingsTabRef}
+            schemeType={TEST_SCHEME_TYPE}
+            onSaveSuccess={onSaveSuccess}
+            onEditModeChange={handleSlabEditModeChange}
+          />
         )}
       </div>
 
-      {isEditMode && (
+      {activeTab === 0 && isEditMode && (
         <div className="sequence-sort-order-modal-footer">
           <ZoButton
             variant={'secondaryDanger'}
@@ -348,6 +402,30 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
             onClick={handleSave}
             label={isUpdating ? 'Saving...' : 'Save'}
             disabled={isUpdating}
+          />
+        </div>
+      )}
+      {activeTab === 1 && isSlabEditMode && (
+        <div className="sequence-sort-order-modal-footer">
+          <SlabSettingsTabFooter
+            onCancel={() => {
+              if (slabSettingsTabRef.current) {
+                slabSettingsTabRef.current.handleCancel();
+                setIsSlabEditMode(false);
+              }
+            }}
+            onSave={async () => {
+              if (slabSettingsTabRef.current) {
+                setIsSavingSlabs(true);
+                try {
+                  await slabSettingsTabRef.current.handleSave();
+                  setIsSlabEditMode(false);
+                } finally {
+                  setIsSavingSlabs(false);
+                }
+              }
+            }}
+            isSaving={isSavingSlabs}
           />
         </div>
       )}
