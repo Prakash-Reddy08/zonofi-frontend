@@ -16,7 +16,7 @@ import {
   CustomHeader,
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
-import { GetString } from '@zonofi/zo-components';
+import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   SiftScreenEnum,
@@ -152,6 +152,9 @@ export const TurnoverPendingInvoices: React.FC<
     []
   );
 
+  const toCapitalized = (text = '') =>
+    text.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+
   // Filter config based on column visibility (including additional columns)
   const filteredColumnConfig = useMemo(() => {
     const filtered: Record<string, any> = {};
@@ -182,22 +185,29 @@ export const TurnoverPendingInvoices: React.FC<
   }, [tableConfig, additionalColumns]);
 
   const columns = useReactTableCell(filteredColumnConfig as any);
+  const [isAddSchemeHovered, setIsAddSchemeHovered] = React.useState(false);
 
   const AddSchemeButton = () => (
     <div
+      onMouseEnter={() => setIsAddSchemeHovered(true)}
+      onMouseLeave={() => setIsAddSchemeHovered(false)}
+      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
       style={{
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        padding: 10,
+        padding: '5px 15px',
         margin: '4px 2px',
+        height: '38px',
+        boxSizing: 'border-box',
         cursor: 'pointer',
         borderRadius: 4,
         backgroundColor: '#EBF6FD',
         background: '#EBF6FD',
+        border: '1px solid',
+        borderColor: isAddSchemeHovered ? 'rgb(51, 167, 232)' : 'transparent',
       }}
-      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
     >
       <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
       <span
@@ -264,10 +274,16 @@ export const TurnoverPendingInvoices: React.FC<
         ),
         distributorCfa: (
           <div className="turnover-pending-invoices-name-cell">
-            <Avatar size={32} title={inv.distributorName} cfa={true} />
+            {/* <Avatar size={32} title={inv.distributorName} cfa={true} /> */}
+            <ZoAvatar
+              title={inv.distributorName}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
             <div className="turnover-pending-invoices-name-cell-text">
               <GetString
-                text={inv.distributorName}
+                // text={inv.distributorName}
+                text={toCapitalized(inv.distributorName)}
                 fontSize="14px"
                 fontColor="#595959"
                 fontStyle="semibold"
@@ -281,7 +297,8 @@ export const TurnoverPendingInvoices: React.FC<
             </div>
           </div>
         ),
-        buyerName: inv.buyerName,
+        // buyerName: inv.buyerName,
+        buyerName: toCapitalized(inv.buyerName),
         invoiceSkus: String(inv.invoiceSkus),
         invoiceAmount: getFormattedAmount(inv.invoiceAmount),
         taxableValue:
@@ -308,6 +325,8 @@ export const TurnoverPendingInvoices: React.FC<
             : '-',
         cess: inv.cess !== null ? String(inv.cess) : '-',
         approved_rejected_by: inv.approved_rejected_by || '-',
+        contributionSkus: inv.contributionSkus || '-',
+        contributionAmount: getFormattedAmount(inv.contributionAmount) || '-',
       };
     });
   }, [invoices, navigate]);
@@ -323,6 +342,7 @@ export const TurnoverPendingInvoices: React.FC<
               'filter',
               'columns',
               'calendar',
+              'break',
               'customComponent',
               'break',
               'pagination',

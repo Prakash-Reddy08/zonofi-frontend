@@ -226,11 +226,17 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   </div>
 
                   <Switch
-                    value={campaignData?.campaignFrequencyEnable}
+                    value={
+                      campaignData?.campaignFrequencyEnable ||
+                      (campaignData?.audienceType === 'dynamic' &&
+                        campaignData?.selectedTab === 1)
+                    }
                     backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                     borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                     color={
-                      campaignData?.campaignFrequencyEnable
+                      campaignData?.campaignFrequencyEnable ||
+                      (campaignData?.audienceType === 'dynamic' &&
+                        campaignData?.selectedTab === 1)
                         ? '#FFFFFF'
                         : '#8C8C8C'
                     }
@@ -251,7 +257,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   fontSize="14px"
                   fontColor="#8C8C8C"
                 />
-                {campaignData?.campaignFrequencyEnable && (
+                {(campaignData?.campaignFrequencyEnable ||
+                  campaignData?.campaignFrequencyEnable ||
+                  (campaignData?.audienceType === 'dynamic' &&
+                    campaignData?.selectedTab === 1)) && (
                   <>
                     <div
                       style={{
@@ -344,6 +353,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                           value={
                             campaignData.campaignFrequency?.repeatFrequency
                           }
+                          disabled={
+                            campaignData?.audienceType === 'dynamic' &&
+                            campaignData?.selectedTab === 1
+                          }
                           inputFieldProps={{
                             name: '',
                             value:
@@ -382,6 +395,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                               value: item,
                             })
                           )}
+                          disabled={
+                            campaignData?.audienceType === 'dynamic' &&
+                            campaignData?.selectedTab === 1
+                          }
                           placeholder=""
                           onSelectValue={(selctedValue) => {
                             onChange('campaignFrequency', {

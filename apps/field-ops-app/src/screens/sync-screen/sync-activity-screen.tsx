@@ -17,6 +17,7 @@ import './sync-activity.scss';
 import {
   dispatch,
   ErrorVariants,
+  getIsSynced,
   getSyncError,
   getSyncingStatus,
   showToast,
@@ -33,6 +34,7 @@ export const SyncActivityScreen: React.FC = () => {
   const { networkStatus: isOnline } = useNetworkContext();
   const syncingStatus = useAppSelector(getSyncingStatus);
   const syncingError = useAppSelector(getSyncError);
+  const syncCompleted = useAppSelector(getIsSynced);
   const { onShowToast, onCloseToast } = useNotificationToast();
 
   const getQueueItems = async () => {
@@ -68,15 +70,29 @@ export const SyncActivityScreen: React.FC = () => {
     }, 10000);
   }, []);
 
-  useEffect(() => {
-    if (syncingError) {
-      displayNotification({
-        title: 'Sync Failed',
-        body: syncingError,
-        type: 'sync-failed',
-      });
-    }
-  }, [syncingError]);
+  // useEffect(() => {
+  //   if (syncCompleted) {
+  //     if (syncingError) {
+  //       displayNotification({
+  //         title: 'Sync Failed',
+  //         body: syncingError,
+  //         type: 'sync-failed',
+  //       });
+  //     } else {
+  //       dispatch(
+  //         showToast({
+  //           message: 'All activities synced successfully',
+  //           type: ErrorVariants.SUCCESS,
+  //           canDisplay: true,
+  //           responseStatus: 'Success',
+  //         })
+  //       );
+  //       setTimeout(() => {
+  //         navigate(FIELD_OPS_ROUTES.HOME);
+  //       }, 100);
+  //     }
+  //   }
+  // }, [syncingError, syncCompleted]);
 
   const handleSyncAll = async () => {
     try {
@@ -93,7 +109,17 @@ export const SyncActivityScreen: React.FC = () => {
       setTimeout(() => {
         navigate(FIELD_OPS_ROUTES.HOME);
       }, 100);
-    } catch {}
+    } catch (e: any) {
+      displayNotification({
+        title: 'Sync Failed',
+        body:
+          syncingError ??
+          e.message ??
+          e.data.message ??
+          'Something went wrong during sync!!!',
+        type: 'sync-failed',
+      });
+    }
   };
 
   return (

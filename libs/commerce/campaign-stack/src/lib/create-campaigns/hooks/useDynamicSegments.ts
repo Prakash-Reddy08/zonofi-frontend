@@ -42,27 +42,27 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   const tabs = [
     {
       tabName: 'Dynamic Segments',
-      tabIcon: SHARED_SVGS.dynamicSegment,
+      // tabIcon: SHARED_SVGS.dynamicSegment,
       tabWidth: 195,
     },
     {
       tabName: 'Algorithm',
-      tabIcon: SHARED_SVGS.AlgorithmIconComponent,
+      // tabIcon: SHARED_SVGS.AlgorithmIconComponent,
       tabWidth: 148,
     },
     {
       tabName: 'Segments',
-      tabIcon: SHARED_SVGS.SegmentsTabIcon,
+      // tabIcon: SHARED_SVGS.SegmentsTabIcon,
       tabWidth: 145,
     },
     {
       tabName: 'Routes',
-      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      // tabIcon: SHARED_SVGS.GroupTabIconComponent,
       tabWidth: 110,
     },
     {
       tabName: 'Life Cycles',
-      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      // tabIcon: SHARED_SVGS.GroupTabIconComponent,
       tabWidth: 150,
     },
   ];
@@ -146,7 +146,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
     if (!getUserViewPreferenceResponse.isFetching) {
       fetchSegmentList();
     }
-  }, [getUserViewPreferenceResponse, dateRange, pageNo, pageSize]);
+  }, [getUserViewPreferenceResponse, dateRange, pageNo, pageSize, selectedTab]);
 
   const onClearSearch = () => {
     fetchSegmentList();

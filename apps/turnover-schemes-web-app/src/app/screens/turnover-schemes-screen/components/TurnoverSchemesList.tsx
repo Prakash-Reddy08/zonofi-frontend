@@ -13,6 +13,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   ThemeContext,
+  Tooltip,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
@@ -35,6 +36,7 @@ import {
   useLazyGetTurnoverSchemesQuery,
   TurnoverSchemeData,
   useDeleteTurnoverSchemeMutation,
+  useUpdateTurnoverSchemeMutation,
 } from '@zonofi/graph-ql-store';
 import {
   useAppSelector,
@@ -53,6 +55,7 @@ import {
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
 import _ from 'lodash';
+import './turnoverSchemesList.scss';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
@@ -74,6 +77,7 @@ interface TurnoverScheme {
   invoicesAmount: number;
   contributionSKUs: number;
   contributionAmount: number;
+  is_disabled?: boolean;
 }
 
 // Helper to determine scheme status based on dates
@@ -138,9 +142,9 @@ const transformSchemeData = (
       id: scheme.id,
       schemeCode: scheme.code,
       schemeName: scheme.name,
-      startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
+      startDate: moment(scheme.start_date).format('DD MMM YYYY').toLowerCase(),
       endDate: scheme.end_date
-        ? moment(scheme.end_date).format('DD/MM/YYYY')
+        ? moment(scheme.end_date).format('DD MMM YYYY').toLowerCase()
         : '-',
       status: getSchemeStatus(scheme.start_date, scheme.end_date),
       validityDays: calculateValidityDays(scheme.start_date, scheme.end_date),
@@ -149,6 +153,7 @@ const transformSchemeData = (
       invoicesAmount: invoicesAmount,
       contributionSKUs: contributionSKUs,
       contributionAmount: contributionAmount,
+      is_disabled: scheme.is_disabled,
     };
   });
 };
@@ -199,6 +204,7 @@ const transformSchemeForSortOrder = (
       endDate: scheme.end_date || undefined,
       sortOrder: scheme.sort_order ?? null,
       createdAt: scheme.created_at ?? null,
+      is_disabled: scheme.is_disabled,
     };
   });
 };
@@ -261,9 +267,14 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
   const navigate = useNavigate();
 
+  const [isHovered, setIsHovered] = useState(false);
+  const [isSortOrderActive, setIsSortOrderActive] = useState(false);
+  const [isSortOrderHovered, setIsSortOrderHovered] = useState(false);
+
   // GraphQL API hooks
   const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
     useLazyGetTurnoverSchemesQuery();
+  const [updateTurnoverScheme] = useUpdateTurnoverSchemeMutation();
   const [
     fetchAllSchemesForSort,
     { data: allSchemesResponse, isLoading: isLoadingAllSchemes },
@@ -405,10 +416,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           turnover_scheme: {
             __args: {
               where: whereClause,
-              order_by: [
-                { sort_order: 'asc_nulls_last' as const },
-                { created_at: 'desc' as const },
-              ],
+              // Don't apply GraphQL ordering - let JavaScript sorting handle it
+              // to ensure consistent sorting logic (treating 0 and null the same)
+              order_by: [{ created_at: 'desc' as const }],
               limit: pageSize,
               offset: offset,
             },
@@ -423,6 +433,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             sort_order: true,
             created_at: true,
             updated_at: true,
+            is_disabled: true,
             turnover_scheme_slabs: {
               id: true,
               value: true,
@@ -490,10 +501,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         turnover_scheme: {
           __args: {
             where: whereClause,
-            order_by: [
-              { sort_order: 'asc_nulls_last' as const },
-              { created_at: 'desc' as const },
-            ],
+            // Don't apply GraphQL ordering - let the modal handle sorting
+            // to match the list's JavaScript sorting logic
+            order_by: [{ created_at: 'desc' as const }],
             // Fetch all schemes without pagination for sort order
           },
           id: true,
@@ -553,14 +563,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       if (sortOrderA <= 0 && sortOrderB > 0) {
         return 1;
       }
-      // Both have 0/null, sort by created_at desc
-      const createdA = schemeA?.created_at
-        ? new Date(schemeA.created_at).getTime()
-        : 0;
-      const createdB = schemeB?.created_at
-        ? new Date(schemeB.created_at).getTime()
-        : 0;
-      return createdB - createdA;
     });
   }, [schemesResponse]);
 
@@ -642,6 +644,22 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     );
   };
 
+  const handleDisableToggle = async (scheme: TurnoverScheme) => {
+    try {
+      await updateTurnoverScheme({
+        sellerWorkspaceId: workspaceId,
+        input: {
+          id: scheme.id,
+          is_disabled: !scheme.is_disabled,
+        },
+      }).unwrap();
+
+      fetchSchemesData();
+    } catch (error) {
+      // TODO: Implement something on update failing
+    }
+  };
+
   const getRowCellDataMap = (data: TurnoverScheme[]) => {
     return data.map((item) => {
       return {
@@ -702,9 +720,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         status: (
           <div
             style={{
-              backgroundColor:
-                item.status === 'Active'
-                  ? '#D6F5E8'
+              backgroundColor: item?.is_disabled
+                ? '#f0f0f0'
+                : item.status === 'Active'
+                  ? '#CCEFE0'
                   : item.status === 'Upcoming'
                     ? '#FFF3E0'
                     : '#FFE8E5',
@@ -715,21 +734,24 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               borderRadius: 4,
               alignSelf: 'flex-start',
               width: 'fit-content',
+              lineHeight: '16px',
             }}
           >
             <span
               style={{
-                fontSize: 14,
-                color:
-                  item.status === 'Active'
-                    ? '#2ABB7F'
+                fontSize: 12,
+                color: item?.is_disabled
+                  ? '#8c8c8c'
+                  : item.status === 'Active'
+                    ? '#135439'
                     : item.status === 'Upcoming'
                       ? '#F57C00'
                       : '#DD360C',
                 fontFamily: theme.fontConfig.regular.fontFamily,
+                fontWeight: 500,
               }}
             >
-              {item.status}
+              {item?.is_disabled ? 'Disabled' : item.status}
             </span>
           </div>
         ),
@@ -802,10 +824,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                       )
                     ),
                 },
-                { isDivider: true },
                 {
                   text: 'Edit Scheme',
-                  icon: SHARED_SVGS.EditIcon,
+                  icon: SHARED_SVGS.EditIconNew,
                   onClick: () =>
                     navigate(
                       `${CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME}?edit=${item.id}`
@@ -815,6 +836,16 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                   text: 'Clone Scheme',
                   icon: SHARED_SVGS.CloneIcon,
                   onClick: () => handleCloneClick(item),
+                },
+                {
+                  text: item?.is_disabled ? 'Enable Scheme' : 'Disable Scheme',
+                  icon: item?.is_disabled
+                    ? SHARED_SVGS.ToggleOnActive
+                    : SHARED_SVGS.ToggleOffDeActive,
+                  onClick: () => {
+                    handleDisableToggle(item);
+                  },
+                  fontColor: item?.is_disabled ? '#000000' : '#DD360C',
                 },
                 { isDivider: true },
                 {
@@ -850,16 +881,23 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
 
   const AddSchemeButton = () => (
     <Pressable
+      onHoverIn={() => setIsHovered(true)}
+      onHoverOut={() => setIsHovered(false)}
       style={{
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        padding: 10,
-        marginHorizontal: 2,
-        marginVertical: 4,
+        padding: 5,
+        paddingHorizontal: 15,
+        // marginHorizontal: 2,
+        // marginVertical: 4,
+        height: 38,
         cursor: 'pointer',
+        borderRadius: '4px',
         backgroundColor: '#EBF6FD',
+        borderWidth: 1,
+        borderColor: isHovered ? 'rgb(51, 167, 232)' : 'transparent',
       }}
       onPress={() => setPopup(!popup)}
     >
@@ -877,6 +915,21 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     </Pressable>
   );
 
+  const HeaderPipe = () => (
+    <span
+      style={{
+        margin: '0 8px',
+        backgroundColor: '#D9D9D9',
+        color: '#D9D9D9',
+        width: '2px',
+        height: '20px',
+        display: 'inline-block',
+      }}
+    >
+      |
+    </span>
+  );
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div
@@ -890,15 +943,48 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           left={['other']}
           right={customHeaderRightOptions}
           customComponents={[
-            <CustomSvg
-              svg={SHARED_SVGS.SequenceChangeIconComponent}
-              onClick={() => {
-                setOpenSortOrderModal(true);
-              }}
-              colors={{
-                fill: '#000',
-              }}
-            />,
+            <Tooltip title="Sequence Change" arrow>
+              <span
+                onMouseEnter={() => setIsSortOrderHovered(true)}
+                onMouseLeave={() => setIsSortOrderHovered(false)}
+                onClick={() => setOpenSortOrderModal(true)}
+                style={{
+                  display: 'inline-flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  cursor: 'pointer',
+                  height: 32,
+                  marginRight: 2,
+                  width: 32,
+                  borderRadius: 5,
+                  backgroundColor:
+                    isSortOrderActive || isSortOrderHovered
+                      ? '#e8f4fb'
+                      : 'transparent',
+                  // border: isSortOrderActive || isSortOrderHovered
+                  //   ? '1.2px solid #78c4ef'
+                  //   : '1.2px solid transparent',
+                  transition: 'all 0.15s ease-in-out',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <CustomSvg
+                  svg={SHARED_SVGS.SequenceChangeIconNewComponent}
+                  width={21}
+                  height={21}
+                  // onClick={() => {
+                  //   setOpenSortOrderModal(true);
+                  // }}
+                  colors={{
+                    fill:
+                      isSortOrderActive || isSortOrderHovered
+                        ? '#33A7E8'
+                        : '#000',
+                  }}
+                />
+              </span>
+            </Tooltip>,
+            <HeaderPipe key="divider" />,
             <AddSchemeButton key="add-scheme" />,
           ]}
           extraJSXElements={[
@@ -967,7 +1053,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(schemes)}
-            wrapperClassName="turnover-schemes-table"
+            wrapperClassName="turnover-schemes-table turnover-schemes-list-table"
           />
         )}
       </div>
@@ -987,9 +1073,20 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           style={{
             display: 'flex',
             flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
             gap: '16px',
           }}
         >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <img src={SHARED_PNGS.DeleteSchemeIcon} width={80} />
+          </div>
           <div
             style={{
               fontSize: '18px',
@@ -1023,6 +1120,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             <Button
               onClick={handleDeleteCancel}
               disabled={isDeleting}
+              variant="outlined"
               sx={{
                 textTransform: 'none',
                 color: theme.text.secondary,

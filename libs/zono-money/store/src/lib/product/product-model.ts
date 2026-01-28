@@ -597,3 +597,10 @@ export interface GenerateCustomerPricingPDFRequest {
     customerId: string;
   };
 }
+
+export interface AddLineItems {
+  productVariantId: number;
+  quantity: number;
+  productMOQ: number;
+  replaceProductVariantId?: number;
+}

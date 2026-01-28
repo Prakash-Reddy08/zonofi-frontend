@@ -27,6 +27,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+import { CfaDetailsDrawer } from '@zonofi/commerce-cfa-stack';
 import {
   ActivityLogDrawer,
   EditableCell,
@@ -62,7 +64,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     distributorDetails,
     invoiceObj,
     invoiceId,
-    schemeId,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -105,6 +106,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   } = useTurnoverInvoiceDetails();
 
   const [openActivityLogDrawer, setOpenActivityLogDrawer] = useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
+  const [isCfaDetailsDrawerOpen, setIsCfaDetailsDrawerOpen] = useState(false);
 
   // Get table config from Redux for column visibility state
   const tableConfig = useAppSelector(
@@ -189,11 +193,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const handleFirmClick = (firmName: string, type: 'distributor' | 'buyer') => {
     // TODO: Navigate to firm details page
     console.log(`Navigate to ${type} details:`, firmName);
+    if (type === 'distributor') setIsCfaDetailsDrawerOpen(true);
+    if (type === 'buyer') setIsCustomerDetailsDrawerOpen(true);
   };
 
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
       return {
+        sNo: item?.sNo || '-',
         skuCode: item?.skuCode || '-',
         productName: (
           <div className="product">
@@ -391,8 +398,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   <span className="rejected-by-name primary-font-regular">
                     {invoiceObj?.submittedBy ?? '-'}
                     {' on '}
-                    {invoiceObj?.submittedDate
-                      ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+                    {invoiceObj?.rejectedDate
+                      ? moment(invoiceObj?.rejectedDate).format('DD/MM/YY')
                       : '-'}
                   </span>
                 </div>
@@ -423,7 +430,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </button>
             <ZoTooltip
               title={
-                <ul className="view-invoice-tooltip-list">
+                <ul
+                  className="view-invoice-tooltip-list"
+                  style={{ padding: 0, paddingLeft: '20px', margin: 0 }}
+                >
                   <li className="primary-font-regular">
                     Opens in a new tab with a click.
                   </li>
@@ -434,8 +444,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               }
               hideIcon={true}
               arrowDirection="bottom"
-              theme="light"
-              tooltipStyle={{ maxWidth: '320px' }}
+              theme="dark"
+              tooltipStyle={{ maxWidth: '400px' }}
+              buttonStyle={{ padding: '8px 16px' }}
             >
               <a
                 className="view-invoice-btn"
@@ -472,6 +483,17 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                       <span className="reject-popup-header-text primary-font-semibold">
                         Reason for Rejection
                       </span>
+                      <img
+                        src={SHARED_SVGS.CloseWhiteIcon}
+                        alt="close"
+                        className="reject-popup-close-icon"
+                        onClick={closeRejectPopup}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) =>
+                          e.key === 'Enter' && closeRejectPopup()
+                        }
+                      />
                     </div>
                     <div className="reject-popup-body">
                       <ZoInputTextArea
@@ -490,8 +512,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     </div>
                     <div className="reject-popup-buttons">
                       <ZoButton
-                        onClick={handleRejectConfirmClick}
-                        className="reject-btn"
+                        onClick={handleRejectConfirm}
+                        className="reject-btn reject-popup-reject-btn"
                         label={'Reject'}
                         disabled={isUpdating || !rejectReason.trim()}
                       />
@@ -1018,6 +1040,21 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           refetchInvoiceDetails();
         }}
       />
+      {isCustomerDetailsDrawerOpen && (
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={buyerDetails.id}
+          setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+        />
+      )}
+      {isCfaDetailsDrawerOpen && (
+        <CfaDetailsDrawer
+          open={isCfaDetailsDrawerOpen}
+          onClose={() => setIsCfaDetailsDrawerOpen(false)}
+          locationId={distributorDetails.id}
+        />
+      )}
     </div>
   );
 };

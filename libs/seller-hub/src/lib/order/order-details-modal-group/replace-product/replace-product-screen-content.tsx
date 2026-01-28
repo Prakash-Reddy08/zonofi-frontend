@@ -1,20 +1,24 @@
 import './replace-product-screen-content.scss';
 import { ProductList, useProductByCustomerList } from '../../../product';
 import {
+  AddLineItems,
   CategoryTreeItem,
   getExtraDetails,
   ProductCardVariant,
+  ProductVariant,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType } from '../../../constants';
 
 interface ReplaceProductScreenContentProps {
   onClose?: () => void;
+  lineItems?: AddLineItems[];
+  onReplaceProduct?: (product: ProductVariant) => void;
 }
 
 export const ReplaceProductScreenContent: React.FC<
   ReplaceProductScreenContentProps
-> = ({ onClose }) => {
+> = ({ onClose, lineItems, onReplaceProduct }) => {
   const orderInfo = useAppSelector(getExtraDetails);
 
   const {
@@ -34,7 +38,9 @@ export const ReplaceProductScreenContent: React.FC<
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
-  } = useProductByCustomerList({ onReplaceSuccess: onClose });
+  } = useProductByCustomerList({
+    onReplaceSuccess: onClose,
+  });
 
   return (
     <div className="replace-product-screen-content">
@@ -49,7 +55,10 @@ export const ReplaceProductScreenContent: React.FC<
         onProductRemoveAndUpdate={(item, type) =>
           onProductRemoveAndUpdate(item, type as OrderProductActionType)
         }
-        onReplaceProductPress={onReplaceProductPress}
+        onReplaceProductPress={(pv) => {
+          if (onReplaceProduct) onReplaceProduct(pv);
+          else onReplaceProductPress(pv);
+        }}
         isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
@@ -58,6 +67,7 @@ export const ReplaceProductScreenContent: React.FC<
         categories={categoryTree as CategoryTreeItem}
         updateSelectedCategories={setSelectedCategories}
         updateSelectedSegments={setSelectedSegment}
+        lineItems={lineItems}
       />
     </div>
   );

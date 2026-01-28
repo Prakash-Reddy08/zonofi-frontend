@@ -36,9 +36,10 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = (props?: {
+  customerId?: string;
   onReplaceSuccess?: () => void;
 }) => {
-  const { onReplaceSuccess = () => {} } = props || {};
+  const { onReplaceSuccess = () => {}, customerId = '' } = props || {};
   const { orderId } = useParams();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -54,6 +55,11 @@ export const useProductByCustomerList = (props?: {
     useLazyGetCustomerDetailsQuery();
   const [createUpdatePriceListReq, createUpdatePriceListres] =
     useCreatePriceListMutation();
+
+  const [categoryTree, setCategoryTree] = useState<
+    CategoryTreeItem | undefined
+  >(undefined);
+  const [segmentFilters, setSegmentFilters] = useState<ChipFilterSection[]>([]);
 
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -86,32 +92,65 @@ export const useProductByCustomerList = (props?: {
     debouncedFunction(searchKey);
   }, [searchKey]);
 
-  const categoryTree = useMemo(() => {
+  const resolvedCustomerId = useMemo(
+    () =>
+      orderInfo?.customerId && orderInfo.customerId.trim()
+        ? orderInfo.customerId
+        : customerId,
+    [orderInfo?.customerId, customerId]
+  );
+
+  useEffect(() => {
+    if (!isEmpty(categoryTree) || !isEmpty(selectedCategories)) return;
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
       (category) => category?.categoryCode === '__root_category__'
     );
-    if (!rootCategory || !isEmpty(selectedCategories))
-      return prevCategoryTreeRef?.current;
 
+    if (!rootCategory || !isEmpty(selectedCategories)) return;
+
+    const hasChildren = rootCategory && rootCategory.children?.length;
     const hasSingleChildWithChildren =
       rootCategory &&
       rootCategory.children?.length === 1 &&
       rootCategory.children[0]?.children?.length &&
       rootCategory.children[0]?.children?.length > 0;
-
     const hasMultipleChildren =
-      rootCategory?.children?.length && rootCategory?.children?.length > 1;
+      rootCategory.children?.length && rootCategory?.children?.length > 1;
 
-    if (hasSingleChildWithChildren || hasMultipleChildren) {
-      const newValue = rootCategory;
-      prevCategoryTreeRef.current = newValue;
-      return newValue;
+    if (hasChildren || hasSingleChildWithChildren || hasMultipleChildren) {
+      setCategoryTree(rootCategory);
     }
+  }, [
+    getProductsListApiResponse?.data?.categoryTree,
+    selectedCategories,
+    categoryTree,
+  ]);
 
-    return prevCategoryTreeRef.current;
-  }, [getProductsListApiResponse?.data?.categoryTree, selectedCategories]);
+  useEffect(() => {
+    const segments = getProductsListApiResponse?.data?.segmentsSummary || [];
+    if (segments.length === 0) return;
 
-  // const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
+    const filters: ChipDataItem[] = segments.map(
+      ({ segmentId, segmentName }) => ({
+        id: segmentId,
+        selected: selectedSegment === segmentId,
+        value: segmentName,
+      })
+    );
+    setSegmentFilters([
+      {
+        items: [
+          { id: '', selected: selectedSegment === '', value: 'All' },
+          ...filters,
+        ],
+        onItemPress: ({ id }) => setSelectedSegment(id),
+      },
+    ]);
+  }, [
+    getProductsListApiResponse?.data?.segmentsSummary,
+    selectedSegment,
+    segmentFilters,
+  ]);
 
   const fetchProducts = useCallback(
     (pageParams: { pageNo: number; pageSize: number }) => {
@@ -126,7 +165,7 @@ export const useProductByCustomerList = (props?: {
       getProductsListApi({
         workspaceId: sellerWorkspaceId,
         params: {
-          customerId: orderInfo.customerId ?? '',
+          customerId: resolvedCustomerId,
           ...pageParams,
         },
         body: {
@@ -134,7 +173,7 @@ export const useProductByCustomerList = (props?: {
           sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
           sortDirection:
             appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
-          customerId: orderInfo.customerId ?? '',
+          customerId: resolvedCustomerId,
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
           ...(selectedSegment.length > 0
@@ -208,7 +247,7 @@ export const useProductByCustomerList = (props?: {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo?.customerId ?? '',
+        customerId: resolvedCustomerId,
         orderId: orderId,
         lines: [
           {
@@ -262,7 +301,7 @@ export const useProductByCustomerList = (props?: {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo.customerId ?? '',
+        customerId: resolvedCustomerId,
         orderId: orderInfo.orderId ?? orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
@@ -454,24 +493,6 @@ export const useProductByCustomerList = (props?: {
       );
     }
   }, [createUpdatePriceListres]);
-  const segmentFilters: ChipFilterSection[] = useMemo(() => {
-    const filters: ChipDataItem[] = (
-      getProductsListApiResponse.data?.segmentsSummary || []
-    )?.map(({ segmentId, segmentName }) => ({
-      id: segmentId,
-      selected: selectedSegment === segmentId,
-      value: segmentName,
-    }));
-    return [
-      {
-        items: [
-          { id: '', selected: selectedSegment === '', value: 'All' },
-          ...filters,
-        ],
-        onItemPress: ({ id }) => setSelectedSegment(id),
-      },
-    ];
-  }, [getProductsListApiResponse.data?.segmentsSummary, selectedSegment]);
 
   return {
     productsData,

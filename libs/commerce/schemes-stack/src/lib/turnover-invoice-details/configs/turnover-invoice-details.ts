@@ -1,6 +1,9 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const turnoverInvoiceDetailsConfig: Record<string, ColumnConfig> = {
+  sNo: {
+    name: 'S. No.',
+  },
   skuCode: {
     name: 'SKU Code',
     isComponent: true,
@@ -26,7 +29,7 @@ export const turnoverInvoiceDetailsConfig: Record<string, ColumnConfig> = {
     isComponent: true,
   },
   discountPercentage: {
-    name: 'Discount Percentage',
+    name: 'Discount(%)',
     isComponent: true,
   },
   totalAmount: {

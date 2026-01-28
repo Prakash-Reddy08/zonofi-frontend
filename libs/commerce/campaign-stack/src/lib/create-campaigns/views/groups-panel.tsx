@@ -173,7 +173,7 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                       cursor: 'pointer',
                     }}
                     onClick={() => {
-                      if (selectedTab === 1) {
+                      if (selectedTab === 2) {
                         if (groupIds?.includes(cg?.id)) {
                           const newData = customerSegmentIds?.filter(
                             (x) => x !== cg?.id
@@ -185,14 +185,14 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                             cg?.id,
                           ]);
                         }
-                      } else if (selectedTab == 2) {
+                      } else if (selectedTab == 3) {
                         if (groupIds?.includes(cg?.id)) {
                           const newData = routeIds?.filter((x) => x !== cg?.id);
                           onChange('routeIds', newData);
                         } else {
                           onChange('routeIds', [...(routeIds ?? []), cg?.id]);
                         }
-                      } else if (selectedTab === 3) {
+                      } else if (selectedTab === 4) {
                         if (groupIds?.includes(cg?.id)) {
                           const newData = lifecycleIds?.filter(
                             (x) => x !== cg?.id

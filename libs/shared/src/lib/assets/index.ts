@@ -393,6 +393,7 @@ import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
 import SendArrowComponent from './svgs/sendArrowBlack.svg?component';
 import Delete from './pngs/delete.png';
+import DeleteSchemeIcon from './pngs/Delete-Icon-New.png';
 import DeleteWhiteIcon from './svgs/delete-white-icon.svg';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
@@ -950,9 +951,10 @@ import LibraryImagePreview from './pngs/library-image.png';
 import CampaignLogoBlackIcon from './svgs/campaign-logo-black.svg';
 import ReplaceBlueIcon from './svgs/replace-blue-icon.svg';
 import SequenceChangeIconComponent from './svgs/sequence-change.svg?component';
+import SequenceChangeIconNewComponent from './svgs/sequence-change-new.svg?component';
 import UnavailableIcon from './svgs/unavailable-icon.svg';
 import Unavailable from './pngs/unavailable.png';
-
+import SaveIconWhite from './svgs/save-icon-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -980,6 +982,7 @@ export const SHARED_PNGS = {
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
   Delete: Delete,
+  DeleteSchemeIcon: DeleteSchemeIcon,
   cfaLocationIcon,
   NoSegmentChart,
   Disconnect: Disconnect,
@@ -1894,7 +1897,9 @@ export const SHARED_SVGS = {
   CampaignLogoBlackIcon,
   ReplaceBlueIcon,
   SequenceChangeIconComponent,
+  SequenceChangeIconNewComponent,
   UnavailableIcon,
+  SaveIconWhite,
 };
 
 export * from './svgs/sidebar-icons';
