@@ -271,7 +271,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
                 }}
                 label={'Upload'}
                 startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
-                style={{ width: '120px' }}
+                style={{ width: '135px' }}
               />
               {isDropdownOpen && (
                 <div className="zo-sync-install-view-card-button-with-dropdown-options">
@@ -434,14 +434,9 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
           </div>
           <ZoButton
             onClick={onClickGenerateSftpCredentials}
-            label={
-              getSFTPCredentialsAPIResponse?.isSuccess &&
-              getSFTPCredentialsAPIResponse?.data
-                ? 'View'
-                : 'Generate'
-            }
+            label={'View Details'}
             startIcon={<img src={SHARED_SVGS.GenerateKey} alt="" />}
-            style={{ width: '120px' }}
+            style={{ width: '135px' }}
           />
         </div>
         <div className="zo-sync-install-view-card">
@@ -460,7 +455,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
             onClick={onZoSyncDownload}
             label={'Install'}
             startIcon={<img src={SHARED_SVGS.DownloadWhiteIcon} alt="" />}
-            style={{ width: '120px' }}
+            style={{ width: '135px' }}
           />
         </div>
       </div>
