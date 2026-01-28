@@ -16,6 +16,7 @@ import {
   getSelectedFilterIds,
   addListInputItems,
   useEvaluateTurnoverInvoiceMutation,
+  clearSearch,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
@@ -804,6 +805,7 @@ export const useTurnoverInvoiceDetails = () => {
         : CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(fromSchemeId);
     const url = `${routeUrl}${type === 'invoices' || type === 'customer_invoices' ? '?type=' + type : ''}`;
     navigate(url);
+    dispatch(clearSearch());
   };
 
   const distributorDetails: UiPartyDetails = useMemo(() => {

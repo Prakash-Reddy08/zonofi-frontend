@@ -7,6 +7,7 @@ import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
 import {
   ZoButton,
+  ZoInputText,
   ZoInputTextArea,
   ZoToast,
   ZoTooltip,
@@ -680,11 +681,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 <span className="amount-container-item-heading primary-font-semibold">
                   Total Invoice Amount
                 </span>
-                <span className="amount-container-item-text primary-font-bold">
+                {/* <span className="amount-container-item-text primary-font-bold">
                   <span className="amount-main">
                     {getFormattedAmount(Number(summary?.totalAmount))}
                   </span>
-                </span>
+                </span> */}
+                <ZoInputText name="" onBlur={() => {}} />
               </div>
               <div className="amount-container-item">
                 <span className="amount-container-item-heading primary-font-semibold">
