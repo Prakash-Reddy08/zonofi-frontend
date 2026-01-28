@@ -881,6 +881,7 @@
       margin: 0;
     }
     -moz-appearance: textfield;
+    appearance: textfield;
   }
 }
 
@@ -1131,24 +1132,78 @@
 
           .product-name {
             font-size: 14px;
+            color: #262626;
+            font-family: 'Segoe-UI-VF';
             line-height: 20px;
-            color: #1e1e1e;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-family: 'Segoe-UI-VF';
           }
 
           .product-sku {
             font-size: 12px;
-            line-height: 16px;
             color: #8c8c8c;
+            font-family: 'Segoe-UI-VF';
+            line-height: 16px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-family: 'Segoe-UI-VF';
           }
         }
+
+        .product-points-input-container {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-left: auto;
+          flex-shrink: 0;
+
+          .product-points-input {
+            width: 60px;
+            height: 32px;
+            padding: 6px 10px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Segoe-UI-VF';
+            outline: none;
+            background-color: #fff;
+            color: #262626;
+            box-sizing: border-box;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+            &:hover {
+              border-color: #b0b0b0;
+            }
+
+            &:focus {
+              border-color: #32a7e8;
+              box-shadow: 0 0 0 3px rgba(50, 167, 232, 0.1);
+            }
+
+            &::placeholder {
+              color: #8c8c8c;
+            }
+
+            // Hide number input spinners
+            &::-webkit-outer-spin-button,
+            &::-webkit-inner-spin-button {
+              -webkit-appearance: none;
+              appearance: none;
+              margin: 0;
+            }
+            -moz-appearance: textfield;
+    appearance: textfield;
+          }
+
+        .product-points-label {
+          font-size: 14px;
+          color: #262626;
+          white-space: nowrap;
+          font-family: 'Segoe-UI-VF';
+          line-height: 20px;
+        }
+      }
       }
     }
   }

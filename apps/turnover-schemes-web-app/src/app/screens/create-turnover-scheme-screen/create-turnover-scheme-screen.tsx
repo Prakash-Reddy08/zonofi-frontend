@@ -6,6 +6,7 @@ import {
   GetString,
   ZoDatePicker,
   ZoInputText,
+  ZoSelect,
 } from '@zonofi/zo-components';
 import { SchemeRulesSection } from './components/scheme-rules-section';
 import { SchemeSlabsSection } from './components/scheme-slabs-section';
@@ -48,6 +49,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     description: '',
     fromDate: '',
     toDate: '',
+    schemeType: 'value', // Default to 'value', can be 'points' or 'value'
   });
   const [showJsonView, setShowJsonView] = useState(false);
   const [jsonPayload, setJsonPayload] = useState<any>(null);
@@ -114,6 +116,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         toDate: schemeDetails.end_date
           ? dayjs(schemeDetails.end_date).format('YYYY-MM-DD')
           : '',
+        schemeType: schemeDetails.type || 'value',
       });
 
       // Set initial rules data from scheme_rule
@@ -197,12 +200,19 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       '| Valid:',
       !!schemeData.toDate
     );
+    console.log(
+      '  - schemeType:',
+      schemeData.schemeType,
+      '| Valid:',
+      !!schemeData.schemeType
+    );
 
     if (
       !schemeData.schemeName ||
       !schemeData.schemeCode ||
       !schemeData.fromDate ||
-      !schemeData.toDate
+      !schemeData.toDate ||
+      !schemeData.schemeType
     ) {
       console.log('❌ FAILED: Basic fields validation');
       console.log('=== isFormValid Debug End ===');
@@ -228,6 +238,32 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       return false;
     }
     console.log('✅ PASSED: Rules state has rule groups');
+
+    // Helper function to check if a group has at least one product selection
+    const hasProductSelection = (group: any): boolean => {
+      const hasSubGroups =
+        group.subGroups &&
+        Array.isArray(group.subGroups) &&
+        group.subGroups.length > 0;
+
+      if (hasSubGroups) {
+        // If group has sub-groups, check each sub-group
+        return group.subGroups.some((subGroup: any) =>
+          hasProductSelection(subGroup)
+        );
+      } else {
+        // If group has no sub-groups, check its direct rules
+        return (
+          group.rules &&
+          group.rules.some(
+            (rule: any) =>
+              rule.ruleType === 'Product/SKU' &&
+              rule.selectedProducts &&
+              rule.selectedProducts.length > 0
+          )
+        );
+      }
+    };
 
     // Helper function to validate a single rule
     const validateRule = (rule: any): boolean => {
@@ -322,8 +358,137 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     }
     console.log('✅ PASSED: Rule groups validation');
 
+    // Check that every rule group has at least one product selection
+    console.log('4. Product Selection Check:');
+    const allGroupsHaveProducts = rulesState.ruleGroups.every(
+      (group: any, groupIndex: number) => {
+        const hasProducts = hasProductSelection(group);
+        console.log(`  - Group ${groupIndex} has products:`, hasProducts);
+        return hasProducts;
+      }
+    );
+
+    console.log('  - allGroupsHaveProducts:', allGroupsHaveProducts);
+    if (!allGroupsHaveProducts) {
+      console.log(
+        '❌ FAILED: Every rule group must have at least one product selection'
+      );
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: All groups have product selection');
+
+    // If scheme type is "points" and group operator is "ANY", all subgroups must have at least one product
+    if (schemeData.schemeType === 'points') {
+      console.log('5. Points Scheme - ANY Operator Validation:');
+      const checkAnyOperatorGroups = (group: any): boolean => {
+        const hasSubGroups =
+          group.subGroups &&
+          Array.isArray(group.subGroups) &&
+          group.subGroups.length > 0;
+
+        if (hasSubGroups) {
+          // If group has sub-groups and operator is ANY, all sub-groups must have products
+          if (group.groupOperator === 'ANY') {
+            const allSubGroupsHaveProducts = group.subGroups.every(
+              (subGroup: any) => hasProductSelection(subGroup)
+            );
+            if (!allSubGroupsHaveProducts) {
+              console.log(
+                `  ❌ Group ${group.name} has ANY operator but not all sub-groups have products`
+              );
+              return false;
+            }
+            // Recursively check sub-groups
+            return group.subGroups.every((subGroup: any) =>
+              checkAnyOperatorGroups(subGroup)
+            );
+          } else {
+            // For ALL operator, recursively check sub-groups
+            return group.subGroups.every((subGroup: any) =>
+              checkAnyOperatorGroups(subGroup)
+            );
+          }
+        }
+        return true; // No sub-groups, validation passed at this level
+      };
+
+      const anyOperatorValid = rulesState.ruleGroups.every((group: any) =>
+        checkAnyOperatorGroups(group)
+      );
+
+      console.log('  - anyOperatorValid:', anyOperatorValid);
+      if (!anyOperatorValid) {
+        console.log(
+          '❌ FAILED: For points scheme with ANY operator, all sub-groups must have at least one product'
+        );
+        console.log('=== isFormValid Debug End ===');
+        return false;
+      }
+      console.log('✅ PASSED: ANY operator validation for points scheme');
+
+      // Check that all selected products have points assigned
+      console.log('5b. Points Scheme - Product Points Validation:');
+      const validateProductPoints = (group: any): boolean => {
+        const hasSubGroups =
+          group.subGroups &&
+          Array.isArray(group.subGroups) &&
+          group.subGroups.length > 0;
+
+        if (hasSubGroups) {
+          // Recursively check sub-groups
+          return group.subGroups.every((subGroup: any) =>
+            validateProductPoints(subGroup)
+          );
+        } else {
+          // Check direct rules
+          if (group.rules && Array.isArray(group.rules)) {
+            for (const rule of group.rules) {
+              if (
+                rule.ruleType === 'Product/SKU' &&
+                rule.selectedProducts &&
+                rule.selectedProducts.length > 0
+              ) {
+                // Check if all selected products have points assigned
+                const productPoints = rule.productPoints || {};
+                for (const productId of rule.selectedProducts) {
+                  const points = productPoints[String(productId)];
+                  if (
+                    points === undefined ||
+                    points === null ||
+                    points === '' ||
+                    points < 0
+                  ) {
+                    console.log(
+                      `  ❌ Product ${productId} in group ${group.name} does not have valid points assigned`
+                    );
+                    return false;
+                  }
+                }
+              }
+            }
+          }
+          return true;
+        }
+      };
+
+      const allProductsHavePoints = rulesState.ruleGroups.every((group: any) =>
+        validateProductPoints(group)
+      );
+
+      console.log('  - allProductsHavePoints:', allProductsHavePoints);
+      if (!allProductsHavePoints) {
+        console.log(
+          '❌ FAILED: For points scheme, all selected products must have points assigned'
+        );
+        console.log('=== isFormValid Debug End ===');
+        return false;
+      }
+      console.log('✅ PASSED: Product points validation for points scheme');
+    }
+
     // Check slabs - at least one slab with amount and reward
-    console.log('4. Slabs Check:');
+    console.log('6. Slabs Check:');
     const slabs = slabsRef.current?.getSlabs() || [];
     console.log('  - slabsRef.current exists:', !!slabsRef.current);
     console.log('  - slabs:', slabs);
@@ -336,7 +501,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     }
     console.log('✅ PASSED: Slabs exist');
 
-    console.log('5. Slabs Validation:');
+    console.log('7. Slabs Validation:');
     // Every slab must be valid (have both amount and reward)
     // If any slab exists, it must be complete
     const allSlabsValid = slabs.every((slab: any, index: number) => {
@@ -373,6 +538,89 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   const handleSave = async () => {
     // Clear any previous error
     setErrorMessage(null);
+
+    // Validate form first
+    if (!isFormValid()) {
+      let errorMsg = 'Please fix the following errors:\n';
+
+      // Check basic fields
+      if (!schemeData.schemeName) errorMsg += '- Scheme Name is required\n';
+      if (!schemeData.schemeCode) errorMsg += '- Scheme Code is required\n';
+      if (!schemeData.fromDate) errorMsg += '- From Date is required\n';
+      if (!schemeData.toDate) errorMsg += '- To Date is required\n';
+      if (!schemeData.schemeType) errorMsg += '- Scheme Type is required\n';
+
+      // Check rules
+      const rulesState = rulesRef.current?.getRulesState();
+      if (
+        !rulesState ||
+        !rulesState.ruleGroups ||
+        rulesState.ruleGroups.length === 0
+      ) {
+        errorMsg += '- At least one rule group is required\n';
+      } else {
+        // Check if scheme type is points and products don't have points
+        if (schemeData.schemeType === 'points') {
+          let missingPoints = false;
+          const checkProductPoints = (group: any): void => {
+            if (group.subGroups && group.subGroups.length > 0) {
+              group.subGroups.forEach((subGroup: any) =>
+                checkProductPoints(subGroup)
+              );
+            } else if (group.rules) {
+              group.rules.forEach((rule: any) => {
+                if (rule.ruleType === 'Product/SKU' && rule.selectedProducts) {
+                  rule.selectedProducts.forEach((productId: string) => {
+                    const points = rule.productPoints?.[productId];
+                    if (points === undefined || points === null) {
+                      missingPoints = true;
+                    }
+                  });
+                }
+              });
+            }
+          };
+          rulesState.ruleGroups.forEach((group: any) =>
+            checkProductPoints(group)
+          );
+          if (missingPoints) {
+            errorMsg +=
+              '- All selected products must have points assigned (Points Per Unit)\n';
+          }
+        }
+      }
+
+      // Check slabs
+      const slabs = slabsRef.current?.getSlabs() || [];
+      if (slabs.length === 0) {
+        errorMsg += '- At least one slab is required\n';
+      }
+
+      setErrorMessage(errorMsg);
+
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Validation Error',
+          description:
+            'Please fill in all required fields and fix validation errors.',
+          type: MultiToastType.ERROR,
+        })
+      );
+
+      setTimeout(() => {
+        dispatch(
+          updateActionToastData({
+            visibility: false,
+            title: '',
+            description: '',
+            type: MultiToastType.ERROR,
+          })
+        );
+      }, 5000);
+
+      return;
+    }
 
     // Collect all form data
     const rulesState = rulesRef.current?.getRulesState();
@@ -415,11 +663,21 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           const productIds = rule.selectedProducts.map((id: any) => String(id));
 
           if (productIds.length > 0) {
-            return {
+            const ruleObject: any = {
               fact: 'productId',
               operator: 'in',
               value: productIds,
             };
+
+            // If scheme type is "points", add points array
+            if (schemeData.schemeType === 'points' && rule.productPoints) {
+              ruleObject.points = productIds.map((id: string) => ({
+                id: id,
+                points: rule.productPoints[id] || 0,
+              }));
+            }
+
+            return ruleObject;
           }
         } else if (
           rule.ruleType === 'Repeat Frequency' &&
@@ -560,6 +818,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       workspace_id: workspaceId,
       scheme_rule: schemeRule,
       turnover_scheme_slabs: { data: formattedSlabs },
+      type: schemeData.schemeType,
       attachments: attachments.map((attachment: any) => ({
         fileName: attachment.name,
         fileType: attachment.type,
@@ -591,6 +850,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             end_date: formatDate(schemeData.toDate),
             scheme_rule: schemeRule,
             turnover_scheme_slabs: { data: formattedSlabs },
+            type: schemeData.schemeType,
           },
         }).unwrap();
 
@@ -652,6 +912,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             workspace_id: workspaceId,
             scheme_rule: schemeRule,
             turnover_scheme_slabs: { data: formattedSlabs },
+            type: schemeData.schemeType,
           },
         }).unwrap();
 
@@ -754,6 +1015,21 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     setSchemeData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const handleSchemeTypeChange = (newSchemeType: string) => {
+    // Update scheme type
+    setSchemeData((prev) => ({ ...prev, schemeType: newSchemeType }));
+
+    // If switching to "points" and there are category rules, we should handle them
+    // The UI already prevents adding new category rules when type is "points"
+    // Existing category rules will be filtered out during save
+
+    // If switching to "value" from "points", product points will be ignored during save
+    // No need to clear them as they won't be used
+
+    // Trigger validation update
+    setChildComponentsVersion((prev) => prev + 1);
+  };
+
   return (
     <div className="create-turnover-scheme-screen">
       {/* Header */}
@@ -832,15 +1108,34 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             padding: '12px 16px',
             margin: '16px 24px 0',
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             justifyContent: 'space-between',
+            gap: '12px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ color: '#DC2626', fontSize: '14px' }}>❌</span>
-            <span style={{ color: '#DC2626', fontSize: '14px' }}>
-              {errorMessage}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '8px',
+              flex: 1,
+            }}
+          >
+            <span
+              style={{ color: '#DC2626', fontSize: '14px', marginTop: '2px' }}
+            >
+              ❌
             </span>
+            <div
+              style={{
+                color: '#DC2626',
+                fontSize: '14px',
+                whiteSpace: 'pre-line',
+                flex: 1,
+              }}
+            >
+              {errorMessage}
+            </div>
           </div>
           <button
             onClick={() => setErrorMessage(null)}
@@ -851,6 +1146,11 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
               color: '#DC2626',
               fontSize: '18px',
               padding: '0',
+              minWidth: '20px',
+              height: '20px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
             ×
@@ -974,6 +1274,36 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                     onBlur={() => {}}
                   />
                 </div>
+                <div className="form-field">
+                  <ZoSelect
+                    title="Scheme Type"
+                    value={schemeData.schemeType}
+                    options={[
+                      { label: 'Value', value: 'value' },
+                      { label: 'Points', value: 'points' },
+                    ]}
+                    placeholder="Select Scheme Type"
+                    onSelectValue={(selectedValue) => {
+                      handleSchemeTypeChange(selectedValue as string);
+                    }}
+                    customInputStyle={{
+                      width: '100%',
+                      height: '38px',
+                      backgroundColor: '#fff',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '6px',
+                      padding: '8px',
+                    }}
+                    selectInputStyle={{
+                      fontSize: '14px',
+                      fontFamily: 'Segoe-UI-Regular',
+                    }}
+                    customZoContainerStyle={{
+                      flex: 1,
+                    }}
+                    required={true}
+                  />
+                </div>
               </div>
 
               {/* Row 2: Description */}
@@ -1062,6 +1392,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             ref={rulesRef}
             onChange={handleChildComponentChange}
             initialData={initialRulesData}
+            schemeType={schemeData.schemeType}
           />
 
           {/* Scheme Slabs Card */}
@@ -1069,6 +1400,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             ref={slabsRef}
             onChange={handleChildComponentChange}
             initialSlabs={initialSlabsData}
+            schemeType={schemeData.schemeType}
           />
 
           {/* Scheme Attachments Card */}

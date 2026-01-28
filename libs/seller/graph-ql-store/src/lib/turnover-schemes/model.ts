@@ -37,6 +37,7 @@ export interface CreateTurnoverSchemeInput {
   scheme_rule?: Record<string, any>; // JSON Rules Engine format: { "any": [...] } or { "all": [...] }
   turnover_scheme_slabs: TurnoverSchemeSlabsInsert; // Hasura nested insert format
   sort_order?: number;
+  type?: string; // Scheme type: "points" or "value"
 }
 
 /**
@@ -53,6 +54,7 @@ export interface UpdateTurnoverSchemeInput {
   fileName?: string;
   turnover_scheme_slabs?: TurnoverSchemeSlabsInsert; // Hasura nested insert format for updating slabs
   sort_order?: number;
+  type?: string; // Scheme type: "points" or "value"
 }
 
 /**
@@ -123,6 +125,7 @@ export interface TurnoverSchemeData {
   created_at?: string | null;
   updated_at?: string | null;
   fileName?: string | null;
+  type?: string | null; // Scheme type: "points" or "value"
   turnover_scheme_slabs: TurnoverSchemeSlab[];
 }
 
@@ -177,6 +180,7 @@ export const TURNOVER_SCHEME_FIELDS = {
   created_at: true,
   updated_at: true,
   fileName: true,
+  type: true,
   turnover_scheme_slabs: {
     id: true,
     value: true,

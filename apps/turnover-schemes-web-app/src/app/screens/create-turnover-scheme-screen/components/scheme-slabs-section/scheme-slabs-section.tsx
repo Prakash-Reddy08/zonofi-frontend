@@ -69,13 +69,14 @@ export interface SchemeSlabsSectionRef {
 export interface SchemeSlabsSectionProps {
   onChange?: () => void;
   initialSlabs?: Slab[];
+  schemeType?: string; // 'points' or 'value'
 }
 
 export const SchemeSlabsSection = forwardRef<
   SchemeSlabsSectionRef,
   SchemeSlabsSectionProps
 >((props, ref) => {
-  const { onChange, initialSlabs } = props;
+  const { onChange, initialSlabs, schemeType = 'value' } = props;
   const [isInitialized, setIsInitialized] = useState(false);
   const [slabs, setSlabs] = useState<Slab[]>([
     {
@@ -307,16 +308,18 @@ export const SchemeSlabsSection = forwardRef<
                   <div className="scheme-slab-amount-field">
                     <ZoInputText
                       name={`amount-${slab.id}`}
-                      title="Amount"
+                      title={schemeType === 'points' ? 'Points' : 'Amount'}
                       value={slab.amount}
                       placeholder="00"
                       onBlur={() => {}}
                       onFocus={() => {}}
                       startAdornment={
-                        <div className="rupee-icon-container">
-                          {getImageIcon(SHARED_SVGS.Rupee, '20px')}
-                          <div className="adornment-divider" />
-                        </div>
+                        schemeType !== 'points' ? (
+                          <div className="rupee-icon-container">
+                            {getImageIcon(SHARED_SVGS.Rupee, '20px')}
+                            <div className="adornment-divider" />
+                          </div>
+                        ) : null
                       }
                       customZoInputContainerStyle={{
                         width: '138px',

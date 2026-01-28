@@ -78,6 +78,7 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
                   workspace_id: arg.input.workspace_id,
                   scheme_rule: arg.input.scheme_rule,
                   sort_order: arg.input.sort_order,
+                  type: arg.input.type,
                   turnover_scheme_slabs: arg.input.turnover_scheme_slabs,
                 },
               ],
@@ -111,6 +112,7 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
           setInput.fileName = arg.input.fileName;
         if (arg.input.sort_order !== undefined)
           setInput.sort_order = arg.input.sort_order;
+        if (arg.input.type !== undefined) setInput.type = arg.input.type;
 
         // Build the mutation request
         const request: any = {

@@ -14,7 +14,8 @@ export interface SchemeRule {
   selectedValue: string;
   selectedCategories?: string[]; // For Categories rule type - array of category IDs
   selectedSegments?: string[]; // For Customer Segments rule type - array of segment IDs
-  selectedProducts?: string[]; // For Product/SKU rule type - array of product variant IDs
+  selectedProducts?: string[]; // For Product/SKU rule type - array of product IDs
+  productPoints?: Record<string, number>; // For Product/SKU rule type when schemeType is 'points' - map of productId to points
   repeatFrequency?: string; // For Repeat Frequency rule type
 }
 

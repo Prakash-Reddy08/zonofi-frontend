@@ -34,13 +34,14 @@ export interface SchemeRulesSectionRef {
 export interface SchemeRulesSectionProps {
   onChange?: () => void;
   initialData?: any;
+  schemeType?: string; // 'points' or 'value'
 }
 
 export const SchemeRulesSection = forwardRef<
   SchemeRulesSectionRef,
   SchemeRulesSectionProps
 >((props, ref) => {
-  const { onChange, initialData } = props;
+  const { onChange, initialData, schemeType = 'value' } = props;
   const {
     schemeRulesState,
     addRuleGroup,
@@ -144,7 +145,7 @@ export const SchemeRulesSection = forwardRef<
           const ruleType = factToRuleType[rule.fact] || 'Categories';
           const values = Array.isArray(rule.value) ? rule.value : [rule.value];
 
-          return {
+          const baseRule: any = {
             id: `rule-${ruleIndex}`,
             ruleType: ruleType,
             selectedValue: '',
@@ -171,6 +172,24 @@ export const SchemeRulesSection = forwardRef<
             // Store the fact type to know if we need to convert product IDs to variant IDs
             _factType: rule.fact,
           };
+
+          // If rule has points array (for points scheme type), convert to productPoints map
+          if (
+            ruleType === 'Product/SKU' &&
+            rule.points &&
+            Array.isArray(rule.points)
+          ) {
+            const productPointsMap: Record<string, number> = {};
+            rule.points.forEach((pointItem: any) => {
+              if (pointItem.id && pointItem.points !== undefined) {
+                productPointsMap[String(pointItem.id)] =
+                  Number(pointItem.points) || 0;
+              }
+            });
+            baseRule.productPoints = productPointsMap;
+          }
+
+          return baseRule;
         };
 
         // Helper function to recursively parse a group structure
@@ -576,10 +595,14 @@ export const SchemeRulesSection = forwardRef<
                                         .map((r) => r.ruleType);
 
                                       const allOptions = [
-                                        {
-                                          label: 'Categories',
-                                          value: 'Categories',
-                                        },
+                                        ...(schemeType !== 'points'
+                                          ? [
+                                              {
+                                                label: 'Categories',
+                                                value: 'Categories',
+                                              },
+                                            ]
+                                          : []),
                                         {
                                           label: 'Product/SKU',
                                           value: 'Product/SKU',
@@ -619,7 +642,11 @@ export const SchemeRulesSection = forwardRef<
                                           selectedValue === 'Product/SKU'
                                             ? []
                                             : undefined,
-                                      });
+                                        productPoints:
+                                          selectedValue === 'Product/SKU'
+                                            ? {}
+                                            : undefined,
+                                      } as any);
                                     }}
                                     customInputStyle={{
                                       width: '100%',
@@ -711,6 +738,15 @@ export const SchemeRulesSection = forwardRef<
                                           updateRule(group.id, rule.id, {
                                             selectedProducts,
                                           });
+                                        }}
+                                        schemeType={schemeType}
+                                        productPoints={
+                                          (rule as any).productPoints || {}
+                                        }
+                                        onProductPointsChange={(points) => {
+                                          updateRule(group.id, rule.id, {
+                                            productPoints: points,
+                                          } as any);
                                         }}
                                       />
                                     </div>

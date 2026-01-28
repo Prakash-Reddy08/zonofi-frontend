@@ -19,6 +19,9 @@ interface ProductSelectorProps {
   selectedProducts: string[]; // Array of productVariantIds as strings
   onChange: (products: string[]) => void;
   isLoading?: boolean;
+  schemeType?: string; // 'points' or 'value'
+  productPoints?: Record<string, number>; // Map of productId to points
+  onProductPointsChange?: (points: Record<string, number>) => void;
 }
 
 const TagItem: React.FC<{ mainText: string; onDelete: () => void }> = ({
@@ -90,6 +93,9 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
   selectedProducts,
   onChange,
   isLoading: externalLoading,
+  schemeType = 'value',
+  productPoints = {},
+  onProductPointsChange,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -343,9 +349,51 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
     const productId = String(product.productId);
 
     if (selectedProducts.includes(productId)) {
-      onChange(selectedProducts.filter((id) => id !== productId));
+      // Deselect product
+      const updatedProducts = selectedProducts.filter((id) => id !== productId);
+      onChange(updatedProducts);
+
+      // Remove points when product is deselected (for points scheme)
+      if (schemeType === 'points' && onProductPointsChange) {
+        const updatedPoints = { ...productPoints };
+        delete updatedPoints[productId];
+        onProductPointsChange(updatedPoints);
+      }
     } else {
-      onChange([...selectedProducts, productId]);
+      // Select product
+      const updatedProducts = [...selectedProducts, productId];
+      onChange(updatedProducts);
+
+      // For points scheme: productPoints will be set when user enters value in the input field
+      // The validation will catch missing points before save
+    }
+  };
+
+  const handlePointsChange = (
+    productId: string,
+    points: string,
+    e?: React.MouseEvent
+  ) => {
+    if (e) {
+      e.stopPropagation();
+    }
+    if (!onProductPointsChange) return;
+
+    // Allow empty string (will show placeholder and trigger validation)
+    if (points === '') {
+      const updatedPoints = { ...productPoints };
+      delete updatedPoints[productId];
+      onProductPointsChange(updatedPoints);
+      return;
+    }
+
+    // Parse and validate the numeric value
+    const numericValue = parseInt(points, 10);
+    if (!isNaN(numericValue) && numericValue >= 0) {
+      onProductPointsChange({
+        ...productPoints,
+        [productId]: numericValue,
+      });
     }
   };
 
@@ -583,50 +631,132 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
                     key={variantId}
                     className={`product-option primary-font-regular ${isSelected ? 'selected' : ''}`}
                     onClick={() => handleProductClick(variantId)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                    }}
                   >
-                    <img
-                      alt="checkbox"
-                      src={
-                        isSelected
-                          ? SHARED_SVGS.CheckBoxZonoBlue
-                          : SHARED_SVGS.CheckBoxDefault
-                      }
+                    <div
                       style={{
-                        cursor: 'pointer',
-                        marginRight: '8px',
-                        width: '20px',
-                        height: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        flex: 1,
+                        minWidth: 0,
                       }}
-                    />
-                    <div className="product-image-container">
-                      {productImage ? (
-                        <img
-                          src={productImage}
-                          alt={product.name}
-                          className="product-image"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = SHARED_SVGS.DefaultProduct;
+                    >
+                      <img
+                        alt="checkbox"
+                        src={
+                          isSelected
+                            ? SHARED_SVGS.CheckBoxZonoBlue
+                            : SHARED_SVGS.CheckBoxDefault
+                        }
+                        style={{
+                          cursor: 'pointer',
+                          marginRight: '8px',
+                          width: '20px',
+                          height: '20px',
+                          flexShrink: 0,
+                        }}
+                      />
+                      <div className="product-image-container">
+                        {productImage ? (
+                          <img
+                            src={productImage}
+                            alt={product.name}
+                            className="product-image"
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = SHARED_SVGS.DefaultProduct;
+                            }}
+                          />
+                        ) : (
+                          <div className="product-image-placeholder">
+                            <img
+                              src={SHARED_SVGS.DefaultProduct}
+                              alt="Default"
+                              className="product-image-default"
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <div className="product-info">
+                        <span className="product-name primary-font-regular">
+                          {product.name || 'Unnamed Product'}
+                        </span>
+                        <span className="product-sku primary-font-regular">
+                          {product.sku || 'N/A'}
+                        </span>
+                      </div>
+                    </div>
+                    {schemeType === 'points' && isSelected && (
+                      <div
+                        className="product-points-input-container"
+                        onClick={(e) => e.stopPropagation()}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          marginLeft: '12px',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={
+                            productPoints[productId] !== undefined &&
+                            productPoints[productId] !== null
+                              ? productPoints[productId]
+                              : ''
+                          }
+                          onChange={(e) =>
+                            handlePointsChange(
+                              productId,
+                              e.target.value,
+                              undefined
+                            )
+                          }
+                          onClick={(e) => e.stopPropagation()}
+                          placeholder="0"
+                          className="product-points-input primary-font-regular"
+                          required
+                          style={{
+                            width: '80px',
+                            height: '32px',
+                            padding: '6px 10px',
+                            border: `1px solid ${
+                              productPoints[productId] === undefined ||
+                              productPoints[productId] === null
+                                ? '#ff4d4f'
+                                : '#d9d9d9'
+                            }`,
+                            borderRadius: '6px',
+                            fontSize: '14px',
+                            fontFamily: 'Segoe-UI-VF',
+                            outline: 'none',
+                            backgroundColor: '#fff',
+                            color: '#262626',
+                            boxSizing: 'border-box',
                           }}
                         />
-                      ) : (
-                        <div className="product-image-placeholder">
-                          <img
-                            src={SHARED_SVGS.DefaultProduct}
-                            alt="Default"
-                            className="product-image-default"
-                          />
-                        </div>
-                      )}
-                    </div>
-                    <div className="product-info">
-                      <span className="product-name primary-font-regular">
-                        {product.name || 'Unnamed Product'}
-                      </span>
-                      <span className="product-sku primary-font-regular">
-                        {product.sku || 'N/A'}
-                      </span>
-                    </div>
+                        <span
+                          className="product-points-label primary-font-regular"
+                          style={{
+                            fontSize: '14px',
+                            color: '#262626',
+                            whiteSpace: 'nowrap',
+                            fontFamily: 'Segoe-UI-VF',
+                            lineHeight: '20px',
+                          }}
+                        >
+                          Point(s) Per Unit *
+                        </span>
+                      </div>
+                    )}
                   </div>
                 );
               })
