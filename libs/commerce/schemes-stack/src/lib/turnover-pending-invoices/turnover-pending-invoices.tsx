@@ -22,6 +22,7 @@ import {
   SiftScreenEnum,
   ListInputItemOptions,
   ColumnKey,
+  clearSearch,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -237,6 +238,7 @@ export const TurnoverPendingInvoices: React.FC<
                     inv.id
                   )
                 );
+                dispatch(clearSearch());
               }}
             >
               <GetString

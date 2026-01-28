@@ -51,6 +51,7 @@ import {
   updateActionToastDataVisibility,
   getActionToastData,
   MultiToastType,
+  clearSearch,
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -666,13 +667,14 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         schemes: (
           <div
             style={{ cursor: 'pointer' }}
-            onClick={() =>
+            onClick={() => {
               navigate(
                 PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(
                   item.id
                 )
-              )
-            }
+              );
+              dispatch(clearSearch());
+            }}
           >
             <div
               style={{

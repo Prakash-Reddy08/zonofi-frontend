@@ -7,6 +7,7 @@ import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
 import {
   ZoButton,
+  ZoInputText,
   ZoInputTextArea,
   ZoToast,
   ZoTooltip,
@@ -38,7 +39,7 @@ import {
 } from './components';
 import Menu from '@mui/material/Menu';
 import { Dialog, Button } from '@mui/material';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import moment from 'moment';
 import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
 import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
@@ -686,7 +687,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   </span>
                 </span>
               </div>
-              <div className="amount-container-item">
+              <div
+                className="amount-container-item"
+                style={{ justifyContent: 'space-between' }}
+              >
                 <span className="amount-container-item-heading primary-font-semibold">
                   Our Products Amount
                 </span>
