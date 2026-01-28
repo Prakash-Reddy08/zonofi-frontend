@@ -224,6 +224,11 @@ export const CustomerCartScreen: React.FC = () => {
       headerProps={{
         title: 'Cart',
         subtitle: customerDetails?.customerName || '',
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
         rightIcons: [{ icon: <RightAddComponent />, allowCustomStyle: true }],
       }}
       disableScroll

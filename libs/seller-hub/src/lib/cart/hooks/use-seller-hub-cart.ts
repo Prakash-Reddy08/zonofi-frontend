@@ -13,6 +13,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { mapPOLineDataToPOLine } from '../../helper';
 import { OrderDiscountLevel, OrderProductUpdateType } from '../../constants';
+import { toMinorCurrency } from '@zonofi/common';
 
 interface SellerHubCartProps {
   sellerWorkspaceId: string;
@@ -68,7 +69,7 @@ export const useSellerHubCart = ({
             : {
                 quantity: Number(item?.quantity ?? 0),
                 productVariantId: item?.productVariantId,
-                unitPrice: Number(item?.newPrice ?? 0),
+                unitPrice: toMinorCurrency(Number(item?.newPrice ?? 0)),
               },
         ],
         orderId: item.orderId?.toString(),
