@@ -52,7 +52,6 @@ import {
   SchemeTypes,
   POLineData,
   getActiveManualPOOrderLines,
-  getNavigateFunctions,
   getSelectedFilterIds,
   ListInputItemOptions,
   StringInputItemOptions,
@@ -64,7 +63,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, Text, Pressable } from 'react-native';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  useNavigationService,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -497,7 +499,7 @@ export const SchemesScreen: React.FC = () => {
           'pagination',
         ];
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const goToUploadScheme = () => {
     return navigateFunctions.navigateToUploadSchemes();

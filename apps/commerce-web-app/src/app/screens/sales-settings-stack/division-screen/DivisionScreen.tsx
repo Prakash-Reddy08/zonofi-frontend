@@ -20,7 +20,6 @@ import {
   getAppliedFilters,
   getConfigByDrawerKey,
   getConfigByTableKey,
-  getNavigateFunctions,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -49,6 +48,7 @@ import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { ZoButton } from '@zonofi/zo-components';
+import { useNavigationService } from '@zonofi/seller-utilities';
 
 export const DivisionScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
@@ -87,7 +87,7 @@ export const DivisionScreen: React.FC = () => {
     getConfigByDrawerKey('HeadDivisionDrawer')
   );
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const divisionDrawerConfig = useAppSelector(
     getConfigByDrawerKey('DivisionDrawer')

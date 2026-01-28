@@ -1,21 +1,47 @@
 import {
-  NavigateFunctions,
-  dispatch,
-  useAppSelector,
-  updateNavigateFunctions,
   getPrincipalWorkspaceDetails,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
-  CFA_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
-  CUSTOMER_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-
 import { useLocation, useNavigate } from 'react-router-dom';
 
-export const useUpdateNavigateMethodsInStore = () => {
+export interface NavigateFunctions {
+  navigateToOrders: () => void;
+  navigateToUploadOrderFromCreateOrderDropdown: () => void;
+  navigateToManualOrderFromCreateOrderDropdown: () => void;
+  navigateToCustomersManualOrder: () => void;
+  navigateToCustomersUploadOrder: () => void;
+  navigateToCreateManualReturn: () => void;
+  navigateToCustomerCreateManualReturn: () => void;
+  navigateToTrackPO: () => void;
+  navigateToCreateUploadReturn: () => void;
+  navigateToCustomerCreateUploadReturn: () => void;
+  navigateToUploadCustomers: () => void;
+  navigateToBeatPlans: () => void;
+  navigateToSegments: () => void;
+  navigateToSalesTeam: () => void;
+  navigateToCustomers: () => void;
+  navigateToGroupSegments: () => void;
+  navigateToSegmentDetails: () => void;
+  navigateToCreateSegment: () => void;
+  navigateToSyncCustomers: () => void;
+  navigateToUploadProducts: () => void;
+  navigateToUploadProductsHistory: () => void;
+  navigateToUploadCustomersHistory: () => void;
+  navigateToUploadDivisions: () => void;
+  navigateToUploadHeadDivisions: () => void;
+  navigateToUploadSchemes: () => void;
+  navigateToUploadCfa: () => void;
+  navigateToUploadLedgers: () => void;
+}
+
+export const useNavigationService = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const selectedPrincipalName = useAppSelector(
@@ -47,17 +73,6 @@ export const useUpdateNavigateMethodsInStore = () => {
       }
     },
     navigateToUploadOrderFromCreateOrderDropdown: () => {
-      //   if (userType === 'distributor') {
-      //     return navigate(
-      //       CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
-      //         selectedPrincipalName
-      //       )
-      //     );
-      //   } else {
-      //     return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
-      //       state: { parentPath: location.pathname },
-      //     });
-      //   }
       return navigate(ALL_ROUTES.ORDER_UPLOAD.path);
     },
     navigateToManualOrderFromCreateOrderDropdown: () => {
@@ -170,5 +185,5 @@ export const useUpdateNavigateMethodsInStore = () => {
     },
   };
 
-  dispatch(updateNavigateFunctions(navigateFunctions));
+  return navigateFunctions;
 };

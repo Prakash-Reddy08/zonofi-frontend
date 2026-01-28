@@ -30,7 +30,6 @@ import {
   updateSelectedCustomerDetails,
   openCartModal,
   useAppSelector,
-  getNavigateFunctions,
   useLazyGetShareInviteQuery,
   updateSearchKey,
   updateSearchActive,
@@ -51,8 +50,11 @@ import {
   Z_SVGS,
 } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
-import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
+import {
+  useNavigationService,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from './components/chips';
@@ -149,7 +151,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   customerOutstandingResponse,
   setCustomerContact,
 }) => {
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);

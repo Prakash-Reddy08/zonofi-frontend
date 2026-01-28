@@ -26,7 +26,6 @@ import {
   Products,
   updateSearchActive,
   clearAppliedFilter,
-  getNavigateFunctions,
   usePostProductDetailsMutation,
   getWorkspaceId,
   useGetLoggedInUserType,
@@ -59,6 +58,7 @@ import {
   triggerToastMessage,
 } from '@zonofi/seller-design-system';
 import {
+  useNavigationService,
   UseTableConfigSelector,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
@@ -117,7 +117,7 @@ export const useProductScreen = ({ extraComponents }) => {
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
   const [popup, setPopup] = useState(false);
   const [popupEmpty, setPopupEmpty] = useState(false);
   const accessToken = useAppSelector(getToken);
