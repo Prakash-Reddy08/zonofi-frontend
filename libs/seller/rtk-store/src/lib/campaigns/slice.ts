@@ -75,7 +75,7 @@ export const campaignInitialState: CampaignDataProps = {
   publishNow: false,
   whatsAddEnabled: false,
   scheduleEnable: false,
-  teamMemberEnable: true,
+  teamMemberEnable: false,
   messages: [],
   AddId: '',
   postId: '',
