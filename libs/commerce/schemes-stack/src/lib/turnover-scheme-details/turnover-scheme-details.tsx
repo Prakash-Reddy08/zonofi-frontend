@@ -8,6 +8,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   SHARED_PNGS,
   EmptyViewNew,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   CustomHeader,
@@ -232,11 +233,23 @@ export const TurnoverSchemeDetails: React.FC = () => {
         id: inv.id,
         invoiceNumber: (
           <div>
-            <GetString
-              text={inv.invoiceNumber}
-              fontSize="14px"
-              fontColor="#32A7E8"
-            />
+            <button
+              type="button"
+              className="turnover-pending-invoices-invoice-link"
+              onClick={() => {
+                navigate(
+                  `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                    inv.id
+                  )}?type=customer_invoices&fromScheme=${schemeId}`
+                );
+              }}
+            >
+              <GetString
+                text={inv.invoiceNumber}
+                fontSize="14px"
+                fontColor="#32A7E8"
+              />
+            </button>
             <GetString
               text={inv.invoiceDate}
               fontSize="12px"

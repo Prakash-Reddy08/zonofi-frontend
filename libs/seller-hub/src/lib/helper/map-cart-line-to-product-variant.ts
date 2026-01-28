@@ -1,6 +1,5 @@
 import {
   InvoiceLineSummary,
-  OrderProduct,
   POLine,
   POLineData,
 } from '@zonofi/zono-money-store';
@@ -49,9 +48,7 @@ export function mapPOLineDataToPOLine(data: POLineData): POLine {
       packSize: data.product?.packSize ?? 1,
       assetUrl: '',
       translations: [
-        {
-          name: data.product?.name ?? data.product?.description ?? '',
-        },
+        { name: data.product?.name || data.product?.description || '' },
       ],
       additionalUOM: data.product?.additionalUOM,
       baseUOM: data.product?.baseUOM,

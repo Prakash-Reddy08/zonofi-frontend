@@ -82,6 +82,7 @@ export const useAddProductToCreateOrder = (customerId: string) => {
     addItemToActiveOrderAPI({
       customerId: customerId || '',
       sellerWorkspaceId: workspaceId,
+      source: 'whatsapp',
       lines: [
         {
           operator: 'add',
@@ -96,6 +97,7 @@ export const useAddProductToCreateOrder = (customerId: string) => {
     addItemToActiveOrderAPI({
       customerId: customerId || '',
       sellerWorkspaceId: workspaceId,
+      source: 'whatsapp',
       lines: [
         {
           operator: 'add',
@@ -112,6 +114,7 @@ export const useAddProductToCreateOrder = (customerId: string) => {
       addItemToActiveOrderAPI({
         customerId: customerId || '',
         sellerWorkspaceId: workspaceId,
+        source: 'whatsapp',
         lines: [
           {
             operator: 'add',

@@ -346,7 +346,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
           right={<div />}
         />
       )}
-      {actionToastData.visibility && (
+      {/* {actionToastData.visibility && (
         <SuccessModal
           open={actionToastData.visibility}
           onClose={() => dispatch(updateActionToastDataVisibility(false))}
@@ -359,7 +359,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
             },
           }}
         />
-      )}
+      )} */}
 
       <WarningModal
         open={warningModal?.open}

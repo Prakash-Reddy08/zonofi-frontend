@@ -1,0 +1,49 @@
+.turnover-schemes-list-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.turnover-schemes-list-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.turnover-schemes-list-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.turnover-schemes-list-table .generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+  min-width: 40px !important;
+}
+
+.turnover-schemes-list-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.turnover-schemes-list-table .generic-table.table tr:hover td:first-child {
+  background-color: #ebf6fd !important;
+}
+
+.turnover-schemes-list-table .generic-table.table tr td:last-child {
+  background-color: #fff !important;
+}
+
+.turnover-schemes-list-table .generic-table.table tr:hover td:last-child {
+  background-color: #ebf6fd !important;
+}
+
+.turnover-schemes-list-table .generic-table thead th:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  min-width: 60px !important;
+}
+
+.turnover-schemes-list-table .generic-table tbody td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  min-width: 60px !important;
+}

@@ -182,22 +182,29 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
   }, [tableConfig, additionalColumns]);
 
   const columns = useReactTableCell(filteredColumnConfig as any);
+  const [isAddSchemeHovered, setIsAddSchemeHovered] = React.useState(false);
 
   const AddSchemeButton = () => (
     <div
+      onMouseEnter={() => setIsAddSchemeHovered(true)}
+      onMouseLeave={() => setIsAddSchemeHovered(false)}
+      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
       style={{
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        padding: 10,
+        padding: '5px 15px',
         margin: '4px 2px',
+        height: '38px',
+        boxSizing: 'border-box',
         cursor: 'pointer',
         borderRadius: 4,
         backgroundColor: '#EBF6FD',
         background: '#EBF6FD',
+        border: '1px solid',
+        borderColor: isAddSchemeHovered ? 'rgb(51, 167, 232)' : 'transparent',
       }}
-      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
     >
       <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
       <span
@@ -327,6 +334,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               'filter',
               'columns',
               'calendar',
+              'break',
               'customComponent',
               'break',
               'pagination',

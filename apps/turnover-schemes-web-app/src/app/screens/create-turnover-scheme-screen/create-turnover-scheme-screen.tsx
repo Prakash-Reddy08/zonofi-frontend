@@ -70,10 +70,14 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   }>(null);
 
   // GraphQL mutation hooks
-  const [createTurnoverScheme, { isLoading: isCreating }] =
-    useCreateTurnoverSchemeMutation();
-  const [updateTurnoverScheme, { isLoading: isUpdating }] =
-    useUpdateTurnoverSchemeMutation();
+  const [
+    createTurnoverScheme,
+    { isLoading: isCreating, isSuccess: isCreated, isError: createError },
+  ] = useCreateTurnoverSchemeMutation();
+  const [
+    updateTurnoverScheme,
+    { isLoading: isUpdating, isSuccess: isUpdated, isError: updateError },
+  ] = useUpdateTurnoverSchemeMutation();
   const [
     fetchSchemeById,
     { data: schemeDetails, isLoading: isFetchingScheme },
@@ -81,6 +85,34 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   const [getProductsList] = useGetProductsListMutation();
 
   const isLoading = isCreating || isUpdating;
+
+  const showToast = (
+    title: string,
+    description: string,
+    type: MultiToastType
+  ) => {
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title,
+        description,
+        type,
+      })
+    );
+
+    const timer = setTimeout(() => {
+      dispatch(
+        updateActionToastData({
+          visibility: false,
+          title: '',
+          description: '',
+          type,
+        })
+      );
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  };
 
   // Fetch scheme details when in edit or clone mode
   useEffect(() => {
@@ -141,6 +173,40 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       setIsDataLoaded(true);
     }
   }, [schemeDetails, isEditMode, isDataLoaded]);
+
+  useEffect(() => {
+    if (isCreated) {
+      return showToast(
+        'Success',
+        'Turnover Scheme Created Successfully',
+        MultiToastType.SUCCESS
+      );
+    }
+
+    if (createError) {
+      return showToast(
+        'Error',
+        'Failed to create Scheme',
+        MultiToastType.ERROR
+      );
+    }
+
+    if (isUpdated) {
+      return showToast(
+        'Success',
+        'Turnover Scheme Updated Successfully',
+        MultiToastType.SUCCESS
+      );
+    }
+
+    if (updateError) {
+      return showToast(
+        'Error',
+        'Failed to update Scheme',
+        MultiToastType.ERROR
+      );
+    }
+  }, [isCreated, createError, isUpdated, updateError]);
 
   // Callback to notify parent when child components change
   const handleChildComponentChange = useCallback(() => {

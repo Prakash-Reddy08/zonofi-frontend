@@ -22,6 +22,7 @@ import {
   AdSource,
   CampaignItem,
   CampaignDetails,
+  getNextHalfHourTime,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -560,14 +561,17 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
+        //@ts-ignore
         audienceType: data_.isCTWAEnabled
           ? 'ctwa'
           : !_.isNull(data_.eventTriggers)
             ? 'events'
-            : data_.audienceType === 'static'
+            : _.isNull(data_.audienceType)
               ? 'static'
-              : 'dynamic',
-        ...(data_.audienceType === 'dynamic'
+              : data_.audienceType,
+        ...(data_.audienceType === 'dynamic_algo' ||
+        data_.audienceType === 'dynamic_rule' ||
+        data_.audienceType === 'dynamic'
           ? {
               selectedTab:
                 data_?.customerGroups?.[0]?.customerGroupType === 'routes'
@@ -579,7 +583,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
                       ? 4
                       : 0,
             }
-          : {}),
+          : {
+              selectedTab: 0,
+            }),
         dynamicSegmentIds,
         customerSegmentIds,
         routeIds,
@@ -602,11 +608,21 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
             ? { startDate: start }
-            : { startDate: '' }),
+            : { startDate: moment().tz('Asia/Kolkata').format('YYYY-MM-DD') }),
           ...(!_.isEmpty(data_.startDate)
             ? { startTime: start }
-            : { startTime: '' }),
-          ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
+            : { startTime: getNextHalfHourTime() }),
+          ...(!_.isEmpty(data_.endDate)
+            ? { endDate: end }
+            : {
+                endDate:
+                  data_.audienceType === 'dynamic_algo'
+                    ? moment()
+                        .tz('Asia/Kolkata')
+                        .add(100, 'years')
+                        .format('YYYY-MM-DD')
+                    : '',
+              }),
           repeatFrequency: data_?.schedule?.repeatFrequency
             ? data_?.schedule?.repeatFrequency?.toString()
             : '1',
@@ -633,7 +649,17 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         ...(!_.isEmpty(data_?.startDate)
           ? { startDate: start }
           : { startDate: '' }),
-        ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
+        ...(!_.isEmpty(data_.endDate)
+          ? { endDate: end }
+          : {
+              endDate:
+                data_.audienceType === 'dynamic_algo'
+                  ? moment()
+                      .tz('Asia/Kolkata')
+                      .add(100, 'years')
+                      .format('YYYY-MM-DD')
+                  : '',
+            }),
         ...(!_.isEmpty(data_.startDate)
           ? { startTime: start }
           : { startTime: '' }),
@@ -1429,8 +1455,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
     }
   }, [createCampaignResponse]);
-
-  console.log('');
 
   const openFileSelector = () => {
     getDocumentAsync({})
