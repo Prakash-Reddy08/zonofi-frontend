@@ -3,7 +3,6 @@ import './products-screen.scss';
 import { ScreenWrapper } from '../layout';
 import {
   CustomerProductList,
-  FIELD_OPS_ROUTES,
   NetworkStatus,
   PriceUpdatedProduct,
   useCustomerProductListForCart,
@@ -26,8 +25,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
   const customerCart = useAppSelector((state) =>
     getCartByCustomer(state, customerId)
   );
-
-  console.log('allCustomersCart: ', customerCart);
 
   const {
     productsData,
@@ -94,9 +91,7 @@ export const FieldOpsProductsScreen: React.FC = () => {
         updateSelectedSegments={setSelectedSegment}
         searchConfig={searchConfig}
         setShowSearch={setShowSearch}
-        onUpdatePrice={(item: PriceUpdatedProduct) => {
-          console.log('updating item price : ', item);
-        }}
+        onUpdatePrice={(item: PriceUpdatedProduct) => {}}
       />
       {customerCart?.lines && customerCart?.lines?.length > 0 && (
         <div className="add-to-cart-container">

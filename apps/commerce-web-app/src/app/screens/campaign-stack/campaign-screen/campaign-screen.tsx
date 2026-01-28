@@ -97,6 +97,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     setPublishNow,
     searchKey,
     setCampaignId,
+    template,
+    setTemplate,
     updatePreferences,
     setWarningModal,
     warningModal,
@@ -147,7 +149,15 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
-                navigate(`/admin/campaign/details/${item.id}`);
+                console.log('triggered', location.pathname);
+                if (_.isNull(item?.template) || _.isUndefined(template)) {
+                  navigate(
+                    `/admin/campaign/details/${item.id}?journeyId=${item.id}`
+                  );
+                } else {
+                  navigate(`/admin/campaign/details/${item.id}`);
+                }
+
                 if (isTourActive && activeTourTooltipIndex === 1) {
                   dispatch(
                     updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
@@ -493,6 +503,11 @@ export const CampaignScreen: React.FC<{}> = () => {
               onClick={() => {
                 createCampaignMenuRef?.current?.close?.();
                 setPopup(false);
+                const currentPath = location.pathname;
+                navigate({
+                  pathname: currentPath,
+                  search: '',
+                });
                 setOpenCreateCampaign(true);
               }}
             >
@@ -783,6 +798,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
+            setTemplate={setTemplate}
             setCampaignId={setCampaignId}
             actionType={actionType}
             setActionType={setActionType}
@@ -965,7 +981,13 @@ export const CampaignScreen: React.FC<{}> = () => {
           text: 'View Campaign',
           onPress: () => {
             if (campaignId) {
-              navigate(`/admin/campaign/details/${campaignId}`);
+              if (_.isNull(template) || _.isUndefined(template)) {
+                navigate(
+                  `/admin/campaign/details/${campaignId}?journeyId=${campaignId}`
+                );
+              } else {
+                navigate(`/admin/campaign/details/${campaignId}`);
+              }
             }
           },
         }}

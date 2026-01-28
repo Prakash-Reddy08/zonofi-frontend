@@ -1,5 +1,5 @@
 import { Button } from '@mui/material';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import {
   DiscountDetails,
@@ -97,7 +97,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
             props?.customButton(handleOpen)
           ) : (
             <Button
-              style={{
+              sx={{
                 ...theme.fontConfig.regular,
                 color: '#0067FF',
                 whiteSpace: 'nowrap',
@@ -106,14 +106,38 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
                 cursor: 'pointer',
                 justifyContent: 'flex-start',
                 textTransform: 'none',
+                gap: '2px',
+                padding: 0,
+                minWidth: 'auto',
+                backgroundColor: 'transparent',
+
+                '&:hover': {
+                  backgroundColor: 'transparent',
+                },
+
+                '&:active': {
+                  backgroundColor: 'transparent',
+                },
+
+                '&.Mui-focusVisible': {
+                  backgroundColor: 'transparent',
+                },
               }}
               className="comms-font-size-small"
               onClick={handleOpen}
             >
-              <img
-                src={SHARED_SVGS.PlusIcon}
+              {/* <img
+                src={SHARED_SVGS.AddCircleBlueOutlined}
                 style={{ marginRight: 4 }}
                 alt=""
+              /> */}
+              <CustomSvg
+                svg={SHARED_SVGS.AddCircleBlueOutlinedComp}
+                height={16}
+                width={16}
+                colors={{
+                  fill: '#0067FF',
+                }}
               />
               Add Discount
             </Button>
@@ -139,7 +163,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
             gap: 4,
           }}
         >
-          <img src={SHARED_SVGS.DiscountIcon} alt="" height={15} width={15} />
+          {/* <img src={SHARED_SVGS.DiscountIcon} alt="" height={14} width={14} /> */}
           <span
             style={{
               color: '#2ABB7F',
@@ -149,19 +173,22 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           >
             {discountValue}
           </span>
-          <div ref={props?.discountRef}>
-            <SHARED_SVGS.EditIcon
+          <div
+            ref={props?.discountRef}
+            style={{ display: 'flex', alignItems: 'center' }}
+          >
+            <SHARED_SVGS.EditIconNew
               color={'#0067FF'}
-              height={20}
-              width={20}
+              height={16}
+              width={16}
               onClick={handleOpen}
             />
           </div>
         </div>
         <SHARED_SVGS.DeleteIcon
           color={'#DD360C'}
-          height={18}
-          width={18}
+          height={16}
+          width={16}
           onClick={() => {
             handleApplyDiscount({
               discount: 0,

@@ -361,3 +361,61 @@ export enum SchemeTypes {
   BUYXGETY = 'buy_x_get_y_free',
   PRODUCTDISCOUNT = 'products_percentage_discount',
 }
+
+export interface UpdateTurnoverInvoiceStatusRequest {
+  invoiceId: string;
+  sellerWorkspaceId: string;
+  status: 'APPROVED' | 'REJECTED';
+  remarks: string;
+}
+
+export interface UpdateTurnoverInvoiceStatusResponse {
+  success: boolean;
+  message?: string;
+}
+
+export interface UpdateTurnoverSchemeSortOrderItem {
+  id: string;
+  sortOrder: number;
+}
+
+export interface UpdateTurnoverSchemeSortOrderRequest {
+  sellerWorkspaceId: string;
+  schemes: UpdateTurnoverSchemeSortOrderItem[];
+}
+
+export interface UpdateTurnoverSchemeSortOrderResponse {
+  success: boolean;
+  message?: string;
+}
+
+export interface GetTurnoverInvoiceActivityLogsRequest {
+  invoiceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface TurnoverInvoiceActivityLogItem {
+  id: string;
+  invoiceId: string;
+  action: string;
+  title: string;
+  message: string;
+  changedBy: string;
+  createdAt: string;
+}
+
+export interface TurnoverInvoiceActivityLogResponse {
+  success: boolean;
+  data: TurnoverInvoiceActivityLogItem[];
+}
+
+export interface EvaluateTurnoverInvoiceRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    invoiceNumber: string;
+  };
+}
+
+export interface EvaluateTurnoverInvoiceResponse {}

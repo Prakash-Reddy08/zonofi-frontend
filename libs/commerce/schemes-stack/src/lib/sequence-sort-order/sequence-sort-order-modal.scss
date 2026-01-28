@@ -53,6 +53,11 @@
       font-size: 14px;
       color: #262626;
     }
+    &-text {
+      font-size: 12px;
+      line-height: 16px;
+      color: #595959;
+    }
   }
   &-footer {
     display: flex;
@@ -118,6 +123,11 @@
   &.coming {
     background: #e6f0ff;
     color: #2563eb;
+  }
+
+  &.expired {
+    background: #fff1f0;
+    color: #cf1322;
   }
 }
 

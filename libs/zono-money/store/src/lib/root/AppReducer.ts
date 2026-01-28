@@ -17,6 +17,7 @@ import { appSlice } from '../app/app.slice';
 import { tripSlice } from '../trip/trip-slice';
 import { configSlice } from '../config/config.slice';
 import { offlineQueueSlice } from '../offline-queue';
+import { persistedCommonDataReducer } from '../common';
 
 const appReducer = combineReducers({
   [appSlice.name]: appSlice.reducer,
@@ -28,7 +29,7 @@ const appReducer = combineReducers({
   [orderDataSlice.name]: orderDataSlice.reducer,
   [dateStateSlice.name]: dateStateSlice.reducer,
   [productSlice.name]: productSlice.reducer,
-  [commonDataSlice.name]: commonDataSlice.reducer,
+  [commonDataSlice.name]: persistedCommonDataReducer,
   [filtersSlice.name]: filtersSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,
   [tourSlice.name]: tourSlice.reducer,

@@ -485,7 +485,12 @@ export const SchemeSlabsSection = forwardRef<
       <Button
         variant="outlined"
         startIcon={
-          <img src={SHARED_SVGS.AddCircle} width={20} height={20} alt="" />
+          <img
+            src={SHARED_SVGS.AddCircleBlueOutlined}
+            width={20}
+            height={20}
+            alt=""
+          />
         }
         onClick={addSlab}
         sx={{
@@ -494,7 +499,7 @@ export const SchemeSlabsSection = forwardRef<
           backgroundColor: '#EBF6FD',
           borderColor: '#32A7E8',
           fontSize: '14px',
-          marginTop: '12px',
+          marginTop: '0px',
           padding: '6px 12px',
           borderRadius: '4px',
           '&:hover': {

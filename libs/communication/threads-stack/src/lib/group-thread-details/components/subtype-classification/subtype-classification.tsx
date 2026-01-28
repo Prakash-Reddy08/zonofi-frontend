@@ -34,6 +34,13 @@ export const SubtypeClassification: React.FC<SubtypeClassificationProps> = ({
       description: 'Group used to send broadcasts to customers',
       channelSubType: GroupSubTypeEnum.MKTG,
     },
+    {
+      icon: SHARED_SVGS.UnavailableIcon,
+      id: 'non-business-group',
+      text: 'Non-Business',
+      description: 'Group is a non-business group',
+      channelSubType: GroupSubTypeEnum.NONB,
+    },
   ];
 
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);

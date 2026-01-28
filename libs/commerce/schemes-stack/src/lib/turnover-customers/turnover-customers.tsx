@@ -5,6 +5,8 @@ import {
   AllInclusiveTable,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -48,6 +50,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
     setDateSelectionRange,
     openCalender,
     setOpenCalender,
+    isLoading,
   } = useTurnoverCustomers();
   const navigate = useNavigate();
 
@@ -137,6 +140,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               'search',
               'filter',
               'calendar',
+              'break',
               'customComponent',
               'break',
               'pagination',
@@ -172,7 +176,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               onCancelSearch: onClearSearch,
               searchData: [],
               showSearchCard: false,
-              isLoading: false,
+              isLoading: isLoading,
               showEnterIcon: true,
               placeholderText: 'Search by Customer Name',
             }}
@@ -191,17 +195,24 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
         </div>
 
         <div className="turnover-customers-table-wrapper">
-          <AllInclusiveTable
-            columns={columns}
-            data={tableData || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-              fontColor: '#595959',
-            }}
-            wrapperClassName="fixActionColumn turnover-customers-table"
-          />
+          {tableData?.length === 0 ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoCustomersImage}
+              text={'No Customers Available to Show'}
+            />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={tableData || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+                fontColor: '#595959',
+              }}
+              wrapperClassName="fixActionColumn turnover-customers-table"
+            />
+          )}
         </div>
       </div>
     </div>

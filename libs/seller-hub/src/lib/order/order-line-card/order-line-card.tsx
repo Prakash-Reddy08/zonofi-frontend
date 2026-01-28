@@ -47,6 +47,7 @@ interface OrderLineCardProps {
   ) => void;
   onReplacePress?: (lineItem: POLine, type: ProductCardVariant) => void;
   openUomModal?: (lineItem: POLine) => void;
+  isCart?: boolean;
 }
 
 export const OrderLineCard: React.FC<OrderLineCardProps> = ({
@@ -58,6 +59,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
   onAddingLineDiscount,
   onReplacePress,
   openUomModal,
+  isCart = false,
 }) => {
   const orderStatus = useAppSelector(getOrderStatus);
 
@@ -68,6 +70,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
 
   const canEditLine = useMemo(() => {
     return (
+      isCart ||
       orderStatus === OrderStatusEnum.ADDING_ITEMS ||
       orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
     );
@@ -185,7 +188,9 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
       key={lineItem.poFileLineId}
       className="order-details-product-line-card-container"
     >
-      <div className="order-details-product-line-card">
+      <div
+        className={`order-details-product-line-card ${canEditLine ? '' : 'product-line-card-radius'}`}
+      >
         <div className="order-details-product-info">
           <div className="order-details-product-info-container">
             <div className="order-details-product-info-header">
@@ -285,7 +290,12 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 onMinusPress={onMinusPresss}
                 onPlusPress={onPlusPress}
                 onRemovePress={() => onRemovePress?.(lineItem)}
-                disable={inputState.quantity <= productMOQ}
+                disable={
+                  (editState.quantity
+                    ? inputState.quantity
+                    : getDisplayQuantity(Number(lineItem?.quantity))) <=
+                  productMOQ
+                }
                 showRemoveLine={false}
                 isUnmapped={!isMapped}
                 openUomModal={() => openUomModal?.(lineItem)}
@@ -295,50 +305,53 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
           )}
         </div>
       </div>
-      <div className="order-details-product-line-card-actions font-semibold">
-        <div className="order-details-product-line-card-actions-left">
-          <div
-            className="order-details-product-line-card-actions-replace"
-            onClick={() =>
-              onReplacePress?.(
-                lineItem,
-                lineItem?.productVariantId
-                  ? ProductCardVariant.ORDER_REPLACE
-                  : ProductCardVariant.ORDER_MAP
-              )
-            }
-          >
-            <img src={SVGS.ReplaceBlueIcon} width={20} height={20} />
-            Replace
-          </div>
-          {isMapped && canEditLine && lineItem?.productVariantId && (
-            <AddDiscount
-              isEdit={!!lineItem?.lineDiscount?.discount}
-              onPress={() =>
-                onAddingLineDiscount?.(
-                  {
-                    productVariantId: lineItem?.productVariantId,
-                    price: Number(lineItem?.unitPrice),
-                    newQty: inputState.quantity,
-                    quantity: Number(lineItem?.quantity),
-                    title: lineItem.productVariant?.translations?.[0]?.name,
-                  },
-                  'item'
+      {canEditLine && (
+        <div className="order-details-product-line-card-actions font-semibold">
+          <div className="order-details-product-line-card-actions-left">
+            <div
+              className="order-details-product-line-card-actions-replace"
+              onClick={() =>
+                onReplacePress?.(
+                  lineItem,
+                  lineItem?.productVariantId
+                    ? ProductCardVariant.ORDER_REPLACE
+                    : ProductCardVariant.ORDER_MAP
                 )
               }
-            />
+            >
+              <img src={SVGS.ReplaceBlueIcon} width={20} height={20} />
+              Replace
+            </div>
+            {isMapped && lineItem?.productVariantId && (
+              <AddDiscount
+                isEdit={!!lineItem?.lineDiscount?.discount}
+                onPress={() =>
+                  onAddingLineDiscount?.(
+                    {
+                      productVariantId: lineItem?.productVariantId,
+                      price: Number(lineItem?.unitPrice),
+                      newQty: inputState.quantity,
+                      quantity: Number(lineItem?.quantity),
+                      title: lineItem.productVariant?.translations?.[0]?.name,
+                      orderId: lineItem?.orderId,
+                    },
+                    'item'
+                  )
+                }
+              />
+            )}
+          </div>
+          {showRemoveLine && (
+            <TouchableOpacity
+              className="order-details-product-line-card-actions-delete"
+              onPress={() => onRemovePress?.(lineItem)}
+            >
+              <img src={SVGS.DeleteIcon} width={20} height={20} />
+              Remove
+            </TouchableOpacity>
           )}
         </div>
-        {showRemoveLine && lineItem?.productVariantId && (
-          <TouchableOpacity
-            className="order-details-product-line-card-actions-delete"
-            onPress={() => onRemovePress?.(lineItem)}
-          >
-            <img src={SVGS.DeleteIcon} width={20} height={20} />
-            Remove
-          </TouchableOpacity>
-        )}
-      </div>
+      )}
     </div>
   );
 };

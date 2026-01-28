@@ -1,11 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { MsgStats } from '@zonofi/seller-rtk-store';
-import {
-  GenerateLinkParams,
-  MessagePayload,
-  useRenderTemplateUi,
-} from '@zonofi/common';
+import { MessagePayload, useRenderTemplateUi } from '@zonofi/common';
 import { useGetConversationMessageData } from './hooks';
 import { TemplateComponentsCard } from './template-component-card';
 import { colors, globalStyles } from '../../../styles';

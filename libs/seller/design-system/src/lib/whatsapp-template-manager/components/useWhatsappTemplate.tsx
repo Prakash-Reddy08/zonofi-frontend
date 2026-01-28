@@ -673,11 +673,24 @@ export const useWhatsappTemplate = () => {
       },
     });
   };
+
   useEffect(() => {
     (async () => {
+      const getSelectedStatus =
+        getSelectedIds(ListInputItemOptions.TemplateStatus) ?? [];
+      const getSelectedCategory =
+        getSelectedIds(ListInputItemOptions.TemplateCategory) ?? [];
+      const getSelectedLanguage =
+        getSelectedIds(ListInputItemOptions.Language) ?? [];
+
+      const filters = {
+        status: getSelectedStatus as TemplateStatus[],
+        language: getSelectedLanguage as Languages[],
+        category: getSelectedCategory as TemplateCategory[],
+      };
       await handleGetTemplateList(filters);
     })();
-  }, [pageNo, pageSize, selectedTab]);
+  }, [pageNo, pageSize, selectedTab, appliedFilters]);
 
   useEffect(() => {
     if (refreshTemplateList) {

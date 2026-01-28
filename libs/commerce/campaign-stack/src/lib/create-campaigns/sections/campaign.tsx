@@ -155,8 +155,12 @@ export const Campaign: React.FC<CampaignProps> = ({
                     ? campaignData?.selectedTab === 0
                       ? 'Choose your audiences by dynamic segments'
                       : campaignData?.selectedTab === 1
-                        ? 'Choose your audiences by customer segments'
-                        : 'Choose your audiences by routes'
+                        ? 'Choose your audiences by Algorithm'
+                        : campaignData?.selectedTab === 2
+                          ? 'Choose your audiences by customer segments'
+                          : campaignData?.selectedTab === 3
+                            ? 'Choose your audiences by routes'
+                            : 'Choose your audiences by Life Cycles'
                     : campaignData?.audienceType === 'events'
                       ? 'Events'
                       : 'Smart Lead Sources'
@@ -206,6 +210,7 @@ export const Campaign: React.FC<CampaignProps> = ({
               openTeamMemberDrawer={openTeamMemberDrawer}
               teamMembers={teamMembers}
               setTeamMembers={setTeamMembers}
+              isJourneyFlow={isJourneyFlow}
             />
           )}
           {!isJourneyFlow && (
@@ -236,9 +241,11 @@ export const Campaign: React.FC<CampaignProps> = ({
       {currentStep === 'Audience' && (
         <div className="create-campaign-campaign-page-product">
           {campaignData?.audienceType === 'static' && renderCustomerList()}
-
-          {campaignData?.audienceType === 'dynamic' &&
-            campaignData?.selectedTab === 0 && (
+          {(campaignData?.audienceType === 'dynamic_algo' ||
+            campaignData?.audienceType === 'dynamic_rule' ||
+            campaignData?.audienceType === 'dynamic') &&
+            (campaignData?.selectedTab === 0 ||
+              campaignData?.selectedTab === 1) && (
               <DynamicSegmentsScreen
                 dynamicSegmentIds={campaignData?.dynamicSegmentIds}
                 onChange={onChange}
@@ -247,9 +254,9 @@ export const Campaign: React.FC<CampaignProps> = ({
             )}
 
           {campaignData?.audienceType === 'dynamic' &&
-            (campaignData?.selectedTab === 1 ||
-              campaignData?.selectedTab === 2 ||
-              campaignData?.selectedTab === 3) && (
+            (campaignData?.selectedTab === 2 ||
+              campaignData?.selectedTab === 3 ||
+              campaignData?.selectedTab === 4) && (
               <GroupsScreen
                 customerSegmentIds={campaignData?.customerSegmentIds}
                 routeIds={campaignData?.routeIds}

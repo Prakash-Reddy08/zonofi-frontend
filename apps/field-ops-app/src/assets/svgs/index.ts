@@ -21,8 +21,10 @@ import LedgerIcon from './ledger-icon.svg';
 import OrdersIcon from './orders-icon.svg';
 import PaymentsIcon from './payments-icon.svg';
 import CollectPaymentIcon from './collect-payment-icon.svg';
+import SendPayment from './send-payment.svg';
 
 export const SVGS = {
+  SendPayment,
   CollectPaymentIcon,
   UserIcon,
   ArrowRight,

@@ -1,15 +1,23 @@
 import React, { useMemo, useState } from 'react';
 import { BottomModal } from '../../../components';
 import { SelectUOMDrawerContent } from './select-uom-drawer-content';
-import { POLine, UOM } from '@zonofi/zono-money-store';
+import { POLine, POLineData, UOM } from '@zonofi/zono-money-store';
+
+const getLineProduct = (line?: POLine | POLineData) => {
+  if (!line) return undefined;
+  if ('productVariant' in line) {
+    return line?.productVariant;
+  }
+  return line?.product;
+};
 
 export const SelectUOMDrawer: React.FC<{
   open: boolean;
   onClose: () => void;
   onUomChange: (uom: UOM) => void;
-  currentLine?: POLine;
+  currentLine?: POLine | POLineData;
 }> = ({ open, onClose, onUomChange, currentLine }) => {
-  const lineProduct = currentLine?.productVariant;
+  const lineProduct = useMemo(() => getLineProduct(currentLine), [currentLine]);
   const [currentUOM, setCurrentUOM] = useState<UOM | undefined>();
 
   const uomList = useMemo(() => {
@@ -21,7 +29,7 @@ export const SelectUOMDrawer: React.FC<{
       list.push({
         uom: additional,
         type: 'additional',
-        packSize: lineProduct?.packSize,
+        packSize: lineProduct?.packSize ?? 1,
       });
     return list;
   }, [lineProduct]);
@@ -38,6 +46,7 @@ export const SelectUOMDrawer: React.FC<{
           onUomChange(currentUOM);
         }
       }}
+      clearSearchOnClose={false}
     >
       <SelectUOMDrawerContent
         onUomChange={setCurrentUOM}

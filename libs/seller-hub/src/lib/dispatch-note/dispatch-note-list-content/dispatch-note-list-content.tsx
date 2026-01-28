@@ -3,7 +3,8 @@ import { useDispatchNoteList } from '../hooks/use-dispatch-note-list';
 import {
   APP_TYPE,
   dispatch,
-  getAppState,
+  DispatchList,
+  getAppType,
   getSearchKey,
   updateExtraDetails,
   useAppSelector,
@@ -21,21 +22,20 @@ import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
 import { DispatchNoteCard } from '../dispatch-note-card';
 import './dispatch-note-list-content.scss';
-import { FIELD_OPS_ROUTES, SearchConfig } from '../../constants';
+import {
+  FIELD_OPS_ROUTES,
+  SearchConfig,
+  SELLER_WEBAPP_ROUTES,
+} from '../../constants';
 import { useNavigate } from 'react-router-dom';
 
 interface DispatchNoteListContentProps {
   searchConfig?: SearchConfig;
   setShowSearch?: (val: boolean) => void;
-  setShowFilter?: (val: boolean) => void;
 }
 export const DispatchNoteListContent: React.FC<
   DispatchNoteListContentProps
-> = ({
-  searchConfig = {} as SearchConfig,
-  setShowSearch = () => {},
-  setShowFilter = () => {},
-}) => {
+> = ({ searchConfig = {} as SearchConfig, setShowSearch = () => {} }) => {
   const navigate = useNavigate();
   const {
     dispatchNoteListData,
@@ -47,16 +47,39 @@ export const DispatchNoteListContent: React.FC<
     chips,
   } = useDispatchNoteList();
 
-  const appState = useAppSelector(getAppState);
+  const apptype = useAppSelector(getAppType);
   const searchKey = useAppSelector(getSearchKey);
 
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
 
   const searchProp =
-    appState === APP_TYPE.FIELDS_OPS
+    apptype === APP_TYPE.FIELDS_OPS
       ? { search: searchComponents({ searchConfig, setShowSearch }) }
       : undefined;
+
+  const onDispatchNotePress = (dispatchNote: DispatchList) => {
+    if (!dispatchNote?.id) return;
+    const {
+      customerName = '',
+      inviteId = '',
+      id,
+      dispatchDocNumber = '',
+      status = '',
+    } = dispatchNote;
+
+    dispatch(
+      updateExtraDetails({
+        customerName: customerName ?? '',
+        customerId: inviteId ?? '',
+      })
+    );
+    const navigationPath =
+      apptype === APP_TYPE.FIELDS_OPS ? FIELD_OPS_ROUTES : SELLER_WEBAPP_ROUTES;
+    navigate(
+      `${navigationPath.DISPATCH_NOTE_DETAILS.replace(':dispatchNoteId', id)}?dispatchDocNo=${dispatchDocNumber}&dispatchStatus=${status}`
+    );
+  };
 
   return (
     <div
@@ -78,7 +101,7 @@ export const DispatchNoteListContent: React.FC<
             position: 'sticky',
             top: '-16px',
             left: '-16px',
-            ...(appState === APP_TYPE.FIELDS_OPS &&
+            ...(apptype === APP_TYPE.FIELDS_OPS &&
               searchConfig?.enabled && { padding: 0 }),
           }}
           {...(searchProp && searchProp)}
@@ -103,30 +126,22 @@ export const DispatchNoteListContent: React.FC<
           message={'No Dispatch Notes Found'}
         />
       ) : (
-        dispatchNoteListData?.map((dispatchNote) => (
-          <DispatchNoteCard
-            key={dispatchNote?.id}
-            dispatchNoteItem={dispatchNote}
-            onDeletePress={() => {}}
-            isDisable={false}
-            showDeletion={false}
-            onDispatchNotePress={() => {
-              dispatch(
-                updateExtraDetails({
-                  customerName: dispatchNote?.customerName ?? '',
-                  customerId: dispatchNote?.inviteId ?? '',
-                })
-              );
-              navigate(
-                `${FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS.replace(':dispatchNoteId', dispatchNote.id)}?dispatchDocNo=${dispatchNote.dispatchDocNumber}&dispatchStatus=${dispatchNote?.status}`
-              );
-            }}
-          />
-        ))
+        <>
+          {dispatchNoteListData?.map((dispatchNote) => (
+            <DispatchNoteCard
+              key={dispatchNote?.id}
+              dispatchNoteItem={dispatchNote}
+              onDeletePress={() => {}}
+              isDisable={false}
+              showDeletion={false}
+              onDispatchNotePress={() => onDispatchNotePress(dispatchNote)}
+            />
+          ))}
+          <div ref={lastItemRef} className="dispatch-note-last-item" />
+          {!isEndOfList && <SpinnerLoader />}
+          {isEndOfList && <EndListView />}
+        </>
       )}
-      <div ref={lastItemRef} className="dispatch-note-last-item" />
-      {!isEndOfList && <SpinnerLoader />}
-      {isEndOfList && !isEmpty(dispatchNoteListData) && <EndListView />}
     </div>
   );
 };

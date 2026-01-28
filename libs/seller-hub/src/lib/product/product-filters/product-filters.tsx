@@ -1,4 +1,4 @@
-import { APP_TYPE, CategoryTreeItem } from '@zonofi/zono-money-store';
+import { CategoryTreeItem } from '@zonofi/zono-money-store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ChipFilters, SearchComponent } from '../../components';
 import { ChipFilterSection } from '../../types';
@@ -27,7 +27,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
   search,
   styles = {} as React.CSSProperties,
 }) => {
-  console.log('searchProp', search);
   const [selectedFilterType, setSelectedFilterType] =
     useState<ProductFilterType>('');
   const [showBack, setShowBack] = useState(false);

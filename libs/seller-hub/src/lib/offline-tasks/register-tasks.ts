@@ -56,39 +56,53 @@ registerTask(OfflineTaskType.CHECK_OUT, checkOutHandler);
 
 const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
   payload = {},
-  customer,
-  ctx
+  customer
 ) => {
   const customerId = customer?.customerId ?? '';
+  if (!customerId) return;
+
   const orderPayload = convertOrderPayload(customerId);
-  let response: AddItemToActiveOrderResponse | undefined = undefined;
-  if (!orderPayload || orderPayload?.lines.length === 0) return;
-  if (!payload.itemsSynced) {
-    response = await dispatch(
-      OrderApi.endpoints.addItemToActiveOrder.initiate({
-        customerId: customer?.customerId || '',
-        sellerWorkspaceId: orderPayload?.sellerWorkspaceId || '',
-        lines:
-          orderPayload?.lines.map(({ productVariantId, quantity = 0 }) => ({
-            productVariantId,
-            quantity,
-            operator: 'add',
-          })) ?? [],
-        source: 'whatsapp',
+  if (!orderPayload || orderPayload.lines.length === 0) return;
+
+  try {
+    let poFileId = orderPayload.poFileId;
+
+    if (!payload.itemsSynced) {
+      const response = await dispatch(
+        OrderApi.endpoints.addItemToActiveOrder.initiate({
+          customerId,
+          sellerWorkspaceId: orderPayload.sellerWorkspaceId || '',
+          lines: orderPayload.lines.map(
+            ({ productVariantId, quantity = 0 }) => ({
+              productVariantId,
+              quantity,
+              operator: 'add',
+            })
+          ),
+          source: 'whatsapp',
+        })
+      ).unwrap();
+
+      poFileId = response?.orders?.[0]?.pofileId;
+      payload.itemsSynced = true;
+    }
+
+    if (!poFileId) {
+      throw new Error('Missing poFileId');
+    }
+
+    await dispatch(
+      OrderApi.endpoints.checkoutOrders.initiate({
+        customerId,
+        sellerWorkspaceId: orderPayload.sellerWorkspaceId || '',
+        poFileIds: [poFileId],
       })
     ).unwrap();
-  }
 
-  const poFileId =
-    response?.orders?.[0]?.pofileId || orderPayload?.poFileId || '';
-  await dispatch(
-    OrderApi.endpoints.checkoutOrders.initiate({
-      customerId,
-      sellerWorkspaceId: orderPayload?.sellerWorkspaceId || '',
-      poFileIds: [poFileId],
-    })
-  ).unwrap();
-  dispatch(clearCartByCustomer(customerId));
+    dispatch(clearCartByCustomer(customerId));
+  } catch (error) {
+    throw error;
+  }
 };
 
 registerTask(OfflineTaskType.PLACE_ORDER, placeOrderHandler);

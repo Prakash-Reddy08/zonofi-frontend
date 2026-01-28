@@ -6,9 +6,12 @@ import {
   DefaultBotSettingsOptionInfo,
   dispatch,
   ErrorVariants,
+  getActionToastData,
   getWorkspaceId,
+  MultiToastType,
   RateUnit,
   showToast,
+  updateActionToastData,
   UpdateMessageBotSettingRequest,
   useAppSelector,
   useLazyGetConnectedUsersDataApiQuery,
@@ -19,7 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import dayjs, { Dayjs } from 'dayjs';
 import moment from 'moment';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 // Updated types with Dayjs | string | null support
@@ -40,12 +43,20 @@ interface RecurringData {
   triggerOnWeekDay?: string;
 }
 
+interface InactivityNudgeData {
+  enableBotInactivityNudge: boolean;
+  botInactivityNudgeBody: string;
+  enableAIForNudge: boolean;
+  sendDelayMinutes: number;
+}
+
 interface useMessageBotsDefaultSettingsProps {}
 
 export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [params] = useSearchParams();
   const botId = params.get('id');
   const intent = params.get('intent');
+  const actionToastData = useAppSelector(getActionToastData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
     useLazyListMessageBotsQuery();
@@ -119,6 +130,31 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     triggerOnDay: '',
     triggerOnWeekDay: '',
   });
+  const [inactivityNudgeData, setInactivityNudgeData] =
+    useState<InactivityNudgeData>({
+      enableBotInactivityNudge: false,
+      botInactivityNudgeBody: '',
+      enableAIForNudge: false,
+      sendDelayMinutes: 10,
+    });
+
+  // Helper function to update inactivity nudge data
+  const updateInactivityNudgeData = useCallback(
+    (updates: Partial<InactivityNudgeData>) => {
+      setInactivityNudgeData((prev) => ({ ...prev, ...updates }));
+    },
+    []
+  );
+
+  // Memoized handler for textarea onChange to prevent unnecessary re-renders
+  const handleBotInactivityNudgeBodyChange = useCallback(
+    (value: string) => {
+      if (value.length <= 1024) {
+        updateInactivityNudgeData({ botInactivityNudgeBody: value });
+      }
+    },
+    [updateInactivityNudgeData]
+  );
   const configId = useMemo(() => {
     return (
       getConnectedUsersDataResponse?.data?.find((item) => item?.isDefault)
@@ -352,6 +388,18 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
                   channels: enableAudience ? selectedSegments : [],
                   customers: enableAudience ? selectedCustomers : [],
                   operator: audienceOperator,
+                },
+              }
+            : {}),
+          ...(inactivityNudgeData.enableBotInactivityNudge &&
+          inactivityNudgeData.botInactivityNudgeBody
+            ? {
+                inactiveMessage: {
+                  isEnabled: inactivityNudgeData.enableBotInactivityNudge,
+                  message: inactivityNudgeData.botInactivityNudgeBody,
+                  sendDelayMinutes: inactivityNudgeData.sendDelayMinutes,
+                  enablePersonalizedMessage:
+                    inactivityNudgeData.enableAIForNudge,
                 },
               }
             : {}),
@@ -716,6 +764,25 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       } else {
         setEnableAudience(false);
       }
+      const inactiveMessageData = (
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp as any
+      )?.inactiveMessage;
+      if (inactiveMessageData) {
+        setInactivityNudgeData({
+          enableBotInactivityNudge: inactiveMessageData?.isEnabled || false,
+          botInactivityNudgeBody: inactiveMessageData?.message || '',
+          enableAIForNudge:
+            inactiveMessageData?.enablePersonalizedMessage || false,
+          sendDelayMinutes: inactiveMessageData?.sendDelayMinutes || 10,
+        });
+      } else {
+        setInactivityNudgeData({
+          enableBotInactivityNudge: false,
+          botInactivityNudgeBody: '',
+          enableAIForNudge: false,
+          sendDelayMinutes: 10,
+        });
+      }
       if (
         fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings &&
         fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.length
@@ -765,21 +832,29 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
 
   useEffect(() => {
     if (updateBotDetailsAPIResponse?.isSuccess) {
+      // dispatch(
+      //   showToast({
+      //     canDisplay: true,
+      //     message: updateBotDetailsAPIResponse?.data?.message,
+      //     responseStatus: 'Success',
+      //     type: ErrorVariants.SUCCESS,
+      //   })
+      // );
       dispatch(
-        showToast({
-          canDisplay: true,
-          message: updateBotDetailsAPIResponse?.data?.message,
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
+        updateActionToastData({
+          visibility: true,
+          title: 'Update bot settings',
+          description: 'The bot has been successfully updated',
+          type: MultiToastType.SUCCESS,
         })
       );
     } else if (updateBotDetailsAPIResponse?.isError) {
       dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Something Went Wrong, Please try again later.',
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to updated bot settings`,
+          description: '',
+          type: MultiToastType.ERROR,
         })
       );
     }
@@ -848,5 +923,9 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     setBotCode,
     intentOptions,
     isValidIntent,
+    actionToastData,
+    inactivityNudgeData,
+    updateInactivityNudgeData,
+    handleBotInactivityNudgeBodyChange,
   };
 };

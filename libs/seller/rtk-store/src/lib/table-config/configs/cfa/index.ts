@@ -18,3 +18,4 @@ export * from './invoice-config';
 export * from './payments-config';
 export * from './report-config';
 export * from './products-cfa-config';
+export * from './turnover-invoice-details-config';

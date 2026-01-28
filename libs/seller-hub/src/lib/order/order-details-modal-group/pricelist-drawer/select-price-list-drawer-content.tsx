@@ -1,45 +1,55 @@
-import { CustomRadio } from '../../../components';
-import { Pricing } from '@zonofi/zono-money-store';
-import './price-list-drawer-content.scss';
 import { Dispatch, SetStateAction } from 'react';
+import { CustomRadio, ListSkeleton } from '../../../components';
+import { OrderPricelist, Pricing } from '@zonofi/zono-money-store';
+import './price-list-drawer-content.scss';
+import { TouchableOpacity } from '@zonofi/seller-hub/common';
 
 interface SelectPriceListDrawerContentProps {
   priceList?: Pricing[];
-  selectedPricelist: {
-    pricelistId: string | undefined;
-    pricelistName: string | undefined;
-  };
-  setSelectedPricelist: Dispatch<
-    SetStateAction<{
-      pricelistId: string | undefined;
-      pricelistName: string | undefined;
-    }>
-  >;
+  selectedPricelist: OrderPricelist;
+  setSelectedPricelist: Dispatch<SetStateAction<OrderPricelist>>;
+  isloading?: boolean;
 }
 
 export const SelectPriceListDrawerContent: React.FC<
   SelectPriceListDrawerContentProps
-> = ({ priceList, selectedPricelist, setSelectedPricelist }) => {
+> = ({ priceList, selectedPricelist, setSelectedPricelist, isloading }) => {
+  if (isloading) {
+    return <ListSkeleton height={20} length={6} />;
+  }
+
+  if (priceList?.length === 0 && !isloading) {
+    return (
+      <div className="no-price-list-items">
+        <div className="no-price-list-items--text font-semibold">
+          {'No price lists found'}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="price-list-drawer-content">
-      {Boolean(priceList)
-        ? priceList?.map((item) => (
-            <div className="price-list-item">
-              <CustomRadio
-                checked={item?.priceListId === selectedPricelist?.pricelistId}
-                onSelect={() =>
-                  setSelectedPricelist({
-                    pricelistId: item.priceListId,
-                    pricelistName: item.name,
-                  })
-                }
-              />
-              <span className="price-list-item-name font-semibold">
-                {item.name}
-              </span>
-            </div>
-          ))
-        : 'No price lists found'}
+      {priceList &&
+        priceList?.map((item) => (
+          <TouchableOpacity
+            key={item.priceListId}
+            className="price-list-item"
+            onPress={() =>
+              setSelectedPricelist({
+                pricelistId: item.priceListId,
+                pricelistName: item.name,
+              })
+            }
+          >
+            <CustomRadio
+              checked={item?.priceListId === selectedPricelist?.pricelistId}
+            />
+            <span className="price-list-item-name font-semibold">
+              {item.name}
+            </span>
+          </TouchableOpacity>
+        ))}
     </div>
   );
 };

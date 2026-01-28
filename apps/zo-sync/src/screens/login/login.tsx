@@ -383,7 +383,6 @@ export const Login: React.FC = () => {
       ) {
         fetchBatchDetails(userDetails.workspaceId);
         await handleSyncWorkspace();
-        await handlePreferenceFile();
       } else {
         setWorkError('User Does Not Exist');
       }

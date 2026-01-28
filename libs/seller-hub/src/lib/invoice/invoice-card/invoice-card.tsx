@@ -2,15 +2,10 @@ import React from 'react';
 import './invoice-card.scss';
 import { TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
-import { Divider, StatusBadge } from '../../components';
-import {
-  DividerColorVariant,
-  InvoiceStatusEnum,
-  MessageStatus,
-} from '../../constants';
+import { StatusBadge } from '../../components';
+import { MessageStatus } from '../../constants';
 import {
   dispatch,
-  getExtraDetails,
   getSelectedItems,
   Invoice,
   updateSelectedItemsMap,
@@ -23,7 +18,7 @@ import { getInvoiceStatus, getInvoiceStatusStyle } from '../../helper';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/forward-icon.svg';
-import { useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 interface InvoiceCardProps {
   invoiceItem: Invoice;
@@ -32,8 +27,6 @@ interface InvoiceCardProps {
   isDisable?: boolean;
   onInvoiceItemPress?: (invoiceItem: Invoice) => void;
   onDeletePress?: (invoiceItem: Invoice) => void;
-  setSelectInvoice?: (val: boolean) => void;
-  selectionModeEnabled?: boolean;
   onShareInvoice?: (invoiceItem: Invoice) => void;
   showShare?: boolean;
 }
@@ -48,13 +41,10 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   onShareInvoice = () => {},
   showShare = true,
 }) => {
-  const location = useLocation();
-  const path = location.pathname;
   const { customerId: customerIdFromParam } = useParams();
 
-  const customerDetails = useAppSelector(getExtraDetails);
-  const selctedInvoiceItems = useAppSelector(getSelectedItems);
-  const isSelected = selctedInvoiceItems.some(
+  const selectedInvoiceItems = useAppSelector(getSelectedItems);
+  const isSelected = selectedInvoiceItems.some(
     (selected) => selected.id === invoiceItem.id
   );
 

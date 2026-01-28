@@ -36,3 +36,20 @@
     color: #091e42;
   }
 }
+
+.trip__primary-btn {
+  margin-top: 25px;
+}
+
+.trip__secondary-btn {
+  margin-top: 5px;
+  padding: 14px 0;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+
+  &-text {
+    font-size: 16px;
+    color: #000;
+  }
+}

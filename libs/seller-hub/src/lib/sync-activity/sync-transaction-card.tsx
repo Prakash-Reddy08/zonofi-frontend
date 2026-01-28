@@ -2,28 +2,31 @@ import React from 'react';
 import {
   dispatch,
   getCartByCustomer,
+  OfflineCurrentCustomerMetadata,
   OfflineTaskType,
   store,
+  updateExtraDetails,
   updateOfflinePaymentDetails,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../assets';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { useNavigate } from 'react-router-dom';
-import { FIELD_OPS_ROUTES } from '../constants';
+import { FIELD_OPS_ROUTES, PaymentModeType } from '../constants';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { TouchableOpacity } from '../common';
 
 interface SyncTransactionCardProps {
   type: OfflineTaskType;
-  customerId: string;
+  customer: OfflineCurrentCustomerMetadata;
   payload: any;
 }
 
 export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
   type,
-  customerId,
+  customer,
   payload,
 }) => {
+  const { customerId } = customer;
   const customerCart = getCartByCustomer(store.getState(), customerId);
   const navigate = useNavigate();
 
@@ -64,7 +67,7 @@ export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
         )}`;
         return `${desc1}  •  ${desc2}`;
       case OfflineTaskType.COLLECT_PAYMENT:
-        return `Payment Type: ${payload?.data?.paymentType}  •  Amt. Paid: ₹${payload?.data?.amountPaid}`;
+        return `Payment Mode: ${PaymentModeType[payload?.data?.paymentMode as keyof typeof PaymentModeType]}  •  Amt. Paid: ₹${payload?.data?.amountPaid}`;
       default:
         return null;
     }
@@ -73,6 +76,7 @@ export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
   const onNavigate = () => {
     switch (type) {
       case OfflineTaskType.PLACE_ORDER:
+        dispatch(updateExtraDetails({ ...customer }));
         navigate(
           `${FIELD_OPS_ROUTES.OFFLINE_CART.replace(':customerId', customerId)}`
         );

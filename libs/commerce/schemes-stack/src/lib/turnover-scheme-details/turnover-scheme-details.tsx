@@ -6,8 +6,14 @@ import {
   Avatar,
   SHARED_SVGS,
   CFA_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
+  EmptyViewNew,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import {
   SiftScreenEnum,
@@ -16,6 +22,7 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
@@ -34,13 +41,13 @@ import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/t
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
-    case 'Approved':
+    case 'APPROVED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--approved';
-    case 'Rejected':
+    case 'REJECTED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--rejected';
     case 'Pending (Duplicate)':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending-duplicate';
-    case 'Pending':
+    case 'PENDING':
     default:
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending';
   }
@@ -53,8 +60,7 @@ const getCustomerSlabRingClass = (slabName: string) => {
 };
 
 export const TurnoverSchemeDetails: React.FC = () => {
-  // TODO: Set to false once backend APIs are ready
-  const SHOW_EMPTY_STATE = true;
+  const SHOW_EMPTY_STATE = false;
 
   const {
     turnOverSchemeSummaryDetails,
@@ -82,6 +88,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
     columns,
     handleKeyEnter,
     onClearSearch,
+    handleCustomerView,
   } = useTurnoverSchemeDetails();
   const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
     useState(false);
@@ -203,7 +210,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
           </div>
         ),
         action: (
-          <button type="button" className="turnover-scheme-details-action-link">
+          <button
+            type="button"
+            className="turnover-scheme-details-action-link"
+            onClick={() => handleCustomerView(cust.customerName)}
+          >
             <GetString
               text={cust.actionLabel}
               fontSize="14px"
@@ -222,11 +233,23 @@ export const TurnoverSchemeDetails: React.FC = () => {
         id: inv.id,
         invoiceNumber: (
           <div>
-            <GetString
-              text={inv.invoiceNumber}
-              fontSize="14px"
-              fontColor="#32A7E8"
-            />
+            <button
+              type="button"
+              className="turnover-pending-invoices-invoice-link"
+              onClick={() => {
+                navigate(
+                  `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                    inv.id
+                  )}?type=customer_invoices&fromScheme=${schemeId}`
+                );
+              }}
+            >
+              <GetString
+                text={inv.invoiceNumber}
+                fontSize="14px"
+                fontColor="#32A7E8"
+              />
+            </button>
             <GetString
               text={inv.invoiceDate}
               fontSize="12px"
@@ -306,9 +329,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
           style={{
             display: 'flex',
             flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
             gap: '16px',
           }}
         >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <img src={SHARED_PNGS.DeleteSchemeIcon} width={80} />
+          </div>
           <div
             style={{
               fontSize: '18px',
@@ -321,7 +355,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
           <div
             style={{
               fontSize: '14px',
-              fontFamily: 'Segoe-UI-Regular',
+              fontFamily: 'Segoe-UI-VF',
               color: '#667085',
             }}
           >
@@ -342,10 +376,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
             <Button
               onClick={handleDeleteCancel}
               disabled={isDeleting}
+              variant="outlined"
               sx={{
                 textTransform: 'none',
                 color: '#667085',
-                fontFamily: 'Segoe-UI-Regular',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               Cancel
@@ -517,36 +552,18 @@ export const TurnoverSchemeDetails: React.FC = () => {
 
       <div className="turnover-scheme-details-table-card">
         {SHOW_EMPTY_STATE ? (
-          <div
-            className="turnover-scheme-details-empty-state"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '80px 24px',
-              minHeight: '400px',
-            }}
-          >
-            <GetString
-              text={
-                selectedTab === 'customers'
-                  ? 'No customers found'
-                  : 'No invoices found'
-              }
-              fontSize="16px"
-              fontStyle="semibold"
-              fontColor="#595959"
-            />
-            <div style={{ marginTop: '8px' }}>
-              {/* <GetString
-                text="Data will be displayed here once the backend is ready."
-                fontSize="14px"
-                fontStyle="regular"
-                fontColor="#8C8C8C"
-              /> */}
-            </div>
-          </div>
+          <EmptyViewNew
+            imageUrl={
+              selectedTab === 'customers'
+                ? SHARED_PNGS.NoCustomersImage
+                : SHARED_PNGS.NoSchemesImage
+            }
+            text={
+              selectedTab === 'customers'
+                ? 'No Customers Found'
+                : 'No Schemes Found'
+            }
+          />
         ) : (
           <>
             <div className="turnover-scheme-details-table-header">
@@ -640,7 +657,13 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 }}
                 SiftScreenType={SiftScreenEnum.TURNOVER_SCHEME_DETAILS}
                 filter={{
-                  listInputItemOptions: [],
+                  listInputItemOptions:
+                    selectedTab === 'customers'
+                      ? [ListInputItemOptions.slab]
+                      : [
+                          ListInputItemOptions.cfa,
+                          ListInputItemOptions.customers,
+                        ],
                 }}
                 calendar={{
                   dateSelectionRange: {
@@ -669,6 +692,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 }}
               />
             </div>
+            <AppliedSmartFilterView />
             <div className="turnover-scheme-details-table-wrapper">
               <AllInclusiveTable
                 columns={columns}

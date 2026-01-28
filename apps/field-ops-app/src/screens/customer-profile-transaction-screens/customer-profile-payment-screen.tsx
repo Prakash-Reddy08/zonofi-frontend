@@ -7,7 +7,6 @@ import {
   getExtraDetails,
   removeSearchKey,
   updateIsSelectedAll,
-  updateSendInvoiceType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../layout';

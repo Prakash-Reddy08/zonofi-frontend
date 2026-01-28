@@ -712,6 +712,158 @@ export const Companies: React.FC = () => {
                         </div>
                       </div>
                     )}
+
+                    <div className="status-arrows">
+                      <ToolTip
+                        title={
+                          company.status === 'Disconnected'
+                            ? 'Company is disconnected'
+                            : Syncing || orderLoading
+                              ? 'Sync operation in progress, please wait...'
+                              : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
+                        }
+                      >
+                        <span
+                          className="arrow down"
+                          onClick={() => {
+                            if (
+                              company.status !== 'Disconnected' &&
+                              !Syncing &&
+                              !orderLoading
+                            ) {
+                              setSelectedCompany(company);
+                              SyncData(true, false, company);
+                            }
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '50%',
+                            backgroundColor:
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? '#e0e0e0'
+                                : '#f5f5f5',
+                            cursor:
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? 'not-allowed'
+                                : 'pointer',
+                            transition: 'background-color 0.2s',
+                            opacity:
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? '0.5'
+                                : '1',
+                          }}
+                        >
+                          <img
+                            src={ZO_SVGS.rightDown}
+                            alt="Up Arrow"
+                            style={{ height: '14px', width: '14px' }}
+                          />
+                        </span>
+                      </ToolTip>
+                      <ToolTip
+                        title={
+                          company.status === 'Disconnected'
+                            ? 'Company is disconnected'
+                            : Syncing || orderLoading
+                              ? 'Sync operation in progress, please wait...'
+                              : 'Click to Export Sales Orders'
+                        }
+                      >
+                        <span
+                          className="arrow up"
+                          onClick={() => {
+                            if (
+                              company.status !== 'Disconnected' &&
+                              !Syncing &&
+                              !orderLoading
+                            ) {
+                              setSelectedCompany(company);
+                              SyncOrder(true, false, company);
+                            }
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '50%',
+                            backgroundColor:
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? '#e0e0e0'
+                                : '#f5f5f5',
+                            cursor:
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? 'not-allowed'
+                                : 'pointer',
+                            transition: 'background-color 0.2s',
+                            opacity:
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? '0.5'
+                                : '1',
+                          }}
+                        >
+                          <img
+                            src={ZO_SVGS.leftUp}
+                            alt="Up Arrow"
+                            style={{ height: '14px', width: '14px' }}
+                          />
+                        </span>
+                      </ToolTip>
+                    </div>
+                    <div
+                      className={`status_sec ${
+                        company.status === 'Connected'
+                          ? 'connected'
+                          : company.status === 'Active'
+                            ? 'active'
+                            : company.status === 'Inactive'
+                              ? 'inactive'
+                              : 'disconnected'
+                      }`}
+                    >
+                      <span className="statusicon">.</span>
+                      <span className="status-text">
+                        {company.status === 'Connected'
+                          ? 'Connected'
+                          : company.status === 'Active'
+                            ? 'Active in Tally'
+                            : company.status === 'Inactive'
+                              ? 'Inactive'
+                              : 'Disconnected'}
+                      </span>
+                    </div>
+                    <button
+                      className="close-company-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCompanyToClose({
+                          guid: company.guid,
+                          name: company.name,
+                        });
+                        setShowCloseConfirmation(true);
+                      }}
+                      title="Close company"
+                      aria-label="Close company"
+                    >
+                      ×
+                    </button>
                   </li>
                 );
               })

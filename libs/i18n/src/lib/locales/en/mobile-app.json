@@ -80,6 +80,7 @@
   "OUTSTANDING": "Outstanding",
   "TO_RECEIVE": "To Receive",
   "OPEN_BALN": "Opening Balance",
+  "CLOSE_BALN": "Closing Balance",
   "CREDIT_AMT": "Credit Amount",
   "DEBIT_AMT": "Debit Amount",
   "PO_X": "PO X",

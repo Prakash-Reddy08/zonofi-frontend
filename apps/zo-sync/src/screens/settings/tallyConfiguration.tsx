@@ -104,10 +104,10 @@ const TallyConfiguration: React.FC<Props> = ({
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
-            ? moment(value).format('YYYY-MM-DD')
-            : configKey === 'startDate'
-            ? moment(config.startDate, 'YYYYMMDD').format('YYYY-MM-DD')
-            : 'YYYY-MM-DD'}
+              ? moment(value).format('YYYY-MM-DD')
+              : configKey === 'startDate'
+                ? moment(config.startDate, 'YYYYMMDD').format('YYYY-MM-DD')
+                : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}
@@ -885,16 +885,16 @@ const TallyConfiguration: React.FC<Props> = ({
                   maxDate={new Date()}
                   minDate={lastYear}
                   dropdownMode="select"
-                  selected={salesOrderDate}
+                  selected={
+                    latestAuditLogDate
+                      ? new Date(latestAuditLogDate)
+                      : salesOrderDate
+                  }
                   disabled={!!salesOrderDate}
                   onChange={(date: Date | null) => {
                     if (date && !salesOrderDate) {
-                      const selectedDate = moment(date);
                       setSalesOrderDate(date);
-                      onChangeVal(
-                        'salesOrderDate',
-                        selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
-                      );
+                      onChangeVal('latestAuditLogDate', date.getTime());
                       setOpenSalesOrder(false);
                     }
                   }}
@@ -918,18 +918,15 @@ const TallyConfiguration: React.FC<Props> = ({
                     if (fullDateFormat.isValid()) {
                       setSalesOrderDate(fullDateFormat.toDate());
                       onChangeVal(
-                        'salesOrderDate',
-                        fullDateFormat.format('YYYY-MM-DD HH:mm:ss.SSS')
+                        'latestAuditLogDate',
+                        fullDateFormat.valueOf()
                       );
                     } else {
                       for (const format of partialFormats) {
                         const parsed = moment(inputValue, format, true);
                         if (parsed.isValid()) {
                           setSalesOrderDate(parsed.toDate());
-                          onChangeVal(
-                            'salesOrderDate',
-                            parsed.format('YYYY-MM-DD HH:mm:ss.SSS')
-                          );
+                          onChangeVal('latestAuditLogDate', parsed.valueOf());
                           break;
                         }
                       }
@@ -955,7 +952,6 @@ const TallyConfiguration: React.FC<Props> = ({
                       setOpenSalesOrder(!openSalesOrder);
                     }
                   }}
-                  className={salesOrderDate ? 'disabled-field' : ''}
                 >
                   <img
                     src={ZO_SVGS.Calendar}

@@ -1,0 +1,141 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.distributor-remap-drawer {
+  @include flexGap(column, 0px);
+  background-color: #ecf0f5;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  &-header {
+    @include flexGap(row, 4px);
+    align-items: center;
+    background-color: #ffffff;
+    padding: 5px 16px;
+    border-bottom: 1px solid #d9d9d9;
+
+    &-left {
+      flex: 1;
+    }
+
+    .close-drawer-icon {
+      cursor: pointer;
+      width: 20px;
+      height: 20px;
+      padding: 8px;
+
+      &:hover {
+        background-color: #e8f4fb;
+      }
+    }
+
+    &-text {
+      @include flexGap(column, 2px);
+
+      &-heading {
+        font-size: 14px;
+        line-height: 20px;
+        color: #262626;
+      }
+
+      &-description {
+        font-size: 12px;
+        line-height: 16px;
+        color: #8c8c8c;
+      }
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 0px);
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+
+    &-table {
+      @include flexGap(column, 0px);
+      border-radius: 8px 8px 0px 0px;
+      background-color: #ffffff;
+      flex: 1;
+
+      &-header {
+        @include flexGap(row, 0px);
+        border-radius: 8px 8px 0px 0px;
+        font-size: 12px;
+        line-height: 16px;
+        color: #8c8c8c;
+        border-bottom: 1px solid #d9d9d9;
+
+        &-firmName {
+          width: 80%;
+          padding: 12px;
+        }
+
+        &-actions {
+          width: 20%;
+          padding: 12px 8px;
+        }
+      }
+
+      &-items {
+        @include flexGap(column, 0px);
+        width: 100%;
+
+        .distributor-item {
+          @include flexGap(row, 0px);
+          border-bottom: 1px solid #f0f0f0;
+          width: 100%;
+
+          &-firmName {
+            @include flexGap(row, 8px);
+            padding: 9px 12px;
+            align-items: center;
+            width: 80%;
+
+            &-details {
+              @include flexGap(column, 0px);
+
+              &-heading {
+                font-size: 14px;
+                line-height: 20px;
+                color: #454545;
+              }
+
+              &-text {
+                font-size: 12px;
+                line-height: 16px;
+                color: #8c8c8c;
+              }
+            }
+          }
+
+          &-actions {
+            @include flexGap(row, 0px);
+            align-items: center;
+            padding: 8px;
+            width: 20%;
+
+            &-button {
+              padding: 6px 12px;
+              border-radius: 4px;
+              font-size: 14px;
+              line-height: 20px;
+              color: #32a7e8;
+              background-color: transparent;
+              border: none;
+
+              &:hover {
+                background-color: #ceeaf9;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

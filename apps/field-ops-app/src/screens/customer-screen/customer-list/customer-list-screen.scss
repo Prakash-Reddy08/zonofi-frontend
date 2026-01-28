@@ -20,6 +20,7 @@
 
 .customer-skeleton-view {
   margin: 0;
+  padding: 0;
 }
 
 .customer-list-view {
@@ -80,6 +81,6 @@
 
 .customer-floating-view {
   position: fixed;
-  bottom: 30px;
+  bottom: 75px;
   z-index: 100;
 }
