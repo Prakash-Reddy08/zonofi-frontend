@@ -56,6 +56,11 @@ export const useProductByCustomerList = (props?: {
   const [createUpdatePriceListReq, createUpdatePriceListres] =
     useCreatePriceListMutation();
 
+  const [categoryTree, setCategoryTree] = useState<
+    CategoryTreeItem | undefined
+  >(undefined);
+  const [segmentFilters, setSegmentFilters] = useState<ChipFilterSection[]>([]);
+
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
@@ -95,42 +100,44 @@ export const useProductByCustomerList = (props?: {
     [orderInfo?.customerId, customerId]
   );
 
-  const categoryTree = useMemo(() => {
+  useEffect(() => {
+    if (!isEmpty(categoryTree)) return;
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
       (category) => category?.categoryCode === '__root_category__'
     );
-    if (!rootCategory || !isEmpty(selectedCategories))
-      return prevCategoryTreeRef?.current;
+
+    if (!rootCategory || !isEmpty(selectedCategories)) return;
 
     const hasChildren = rootCategory && rootCategory.children?.length;
-
     const hasSingleChildWithChildren =
       rootCategory &&
       rootCategory.children?.length === 1 &&
       rootCategory.children[0]?.children?.length &&
       rootCategory.children[0]?.children?.length > 0;
-
     const hasMultipleChildren =
       rootCategory.children?.length && rootCategory?.children?.length > 1;
 
     if (hasChildren || hasSingleChildWithChildren || hasMultipleChildren) {
-      const newValue = rootCategory;
-      prevCategoryTreeRef.current = newValue;
-      return newValue;
+      setCategoryTree(rootCategory);
     }
+  }, [
+    getProductsListApiResponse?.data?.categoryTree,
+    selectedCategories,
+    categoryTree,
+  ]);
 
-    return prevCategoryTreeRef.current;
-  }, [getProductsListApiResponse?.data?.categoryTree, selectedCategories]);
+  useEffect(() => {
+    const segments = getProductsListApiResponse?.data?.segmentsSummary || [];
+    if (segments.length === 0) return;
 
-  const segmentFilters: ChipFilterSection[] = useMemo(() => {
-    const filters: ChipDataItem[] = (
-      getProductsListApiResponse.data?.segmentsSummary || []
-    )?.map(({ segmentId, segmentName }) => ({
-      id: segmentId,
-      selected: selectedSegment === segmentId,
-      value: segmentName,
-    }));
-    return [
+    const filters: ChipDataItem[] = segments.map(
+      ({ segmentId, segmentName }) => ({
+        id: segmentId,
+        selected: selectedSegment === segmentId,
+        value: segmentName,
+      })
+    );
+    setSegmentFilters([
       {
         items: [
           { id: '', selected: selectedSegment === '', value: 'All' },
@@ -138,8 +145,12 @@ export const useProductByCustomerList = (props?: {
         ],
         onItemPress: ({ id }) => setSelectedSegment(id),
       },
-    ];
-  }, [getProductsListApiResponse.data?.segmentsSummary, selectedSegment]);
+    ]);
+  }, [
+    getProductsListApiResponse?.data?.segmentsSummary,
+    selectedSegment,
+    segmentFilters,
+  ]);
 
   const fetchProducts = useCallback(
     (pageParams: { pageNo: number; pageSize: number }) => {

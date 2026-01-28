@@ -68,6 +68,11 @@ export const CustomerProductsListScreen: React.FC = () => {
         headerProps={{
           title: 'Select Products',
           subtitle: customerName,
+          leftIcon: {
+            onPress: () => {
+              navigate(-1);
+            },
+          },
           rightIcons: [
             {
               icon: <SearchIcon color="#ffffff" />,
