@@ -216,7 +216,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     isNoRecords,
     getTemplates,
     botLibraryData,
-  } = useTemplates(actionType);
+  } = useTemplates(actionType, currentStep);
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
