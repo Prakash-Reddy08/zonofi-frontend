@@ -57,9 +57,9 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
         <CommonButton
           text={mainText}
           onPress={() => {
-            dispatch(updateSelectedProducts([]));
-            onClose?.();
             onMainTextPress?.();
+            onClose?.();
+            dispatch(updateSelectedProducts([]));
           }}
         />
 

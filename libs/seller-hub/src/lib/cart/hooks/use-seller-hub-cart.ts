@@ -140,10 +140,10 @@ export const useSellerHubCart = ({
         lines: [
           {
             quantity: 0,
-            poFileLineId: selectedLine.poFileLineId,
+            productVariantId: selectedLine.productVariantId,
           },
         ],
-        poFileId: selectedLine.poFileId,
+        orderId: selectedLine.orderId.toString(),
       },
     });
   };
@@ -170,10 +170,14 @@ export const useSellerHubCart = ({
   }, [cartAPIResponse]);
 
   useEffect(() => {
-    if (editOrderResponse.isSuccess || addToCartAPIResponse.isSuccess) {
+    if (
+      editOrderResponse.isSuccess ||
+      addToCartAPIResponse.isSuccess ||
+      checkoutApiResponse.isSuccess
+    ) {
       callCartAPI();
     }
-  }, [editOrderResponse, addToCartAPIResponse]);
+  }, [editOrderResponse, addToCartAPIResponse, checkoutApiResponse]);
 
   const onCartCheckout = () => {
     const poFileIds = cartAPIResponse.data?.files.map((file) => file.id);
