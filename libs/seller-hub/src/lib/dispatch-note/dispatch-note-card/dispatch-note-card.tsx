@@ -1,4 +1,11 @@
-import { DispatchList, DispatchNoteStatus } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  DispatchList,
+  DispatchNoteStatus,
+  getSelectedItems,
+  updateSelectedItemsMap,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import React from 'react';
 import { TouchableOpacity } from '../../common';
 import moment from 'moment';
@@ -6,6 +13,8 @@ import { SVGS } from '../../assets';
 import { Divider, StatusBadge } from '../../components';
 import { DividerColorVariant } from '../../constants';
 import './dispatch-note-card.scss';
+import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
+import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 
 interface DispatchNoteCardProps {
   dispatchNoteItem?: DispatchList;
@@ -13,6 +22,7 @@ interface DispatchNoteCardProps {
   isDisable?: boolean;
   showDeletion?: boolean;
   onDeletePress?: (val: DispatchList) => void;
+  showSelection?: boolean;
 }
 
 export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
@@ -21,7 +31,13 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
   isDisable = false,
   showDeletion = false,
   onDeletePress = () => {},
+  showSelection = false,
 }) => {
+  const selectedDispatchNotetems = useAppSelector(getSelectedItems);
+  const isSelected = selectedDispatchNotetems.some(
+    (selected) => selected.id === dispatchNoteItem.id
+  );
+
   return (
     <TouchableOpacity
       className="dispatch-note-card"
@@ -35,6 +51,28 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
         <div className="dispatch-note-card-content-header">
           <div className="dispatch-note-card-content-header-top">
             <div className="dispatch-note-card-content-header-top-left">
+              {showSelection &&
+                (isSelected ? (
+                  <Checked
+                    className="dispatch-note-card-content-header-top-left-checkbox"
+                    color={'#000000'}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      dispatch(updateSelectedItemsMap(dispatchNoteItem));
+                    }}
+                  />
+                ) : (
+                  <Checkbox
+                    className="dispatch-note-card-content-header-top-left-checkbox"
+                    color={'#8C8C8C'}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      dispatch(updateSelectedItemsMap(dispatchNoteItem));
+                    }}
+                  />
+                ))}
               <img
                 src={SVGS.DispatchNoteNotFound}
                 alt="invoice pending"

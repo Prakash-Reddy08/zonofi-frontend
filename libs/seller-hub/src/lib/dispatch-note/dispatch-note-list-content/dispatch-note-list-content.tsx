@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useDispatchNoteList } from '../hooks/use-dispatch-note-list';
 import {
   APP_TYPE,
@@ -6,6 +6,7 @@ import {
   DispatchList,
   getAppType,
   getSearchKey,
+  getSendType,
   updateExtraDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -30,12 +31,17 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 interface DispatchNoteListContentProps {
+  setDispatchNoteData?: React.Dispatch<React.SetStateAction<DispatchList[]>>;
   searchConfig?: SearchConfig;
   setShowSearch?: (val: boolean) => void;
 }
 export const DispatchNoteListContent: React.FC<
   DispatchNoteListContentProps
-> = ({ searchConfig = {} as SearchConfig, setShowSearch = () => {} }) => {
+> = ({
+  setDispatchNoteData = () => {},
+  searchConfig = {} as SearchConfig,
+  setShowSearch = () => {},
+}) => {
   const navigate = useNavigate();
   const {
     dispatchNoteListData,
@@ -49,6 +55,7 @@ export const DispatchNoteListContent: React.FC<
 
   const apptype = useAppSelector(getAppType);
   const searchKey = useAppSelector(getSearchKey);
+  const sendType = useAppSelector(getSendType);
 
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
@@ -57,6 +64,10 @@ export const DispatchNoteListContent: React.FC<
     apptype === APP_TYPE.FIELDS_OPS
       ? { search: searchComponents({ searchConfig, setShowSearch }) }
       : undefined;
+
+  useEffect(() => {
+    setDispatchNoteData(dispatchNoteListData ?? []);
+  }, [dispatchNoteListData]);
 
   const onDispatchNotePress = (dispatchNote: DispatchList) => {
     if (!dispatchNote?.id) return;
@@ -135,6 +146,7 @@ export const DispatchNoteListContent: React.FC<
               isDisable={false}
               showDeletion={false}
               onDispatchNotePress={() => onDispatchNotePress(dispatchNote)}
+              showSelection={sendType?.length !== 0}
             />
           ))}
           <div ref={lastItemRef} className="dispatch-note-last-item" />

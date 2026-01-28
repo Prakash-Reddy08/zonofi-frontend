@@ -7,14 +7,12 @@ import {
   FilterModal,
   handleSelectAll,
   PaymentActions,
-  TouchableOpacity,
+  SelectAllCheckboxInHeader,
   useCustomDateRange,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
-import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 import {
   clearSelectedItemIds,
@@ -35,7 +33,6 @@ export const AcceptPaymentsScreen: React.FC = () => {
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
   const sendPaymentType = useAppSelector(getSendType);
-  const selectedPaymentIds = useAppSelector(getSelectedItemIds);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
 
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -59,32 +56,6 @@ export const AcceptPaymentsScreen: React.FC = () => {
       dispatch(clearSelectedItemIds());
       dispatch(clearSelectedItemsMap());
     }
-  };
-
-  const renderSelectAllCheckboxInHeader = () => {
-    return (
-      <div className="select-option-container">
-        <TouchableOpacity
-          className="select-option-container--left"
-          onPress={handleToggleSelectAll}
-        >
-          {isSelectedAll ? (
-            <Checked color="#0067FF" width={20} height={20} />
-          ) : (
-            <Checkbox color="#8C8C8C" width={20} height={20} />
-          )}
-          <span className="select-option-container--left-text font-semibold">
-            {isSelectedAll ? 'Unselect All' : 'Select All'}
-          </span>
-        </TouchableOpacity>
-
-        {selectedPaymentIds?.length > 0 && (
-          <span className="select-option-container--right-text font-semibold">
-            {`${selectedPaymentIds.length} Selected`}
-          </span>
-        )}
-      </div>
-    );
   };
 
   return (
@@ -148,7 +119,11 @@ export const AcceptPaymentsScreen: React.FC = () => {
         screenProps={{ disableScroll: true }}
         filterProps={{
           ...(sendPaymentType?.length !== 0 && {
-            selectCheckbox: renderSelectAllCheckboxInHeader(),
+            selectCheckbox: (
+              <SelectAllCheckboxInHeader
+                handleToggleSelectAll={handleToggleSelectAll}
+              />
+            ),
           }),
         }}
       >

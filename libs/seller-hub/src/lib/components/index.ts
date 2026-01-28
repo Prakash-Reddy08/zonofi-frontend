@@ -44,3 +44,4 @@ export * from './select-all-toggle-field-ops';
 export * from './cart-icon-button';
 export * from './pdf-preview';
 export * from './header-steps/header-steps';
+export * from './select-all-checkbox/select-all-checkbox-in-header';
