@@ -111,7 +111,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     text: string,
     variables: string[]
   ): string => {
-    return text.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
+    return text?.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
       const num = parseInt(numStr, 10);
       if (num >= 1 && num <= variables.length) {
         return `{{${variables[num - 1]}}}`;
