@@ -799,7 +799,7 @@ export const useTurnoverInvoiceDetails = () => {
 
   const navigateBack = () => {
     let routeUrl =
-      type === 'invoices'
+      type !== 'customer_invoices'
         ? CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES
         : CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(fromSchemeId);
     const url = `${routeUrl}${type === 'invoices' || type === 'customer_invoices' ? '?type=' + type : ''}`;

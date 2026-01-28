@@ -12,7 +12,8 @@ interface AudienceSearchFooterProps {
   audienceType:
     | 'Routes'
     | 'Customers'
-    | 'Dynamic Segments'
+    | 'Dynamic Algo'
+    | 'Dynamic Rule'
     | 'Segments'
     | 'Life Cycles';
 }

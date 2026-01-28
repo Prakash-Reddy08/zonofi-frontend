@@ -178,18 +178,18 @@ export const useIntegrationDetail = ({
   };
 
   const onClickGenerateSftpCredentials = () => {
-    if (
-      getSFTPCredentialsAPIResponse?.isError ||
-      !getSFTPCredentialsAPIResponse?.data
-    ) {
-      generateSFTPPasswordAPI({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-      });
-    } else {
-      setShowSFTPCredentialsDrawer(true);
-    }
+    // if (
+    //   getSFTPCredentialsAPIResponse?.isError ||
+    //   !getSFTPCredentialsAPIResponse?.data
+    // ) {
+    //   generateSFTPPasswordAPI({
+    //     params: {
+    //       sellerWorkspaceId: workspaceId,
+    //     },
+    //   });
+    // } else {
+    setShowSFTPCredentialsDrawer(true);
+    // }
   };
 
   const triggerToastMessage = ({

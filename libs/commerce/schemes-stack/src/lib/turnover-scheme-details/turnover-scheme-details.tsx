@@ -146,6 +146,10 @@ export const TurnoverSchemeDetails: React.FC = () => {
     }
   };
 
+  const handleBack = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST);
+  };
+
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
     return customers.map((cust) => {
       const progress = Math.min(
@@ -301,7 +305,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
     <div className="turnover-scheme-details">
       <TurnoverSchemeDetailsHeader
         summaryDetails={turnOverSchemeSummaryDetails}
-        onBack={() => window.history.back()}
+        onBack={handleBack}
         onSchemeDetailsClick={() => setIsSchemeDetailsDrawerOpen(true)}
       />
 

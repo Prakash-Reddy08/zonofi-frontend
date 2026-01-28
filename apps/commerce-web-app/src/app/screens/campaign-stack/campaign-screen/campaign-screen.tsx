@@ -188,7 +188,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                         ? SHARED_SVGS.AdSourceSquareIcon
                         : item?.audienceType === 'static'
                           ? SHARED_SVGS.StandardSquareIcon
-                          : item?.audienceType === 'dynamic'
+                          : item?.audienceType === 'dynamic_algo' ||
+                              item?.audienceType === 'dynamic_rule'
                             ? SHARED_SVGS.SegmentSquareIcon
                             : SHARED_SVGS.CampaignDefaultImg
                 }
@@ -353,9 +354,11 @@ export const CampaignScreen: React.FC<{}> = () => {
             ? `${item?.adSource}`
             : item?.audienceType === 'static'
               ? 'Standard'
-              : item?.audienceType === 'dynamic'
-                ? 'Segments'
-                : '',
+              : item?.audienceType === 'dynamic_algo'
+                ? 'Dynamic Algo'
+                : item?.audienceType === 'dynamic_rule'
+                  ? 'Segments'
+                  : '',
         assignedBot: (
           <div
             style={{
