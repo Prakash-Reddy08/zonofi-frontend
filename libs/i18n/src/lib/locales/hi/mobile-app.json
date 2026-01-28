@@ -80,6 +80,7 @@
   "OUTSTANDING": "बकाया",
   "TO_RECEIVE": "प्राप्त करने के लिए",
   "OPEN_BALN": "प्रारंभिक शेष",
+  "CLOSE_BALN": "समापन शेष",
   "CREDIT_AMT": "क्रेडिट राशि",
   "DEBIT_AMT": "डेबिट राशि",
   "PO_X": "पीओ X",

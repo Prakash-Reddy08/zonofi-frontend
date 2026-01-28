@@ -62,6 +62,15 @@ export const TagClassMap: Record<
   },
 };
 
+export const CustomerLifeCycleColors = [
+  '#0d47a1',
+  '#6a1b9a',
+  '#1b5e20',
+  '#b71c1c',
+  '#e65100',
+  '#00695c',
+];
+
 // 🔹 Customer styles
 export const CustomerClassMap: Record<
   CustomerTypeKey,

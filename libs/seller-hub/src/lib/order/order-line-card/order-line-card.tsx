@@ -47,6 +47,7 @@ interface OrderLineCardProps {
   ) => void;
   onReplacePress?: (lineItem: POLine, type: ProductCardVariant) => void;
   openUomModal?: (lineItem: POLine) => void;
+  isCart?: boolean;
 }
 
 export const OrderLineCard: React.FC<OrderLineCardProps> = ({
@@ -58,6 +59,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
   onAddingLineDiscount,
   onReplacePress,
   openUomModal,
+  isCart = false,
 }) => {
   const orderStatus = useAppSelector(getOrderStatus);
 
@@ -68,6 +70,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
 
   const canEditLine = useMemo(() => {
     return (
+      isCart ||
       orderStatus === OrderStatusEnum.ADDING_ITEMS ||
       orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
     );
@@ -287,7 +290,12 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 onMinusPress={onMinusPresss}
                 onPlusPress={onPlusPress}
                 onRemovePress={() => onRemovePress?.(lineItem)}
-                disable={inputState.quantity <= productMOQ}
+                disable={
+                  (editState.quantity
+                    ? inputState.quantity
+                    : getDisplayQuantity(Number(lineItem?.quantity))) <=
+                  productMOQ
+                }
                 showRemoveLine={false}
                 isUnmapped={!isMapped}
                 openUomModal={() => openUomModal?.(lineItem)}
@@ -325,6 +333,15 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                       newQty: inputState.quantity,
                       quantity: Number(lineItem?.quantity),
                       title: lineItem.productVariant?.translations?.[0]?.name,
+                      orderId: lineItem?.orderId,
+                      ...(lineItem?.lineDiscount?.discount
+                        ? {
+                            lineDiscount: {
+                              discount: lineItem.lineDiscount.discount,
+                              discountType: lineItem.lineDiscount.discountType,
+                            },
+                          }
+                        : {}),
                     },
                     'item'
                   )
@@ -332,7 +349,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
               />
             )}
           </div>
-          {showRemoveLine && lineItem?.productVariantId && (
+          {showRemoveLine && (
             <TouchableOpacity
               className="order-details-product-line-card-actions-delete"
               onPress={() => onRemovePress?.(lineItem)}

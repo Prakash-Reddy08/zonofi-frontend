@@ -150,6 +150,8 @@ import OrderOperatorIcon from './svgs/OrderOperatorIcon.svg';
 import CatalogueManagerIcon from './svgs/CatalogueManagerIcon.svg';
 import FinanceManagerIcon from './svgs/FinanceManagerIcon.svg';
 import CRMUserIcon from './svgs/CRMUserIcon.svg';
+import AlgorithmIcon from './svgs/Algorithm-icon.svg';
+import AlgorithmIconComponent from './svgs/Algorithm-icon.svg?component';
 
 import ArrowUp from './svgs/arrow-down.svg';
 import SelectArrowDown from './svgs/select_arrow_down.svg';
@@ -246,6 +248,7 @@ import DocumentIcon from './svgs/document-icon.svg';
 import TrendingDown from './svgs/trending-down.svg';
 import ScheduleIcon from './svgs/schedule.svg';
 import SchedulerIcon from './svgs/scheduler.svg?component';
+import AddCircleBlueOutlinedComp from './svgs/add-circle-blue-outlined.svg?component';
 import DownloadHistoryIcon from './svgs/download-history-icon.svg?component';
 import Assets from './svgs/assets.svg';
 import Weight from './svgs/weight.svg';
@@ -390,6 +393,7 @@ import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
 import SendArrowComponent from './svgs/sendArrowBlack.svg?component';
 import Delete from './pngs/delete.png';
+import DeleteSchemeIcon from './pngs/Delete-Icon-New.png';
 import DeleteWhiteIcon from './svgs/delete-white-icon.svg';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
@@ -947,6 +951,10 @@ import LibraryImagePreview from './pngs/library-image.png';
 import CampaignLogoBlackIcon from './svgs/campaign-logo-black.svg';
 import ReplaceBlueIcon from './svgs/replace-blue-icon.svg';
 import SequenceChangeIconComponent from './svgs/sequence-change.svg?component';
+import SequenceChangeIconNewComponent from './svgs/sequence-change-new.svg?component';
+import UnavailableIcon from './svgs/unavailable-icon.svg';
+import Unavailable from './pngs/unavailable.png';
+import SaveIconWhite from './svgs/save-icon-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -974,6 +982,7 @@ export const SHARED_PNGS = {
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
   Delete: Delete,
+  DeleteSchemeIcon: DeleteSchemeIcon,
   cfaLocationIcon,
   NoSegmentChart,
   Disconnect: Disconnect,
@@ -1115,6 +1124,7 @@ export const SHARED_PNGS = {
   NoInternalNotesImage,
   EmptyApiKeys,
   CalendarNew,
+  Unavailable,
 };
 
 export const SHARED_SVGS = {
@@ -1430,6 +1440,8 @@ export const SHARED_SVGS = {
   InfoIconButton: InfoIconButton,
   InputInfo,
   InputInfoError,
+  AlgorithmIcon,
+  AlgorithmIconComponent,
   Spinner,
   LockIconNew,
   UnLockIconNew,
@@ -1512,6 +1524,7 @@ export const SHARED_SVGS = {
   iconInfo,
   InfoIconBlue,
   SchedulerIcon,
+  AddCircleBlueOutlinedComp,
   DeactivateIcon,
   ExecuteIcon,
   Notification,
@@ -1884,6 +1897,9 @@ export const SHARED_SVGS = {
   CampaignLogoBlackIcon,
   ReplaceBlueIcon,
   SequenceChangeIconComponent,
+  SequenceChangeIconNewComponent,
+  UnavailableIcon,
+  SaveIconWhite,
 };
 
 export * from './svgs/sidebar-icons';

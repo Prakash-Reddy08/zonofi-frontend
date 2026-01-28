@@ -32,6 +32,14 @@ export const turnOverPendingConfig: Record<any, ColumnConfig> = {
     name: 'Invoice Amount',
     alignment: 'flex-end',
   },
+  contributionAmount: {
+    name: 'Contribution Amount',
+    alignment: 'flex-end',
+  },
+  contributionSkus: {
+    name: 'Contribution SKUs',
+    alignment: 'flex-end',
+  },
   taxableValue: {
     name: 'Taxable Value',
     alignment: 'flex-end',
@@ -84,5 +92,8 @@ export const turnOverPendingConfig: Record<any, ColumnConfig> = {
     name: 'Approved/Rejected By',
     isVisible: false,
     isAdditional: true,
+  },
+  remarks: {
+    name: 'Remarks',
   },
 };

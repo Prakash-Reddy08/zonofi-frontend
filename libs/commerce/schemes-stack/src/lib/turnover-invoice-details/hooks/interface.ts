@@ -1,6 +1,7 @@
 export interface InvoiceItem {
   id?: string;
   rowId: string;
+  sNo: number | null;
   skuCode: string;
   productName: string;
   hsn: string;
@@ -8,7 +9,7 @@ export interface InvoiceItem {
   price: number;
   qty: number;
   discount: number;
-  totalAmount: number;
+  totalAmount: number | string;
   remarks?: string;
   parsingStatus: 'MAPPED' | 'UNMAPPED';
   cgst?: number | null;

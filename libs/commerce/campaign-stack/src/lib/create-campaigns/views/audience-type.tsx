@@ -29,6 +29,7 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
       checked: campaignData.audienceType === 'static',
       onclick: () => {
         onChange('audienceType', 'static');
+        onChange('adSource', '');
       },
     },
     {
@@ -40,6 +41,7 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
       checked: campaignData.audienceType === 'dynamic',
       onclick: () => {
         onChange('audienceType', 'dynamic');
+        onChange('adSource', '');
       },
     },
     {
@@ -63,6 +65,7 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
       checked: campaignData.audienceType === 'events',
       onclick: () => {
         onChange('audienceType', 'events');
+        onChange('adSource', '');
       },
     },
   ];

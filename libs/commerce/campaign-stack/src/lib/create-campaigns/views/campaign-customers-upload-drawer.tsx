@@ -28,11 +28,12 @@ interface CampaignCustomerUploadProps {
   onClose: () => void;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   campaignData: CampaignDataProps;
+  draftCampaignId?: string;
 }
 
 export const CampaignCustomerUploadDrawer: React.FC<
   CampaignCustomerUploadProps
-> = ({ open, onClose, setActionType, campaignData }) => {
+> = ({ open, onClose, setActionType, campaignData, draftCampaignId }) => {
   const {
     parsedColumns,
     openFileSelector,
@@ -56,6 +57,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
   } = useCustomersUpload({
     campaignData,
     onClose,
+    draftCampaignId,
   });
   const textStyle = {
     color: theme.text.primary,

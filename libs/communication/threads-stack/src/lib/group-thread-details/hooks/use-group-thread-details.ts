@@ -55,6 +55,8 @@ export const useGroupThreadDetails = ({
   const [selectedCustomer, setSelectedCustomer] =
     useState<SelectedCustomer | null>(null);
   const [showSubtypeEdit, setShowSubtypeEdit] = useState<boolean>(false);
+  const [openBusinessGroupConfirmation, setOpenBusinessGroupConfirmation] =
+    useState<boolean>(false);
   const [updateGroupReq, updateGroupRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
@@ -81,6 +83,7 @@ export const useGroupThreadDetails = ({
     MKTG: 'Marketing',
     BROD: 'Broadcast',
     CAPI: 'CloudAPI',
+    NONB: 'Non-Business',
   };
 
   const tabs = [
@@ -154,7 +157,7 @@ export const useGroupThreadDetails = ({
     });
   };
 
-  const onDeleteContact = (id) => {
+  const onDeleteContact = (id: string) => {
     contactDeleteRequest({
       id: id,
       params: {
@@ -167,7 +170,8 @@ export const useGroupThreadDetails = ({
     if (
       channelSubtype &&
       ((channelSubtype === GroupSubTypeEnum.CUST && selectedCustomer) ||
-        channelSubtype !== GroupSubTypeEnum.CUST)
+        (channelSubtype !== GroupSubTypeEnum.CUST &&
+          channelSubtype !== GroupSubTypeEnum.NONB))
     ) {
       updateGroupReq({
         params: {
@@ -186,8 +190,32 @@ export const useGroupThreadDetails = ({
       });
     }
 
+    if (channelSubtype && channelSubtype === GroupSubTypeEnum.NONB) {
+      setOpenBusinessGroupConfirmation(true);
+    }
+
     if (channelSubtype !== GroupSubTypeEnum.CUST) {
       setSelectedCustomer(null);
+    }
+  };
+
+  const confirmNonBusinessGroup = () => {
+    if (channelSubtype) {
+      updateGroupReq({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          workspaceId: workspaceId,
+          id: channel?.id,
+          channelName: channel?.channelName,
+          channelType: channel?.channelType as GroupTypeEnum,
+          channelSubType: channelSubtype,
+          ...(selectedCustomer && {
+            customerId: selectedCustomer?.id,
+          }),
+        },
+      });
     }
   };
 
@@ -293,6 +321,7 @@ export const useGroupThreadDetails = ({
       setShowSubtypeEdit(false);
       getChannelDetails(channel?.id ?? '');
       setSelectedDetailsTab(1);
+      setOpenBusinessGroupConfirmation(false);
     } else if (updateGroupRes.isLoading) {
       setTagCustomerWarningData?.({
         open: tagCustomerWarningData.open,
@@ -322,18 +351,22 @@ export const useGroupThreadDetails = ({
     channelSubtype,
     channelType: channel?.channelType || ChannelTypeEnum.GROUPTHREAD,
     companyTeamMembers: channel?.companyTeamMembers || [],
+    confirmNonBusinessGroup,
     customers: channel?.customers || [],
     description: channel?.description,
     groupName: channel?.channelName || '',
+    isUpdating: updateGroupRes?.isLoading,
     nonPlatformMembers: channel?.nonPlatformMembers || [],
     contacts: channel?.contacts || [],
     onRemoveCustomerFromGroup,
     onDeleteContact,
     onUpdateChannelSubtype,
+    openBusinessGroupConfirmation,
     profilePic: channel?.profilePic,
     selectedCustomer,
     selectedDetailsTab,
     setChannelSubtype,
+    setOpenBusinessGroupConfirmation,
     setSelectedCustomer,
     setSelectedDetailsTab,
     setShowSubtypeEdit,

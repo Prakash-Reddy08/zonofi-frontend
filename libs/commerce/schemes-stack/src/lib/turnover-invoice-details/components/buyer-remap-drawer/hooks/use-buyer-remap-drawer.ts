@@ -114,9 +114,28 @@ export const useBuyerRemapDrawer = ({
         },
       };
 
+      const query = {
+        update_turnoverinvoice_by_pk: {
+          __args: {
+            pk_columns: {
+              id: invoiceId,
+            },
+            _set: {
+              evaluate_status: false,
+            },
+          },
+          evaluate_status: true,
+        },
+      };
+
       await updateTurnoverInvoice({
         sellerWorkspaceId: workspaceId,
         query: mutationQuery,
+      }).unwrap();
+
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: query,
       }).unwrap();
 
       setToastObj({

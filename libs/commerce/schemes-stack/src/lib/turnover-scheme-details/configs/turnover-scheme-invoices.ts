@@ -11,12 +11,12 @@ export const turnoverSchemeInvoicesConfig: Record<any, ColumnConfig> = {
     isComponent: true,
   },
   seller: {
-    name: 'Seller Name',
+    name: 'Distributor/CFA',
     field: 'component',
     isComponent: true,
   },
   buyerName: {
-    name: 'Buyer Name',
+    name: 'Customer',
   },
   invoicesAmount: {
     name: 'Invoices Amount',

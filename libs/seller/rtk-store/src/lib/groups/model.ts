@@ -12,6 +12,8 @@ export enum TransitionRuleType {
   PREVENT_ALL_FROM = 'PREVENT_ALL_FROM', // Prevent movement from toGroup to all other groups
 }
 
+export type AlgorithmType = 'NEXT_ORDER_DATE' | 'NEXT_ORDER_DATE_FOR_PRODUCT';
+
 export interface CustomerGroupRules {
   id: string;
   createdDate: string;
@@ -43,6 +45,8 @@ export interface CustomerGroupListItem {
   isDefaultLifeCycle: boolean;
   customerCount: number;
   segmentLastRefreshedAt: string;
+  automationType: 'RULE' | 'ALGO';
+  algorithmType?: AlgorithmType;
   customerGroupRules?: CustomerGroupRules[];
 }
 
@@ -96,6 +100,7 @@ export interface GetAllGroupsResponse {
 export interface GetAllGroupsRequest {
   sellerWorkspaceId: string;
   customerGroupTypes: CustomerGroupType[];
+  automationType?: 'RULE' | 'ALGO';
   searchKey?: string;
   pageSize?: number;
   pageNo?: number;
@@ -120,7 +125,6 @@ export interface SegmentRule {
   valueFrom?: string;
   groupOperator: string;
 }
-
 export interface CreateGroupsRequest {
   sellerWorkspaceId: string;
   body: {
@@ -131,6 +135,7 @@ export interface CreateGroupsRequest {
     emojiId?: string;
     automationType?: 'ALGO' | 'RULE';
     customerGroupType: CustomerGroupType;
+    algorithmType?: AlgorithmType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;
     customerGroupRules?: SegmentRule[];
@@ -148,6 +153,8 @@ export interface UpdateGroupsRequest {
     description?: string;
     parentId?: string | null;
     isActive?: boolean;
+    automationType?: 'ALGO' | 'RULE';
+    algorithmType?: AlgorithmType;
     emojiId?: string;
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
@@ -265,15 +272,6 @@ export interface GroupCustomer {
   };
 }
 
-export interface GetGroupMembersResponse {
-  customerGroupMembers: CustomerGroupMember[];
-  totalCount: number;
-  startRecord: number;
-  endRecord: number;
-  totalPages: number;
-  totalRecords: number;
-}
-
 export interface CustomerGroupMember {
   id: string;
   name: string;
@@ -294,13 +292,24 @@ export interface CustomerGroupMember {
   averageItemsPerOrder: string;
   averageOrderValue: string;
   averageInvoiceValue: string;
-  routes: string;
-  segments: string;
+  routes: string[];
+  segments: string[];
   mobileNumber: string;
   totalPaymentValue: string;
+  nextOrderDate: string;
   daysSinceLastOrder: string;
   conversations: CustomerGroupConversations;
 }
+
+export interface GetGroupMembersResponse {
+  customerGroupMembers: CustomerGroupMember[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+  totalRecords: number;
+}
+
 export interface CustomerGroupConversations {
   success: boolean;
   data: ConversationData[];
@@ -373,6 +382,8 @@ export interface GetGroupByIdResponse {
   emojiId: string;
   isActive: boolean;
   isAutomatic: boolean;
+  automationType: 'ALGO' | 'RULE';
+  algorithmType?: AlgorithmType;
   isDefaultLifeCycle: boolean;
   customerGroupRules: CustomerGroupRules[];
 }
@@ -445,4 +456,8 @@ export interface MoveGroupMembersRequest {
     toGroupId: string;
     customerIds: string[];
   };
+}
+
+export interface GetAlgorithmTypesRequest {
+  sellerWorkspaceId: string;
 }
