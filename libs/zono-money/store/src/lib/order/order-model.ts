@@ -1084,6 +1084,10 @@ export interface OrderDataLine {
   packSize?: string | number;
   productVariantId: number;
   orderId?: number;
+  lineDiscount?: {
+    discount: string;
+    discountType: DiscountType;
+  };
 }
 
 export interface OrderDataSummary {
