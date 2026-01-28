@@ -55,7 +55,7 @@ export const CustomerCartScreen: React.FC = () => {
     onCartCheckout,
     checkoutApiResponse,
     onReplaceProduct,
-    cartAPIResponse,
+    poFileId,
   } = useSellerHubCart({
     sellerWorkspaceId: workspaceId,
     customerId: customerId ?? '',
@@ -224,6 +224,11 @@ export const CustomerCartScreen: React.FC = () => {
       headerProps={{
         title: 'Cart',
         subtitle: customerDetails?.customerName || '',
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
         rightIcons: [{ icon: <RightAddComponent />, allowCustomStyle: true }],
       }}
       disableScroll
@@ -365,7 +370,6 @@ export const CustomerCartScreen: React.FC = () => {
           },
           showShareButton: false,
           onMainTextPress: () => {
-            const poFileId = cartAPIResponse.data?.files?.[0]?.id;
             navigate(
               `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${poFileId}?orderId=${openCheckoutSuccess?.orderId}`
             );
