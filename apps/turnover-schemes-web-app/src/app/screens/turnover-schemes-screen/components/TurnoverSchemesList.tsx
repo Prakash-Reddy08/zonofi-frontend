@@ -917,6 +917,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 onClick={() => setOpenSortOrderModal(true)}
                 style={{
                   display: 'inline-flex',
+                  justifyContent: 'center',
                   alignItems: 'center',
                   cursor: 'pointer',
                   height: 32,
@@ -935,7 +936,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 }}
               >
                 <CustomSvg
-                  svg={SHARED_SVGS.SequenceChangeIconComponent}
+                  svg={SHARED_SVGS.SequenceChangeIconNewComponent}
+                  width={21}
+                  height={21}
                   // onClick={() => {
                   //   setOpenSortOrderModal(true);
                   // }}
