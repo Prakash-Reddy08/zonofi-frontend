@@ -281,10 +281,23 @@ export const Companies: React.FC = () => {
       position: getToastPosition(ToastPosition.TOP_RIGHT),
     };
 
+    // Check if no company is selected
+    if (checkedKeys.length === 0) {
+      toast.warning('Please map at least one company to sync', toastOptions);
+      return false;
+    }
+
     // Check for unchecked companies
     const unchecked = checkedKeys
       .filter((key) => !companyDropdownSelection[key]?.spaceName)
       .map(getCompanyName);
+
+    // Check if no company is mapped at all
+    if (unchecked.length === checkedKeys.length) {
+      toast.warning('Please map at least one company to sync', toastOptions);
+      return false;
+    }
+
     if (unchecked.length) {
       toast.warning(
         `Please select the company for ${unchecked.join(', ')}`,
@@ -295,21 +308,27 @@ export const Companies: React.FC = () => {
 
     // Check for duplicate workspace selections
     const workspaceMap = checkedKeys.reduce((map, key) => {
-      const workspaceId = companyDropdownSelection[key]?.workSpaceId;
-      if (workspaceId) {
-        if (!map.has(workspaceId)) map.set(workspaceId, []);
-        map.get(workspaceId)!.push(key);
+      const spaceName = companyDropdownSelection[key]?.spaceName;
+      if (spaceName) {
+        if (!map.has(spaceName)) map.set(spaceName, []);
+        map.get(spaceName)!.push(key);
       }
       return map;
     }, new Map<string, string[]>());
 
-    const duplicates = Array.from(workspaceMap.values())
-      .filter((keys) => keys.length > 1)
-      .flat()
-      .map(getCompanyName);
-    if (duplicates.length) {
+    const duplicateGroups = Array.from(workspaceMap.values()).filter(
+      (keys) => keys.length > 1
+    );
+    if (duplicateGroups.length > 0) {
+      const duplicateNames = duplicateGroups
+        .flat()
+        .map(getCompanyName)
+        .join(', ');
+      const selectedCompanyName = duplicateGroups[0]
+        .map((key) => companyDropdownSelection[key]?.spaceName)
+        .find(Boolean);
       toast.warning(
-        `There should not be same company mapped for two tally companies: ${duplicates.join(', ')}`,
+        `The same company "${selectedCompanyName}" is selected for multiple tally companies: ${duplicateNames}`,
         toastOptions
       );
       return false;
