@@ -145,11 +145,7 @@ export const useProductByCustomerList = (props?: {
         onItemPress: ({ id }) => setSelectedSegment(id),
       },
     ]);
-  }, [
-    getProductsListApiResponse?.data?.segmentsSummary,
-    selectedSegment,
-    segmentFilters,
-  ]);
+  }, [getProductsListApiResponse?.data?.segmentsSummary, selectedSegment]);
 
   const fetchProducts = useCallback(
     (pageParams: { pageNo: number; pageSize: number }) => {
