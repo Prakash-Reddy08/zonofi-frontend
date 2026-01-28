@@ -149,13 +149,16 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
-                console.log('triggered', location.pathname);
-                if (_.isNull(item?.template) || _.isUndefined(template)) {
+                if (_.isNull(item?.template)) {
                   navigate(
                     `/admin/campaign/details/${item.id}?journeyId=${item.id}`
                   );
                 } else {
-                  navigate(`/admin/campaign/details/${item.id}`);
+                  const currentPath = location.pathname;
+                  navigate({
+                    pathname: `/admin/campaign/details/${item.id}`,
+                    search: '',
+                  });
                 }
 
                 if (isTourActive && activeTourTooltipIndex === 1) {
