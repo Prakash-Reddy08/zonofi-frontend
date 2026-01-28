@@ -1,6 +1,7 @@
 import {
   dispatch,
   getSearchKey,
+  getUserData,
   getWorkspaceId,
   updateSearchActiveScreen,
   useAppSelector,
@@ -24,6 +25,7 @@ export const useDistributorRemapDrawer = ({
     type: 'success' | 'error';
   }) => void;
 }) => {
+  const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const [pageNo, setPageNo] = useState<number>(1);
@@ -88,10 +90,13 @@ export const useDistributorRemapDrawer = ({
             _set: {
               cfa_id: cfa.id,
               sellername: cfa.supplierName,
+              lastUpdatedBy:
+                `${userData?.firstName?.trim()} ${userData?.lastName?.trim()}`.trim(),
             },
           },
           id: true,
           cfa_id: true,
+          lastUpdatedBy: true,
         },
         update_turnoverinvoice_details: {
           __args: {
@@ -108,9 +113,28 @@ export const useDistributorRemapDrawer = ({
         },
       };
 
+      const query = {
+        update_turnoverinvoice_by_pk: {
+          __args: {
+            pk_columns: {
+              id: invoiceId,
+            },
+            _set: {
+              evaluate_status: false,
+            },
+          },
+          evaluate_status: true,
+        },
+      };
+
       await updateTurnoverInvoice({
         sellerWorkspaceId: workspaceId,
         query: mutationQuery,
+      }).unwrap();
+
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: query,
       }).unwrap();
 
       // Call success callback if provided

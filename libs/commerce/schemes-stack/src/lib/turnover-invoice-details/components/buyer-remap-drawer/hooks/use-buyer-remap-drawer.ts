@@ -3,6 +3,7 @@ import {
   dispatch,
   getAppliedFilters,
   getSearchKey,
+  getUserData,
   getWorkspaceId,
   InputItem,
   ListInputItemOptions,
@@ -32,6 +33,7 @@ export const useBuyerRemapDrawer = ({
     type: 'success' | 'error';
   }) => void;
 }) => {
+  const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -94,10 +96,13 @@ export const useBuyerRemapDrawer = ({
             _set: {
               customerId: customer.id,
               buyername: buyerDetails?.name,
+              lastUpdatedBy:
+                `${userData?.firstName?.trim()} ${userData?.lastName?.trim()}`.trim(),
             },
           },
           id: true,
           customerId: true,
+          lastUpdatedBy: true,
         },
         update_turnoverinvoice_details: {
           __args: {
@@ -114,9 +119,28 @@ export const useBuyerRemapDrawer = ({
         },
       };
 
+      const query = {
+        update_turnoverinvoice_by_pk: {
+          __args: {
+            pk_columns: {
+              id: invoiceId,
+            },
+            _set: {
+              evaluate_status: false,
+            },
+          },
+          evaluate_status: true,
+        },
+      };
+
       await updateTurnoverInvoice({
         sellerWorkspaceId: workspaceId,
         query: mutationQuery,
+      }).unwrap();
+
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: query,
       }).unwrap();
 
       setToastObj({

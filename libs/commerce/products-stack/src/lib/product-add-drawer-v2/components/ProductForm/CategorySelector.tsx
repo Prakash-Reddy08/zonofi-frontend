@@ -139,7 +139,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
       <div
         key={node.id}
         className="category-dropdown-item"
-        style={{ paddingLeft: `${level * 20}px` }}
+        style={{ paddingLeft: `${level * 8}px` }}
       >
         <button
           type="button"

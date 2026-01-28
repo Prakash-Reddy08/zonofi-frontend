@@ -120,4 +120,6 @@ export interface TurnoverInvoiceSuccessModal {
   isOpen: boolean;
   invoiceNumber?: string;
   contributionValue?: string;
+  status?: 'APPROVED' | 'REJECTED';
+  rejectionReason?: string;
 }

@@ -7,12 +7,16 @@ import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
 import {
   ZoButton,
+  ZoInputText,
   ZoInputTextArea,
   ZoToast,
   ZoTooltip,
 } from '@zonofi/zo-components';
 import './turnover-invoice-details.scss';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   InvoiceStatusEnum,
   useAppSelector,
@@ -20,18 +24,22 @@ import {
   dispatch,
   updateColumnToggleState,
   ColumnKey,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+import { CfaDetailsDrawer } from '@zonofi/commerce-cfa-stack';
 import {
   ActivityLogDrawer,
   EditableCell,
   InvoiceStatusChip,
   ParsingStatusChip,
+  ProductRemapDrawer,
 } from './components';
 import Menu from '@mui/material/Menu';
 import { Dialog, Button } from '@mui/material';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import moment from 'moment';
 import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
 import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
@@ -80,6 +88,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     setRejectReason,
     isUpdating,
     getWorkspaceDocumentAPIResponse,
+    onOpenProductRemapDrawer,
+    onCloseProductRemapDrawer,
+    productRemapDrawerData,
     openDistributorRemapDrawer,
     openBuyerRemapDrawer,
     onDistributorRemapClick,
@@ -91,9 +102,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     navigateBack,
     setToastObj,
     toastObj,
+    evaluationStatus,
+    onEvaluateClick,
   } = useTurnoverInvoiceDetails();
 
   const [openActivityLogDrawer, setOpenActivityLogDrawer] = useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
+  const [isCfaDetailsDrawerOpen, setIsCfaDetailsDrawerOpen] = useState(false);
 
   // Get table config from Redux for column visibility state
   const tableConfig = useAppSelector(
@@ -178,11 +194,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const handleFirmClick = (firmName: string, type: 'distributor' | 'buyer') => {
     // TODO: Navigate to firm details page
     console.log(`Navigate to ${type} details:`, firmName);
+    if (type === 'distributor') setIsCfaDetailsDrawerOpen(true);
+    if (type === 'buyer') setIsCustomerDetailsDrawerOpen(true);
   };
 
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
       return {
+        sNo: item?.sNo || '-',
         skuCode: item?.skuCode || '-',
         productName: (
           <div className="product">
@@ -195,11 +214,18 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 {item?.productName}
               </span>
             </ZoTooltip>
-            {/* {isEditable && (
-              <span className="text-btn primary-font-semibold">
-                Replace Product
+            {isEditable && (
+              <span
+                className="text-btn primary-font-semibold"
+                onClick={() => {
+                  onOpenProductRemapDrawer(item?.id ?? '');
+                }}
+              >
+                {item?.parsingStatus === 'MAPPED'
+                  ? 'Replace Product'
+                  : 'Find Product'}
               </span>
-            )} */}
+            )}
           </div>
         ),
         hsn: isEditable ? (
@@ -245,7 +271,16 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : (
           `${item?.discount} %`
         ),
-        totalAmount: `${item?.totalAmount}`,
+        totalAmount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'totalAmount'}
+            value={item?.totalAmount}
+            updateItem={updateItem}
+          />
+        ) : (
+          `${item?.totalAmount}`
+        ),
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
         cgst:
@@ -330,8 +365,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
             <span className="invoice-date primary-font-regular">
               Inv Date:{' '}
-              {invoiceObj?.submittedDate
-                ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+              {invoiceObj?.invoiceDate
+                ? moment(invoiceObj?.invoiceDate).format('DD/MM/YY')
                 : '-'}
             </span>
           </div>
@@ -345,7 +380,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   ✅ Approved by:
                 </span>
                 <span className="approved-by-name primary-font-regular">
-                  {invoiceObj?.submittedBy ?? '-'},{' '}
+                  {invoiceObj?.submittedBy ?? '-'}
+                  {' on '}
                   {invoiceObj?.submittedDate
                     ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                     : '-'}
@@ -361,9 +397,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     ❌ Rejected by:
                   </span>
                   <span className="rejected-by-name primary-font-regular">
-                    {invoiceObj?.submittedBy ?? '-'},{' '}
-                    {invoiceObj?.submittedDate
-                      ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+                    {invoiceObj?.submittedBy ?? '-'}
+                    {' on '}
+                    {invoiceObj?.rejectedDate
+                      ? moment(invoiceObj?.rejectedDate).format('DD/MM/YY')
                       : '-'}
                   </span>
                 </div>
@@ -376,7 +413,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               Submitted by:
             </span>
             <span className="submitted-by-name primary-font-regular">
-              {invoiceObj?.submittedBy ?? '-'},{' '}
+              {invoiceObj?.submittedBy ?? '-'}
+              {' on '}
               {invoiceObj?.submittedDate
                 ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                 : '-'}
@@ -393,7 +431,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </button>
             <ZoTooltip
               title={
-                <ul className="view-invoice-tooltip-list">
+                <ul
+                  className="view-invoice-tooltip-list"
+                  style={{ padding: 0, paddingLeft: '20px', margin: 0 }}
+                >
                   <li className="primary-font-regular">
                     Opens in a new tab with a click.
                   </li>
@@ -404,8 +445,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               }
               hideIcon={true}
               arrowDirection="bottom"
-              theme="light"
-              tooltipStyle={{ maxWidth: '320px' }}
+              theme="dark"
+              tooltipStyle={{ maxWidth: '400px' }}
+              buttonStyle={{ padding: '8px 16px' }}
             >
               <a
                 className="view-invoice-btn"
@@ -442,7 +484,17 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                       <span className="reject-popup-header-text primary-font-semibold">
                         Reason for Rejection
                       </span>
-                      <img src="" alt="" />
+                      <img
+                        src={SHARED_SVGS.CloseWhiteIcon}
+                        alt="close"
+                        className="reject-popup-close-icon"
+                        onClick={closeRejectPopup}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) =>
+                          e.key === 'Enter' && closeRejectPopup()
+                        }
+                      />
                     </div>
                     <div className="reject-popup-body">
                       <ZoInputTextArea
@@ -461,8 +513,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     </div>
                     <div className="reject-popup-buttons">
                       <ZoButton
-                        onClick={handleRejectConfirmClick}
-                        className="reject-btn"
+                        onClick={handleRejectConfirm}
+                        className="reject-btn reject-popup-reject-btn"
                         label={'Reject'}
                         disabled={isUpdating || !rejectReason.trim()}
                       />
@@ -635,7 +687,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   </span>
                 </span>
               </div>
-              <div className="amount-container-item">
+              <div
+                className="amount-container-item"
+                style={{ justifyContent: 'space-between' }}
+              >
                 <span className="amount-container-item-heading primary-font-semibold">
                   Our Products Amount
                 </span>
@@ -653,7 +708,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </div>
           {invoiceObj?.status !== 'REJECTED' ? (
             <div className="contribution-amount">
-              <span className="contribution-amount-header primary-font-semibold">
+              <span className="c primary-font-semibold">
                 Contribution Amount
               </span>
               <div className="contribution-amount-content primary-font-bold">
@@ -705,21 +760,41 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               handleKeyEnter: () => {},
               showEnterIcon: true,
             }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.turnoverInvoiceStatus,
+                // ListInputItemOptions.schemeType,
+              ],
+            }}
             columnsFilter={{
               columns: additionalColumns,
               setColumns: handleSetColumns,
             }}
             heading={{
               text: `Invoice Items (${pagination.totalRecords})`,
-              fontSize: 12,
+              fontSize: 14,
             }}
           />
+          <AppliedSmartFilterView />
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {/* {invoiceObj?.status === 'PENDING' && (
-        <div className="turnover-invoice-details-footer"></div>
-      )} */}
+      {!evaluationStatus && (
+        <div className="turnover-invoice-details-footer">
+          <span className="turnover-invoice-details-footer-text primary-font-regular">
+            <img src={SHARED_SVGS.InfoNew} alt="" />
+            Some details are updated but not evaluated. Please Evaluate the
+            changes
+          </span>
+          <ZoButton
+            onClick={() => {
+              onEvaluateClick(invoiceObj?.name);
+            }}
+            label={'Evaluate'}
+            className="evaluate-btn"
+          />
+        </div>
+      )}
 
       {/* Approve Confirmation Dialog */}
       <Dialog
@@ -943,6 +1018,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             ? moment(invoiceObj?.submittedDate).format('DD/MM/YY, hh:mm A')
             : '-'
         }
+        invoiceId={invoiceId}
       />
       <ZoToast
         displayToast={toastObj.displayToast}
@@ -955,6 +1031,34 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           )
         }
       />
+      <ProductRemapDrawer
+        drawerData={productRemapDrawerData}
+        onClose={onCloseProductRemapDrawer}
+        invoiceName={invoiceObj?.name ?? ''}
+        onSuccess={() => {
+          setToastObj({
+            displayToast: true,
+            toastMessage: 'Product Remapped Successfully',
+            type: 'success',
+          });
+          refetchInvoiceDetails();
+        }}
+      />
+      {isCustomerDetailsDrawerOpen && (
+        <CustomerDetailsDrawer
+          open={isCustomerDetailsDrawerOpen}
+          closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+          selectedId={buyerDetails.id}
+          setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+        />
+      )}
+      {isCfaDetailsDrawerOpen && (
+        <CfaDetailsDrawer
+          open={isCfaDetailsDrawerOpen}
+          onClose={() => setIsCfaDetailsDrawerOpen(false)}
+          locationId={distributorDetails.id}
+        />
+      )}
     </div>
   );
 };

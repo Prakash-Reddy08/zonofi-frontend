@@ -17,7 +17,12 @@ import {
   useAppSelector,
   getWorkspaceId,
   getTurnoverInvoiceSuccessModal,
+  dispatch,
+  clearAppliedFilter,
+  getActionToastData,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
+import { MultiToast } from '@zonofi/seller-design-system';
 
 type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
@@ -28,6 +33,8 @@ export const TurnoverSchemesScreen: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const successModal = useAppSelector(getTurnoverInvoiceSuccessModal);
+
+  const actionToastData = useAppSelector(getActionToastData);
 
   const selectedChipFilter = useMemo<ChipFilterType>(() => {
     const path = location.pathname;
@@ -46,6 +53,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
   }, [location.pathname, location.search]);
 
   const handleFilterChange = (filter: ChipFilterType) => {
+    dispatch(clearAppliedFilter());
     switch (filter) {
       case 'pending-invoices':
         navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
@@ -111,61 +119,77 @@ export const TurnoverSchemesScreen: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-        flex: 1,
-      }}
-    >
-      <div className="schemes-header">
-        <div
-          className="schemes-tab"
-          onClick={() => handleTabChange(0)}
-          style={{ cursor: 'pointer' }}
-        >
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: '#626F86',
-            }}
-          >
-            Schemes
-          </span>
-        </div>
-        <div
-          className="schemes-tab"
-          style={{
-            borderBottom: '2px solid #2C9AD9',
-            cursor: 'pointer',
-          }}
-        >
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: '16px',
-              color: '#2C9AD9',
-            }}
-          >
-            Turnover Schemes
-          </span>
-        </div>
-      </div>
-      <LinearGradientCard
-        colors={Object.values(theme.table.linearGradient)}
-        cardStyle={{
-          borderRadius: 4,
+    <>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
           overflow: 'hidden',
           flex: 1,
-          margin: 8,
-          paddingTop: 0,
-          height: '100%',
         }}
       >
-        {renderContent()}
-      </LinearGradientCard>
-    </div>
+        <div className="schemes-header">
+          <div
+            className="schemes-tab"
+            onClick={() => handleTabChange(0)}
+            style={{ cursor: 'pointer' }}
+          >
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: '#626F86',
+              }}
+            >
+              Schemes
+            </span>
+          </div>
+          <div
+            className="schemes-tab"
+            style={{
+              borderBottom: '2px solid #2C9AD9',
+              cursor: 'pointer',
+            }}
+          >
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: '16px',
+                color: '#2C9AD9',
+              }}
+            >
+              Turnover Schemes
+            </span>
+          </div>
+        </div>
+        <LinearGradientCard
+          colors={Object.values(theme.table.linearGradient)}
+          cardStyle={{
+            borderRadius: 4,
+            overflow: 'hidden',
+            flex: 1,
+            margin: 8,
+            paddingTop: 0,
+            height: '100%',
+          }}
+        >
+          {renderContent()}
+        </LinearGradientCard>
+      </div>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
+    </>
   );
 };

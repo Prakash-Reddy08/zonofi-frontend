@@ -14,6 +14,10 @@ import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
+import {
+  VALIDATION_STATUS_MAP,
+  VALIDATION_STATUS_REVERSE_MAP,
+} from '../../constants/turnover-validation-status';
 
 export type TurnOverInvoiceStatus = 'Pending' | 'Approved' | 'Rejected';
 
@@ -42,34 +46,6 @@ const INVOICE_STATUS_REVERSE_MAP: Record<TurnOverInvoiceStatus, string> = {
   Rejected: 'REJECTED',
 };
 
-// Map GraphQL enum values to display names
-const VALIDATION_STATUS_MAP: Record<string, TurnOverInvoiceValidationStatus> = {
-  PARSING_FAILED: 'Parsing Failed',
-  DISTRIBUTOR_NOT_FOUND: 'Distributor Not Found',
-  BUYER_NOT_FOUND: 'Buyer Not Found',
-  INCOMPLETE_DATA: 'Invoice Data Incomplete',
-  UNMAPPED_PRODUCT: 'Products Unmapped',
-  PARTIALLY_MAPPED: 'Partially Mapped',
-  DUPLICATE_INVOICE: 'Duplicate Invoice',
-  SUCCESSFUL: 'Successful',
-};
-
-// Reverse map for filtering
-const VALIDATION_STATUS_REVERSE_MAP: Record<
-  TurnOverInvoiceValidationStatus,
-  string
-> = {
-  'Parsing the invoice': '', // This might not be in enum, handle separately
-  'Parsing Failed': 'PARSING_FAILED',
-  'Distributor Not Found': 'DISTRIBUTOR_NOT_FOUND',
-  'Buyer Not Found': 'BUYER_NOT_FOUND',
-  'Invoice Data Incomplete': 'INCOMPLETE_DATA',
-  'Duplicate Invoice': 'DUPLICATE_INVOICE',
-  'Products Unmapped': 'UNMAPPED_PRODUCT',
-  'Partially Mapped': 'PARTIALLY_MAPPED',
-  Successful: 'SUCCESSFUL',
-};
-
 export type TurnOverPendingInvoiceListItem = {
   id: string;
   invoiceNumber: string;
@@ -92,6 +68,9 @@ export type TurnOverPendingInvoiceListItem = {
   discount_amount: number | null;
   cess: number | null;
   approved_rejected_by: string | null;
+  remark: string | null;
+  contributionSkus: number | null;
+  contributionAmount: number | null;
 };
 
 // Status filter options (only Pending/Approved/Rejected)
@@ -130,6 +109,8 @@ export const useTurnoverPendingInvoices = (
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getTurnoverInvoices, getTurnoverInvoicesResponse] =
+    useLazyGetTurnoverInvoicesQuery();
+  const [getTurnoverContributionReq, getTurnoverContributionRes] =
     useLazyGetTurnoverInvoicesQuery();
 
   // State to track minimum loading time for better UX
@@ -564,6 +545,7 @@ export const useTurnoverPendingInvoices = (
             discount_amount: true,
             cess: true,
             approved_rejected_by: true,
+            remark: true,
             turnoverinvoice_lines_aggregate: {
               aggregate: {
                 count: true,
@@ -576,6 +558,34 @@ export const useTurnoverPendingInvoices = (
             },
             aggregate: {
               count: true,
+            },
+          },
+        },
+      });
+
+      getTurnoverContributionReq({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          turnoverinvoice: {
+            __args: {
+              ...(whereClause && { where: whereClause }),
+              order_by: [{ created_at: 'desc' }],
+              limit: pageSize,
+              offset: offset,
+            },
+            id: true,
+            turnoverinvoice_lines_aggregate: {
+              __args: {
+                where: {
+                  scheme_id: { _is_null: false },
+                },
+              },
+              aggregate: {
+                count: true,
+                sum: {
+                  total_amount: true,
+                },
+              },
             },
           },
         },
@@ -770,9 +780,20 @@ export const useTurnoverPendingInvoices = (
     setPageNo(1);
   };
 
+  const contributionMap = useMemo(() => {
+    const map = new Map<string, any>();
+
+    getTurnoverContributionRes?.data?.turnoverinvoice?.forEach((inv) => {
+      map.set(inv.id, inv);
+    });
+
+    return map;
+  }, [getTurnoverContributionRes]);
+
   const invoices: TurnOverPendingInvoiceListItem[] = useMemo(() => {
     return (getTurnoverInvoicesResponse?.data?.turnoverinvoice || []).map(
       (inv) => {
+        const contributionData = contributionMap?.get(inv.id);
         const skuCount =
           inv.turnoverinvoice_lines_aggregate?.aggregate?.count ?? 0;
         const invoiceAmount =
@@ -860,10 +881,17 @@ export const useTurnoverPendingInvoices = (
           discount_amount: inv.discount_amount ?? null,
           cess: inv.cess ?? null,
           approved_rejected_by: inv.approved_rejected_by ?? null,
+          remark: inv.remark ?? null,
+          contributionSkus:
+            contributionData?.turnoverinvoice_lines_aggregate?.aggregate
+              ?.count ?? 0,
+          contributionAmount:
+            contributionData?.turnoverinvoice_lines_aggregate?.aggregate?.sum
+              ?.total_amount ?? 0,
         };
       }
     );
-  }, [getTurnoverInvoicesResponse]);
+  }, [getTurnoverInvoicesResponse, contributionMap]);
 
   const totalCount =
     getTurnoverInvoicesResponse?.data?.turnoverinvoice_aggregate?.aggregate

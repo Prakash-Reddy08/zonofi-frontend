@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
   useLazyGetTurnoverSchemeByIdQuery,
   TurnoverSchemeData,
@@ -11,6 +11,12 @@ import {
   useAppSelector,
   getWorkspaceId,
   getSearchKey,
+  getAppliedFilters,
+  ListInputItemOptions,
+  getSelectedFilterIds,
+  addListInputItems,
+  updateListInputItem,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -181,8 +187,15 @@ const transformToSummaryDetails = (
 
 export const useTurnoverSchemeDetails = () => {
   const { id: schemeId } = useParams<{ id: string }>();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const type =
+    searchParams.get('type') === 'customer_invoices' ? 'invoices' : 'customers';
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey) || '';
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [appliedSearch, setAppliedSearch] = useState('');
 
   // GraphQL API hooks
@@ -206,6 +219,8 @@ export const useTurnoverSchemeDetails = () => {
     fetchSummaryAggregates,
     { data: summaryAggregatesData, isLoading: isSummaryAggregatesLoading },
   ] = useLazyGetTurnoverCustomersQuery();
+  const [fetchInvoiceFilterOptions, { data: invoiceFilterOptionsData }] =
+    useLazyGetTurnoverInvoicesQuery();
 
   // State for customer IDs from scheme contributions
   const [schemeCustomerIds, setSchemeCustomerIds] = useState<string[]>([]);
@@ -214,7 +229,7 @@ export const useTurnoverSchemeDetails = () => {
 
   // UI state
   const [selectedTab, setSelectedTab] =
-    useState<TurnoverSchemeDetailsTab>('customers');
+    useState<TurnoverSchemeDetailsTab>(type);
   const [invoiceFilter, setInvoiceFilter] =
     useState<TurnoverSchemeInvoiceFilter>('all');
   const [pageNo, setPageNo] = useState(1);
@@ -224,6 +239,10 @@ export const useTurnoverSchemeDetails = () => {
     startDate: new Date(),
     endDate: new Date(),
   });
+
+  useEffect(() => {
+    setSelectedTab(type);
+  }, [type]);
 
   // Fetch scheme details when schemeId changes
   useEffect(() => {
@@ -355,6 +374,26 @@ export const useTurnoverSchemeDetails = () => {
     });
   }, [schemeId, workspaceId, fetchSummaryAggregates]);
 
+  // Populate slab filter options when scheme data is loaded
+  useEffect(() => {
+    if (schemeData && schemeData.turnover_scheme_slabs) {
+      const slabInputItems = schemeData.turnover_scheme_slabs.map(
+        (slab, index) => ({
+          id: `slab-${index + 1}`,
+          value: `Slab ${index + 1}`,
+          selected: false,
+        })
+      );
+
+      dispatch(
+        addListInputItems({
+          key: ListInputItemOptions.slab,
+          inputItems: slabInputItems,
+        })
+      );
+    }
+  }, [schemeData, dispatch]);
+
   // Transform API data to summary details with aggregated KPIs
   const turnOverSchemeSummaryDetails = useMemo(() => {
     const baseSummary = transformToSummaryDetails(
@@ -480,8 +519,78 @@ export const useTurnoverSchemeDetails = () => {
       }
     }
 
+    // Add slab filter - filter by contribution amount ranges
+    if (selectedTab === 'customers') {
+      const selectedSlabIds = getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.slab
+      );
+
+      if (
+        selectedSlabIds.length > 0 &&
+        turnOverSchemeSummaryDetails.slabs.length > 0
+      ) {
+        // Get the slabs from summary details
+        const slabs = turnOverSchemeSummaryDetails.slabs;
+        const sortedSlabs = [...slabs].sort(
+          (a, b) => a.reachAmount - b.reachAmount
+        );
+
+        // Build contribution amount ranges for selected slabs
+        const contributionRanges: Array<{ _gte?: number; _lt?: number }> = [];
+
+        selectedSlabIds.forEach((slabId) => {
+          const slabIndex = parseInt(slabId.replace('slab-', '')) - 1;
+          if (slabIndex >= 0 && slabIndex < sortedSlabs.length) {
+            const slab = sortedSlabs[slabIndex];
+            const slabTargetAmount = slab.reachAmount * 100;
+
+            if (slabIndex === sortedSlabs.length - 1) {
+              // Last slab: >= target amount
+              contributionRanges.push({ _gte: slabTargetAmount });
+            } else {
+              // Intermediate slab: >= current target and < next target
+              const nextSlab = sortedSlabs[slabIndex + 1];
+              const nextTargetAmount = nextSlab.reachAmount * 100;
+              contributionRanges.push({
+                _gte: slabTargetAmount,
+                _lt: nextTargetAmount,
+              });
+            }
+          }
+        });
+
+        if (contributionRanges.length > 0) {
+          const slabCondition = {
+            _or: contributionRanges.map((range) => ({
+              contribution_amount: range,
+            })),
+          };
+
+          if (where._and) {
+            where._and.push(slabCondition);
+          } else if (where.customer_id) {
+            where._and = [
+              { customer_id: { ...where.customer_id } },
+              slabCondition,
+            ];
+            delete where.customer_id;
+          } else {
+            Object.assign(where, slabCondition);
+          }
+        }
+      }
+    }
+
     return Object.keys(where).length > 0 ? where : undefined;
-  }, [workspaceId, schemeCustomerIds, appliedSearch]);
+  }, [
+    workspaceId,
+    schemeCustomerIds,
+    appliedSearch,
+    selectedTab,
+    appliedFilters,
+    turnOverSchemeSummaryDetails.slabs,
+  ]);
 
   // Fetch customers when dependencies change
   const fetchCustomersList = useCallback(
@@ -539,19 +648,27 @@ export const useTurnoverSchemeDetails = () => {
 
   // Fetch customers when scheme customer IDs are available
   useEffect(() => {
-    if (schemeCustomerIds.length > 0) {
+    if (schemeCustomerIds.length > 0 && selectedTab === 'customers') {
       fetchCustomersList();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [schemeCustomerIds, pageNo, pageSize]);
+  }, [schemeCustomerIds, pageNo, pageSize, selectedTab]);
 
   // Re-fetch when search changes
   useEffect(() => {
-    if (schemeCustomerIds.length > 0) {
+    if (schemeCustomerIds.length > 0 && selectedTab === 'customers') {
       fetchCustomersList(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appliedSearch]);
+  }, [appliedSearch, selectedTab]);
+
+  // Re-fetch customers when filters change
+  useEffect(() => {
+    if (schemeCustomerIds.length > 0 && selectedTab === 'customers') {
+      fetchCustomersList(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appliedFilters?.listInputItem?.[ListInputItemOptions.slab]]);
 
   // Build where clause for invoices query
   const buildInvoicesWhereClause = useCallback(() => {
@@ -627,6 +744,53 @@ export const useTurnoverSchemeDetails = () => {
       }
     }
 
+    // Add CFA and Customer filters for invoices tab
+    if (selectedTab === 'invoices') {
+      const selectedCfaIds = getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.cfa
+      );
+      const selectedCustomerIds = getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.customers
+      );
+
+      // Build filter conditions
+      // Since we're using names as both ID and value, selectedCfaIds and selectedCustomerIds
+      // already contain the names we need to filter by
+      const filterConditions: any[] = [];
+
+      if (selectedCfaIds.length > 0) {
+        // selectedCfaIds already contains the names (since id === name in our filter items)
+        filterConditions.push({
+          sellername: { _in: selectedCfaIds },
+        });
+      }
+
+      if (selectedCustomerIds.length > 0) {
+        // selectedCustomerIds already contains the names (since id === name in our filter items)
+        filterConditions.push({
+          buyername: { _in: selectedCustomerIds },
+        });
+      }
+
+      if (filterConditions.length > 0) {
+        const combinedFilterCondition =
+          filterConditions.length === 1
+            ? filterConditions[0]
+            : { _and: filterConditions };
+
+        if (where._and) {
+          where._and.push(combinedFilterCondition);
+        } else if (where.id) {
+          where._and = [{ id: { ...where.id } }, combinedFilterCondition];
+          delete where.id;
+        } else {
+          Object.assign(where, combinedFilterCondition);
+        }
+      }
+    }
+
     return Object.keys(where).length > 0 ? where : undefined;
   }, [
     workspaceId,
@@ -634,6 +798,7 @@ export const useTurnoverSchemeDetails = () => {
     appliedSearch,
     selectedTab,
     invoiceFilter,
+    appliedFilters,
   ]);
 
   // Fetch invoices when dependencies change
@@ -712,7 +877,133 @@ export const useTurnoverSchemeDetails = () => {
       fetchInvoicesList(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appliedSearch]);
+  }, [appliedSearch, selectedTab]);
+
+  // Re-fetch invoices when filters change
+  useEffect(() => {
+    if (schemeInvoiceIds.length > 0 && selectedTab === 'invoices') {
+      fetchInvoicesList(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    appliedFilters?.listInputItem?.[ListInputItemOptions.cfa],
+    appliedFilters?.listInputItem?.[ListInputItemOptions.customers],
+  ]);
+
+  // Fetch distinct CFAs and Customers from invoices when invoices tab is opened
+  useEffect(() => {
+    if (
+      selectedTab === 'invoices' &&
+      schemeInvoiceIds.length > 0 &&
+      workspaceId
+    ) {
+      // Fetch all invoices (with high limit) to get distinct CFAs and customers
+      fetchInvoiceFilterOptions({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          turnoverinvoice: {
+            __args: {
+              where: {
+                id: { _in: schemeInvoiceIds },
+                workspaceId: { _eq: workspaceId },
+              },
+              limit: 10000, // High limit to get all invoices for filter options
+            },
+            sellername: true,
+            buyername: true,
+          },
+        },
+      });
+    }
+  }, [selectedTab, schemeInvoiceIds, workspaceId, fetchInvoiceFilterOptions]);
+
+  // Populate CFA and Customer filter options from invoice response
+  useEffect(() => {
+    if (
+      selectedTab === 'invoices' &&
+      invoiceFilterOptionsData &&
+      schemeInvoiceIds.length > 0
+    ) {
+      const responseData =
+        (invoiceFilterOptionsData as any)?.data || invoiceFilterOptionsData;
+
+      // Extract unique CFAs (sellers) and Customers (buyers) from invoices
+      const cfaSet = new Set<string>();
+      const customerSet = new Set<string>();
+      const invoices = responseData?.turnoverinvoice || [];
+
+      invoices.forEach((invoice: any) => {
+        if (invoice.sellername && invoice.sellername.trim()) {
+          cfaSet.add(invoice.sellername.trim());
+        }
+        if (invoice.buyername && invoice.buyername.trim()) {
+          customerSet.add(invoice.buyername.trim());
+        }
+      });
+
+      // Create filter input items - use name as ID for consistency
+      const cfaInputItems = Array.from(cfaSet)
+        .sort()
+        .map((name) => ({
+          id: name, // Use name as ID for consistency
+          value: name,
+          selected: false,
+        }));
+
+      const customerInputItems = Array.from(customerSet)
+        .sort()
+        .map((name) => ({
+          id: name, // Use name as ID for consistency
+          value: name,
+          selected: false,
+        }));
+
+      // Preserve existing selections when updating filter options
+      const existingCfaFilters =
+        appliedFilters?.listInputItem?.[ListInputItemOptions.cfa] || [];
+      const existingCustomerFilters =
+        appliedFilters?.listInputItem?.[ListInputItemOptions.customers] || [];
+
+      // Merge existing selections with new options
+      const mergedCfaItems = cfaInputItems.map((item) => {
+        const existing = existingCfaFilters.find(
+          (f) => f.value === item.value || f.id === item.id
+        );
+        // Preserve selection state if item already exists
+        return existing ? { ...item, selected: existing.selected } : item;
+      });
+
+      const mergedCustomerItems = customerInputItems.map((item) => {
+        const existing = existingCustomerFilters.find(
+          (f) => f.value === item.value || f.id === item.id
+        );
+        // Preserve selection state if item already exists
+        return existing ? { ...item, selected: existing.selected } : item;
+      });
+
+      // Dispatch filter options
+      dispatch(
+        addListInputItems({
+          key: ListInputItemOptions.cfa,
+          inputItems: mergedCfaItems,
+        })
+      );
+
+      dispatch(
+        addListInputItems({
+          key: ListInputItemOptions.customers,
+          inputItems: mergedCustomerItems,
+        })
+      );
+    }
+  }, [
+    selectedTab,
+    invoiceFilterOptionsData,
+    schemeInvoiceIds,
+    dispatch,
+    // Note: We don't include appliedFilters in dependencies to avoid infinite loops
+    // The merge logic above handles preserving selections
+  ]);
 
   // Handle search
   const handleKeyEnter = () => {
@@ -735,70 +1026,8 @@ export const useTurnoverSchemeDetails = () => {
 
   // Transform customers data
   const turnOverSchemeCustomers: TurnOverSchemeCustomer[] = useMemo(() => {
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - customersData:',
-      customersData
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:625',
-        message: 'customersData received',
-        data: { customersData: JSON.stringify(customersData) },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     const responseData = (customersData as any)?.data || customersData;
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - responseData:',
-      responseData
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:627',
-        message: 'responseData extracted',
-        data: { responseData: JSON.stringify(responseData) },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     const customers = responseData?.turnover_customer || [];
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - customers array:',
-      customers,
-      'length:',
-      customers.length
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:630',
-        message: 'customers extracted',
-        data: {
-          customersCount: customers.length,
-          customers: JSON.stringify(customers),
-        },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     const slabs = turnOverSchemeSummaryDetails.slabs;
 
     const transformed = customers.map((customer: any) => {
@@ -817,30 +1046,6 @@ export const useTurnoverSchemeDetails = () => {
         actionLabel: 'View' as const,
       };
     });
-    // #region agent log
-    console.log(
-      '[DEBUG] turnOverSchemeCustomers - transformed customers:',
-      transformed,
-      'length:',
-      transformed.length
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:645',
-        message: 'customers transformed',
-        data: {
-          transformedCount: transformed.length,
-          transformed: JSON.stringify(transformed),
-        },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'A',
-      }),
-    }).catch(() => {});
-    // #endregion
     return transformed;
   }, [customersData, turnOverSchemeSummaryDetails.slabs]);
 
@@ -1001,33 +1206,6 @@ export const useTurnoverSchemeDetails = () => {
 
   // For both customers and invoices, pagination is handled by API
   const paginatedList = useMemo(() => {
-    // #region agent log
-    console.log(
-      '[DEBUG] paginatedList - activeList:',
-      activeList,
-      'length:',
-      activeList.length,
-      'selectedTab:',
-      selectedTab
-    );
-    fetch('http://127.0.0.1:7242/ingest/5ff4fa7f-5dd3-4a3d-850f-69819a1d4a95', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        location: 'use-turnover-scheme-details.ts:803',
-        message: 'paginatedList computed',
-        data: {
-          activeListLength: activeList.length,
-          selectedTab,
-          activeList: JSON.stringify(activeList),
-        },
-        timestamp: Date.now(),
-        sessionId: 'debug-session',
-        runId: 'run1',
-        hypothesisId: 'B',
-      }),
-    }).catch(() => {});
-    // #endregion
     // API already handles pagination, return full list
     return activeList;
   }, [activeList, selectedTab]);
@@ -1046,6 +1224,64 @@ export const useTurnoverSchemeDetails = () => {
       fetchInvoicesList(true);
     }
   };
+
+  // Handle customer view click - switch to invoices tab and filter by customer
+  const handleCustomerView = useCallback(
+    (customerName: string) => {
+      // Switch to invoices tab first
+      setSelectedTab('invoices');
+      setPageNo(1);
+      setInvoiceFilter('all');
+
+      // Get existing customer filters
+      const existingCustomerFilters =
+        appliedFilters?.listInputItem?.[ListInputItemOptions.customers] || [];
+
+      // Update customer filters to select only the clicked customer
+      // First, deselect all existing filters
+      let updatedCustomerFilters = existingCustomerFilters.map((item) => ({
+        ...item,
+        selected: false,
+      }));
+
+      // Find and select the matching customer, or add it if not in the list
+      const customerIndex = updatedCustomerFilters.findIndex(
+        (item) => item.value === customerName || item.id === customerName
+      );
+
+      if (customerIndex >= 0) {
+        // Customer exists in filter list, select it
+        updatedCustomerFilters[customerIndex] = {
+          ...updatedCustomerFilters[customerIndex],
+          selected: true,
+        };
+      } else {
+        // Customer not in filter list yet, add it as selected
+        updatedCustomerFilters.push({
+          id: customerName,
+          value: customerName,
+          selected: true,
+        });
+      }
+
+      // Update the customer filter
+      dispatch(
+        updateListInputItem({
+          key: ListInputItemOptions.customers,
+          value: updatedCustomerFilters,
+        })
+      );
+
+      // Fetch invoices when switching to invoices tab
+      // Use a longer timeout to ensure filter options are populated first
+      if (schemeInvoiceIds.length > 0) {
+        setTimeout(() => {
+          fetchInvoicesList(true);
+        }, 300);
+      }
+    },
+    [appliedFilters, schemeInvoiceIds, fetchInvoicesList, dispatch]
+  );
 
   const activeColumnConfig =
     selectedTab === 'customers'
@@ -1086,5 +1322,6 @@ export const useTurnoverSchemeDetails = () => {
     columns,
     handleKeyEnter,
     onClearSearch,
+    handleCustomerView,
   };
 };
