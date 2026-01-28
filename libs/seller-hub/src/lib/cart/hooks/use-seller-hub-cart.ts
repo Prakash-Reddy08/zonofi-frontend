@@ -33,6 +33,7 @@ export const useSellerHubCart = ({
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
 
   const [productsInCart, setProductsInCart] = useState<POLine[]>([]);
+  const [poFileId, setPoFileId] = useState('');
 
   const callCartAPI = () => {
     if (customerId && sellerWorkspaceId) {
@@ -150,7 +151,7 @@ export const useSellerHubCart = ({
   };
 
   useEffect(() => {
-    if (cartAPIResponse?.isSuccess) {
+    if (cartAPIResponse?.isSuccess && cartAPIResponse?.data) {
       setProductsInCart(() => {
         const lines: POLineData[] = [];
         cartAPIResponse?.data?.files?.forEach((file) => {
@@ -182,6 +183,10 @@ export const useSellerHubCart = ({
 
   const onCartCheckout = () => {
     const poFileIds = cartAPIResponse.data?.files.map((file) => file.id);
+    if (poFileIds && poFileIds.length > 0) {
+      setPoFileId(poFileIds[0]);
+    }
+
     checkoutApi({
       sellerWorkspaceId,
       customerId,
@@ -247,5 +252,6 @@ export const useSellerHubCart = ({
     onCartCheckout,
     checkoutApiResponse,
     onReplaceProduct,
+    poFileId,
   };
 };
