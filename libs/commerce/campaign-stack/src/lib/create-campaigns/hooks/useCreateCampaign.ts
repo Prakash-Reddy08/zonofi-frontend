@@ -1073,11 +1073,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           campaignData?.audienceType &&
             formData.append(
               'audienceType',
-              campaignData?.selectedTab === 0
-                ? 'dynamic_rule'
-                : campaignData?.selectedTab === 1
-                  ? 'dynamic_algo'
-                  : campaignData?.audienceType
+              campaignData?.selectedTab === 1 ? 'dynamic_algo' : 'dynamic_rule'
             );
           //@ts-ignore
           formData.append('isCTWAEnabled', false);
