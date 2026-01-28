@@ -73,7 +73,6 @@ export const useProductByCustomerList = (props?: {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [selectedSegment, setSelectedSegment] = useState('');
 
-  const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
     'addProduct' | 'updateOrRemove' | 'replaceProduct' | 'addToCart' | null
   >(null);
