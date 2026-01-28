@@ -11,7 +11,8 @@ interface SearchSelectAudienceDrawerProps {
   audienceType:
     | 'Routes'
     | 'Customers'
-    | 'Dynamic Segments'
+    | 'Dynamic Algo'
+    | 'Dynamic Rule'
     | 'Segments'
     | 'Life Cycles';
   setAudienceIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -41,7 +42,8 @@ export const SearchSelectAudienceDrawer: React.FC<
       variant="default"
     >
       <div className="search-select-audience-drawer">
-        {audienceType === 'Dynamic Segments' && (
+        {(audienceType === 'Dynamic Algo' ||
+          audienceType === 'Dynamic Rule') && (
           <DynamicSegmentsScreen
             onChange={(key: string, val: any) => {
               setAudienceIds(val);
