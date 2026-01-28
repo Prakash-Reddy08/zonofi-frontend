@@ -250,6 +250,7 @@ export const Campaign: React.FC<CampaignProps> = ({
                 dynamicSegmentIds={campaignData?.dynamicSegmentIds}
                 onChange={onChange}
                 selectedTab={campaignData?.selectedTab}
+                showFooter={true}
               />
             )}
 

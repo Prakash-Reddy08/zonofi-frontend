@@ -46,6 +46,7 @@ export const SearchSelectAudienceDrawer: React.FC<
             onChange={(key: string, val: any) => {
               setAudienceIds(val);
             }}
+            showFooter={false}
             dynamicSegmentIds={audienceIds}
           />
         )}
