@@ -8,6 +8,7 @@ import {
   useAppSelector,
   useGenerateSFTPPasswordMutation,
 } from '@zonofi/seller-rtk-store';
+import axios from 'axios';
 interface SFTPCredentialsDrawerProps {
   onClose: () => void;
   generatedPassword?: string;
@@ -29,7 +30,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
   };
-
+  const [zosyncDriveLink, setZosyncDriveLink] = useState<string>('');
   useEffect(() => {
     let timer: any;
     if (copiedTextType) {
@@ -43,7 +44,18 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
       }
     };
   }, [copiedTextType]);
-
+  useEffect(() => {
+    axios
+      .get<{ version: string; DownloadUrl: string }>(
+        `https://zono-digital-zosync.s3.ap-south-1.amazonaws.com/zosync-drive/qa/manifest.json`
+      )
+      .then((res) => {
+        setZosyncDriveLink(res.data.DownloadUrl);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }, []);
   const password = generatedPassword
     ? generatedPassword
     : generateSFTPPasswordAPIResponse?.isSuccess
@@ -66,7 +78,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
       }}
     >
       <div className="sftp-credential-drawer-header primary-font-semibold">
-        SFTP Credentials
+        ZöSync Drive
         <img
           alt=""
           src={SHARED_SVGS.CloseCrossIcon}
@@ -78,12 +90,11 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
         <div className="sftp-credentials-section">
           <div className="sftp-credentials-section-top">
             <div className="sftp-credentials-section-top-header primary-font-semibold">
-              Recommended SFTP Client
+              ZöSync Drive Connection Credentials
             </div>
             <div className="sftp-credentials-section-top-subheader primary-font-regular">
-              SFTP (Secure File Transfer Protocol) credentials allow ZöTok to
-              securely connect with your server for syncing files such as
-              invoices, ledgers, or ERP exports.
+              Credentials allow ZöTok to securely connect with your server for
+              syncing files such as invoices, ledgers, or ERP exports.
             </div>
           </div>
           <div className="sftp-credentials-section-bottom">
@@ -246,7 +257,33 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
         </div>
         <div className="recommended-sftp-clients-section">
           <div className="recommended-sftp-clients-section-header primary-font-semibold">
-            Recommended SFTP Client
+            Recommended
+          </div>
+          <div className="recommended-sftp-clients-section-item">
+            <img alt="" src={SHARED_SVGS.ZotokAppsLogo} />
+            <div className="recommended-sftp-clients-section-item-content">
+              <div className="recommended-sftp-clients-section-item-content-header primary-font-semibold">
+                ZöSync Drive
+              </div>
+              <div className="recommended-sftp-clients-section-item-content-subheader primary-font-regular">
+                Sync data to ZöTok in real time using SSH based client only for
+                windows
+              </div>
+            </div>
+            <img
+              src={SHARED_SVGS.DownloadBlue}
+              alt=""
+              width={24}
+              className="recommended-sftp-clients-section-item-external-icon"
+              onClick={() => {
+                window.open(zosyncDriveLink, '_blank', 'noopener,noreferrer');
+              }}
+            />
+          </div>
+        </div>
+        <div className="recommended-sftp-clients-section">
+          <div className="recommended-sftp-clients-section-header primary-font-semibold">
+            Others
           </div>
           <div className="recommended-sftp-clients-section-item">
             <img alt="" src={SHARED_SVGS.FileZillIcon} />
