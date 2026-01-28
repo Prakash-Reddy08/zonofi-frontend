@@ -374,26 +374,36 @@ const getTaxLedgerEntriesXml = (
   if (!taxMapping || !(order as any)?.taxRates) return '';
 
   const escape = escapeXml || ((str: string) => str);
-  const taxMap = new Map<string, number>();
+  const taxEntries: Array<{ ledgerName: string; amount: number }> = [];
+  const taxRates = (order as any)?.taxRates;
 
-  if ((order as any)?.taxRates) {
-    console.log('taxRates', (order as any).taxRates);
-    Object.values((order as any).taxRates).forEach((taxCategory: any) => {
+  if (Array.isArray(taxRates)) {
+    taxRates.forEach((taxRate: any) => {
+      const categoryCode = `${taxRate?.type ?? ''}-${taxRate?.rate ?? ''}`;
+      if (categoryCode && taxMapping[categoryCode]) {
+        taxEntries.push({
+          ledgerName: taxMapping[categoryCode],
+          amount: Number(taxRate?.amount || 0),
+        });
+      }
+    });
+  } else if (taxRates) {
+    Object.values(taxRates).forEach((taxCategory: any) => {
       Object.values(taxCategory).forEach((taxRate: any) => {
         const categoryCode = taxRate?.categoryCode;
-        console.log('categoryCode', categoryCode);
         if (categoryCode && taxMapping[categoryCode]) {
-          const ledgerName = taxMapping[categoryCode];
-          const taxAmount = Number(taxRate?.tax_amount || 0);
-          taxMap.set(ledgerName, (taxMap.get(ledgerName) || 0) + taxAmount);
+          taxEntries.push({
+            ledgerName: taxMapping[categoryCode],
+            amount: Number(taxRate?.amount || 0),
+          });
         }
       });
     });
   }
 
-  return Array.from(taxMap.entries())
+  return taxEntries
     .map(
-      ([ledgerName, amount]) => `
+      ({ ledgerName, amount }) => `
                                         <LEDGERENTRIES.LIST>
                                         <LEDGERNAME>${escape(ledgerName)}</LEDGERNAME>
                                         <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
