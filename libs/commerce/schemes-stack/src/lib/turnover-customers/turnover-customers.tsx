@@ -10,7 +10,7 @@ import {
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { GetString } from '@zonofi/zo-components';
+import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
@@ -55,22 +55,29 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
   const navigate = useNavigate();
 
   const columns = useReactTableCell(turnOverCustomerConfig as any);
+  const [isAddSchemeHovered, setIsAddSchemeHovered] = React.useState(false);
 
   const AddSchemeButton = () => (
     <div
+      onMouseEnter={() => setIsAddSchemeHovered(true)}
+      onMouseLeave={() => setIsAddSchemeHovered(false)}
+      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
       style={{
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        padding: 10,
+        padding: '5px 15px',
         margin: '4px 2px',
+        height: '38px',
+        boxSizing: 'border-box',
         cursor: 'pointer',
         borderRadius: 4,
         backgroundColor: '#EBF6FD',
         background: '#EBF6FD',
+        border: '1px solid',
+        borderColor: isAddSchemeHovered ? 'rgb(51, 167, 232)' : 'transparent',
       }}
-      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
     >
       <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
       <span
@@ -91,7 +98,12 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
         id: cust.id,
         customerName: (
           <div className="turnover-customers-name-cell">
-            <Avatar size={32} title={cust.customerName} cfa={true} />
+            {/* <Avatar size={32} title={cust.customerName} cfa={true} /> */}
+            <ZoAvatar
+              title={cust.customerName}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
             <div className="turnover-customers-name-cell-text">
               <GetString
                 text={cust.customerName}
