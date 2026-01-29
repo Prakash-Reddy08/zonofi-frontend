@@ -175,7 +175,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   }, [schemeDetails, isEditMode, isDataLoaded]);
 
   useEffect(() => {
-    if (isCreated) {
+    if (isCreated && !isEditMode) {
       return showToast(
         'Success',
         'Turnover Scheme Created Successfully',
@@ -191,7 +191,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       );
     }
 
-    if (isUpdated) {
+    if (isUpdated && isEditMode) {
       return showToast(
         'Success',
         'Turnover Scheme Updated Successfully',
