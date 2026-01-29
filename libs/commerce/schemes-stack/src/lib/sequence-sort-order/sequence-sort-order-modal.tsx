@@ -23,6 +23,7 @@ interface TurnoverScheme {
   endDate?: string;
   sortOrder?: number | null;
   createdAt?: string | null;
+  is_disabled?: boolean;
 }
 
 interface Props {
@@ -83,6 +84,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
           schemeCode: s.schemeCode,
           sortOrder: s.sortOrder,
           createdAt: s.createdAt,
+          is_disabled: s.is_disabled,
         })),
       }
     );
@@ -96,6 +98,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
         name: s.name,
         schemeCode: s.schemeCode,
         sortOrder: s.sortOrder,
+        is_disabled: s.is_disabled,
       })),
     });
 
@@ -309,16 +312,20 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
                                 <div>
                                   <span
                                     className={`status-pill primary-font-regular seller-font-size-regular ${
-                                      scheme.status === 'Active'
-                                        ? 'active'
-                                        : scheme.status === 'Upcoming'
-                                          ? 'coming'
-                                          : scheme.status === 'Expired'
-                                            ? 'expired'
-                                            : 'coming'
+                                      scheme.is_disabled
+                                        ? 'disabled'
+                                        : scheme.status === 'Active'
+                                          ? 'active'
+                                          : scheme.status === 'Upcoming'
+                                            ? 'coming'
+                                            : scheme.status === 'Expired'
+                                              ? 'expired'
+                                              : 'coming'
                                     }`}
                                   >
-                                    {scheme.status}
+                                    {scheme.is_disabled
+                                      ? 'Disabled'
+                                      : scheme.status}
                                   </span>
                                 </div>
                               </div>
