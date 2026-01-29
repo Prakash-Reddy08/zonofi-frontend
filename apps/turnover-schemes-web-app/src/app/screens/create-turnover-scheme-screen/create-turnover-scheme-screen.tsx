@@ -206,7 +206,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         MultiToastType.ERROR
       );
     }
-  }, [isCreated, createError, isUpdated, updateError]);
+  }, [isCreated, createError, isUpdated, updateError, isEditMode, isCloneMode]);
 
   // Callback to notify parent when child components change
   const handleChildComponentChange = useCallback(() => {
