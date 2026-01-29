@@ -85,7 +85,6 @@ export const useSellerHubCart = ({
         ],
         orderId: item.orderId?.toString(),
         poFileId: item.poFileId,
-        // ...(priceListId ? { priceListId } : {}),
       },
     });
   };
@@ -223,6 +222,9 @@ export const useSellerHubCart = ({
           ],
           orderId: line.orderId.toString(),
           poFileId: line.poFileId,
+          ...(selectedPricelist?.pricelistId
+            ? { priceListId: selectedPricelist?.pricelistId }
+            : {}),
         },
       });
       return;
