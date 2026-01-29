@@ -15,7 +15,6 @@ import {
 } from '@zonofi/zono-money-store';
 import './customer-cart-screen.scss';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ReactComponent as CartProductIcon } from '@zonofi/svg-icons/cart-product.svg';
 import { isEmpty } from 'lodash';
 import {
   EmptyStateView,
@@ -32,11 +31,9 @@ import {
   CommonButton,
 } from '@zonofi/seller-hub';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
+import { ReactComponent as ArrowDown } from '@zonofi/svg-icons/arrow_down.svg';
+import { ReactComponent as CartProductIcon } from '@zonofi/svg-icons/cart-product.svg';
 import { getFormattedAmount } from '@zonofi/common';
-
-const formatValue = (value: number) => {
-  return value < 10 ? `0${value}` : `${value}`;
-};
 
 export const CustomerCartScreen: React.FC = () => {
   const { customerId } = useParams();
@@ -237,11 +234,23 @@ export const CustomerCartScreen: React.FC = () => {
       disableScroll
     >
       <div className="cart-products-view">
-        <div className="cart-products-view--count-view">
-          <CartProductIcon />
-          <span className="cart-products-view--count-view-text font-semibold">
-            {`${productsInCart.length} items`}
-          </span>
+        <div className="cart-products-view--count-pricelist">
+          <div className="cart-products-view--count-view">
+            <CartProductIcon />
+            <span className="cart-products-view--count-view-text font-semibold">
+              {`${productsInCart.length} items`}
+            </span>
+          </div>
+
+          <TouchableOpacity
+            className="cart-products-view--pricelist-view"
+            onPress={() => {}}
+          >
+            <span className="cart-products-view--pricelist-view-text font-regular">
+              {'Select Pricelist'}
+            </span>
+            <ArrowDown />
+          </TouchableOpacity>
         </div>
 
         <div className="cart-products-view--wrapper">
