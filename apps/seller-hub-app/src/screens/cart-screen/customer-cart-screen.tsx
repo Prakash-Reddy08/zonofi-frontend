@@ -14,7 +14,7 @@ import {
   UOM,
 } from '@zonofi/zono-money-store';
 import './customer-cart-screen.scss';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ReactComponent as CartProductIcon } from '@zonofi/svg-icons/cart-product.svg';
 import { isEmpty } from 'lodash';
 import {
@@ -28,6 +28,7 @@ import {
   useSellerHubCart,
   OrderProductUpdateType,
   TouchableOpacity,
+  SELLER_WEBAPP_ROUTES,
 } from '@zonofi/seller-hub';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { getFormattedAmount } from '@zonofi/common';
@@ -38,7 +39,7 @@ const formatValue = (value: number) => {
 
 export const CustomerCartScreen: React.FC = () => {
   const { customerId } = useParams();
-
+  const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerDetails = useAppSelector(getExtraDetails);
 
@@ -54,20 +55,18 @@ export const CustomerCartScreen: React.FC = () => {
     onCartCheckout,
     checkoutApiResponse,
     onReplaceProduct,
+    poFileId,
   } = useSellerHubCart({
     sellerWorkspaceId: workspaceId,
     customerId: customerId ?? '',
   });
 
   const [orderSummary, setOrderSummary] = useState<OrderSummary>();
-
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showOrderSummary, setShowOrderSummary] = useState(false);
-
   const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
   const [orderLineDiscountData, setOrderLineDiscountData] =
     useState<OrderDataSummary>();
-
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
 
@@ -78,16 +77,26 @@ export const CustomerCartScreen: React.FC = () => {
     open: false,
     line: undefined,
   });
+  const [openConfirmModal, setOpenConfirmModal] = useState<{
+    open: boolean;
+    heading: string;
+    description: string;
+  }>({
+    open: false,
+    heading: '',
+    description: '',
+  });
   const [openCheckoutSuccess, setOpenCheckoutSuccess] = useState<{
     open: boolean;
     message: string;
     description: string;
+    orderId?: string;
   }>({
     open: false,
     message: '',
     description: '',
+    orderId: '',
   });
-
   const [uomModalState, setUomModalState] = useState<{
     open: boolean;
     line?: POLine;
@@ -97,7 +106,6 @@ export const CustomerCartScreen: React.FC = () => {
   });
 
   /* ---------- existing effects ---------- */
-
   useEffect(() => {
     if (!workspaceId || !customerId) return;
     callCartAPI();
@@ -186,21 +194,42 @@ export const CustomerCartScreen: React.FC = () => {
   useEffect(() => {
     if (checkoutApiResponse.isSuccess) {
       const orders = checkoutApiResponse.data.orders;
+      setOpenConfirmModal({
+        open: false,
+        heading: '',
+        description: '',
+      });
       setOpenCheckoutSuccess({
         open: true,
         message: 'Checkout Successful',
-        description: `${orders?.length} Order(s) placed!
-        Order Number: ${orders?.map((x) => x?.refOrderNumber).join(', ')}`,
+        description: `Order with ${orderSummary?.skuCount} SKU’s has been placed!\nOrder Number: ${orders?.map((x) => x?.refOrderNumber).join(', ')}`,
+        orderId: orders[0]?.orderId.toString(),
       });
-      callCartAPI();
     }
   }, [checkoutApiResponse]);
+
+  const RightAddComponent = () => (
+    <TouchableOpacity
+      className="header-right-container"
+      onPress={() => navigate(-1)}
+    >
+      <span className="header-right-container-text font-semibold">
+        {'+ Add'}
+      </span>
+    </TouchableOpacity>
+  );
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Cart',
         subtitle: customerDetails?.customerName || '',
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
+        rightIcons: [{ icon: <RightAddComponent />, allowCustomStyle: true }],
       }}
       disableScroll
     >
@@ -255,32 +284,38 @@ export const CustomerCartScreen: React.FC = () => {
           className="cart-products-view--button-view-container"
           onPress={() => {}}
         >
-          <div className="order-details-bottom-container-view">
+          <div className="cart-details-bottom-container-view">
             {orderDiscount && (
               <>
-                <span className="order-details-bottom-container-discount font-medium">
+                <span className="cart-details-bottom-container-discount font-medium">
                   <img src={SVGS.DiscountIcon} />
                   {`${getFormattedAmount(Number(orderDiscount))} Discount Applied`}
                 </span>
-                <div className="order-details-bottom-container-border" />
+                <div className="cart-details-bottom-container-border" />
               </>
             )}
             <TouchableOpacity onPress={onAddOrderLevelDiscount}>
-              <span className="order-details-bottom-container-text font-medium">
+              <span className="cart-details-bottom-container-text font-medium">
                 {orderDiscount ? 'Edit Discount' : '+ Add Discount'}
               </span>
             </TouchableOpacity>
           </div>
-          <div className="cart-products-view--button-view">
+          <div
+            className="cart-products-view--button-view"
+            onClick={() => {
+              setOpenConfirmModal({
+                open: true,
+                heading: 'Confirmation',
+                description: `Total ${productsInCart.length} products will be checked out`,
+              });
+            }}
+          >
             <div>
               <span className="cart-products-view--button-view--left-text font-semibold">
                 {`${formatValue(productsInCart.length)} Items • ${formatValue(orderSummary?.quantity ?? 0)} Qty`}
               </span>
             </div>
-            <div
-              className="cart-products-view--button-view--right"
-              onClick={onCartCheckout}
-            >
+            <div className="cart-products-view--button-view--right">
               <span className="cart-products-view--button-view--right-text font-semibold">
                 {'Check out'}
               </span>
@@ -313,15 +348,32 @@ export const CustomerCartScreen: React.FC = () => {
               onReplaceProduct(pv, openReplaceProductDrawer.line);
           },
         }}
+        comfirm={{
+          ...openConfirmModal,
+          onClose: () =>
+            setOpenConfirmModal({
+              open: false,
+              heading: '',
+              description: '',
+            }),
+          onConfirmPress: onCartCheckout,
+          isLoading: checkoutApiResponse?.isLoading,
+        }}
         success={{
           ...openCheckoutSuccess,
-          onClose: () =>
+          onClose: () => {
             setOpenCheckoutSuccess({
               open: false,
               message: '',
               description: '',
-            }),
-          phone: customerDetails.mobile,
+            });
+          },
+          showShareButton: false,
+          onMainTextPress: () => {
+            navigate(
+              `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${poFileId}?orderId=${openCheckoutSuccess?.orderId}`
+            );
+          },
         }}
         uom={{
           open: uomModalState.open,

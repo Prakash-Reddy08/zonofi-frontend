@@ -69,6 +69,8 @@ export type TurnOverPendingInvoiceListItem = {
   cess: number | null;
   approved_rejected_by: string | null;
   remark: string | null;
+  contributionSkus: number | null;
+  contributionAmount: number | null;
 };
 
 // Status filter options (only Pending/Approved/Rejected)
@@ -107,6 +109,8 @@ export const useTurnoverPendingInvoices = (
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getTurnoverInvoices, getTurnoverInvoicesResponse] =
+    useLazyGetTurnoverInvoicesQuery();
+  const [getTurnoverContributionReq, getTurnoverContributionRes] =
     useLazyGetTurnoverInvoicesQuery();
 
   // State to track minimum loading time for better UX
@@ -558,6 +562,34 @@ export const useTurnoverPendingInvoices = (
           },
         },
       });
+
+      getTurnoverContributionReq({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          turnoverinvoice: {
+            __args: {
+              ...(whereClause && { where: whereClause }),
+              order_by: [{ created_at: 'desc' }],
+              limit: pageSize,
+              offset: offset,
+            },
+            id: true,
+            turnoverinvoice_lines_aggregate: {
+              __args: {
+                where: {
+                  scheme_id: { _is_null: false },
+                },
+              },
+              aggregate: {
+                count: true,
+                sum: {
+                  total_amount: true,
+                },
+              },
+            },
+          },
+        },
+      });
     },
     [workspaceId, pageNo, pageSize, buildWhereClause, getTurnoverInvoices]
   );
@@ -748,9 +780,20 @@ export const useTurnoverPendingInvoices = (
     setPageNo(1);
   };
 
+  const contributionMap = useMemo(() => {
+    const map = new Map<string, any>();
+
+    getTurnoverContributionRes?.data?.turnoverinvoice?.forEach((inv) => {
+      map.set(inv.id, inv);
+    });
+
+    return map;
+  }, [getTurnoverContributionRes]);
+
   const invoices: TurnOverPendingInvoiceListItem[] = useMemo(() => {
     return (getTurnoverInvoicesResponse?.data?.turnoverinvoice || []).map(
       (inv) => {
+        const contributionData = contributionMap?.get(inv.id);
         const skuCount =
           inv.turnoverinvoice_lines_aggregate?.aggregate?.count ?? 0;
         const invoiceAmount =
@@ -839,10 +882,16 @@ export const useTurnoverPendingInvoices = (
           cess: inv.cess ?? null,
           approved_rejected_by: inv.approved_rejected_by ?? null,
           remark: inv.remark ?? null,
+          contributionSkus:
+            contributionData?.turnoverinvoice_lines_aggregate?.aggregate
+              ?.count ?? 0,
+          contributionAmount:
+            contributionData?.turnoverinvoice_lines_aggregate?.aggregate?.sum
+              ?.total_amount ?? 0,
         };
       }
     );
-  }, [getTurnoverInvoicesResponse]);
+  }, [getTurnoverInvoicesResponse, contributionMap]);
 
   const totalCount =
     getTurnoverInvoicesResponse?.data?.turnoverinvoice_aggregate?.aggregate

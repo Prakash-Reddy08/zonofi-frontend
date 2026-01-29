@@ -184,7 +184,7 @@ export interface POLineData {
   proratedLinePriceWithTax: number;
   status: string;
   orderLineId?: number;
-  productVariantId?: number;
+  productVariantId: number;
   linePrice: number;
   linePriceWithTax: number;
   discountedLinePrice: number;
@@ -1084,6 +1084,10 @@ export interface OrderDataLine {
   packSize?: string | number;
   productVariantId: number;
   orderId?: number;
+  lineDiscount?: {
+    discount: string;
+    discountType: DiscountType;
+  };
 }
 
 export interface OrderDataSummary {

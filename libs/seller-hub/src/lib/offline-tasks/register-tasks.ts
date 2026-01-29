@@ -65,7 +65,7 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
   if (!orderPayload || orderPayload.lines.length === 0) return;
 
   try {
-    let poFileId = orderPayload.poFileId;
+    let poFileId = orderPayload.poFileId || '';
 
     if (!payload.itemsSynced) {
       const response = await dispatch(
@@ -85,10 +85,6 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
 
       poFileId = response?.orders?.[0]?.pofileId;
       payload.itemsSynced = true;
-    }
-
-    if (!poFileId) {
-      throw new Error('Missing poFileId');
     }
 
     await dispatch(

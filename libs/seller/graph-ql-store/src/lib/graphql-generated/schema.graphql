@@ -3305,6 +3305,7 @@ type turnover_scheme {
   end_date: date
   fileName: String
   id: uuid!
+  is_disabled: Boolean!
   name: String!
   scheme_rule(
     """JSON select path"""
@@ -3439,6 +3440,7 @@ input turnover_scheme_bool_exp {
   end_date: date_comparison_exp
   fileName: String_comparison_exp
   id: uuid_comparison_exp
+  is_disabled: Boolean_comparison_exp
   name: String_comparison_exp
   scheme_rule: jsonb_comparison_exp
   sort_order: Int_comparison_exp
@@ -3506,6 +3508,7 @@ input turnover_scheme_insert_input {
   end_date: date
   fileName: String
   id: uuid
+  is_disabled: Boolean
   name: String
   scheme_rule: jsonb
   sort_order: Int
@@ -3586,6 +3589,7 @@ input turnover_scheme_order_by {
   end_date: order_by
   fileName: order_by
   id: order_by
+  is_disabled: order_by
   name: order_by
   scheme_rule: order_by
   sort_order: order_by
@@ -3630,6 +3634,9 @@ enum turnover_scheme_select_column {
   id
 
   """column name"""
+  is_disabled
+
+  """column name"""
   name
 
   """column name"""
@@ -3661,6 +3668,7 @@ input turnover_scheme_set_input {
   end_date: date
   fileName: String
   id: uuid
+  is_disabled: Boolean
   name: String
   scheme_rule: jsonb
   sort_order: Int
@@ -4056,6 +4064,7 @@ input turnover_scheme_stream_cursor_value_input {
   end_date: date
   fileName: String
   id: uuid
+  is_disabled: Boolean
   name: String
   scheme_rule: jsonb
   sort_order: Int
@@ -4259,6 +4268,9 @@ enum turnover_scheme_update_column {
 
   """column name"""
   id
+
+  """column name"""
+  is_disabled
 
   """column name"""
   name
@@ -5266,6 +5278,7 @@ type turnoverinvoice_line {
     path: String
   ): json
   lastUpdatedBy: String
+  points: numeric
   product_name: String!
   product_variant_id: String
   quantity: Int!
@@ -5365,6 +5378,7 @@ type turnoverinvoice_line_avg_fields {
   header_discount_amount: Float
   header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
   serial_no: Float
@@ -5389,6 +5403,7 @@ input turnoverinvoice_line_avg_order_by {
   header_discount_amount: order_by
   header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
   serial_no: order_by
@@ -5422,6 +5437,7 @@ input turnoverinvoice_line_bool_exp {
   invoice_id: uuid_comparison_exp
   issues: json_comparison_exp
   lastUpdatedBy: String_comparison_exp
+  points: numeric_comparison_exp
   product_name: String_comparison_exp
   product_variant_id: String_comparison_exp
   quantity: Int_comparison_exp
@@ -5466,6 +5482,7 @@ input turnoverinvoice_line_inc_input {
   header_discount_amount: numeric
   header_discount_percentage: numeric
   igst: numeric
+  points: numeric
   quantity: Int
   secondary_discount: numeric
   serial_no: Int
@@ -5496,6 +5513,7 @@ input turnoverinvoice_line_insert_input {
   invoice_id: uuid
   issues: json
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
@@ -5533,6 +5551,7 @@ type turnoverinvoice_line_max_fields {
   igst: numeric
   invoice_id: uuid
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
@@ -5570,6 +5589,7 @@ input turnoverinvoice_line_max_order_by {
   igst: order_by
   invoice_id: order_by
   lastUpdatedBy: order_by
+  points: order_by
   product_name: order_by
   product_variant_id: order_by
   quantity: order_by
@@ -5605,6 +5625,7 @@ type turnoverinvoice_line_min_fields {
   igst: numeric
   invoice_id: uuid
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
@@ -5642,6 +5663,7 @@ input turnoverinvoice_line_min_order_by {
   igst: order_by
   invoice_id: order_by
   lastUpdatedBy: order_by
+  points: order_by
   product_name: order_by
   product_variant_id: order_by
   quantity: order_by
@@ -5698,6 +5720,7 @@ input turnoverinvoice_line_order_by {
   invoice_id: order_by
   issues: order_by
   lastUpdatedBy: order_by
+  points: order_by
   product_name: order_by
   product_variant_id: order_by
   quantity: order_by
@@ -5774,6 +5797,9 @@ enum turnoverinvoice_line_select_column {
   lastUpdatedBy
 
   """column name"""
+  points
+
+  """column name"""
   product_name
 
   """column name"""
@@ -5844,6 +5870,7 @@ input turnoverinvoice_line_set_input {
   invoice_id: uuid
   issues: json
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
@@ -5874,6 +5901,7 @@ type turnoverinvoice_line_stddev_fields {
   header_discount_amount: Float
   header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
   serial_no: Float
@@ -5898,6 +5926,7 @@ input turnoverinvoice_line_stddev_order_by {
   header_discount_amount: order_by
   header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
   serial_no: order_by
@@ -5920,6 +5949,7 @@ type turnoverinvoice_line_stddev_pop_fields {
   header_discount_amount: Float
   header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
   serial_no: Float
@@ -5944,6 +5974,7 @@ input turnoverinvoice_line_stddev_pop_order_by {
   header_discount_amount: order_by
   header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
   serial_no: order_by
@@ -5966,6 +5997,7 @@ type turnoverinvoice_line_stddev_samp_fields {
   header_discount_amount: Float
   header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
   serial_no: Float
@@ -5990,6 +6022,7 @@ input turnoverinvoice_line_stddev_samp_order_by {
   header_discount_amount: order_by
   header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
   serial_no: order_by
@@ -6029,6 +6062,7 @@ input turnoverinvoice_line_stream_cursor_value_input {
   invoice_id: uuid
   issues: json
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
@@ -6059,6 +6093,7 @@ type turnoverinvoice_line_sum_fields {
   header_discount_amount: numeric
   header_discount_percentage: numeric
   igst: numeric
+  points: numeric
   quantity: Int
   secondary_discount: numeric
   serial_no: Int
@@ -6083,6 +6118,7 @@ input turnoverinvoice_line_sum_order_by {
   header_discount_amount: order_by
   header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
   serial_no: order_by
@@ -6142,6 +6178,9 @@ enum turnoverinvoice_line_update_column {
 
   """column name"""
   lastUpdatedBy
+
+  """column name"""
+  points
 
   """column name"""
   product_name
@@ -6217,6 +6256,7 @@ type turnoverinvoice_line_var_pop_fields {
   header_discount_amount: Float
   header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
   serial_no: Float
@@ -6241,6 +6281,7 @@ input turnoverinvoice_line_var_pop_order_by {
   header_discount_amount: order_by
   header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
   serial_no: order_by
@@ -6263,6 +6304,7 @@ type turnoverinvoice_line_var_samp_fields {
   header_discount_amount: Float
   header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
   serial_no: Float
@@ -6287,6 +6329,7 @@ input turnoverinvoice_line_var_samp_order_by {
   header_discount_amount: order_by
   header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
   serial_no: order_by
@@ -6309,6 +6352,7 @@ type turnoverinvoice_line_variance_fields {
   header_discount_amount: Float
   header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
   serial_no: Float
@@ -6333,6 +6377,7 @@ input turnoverinvoice_line_variance_order_by {
   header_discount_amount: order_by
   header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
   serial_no: order_by

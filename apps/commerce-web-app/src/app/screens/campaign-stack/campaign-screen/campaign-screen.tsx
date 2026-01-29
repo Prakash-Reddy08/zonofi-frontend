@@ -149,13 +149,16 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
-                console.log('triggered', location.pathname);
-                if (_.isNull(item?.template) || _.isUndefined(template)) {
+                if (_.isNull(item?.template)) {
                   navigate(
                     `/admin/campaign/details/${item.id}?journeyId=${item.id}`
                   );
                 } else {
-                  navigate(`/admin/campaign/details/${item.id}`);
+                  const currentPath = location.pathname;
+                  navigate({
+                    pathname: `/admin/campaign/details/${item.id}`,
+                    search: '',
+                  });
                 }
 
                 if (isTourActive && activeTourTooltipIndex === 1) {
@@ -185,7 +188,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                         ? SHARED_SVGS.AdSourceSquareIcon
                         : item?.audienceType === 'static'
                           ? SHARED_SVGS.StandardSquareIcon
-                          : item?.audienceType === 'dynamic'
+                          : item?.audienceType === 'dynamic_algo' ||
+                              item?.audienceType === 'dynamic_rule'
                             ? SHARED_SVGS.SegmentSquareIcon
                             : SHARED_SVGS.CampaignDefaultImg
                 }
@@ -350,9 +354,11 @@ export const CampaignScreen: React.FC<{}> = () => {
             ? `${item?.adSource}`
             : item?.audienceType === 'static'
               ? 'Standard'
-              : item?.audienceType === 'dynamic'
-                ? 'Segments'
-                : '',
+              : item?.audienceType === 'dynamic_algo'
+                ? 'Dynamic Algo'
+                : item?.audienceType === 'dynamic_rule'
+                  ? 'Segments'
+                  : '',
         assignedBot: (
           <div
             style={{

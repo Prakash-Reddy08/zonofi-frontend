@@ -1,6 +1,7 @@
 export interface InvoiceItem {
   id?: string;
   rowId: string;
+  sNo: number | null;
   skuCode: string;
   productName: string;
   hsn: string;

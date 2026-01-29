@@ -34,7 +34,7 @@ export interface campaignState {
   campaignScheduleDetails: CampaignScheduleDetails | undefined;
 }
 
-const getNextHalfHourTime = () => {
+export const getNextHalfHourTime = () => {
   const now = moment();
 
   const remainder = now.minutes() % 30;
@@ -75,7 +75,7 @@ export const campaignInitialState: CampaignDataProps = {
   publishNow: false,
   whatsAddEnabled: false,
   scheduleEnable: false,
-  teamMemberEnable: true,
+  teamMemberEnable: false,
   messages: [],
   AddId: '',
   postId: '',

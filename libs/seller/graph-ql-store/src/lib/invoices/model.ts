@@ -21,6 +21,9 @@ export interface Turnoverinvoice {
   turnoverinvoice_lines_aggregate?: {
     aggregate?: {
       count: number;
+      sum: {
+        total_amount: number;
+      };
     } | null;
   };
   updated_at: string;
@@ -72,6 +75,7 @@ export interface TurnoverInvoiceLine {
   created_at: string; // ISO string
   discount: number;
   hsn_code: string | null;
+  serial_no: number | null;
   id: string;
   invoice_id: string;
   unit_price: number;
@@ -121,6 +125,7 @@ export interface TurnoverInvoiceDetail {
     cfa_id?: string;
     sellername: string;
     status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    validationStatus?: string;
     submittedby: string;
     remark: string | null;
     issues: Array<{ field: string; description: string }> | null;
