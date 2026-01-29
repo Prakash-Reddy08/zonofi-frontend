@@ -74,7 +74,11 @@ export const SecondarySchemeInvoiceApprovedModal: React.FC<
           )
         )}
         <div className="modal-buttons">
-          <ZoButton onClick={onClose} label={'Close'} className="close-btn" />
+          <ZoButton
+            onClick={onClose}
+            label={'Close'}
+            className="close-modal-btn"
+          />
           {onNextInvoice && (
             <ZoButton
               onClick={onNextInvoice}

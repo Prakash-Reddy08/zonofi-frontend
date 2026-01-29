@@ -9,6 +9,7 @@ import {
   useGenerateSFTPPasswordMutation,
 } from '@zonofi/seller-rtk-store';
 import axios from 'axios';
+import { getConfigValue } from '@zonofi/common';
 interface SFTPCredentialsDrawerProps {
   onClose: () => void;
   generatedPassword?: string;
@@ -31,6 +32,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
     navigator.clipboard.writeText(text);
   };
   const [zosyncDriveLink, setZosyncDriveLink] = useState<string>('');
+  const environment = getConfigValue('APP_ENV');
   useEffect(() => {
     let timer: any;
     if (copiedTextType) {
@@ -47,7 +49,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
   useEffect(() => {
     axios
       .get<{ version: string; DownloadUrl: string }>(
-        `https://zono-digital-zosync.s3.ap-south-1.amazonaws.com/zosync-drive/qa/manifest.json`
+        `https://zono-digital-zosync.s3.ap-south-1.amazonaws.com/zosync-drive/${environment === 'QA' ? 'qa' : 'prod'}/manifest.json`
       )
       .then((res) => {
         setZosyncDriveLink(res.data.DownloadUrl);
@@ -55,12 +57,8 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
       .catch((err) => {
         console.log(err);
       });
-  }, []);
-  const password = generatedPassword
-    ? generatedPassword
-    : generateSFTPPasswordAPIResponse?.isSuccess
-      ? generateSFTPPasswordAPIResponse?.data?.password
-      : '**********';
+  }, [environment]);
+  const password = generateSFTPPasswordAPIResponse?.data?.password;
   return (
     <Drawer
       open={true}
@@ -201,7 +199,34 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                   Password / Key
                 </div>
                 <div className="sftp-credentials-section-bottom-item-details-bottom">
-                  {password}
+                  {password ? (
+                    password
+                  ) : (
+                    <ZoButton
+                      label={'Generate Password'}
+                      variant="secondary"
+                      size="small"
+                      onClick={() => {
+                        generateSFTPPasswordAPI({
+                          params: {
+                            sellerWorkspaceId: workspaceId,
+                          },
+                        });
+                      }}
+                      style={{
+                        width: 'max-content',
+                        border: 'none',
+                      }}
+                      isLoading={generateSFTPPasswordAPIResponse?.isLoading}
+                      // endIcon={
+                      //   <img
+                      //     alt=""
+                      //     src={SHARED_SVGS.GenerateKeyBlue}
+                      //     width={16}
+                      //   />
+                      // }
+                    />
+                  )}
                 </div>
               </div>
               {(generateSFTPPasswordAPIResponse?.isSuccess ||
@@ -216,7 +241,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                         src={SHARED_SVGS.CopyIcon}
                         width={20}
                         onClick={() => {
-                          copyToClipboard(password);
+                          copyToClipboard(password || '');
                           setCopiedTextType('password');
                         }}
                       />
@@ -225,29 +250,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                 </div>
               )}
             </div>
-            {!generateSFTPPasswordAPIResponse?.isSuccess &&
-            !generatedPassword ? (
-              <ZoButton
-                label={'Reset Password'}
-                variant="secondary"
-                size="small"
-                onClick={() => {
-                  generateSFTPPasswordAPI({
-                    params: {
-                      sellerWorkspaceId: workspaceId,
-                    },
-                  });
-                }}
-                style={{
-                  width: 'max-content',
-                  border: 'none',
-                }}
-                isLoading={generateSFTPPasswordAPIResponse?.isLoading}
-                endIcon={
-                  <img alt="" src={SHARED_SVGS.GenerateKeyBlue} width={16} />
-                }
-              />
-            ) : (
+            {!password ? null : (
               <div className="sftp-credentials-copy-info-section primary-font-semibold">
                 Copy and save this password / key securely. Once this is closed
                 the password will disappear.

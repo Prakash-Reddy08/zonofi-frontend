@@ -1,7 +1,12 @@
 import React, { useMemo, useCallback } from 'react';
 import './turnover-customer-details.scss';
 
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -18,6 +23,7 @@ import {
 import { TurnOverInvoiceValidationStatus } from '../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
 import { turnoverCustomerSchemesConfig } from './configs/turnover-customer-schemes';
 import { turnoverCustomerInvoicesConfig } from './configs/turnover-customer-invoices';
+import { isEmpty } from 'lodash';
 
 const getSchemeStatusTagClass = (status: TurnOverCustomerSchemeStatus) => {
   switch (status) {
@@ -572,17 +578,31 @@ export const TurnoverCustomerDetails: React.FC = () => {
         </div>
 
         <div className="turnover-customer-details-table-wrapper">
-          <AllInclusiveTable
-            columns={columns}
-            data={tableData || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-              fontColor: '#595959',
-            }}
-            wrapperClassName="fixActionColumn turnover-customer-details-table"
-          />
+          {isEmpty(tableData) ? (
+            selectedTab === 'invoices' ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoInvoicesImage}
+                text={'No Invoices Available to Show'}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSchemesImage}
+                text={'No Schemes Available to Show'}
+              />
+            )
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={tableData || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+                fontColor: '#595959',
+              }}
+              wrapperClassName="fixActionColumn turnover-customer-details-table"
+            />
+          )}
         </div>
       </div>
     </div>

@@ -129,7 +129,6 @@ export const useAttempts = (props: AttemptsProps) => {
 
   useEffect(() => {
     if (attemptId && !_.isEmpty(attemptId)) {
-      console.log('triggered');
       const currentPath = location.pathname;
       navigate({
         pathname: currentPath,

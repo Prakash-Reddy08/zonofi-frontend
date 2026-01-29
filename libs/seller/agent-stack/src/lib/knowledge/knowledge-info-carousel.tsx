@@ -1,6 +1,6 @@
 import ArrowBackIos from '@mui/icons-material/ArrowBackIos';
 import ArrowForwardIos from '@mui/icons-material/ArrowForwardIos';
-import { SHARED_PNGS } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React, { useMemo, useState } from 'react';
 
 const KNOWLEDGE_CARDS = [
@@ -47,7 +47,8 @@ export const KnowledgeInfoCarousel: React.FC = () => {
           className="knowledge-info-carousel-arrow"
           onClick={() => onArrowPress('back')}
         >
-          <ArrowBackIos sx={{ color: '#454545' }} />
+          {/* <ArrowBackIos sx={{ color: '#454545' }} /> */}
+          <img src={SHARED_SVGS.ToggleOpen} />
         </div>
         <div className="info-placeholder knowledge-info-carousel-card">
           <img src={image} height={80} width={80} alt="" />
@@ -55,7 +56,7 @@ export const KnowledgeInfoCarousel: React.FC = () => {
             <div className="primary-font-semibold seller-font-size-sub-heading">
               {title}
             </div>
-            <div className="primary-font-regular seller-font-size-medium">
+            <div className="primary-font-regular seller-font-size-medium desc">
               {content}
             </div>
           </div>
@@ -64,7 +65,8 @@ export const KnowledgeInfoCarousel: React.FC = () => {
           className="knowledge-info-carousel-arrow"
           onClick={() => onArrowPress('next')}
         >
-          <ArrowForwardIos sx={{ color: '#454545' }} />
+          {/* <ArrowForwardIos sx={{ color: '#454545' }} /> */}
+          <img src={SHARED_SVGS.ToggleClose} />
         </div>
       </div>
       <div className="knowledge-info-dots">

@@ -133,6 +133,21 @@ export function DiscountModal({
     discountAmountInMinor,
   ]);
 
+  useEffect(() => {
+    // Reset whenever switching between item-level ↔ order-level
+    setDiscountValue('');
+    setDiscountType('percent');
+    setError('');
+  }, [orderDiscountType, open]);
+
+  // Initialize discount values from existing item-level discount
+  useEffect(() => {
+    if (data?.lineDiscount?.discount && orderDiscountType === 'item') {
+      setDiscountValue(data?.lineDiscount?.discount);
+      setDiscountType(data?.lineDiscount?.discountType);
+    }
+  }, [orderDiscountType, data?.lineDiscount, open]);
+
   // Initialize discount values from existing order-level discount
   useEffect(() => {
     if (orderLevelDiscount?.discount && orderDiscountType === 'order') {
@@ -147,9 +162,6 @@ export function DiscountModal({
           : orderLevelDiscount.discount;
 
       setDiscountValue(String(displayValue));
-    } else {
-      setDiscountValue('');
-      setDiscountType('percent');
     }
   }, [orderLevelDiscount, orderDiscountType, open]);
 

@@ -175,7 +175,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   }, [schemeDetails, isEditMode, isDataLoaded]);
 
   useEffect(() => {
-    if (isCreated) {
+    if (isCreated && !isEditMode) {
       return showToast(
         'Success',
         'Turnover Scheme Created Successfully',
@@ -191,7 +191,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       );
     }
 
-    if (isUpdated) {
+    if (isUpdated && isEditMode) {
       return showToast(
         'Success',
         'Turnover Scheme Updated Successfully',
@@ -206,7 +206,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         MultiToastType.ERROR
       );
     }
-  }, [isCreated, createError, isUpdated, updateError]);
+  }, [isCreated, createError, isUpdated, updateError, isEditMode, isCloneMode]);
 
   // Callback to notify parent when child components change
   const handleChildComponentChange = useCallback(() => {
@@ -695,16 +695,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             );
           }
         }
-
         console.log('✅ Scheme updated successfully!');
-        dispatch(
-          updateActionToastData({
-            visibility: true,
-            title: 'Success',
-            description: 'Scheme updated successfully',
-            type: MultiToastType.SUCCESS,
-          })
-        );
       } else {
         // Create new scheme
         const createResponse = await createTurnoverScheme({
@@ -755,27 +746,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         }
 
         console.log('✅ Scheme created successfully!');
-        dispatch(
-          updateActionToastData({
-            visibility: true,
-            title: 'Success',
-            description: 'Scheme created successfully',
-            type: MultiToastType.SUCCESS,
-          })
-        );
       }
-
-      // Auto-hide toast after 3 seconds
-      setTimeout(() => {
-        dispatch(
-          updateActionToastData({
-            visibility: false,
-            title: '',
-            description: '',
-            type: MultiToastType.SUCCESS,
-          })
-        );
-      }, 3000);
 
       // Navigate back
       navigate(-1);

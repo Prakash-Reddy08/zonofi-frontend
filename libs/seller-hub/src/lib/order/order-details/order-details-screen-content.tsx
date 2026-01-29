@@ -382,6 +382,7 @@ export const OrderDetailsScreenContent: React.FC<
                   <CommonButton
                     text="Ask Confirmation"
                     onPress={onNotifyBuyer}
+                    buttonStyle="confrim-button-view"
                     spinnerColor={'white'}
                     endIcon={<ArrowRight color="#ffffff" />}
                     spinnerStyle="accept-button-view-spinner"
