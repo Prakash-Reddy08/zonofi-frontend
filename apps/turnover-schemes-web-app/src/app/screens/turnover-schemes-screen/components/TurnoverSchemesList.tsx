@@ -1149,21 +1149,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           </div>
         </div>
       </Dialog>
-      {/* Toast Notification */}
-      {actionToastData.visibility && (
-        <MultiToast
-          toastsInfoList={[
-            {
-              open: actionToastData.visibility,
-              onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: actionToastData.type,
-              title: actionToastData.title,
-              description: actionToastData.description,
-              showButton: false,
-            },
-          ]}
-        />
-      )}
       {openSortOrderModal && (
         <SequenceSortOrderModal
           onCloseDrawer={() => setOpenSortOrderModal(false)}
