@@ -33,6 +33,7 @@ import {
 import { AppEffects } from './app-effects';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system/push-notification-pop-up/push-notification-pop-up';
+import { AppLayoutSkeleton } from '@zonofi/shared';
 
 // -------------------------------
 // 🔹 LAZY IMPORTS (CRITICAL)
@@ -242,7 +243,7 @@ function Routes() {
   const PubNubWrapper = pubnubProvider;
 
   return (
-    <React.Suspense fallback={null}>
+    <React.Suspense fallback={<AppLayoutSkeleton />}>
       <PubNubWrapper>
         <AppEffects />
         {Content}

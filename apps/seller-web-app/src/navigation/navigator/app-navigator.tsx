@@ -20,7 +20,12 @@ import {
   finService,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, SUPPORT_USER_ROUTES, USERS_LIST } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  AppLayoutSkeleton,
+  SUPPORT_USER_ROUTES,
+  USERS_LIST,
+} from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
 import {
   determineShouldCommerceAppBeRendered,
@@ -144,39 +149,51 @@ const AppNavigator: React.FC = () => {
   // -------------------------
   if (!isAuthenticated && !isOnboardingPath && !isNoAuthPath) {
     return (
-      <Navigate
-        to={ALL_ROUTES.LOGIN.path}
-        replace
-        state={{ refUrl: location.pathname + location.search }}
-      />
+      <>
+        <AppLayoutSkeleton />
+        <Navigate
+          to={ALL_ROUTES.LOGIN.path}
+          replace
+          state={{ refUrl: location.pathname + location.search }}
+        />
+      </>
     );
   }
 
   if (isAuthenticated && isOnboardingPath) {
     if (loggedInUserType === 'super-admin') {
       return (
-        <Navigate
-          to={USERS_LIST.PRINCIPAL_USERS}
-          replace
-          state={{ refUrl: location.pathname + location.search }}
-        />
+        <>
+          <AppLayoutSkeleton />
+          <Navigate
+            to={USERS_LIST.PRINCIPAL_USERS}
+            replace
+            state={{ refUrl: location.pathname + location.search }}
+          />
+        </>
       );
     } else if (loggedInUserType === 'support') {
       return (
-        <Navigate
-          to={SUPPORT_USER_ROUTES.CUSTOMERS_LIST}
-          replace
-          state={{ refUrl: location.pathname + location.search }}
-        />
+        <>
+          <AppLayoutSkeleton />
+          <Navigate
+            to={SUPPORT_USER_ROUTES.CUSTOMERS_LIST}
+            replace
+            state={{ refUrl: location.pathname + location.search }}
+          />
+        </>
       );
     }
 
     return (
-      <Navigate
-        to={ALL_ROUTES.HOME_PAGE.path}
-        replace
-        state={{ refUrl: location.pathname + location.search }}
-      />
+      <>
+        <AppLayoutSkeleton />
+        <Navigate
+          to={ALL_ROUTES.HOME_PAGE.path}
+          replace
+          state={{ refUrl: location.pathname + location.search }}
+        />
+      </>
     );
   }
 

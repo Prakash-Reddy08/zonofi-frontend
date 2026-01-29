@@ -3,7 +3,7 @@ import { BrowserRouter as Router } from 'react-router-dom';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
-import { LoadingSpinner, ThemeContextProvider } from '@zonofi/shared';
+import { AppLayoutSkeleton, ThemeContextProvider } from '@zonofi/shared';
 
 import { persistor, store } from '@zonofi/seller-rtk-store';
 
@@ -75,15 +75,9 @@ const App: React.FC = () => {
             <PersistGate persistor={graphQLPersistor} loading={null}>
               <ThemeContextProvider>
                 <Router>
-                  <Suspense
-                    fallback={
-                      <div className="app-loading">
-                        <LoadingSpinner size="large" />
-                      </div>
-                    }
-                  >
+                  <Suspense fallback={<AppLayoutSkeleton />}>
                     {/* Shell renders immediately */}
-                    {i18nReady ? <Routes /> : <LoadingSpinner size="large" />}
+                    {i18nReady ? <Routes /> : <AppLayoutSkeleton />}
                     <Controller />
                   </Suspense>
                 </Router>
