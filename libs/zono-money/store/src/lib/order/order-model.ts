@@ -184,7 +184,7 @@ export interface POLineData {
   proratedLinePriceWithTax: number;
   status: string;
   orderLineId?: number;
-  productVariantId?: number;
+  productVariantId: number;
   linePrice: number;
   linePriceWithTax: number;
   discountedLinePrice: number;
