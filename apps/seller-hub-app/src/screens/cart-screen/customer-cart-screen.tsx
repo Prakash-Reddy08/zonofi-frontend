@@ -12,6 +12,7 @@ import {
   updateExtraDetails,
   updateSearchKey,
   UOM,
+  removeOrderPricelist,
 } from '@zonofi/zono-money-store';
 import './customer-cart-screen.scss';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -33,6 +34,8 @@ import {
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { ReactComponent as ArrowDown } from '@zonofi/svg-icons/arrow_down.svg';
 import { ReactComponent as CartProductIcon } from '@zonofi/svg-icons/cart-product.svg';
+import { ReactComponent as RemoveIcon } from '@zonofi/svg-icons/remove.svg';
+
 import { getFormattedAmount } from '@zonofi/common';
 
 export const CustomerCartScreen: React.FC = () => {
@@ -246,17 +249,26 @@ export const CustomerCartScreen: React.FC = () => {
             </span>
           </div>
 
-          <TouchableOpacity
-            className="cart-products-view--pricelist-view"
-            onPress={() => setOpenPriceListDrawer(true)}
-          >
-            <span className="cart-products-view--pricelist-view-text font-regular">
-              {selectedPricelist?.pricelistName
-                ? selectedPricelist?.pricelistName
-                : 'Select Pricelist'}
-            </span>
-            <ArrowDown />
-          </TouchableOpacity>
+          <div className="cart-products-view--pricelist-content">
+            <TouchableOpacity
+              className="cart-products-view--pricelist-view"
+              onPress={() => setOpenPriceListDrawer(true)}
+            >
+              <span className="cart-products-view--pricelist-view-text font-regular">
+                {selectedPricelist?.pricelistName
+                  ? selectedPricelist?.pricelistName
+                  : 'Select Pricelist'}
+              </span>
+              <ArrowDown />
+            </TouchableOpacity>
+            {selectedPricelist?.pricelistName && (
+              <TouchableOpacity
+                onPress={() => dispatch(removeOrderPricelist())}
+              >
+                <RemoveIcon color="#dd360c" />
+              </TouchableOpacity>
+            )}
+          </div>
         </div>
 
         <div className="cart-products-view--wrapper">

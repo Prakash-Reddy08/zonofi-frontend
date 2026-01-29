@@ -24,6 +24,13 @@
     }
   }
 
+  &--pricelist-content {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
   &--pricelist-view {
     padding: 6px 8px;
     background-color: #fff;
