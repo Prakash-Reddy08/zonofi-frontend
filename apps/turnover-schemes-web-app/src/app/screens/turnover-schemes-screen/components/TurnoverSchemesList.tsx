@@ -428,11 +428,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             sort_order: true,
             created_at: true,
             updated_at: true,
-            turnover_scheme_slabs: {
-              id: true,
-              value: true,
-              reward: true,
-            },
             customer_scheme_contributions_aggregate: {
               aggregate: {
                 count: true,
@@ -511,11 +506,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           sort_order: true,
           created_at: true,
           updated_at: true,
-          turnover_scheme_slabs: {
-            id: true,
-            value: true,
-            reward: true,
-          },
         },
       },
     });

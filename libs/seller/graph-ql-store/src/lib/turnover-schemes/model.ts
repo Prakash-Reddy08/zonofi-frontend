@@ -123,7 +123,7 @@ export interface TurnoverSchemeData {
   created_at?: string | null;
   updated_at?: string | null;
   fileName?: string | null;
-  turnover_scheme_slabs: TurnoverSchemeSlab[];
+  turnover_scheme_slabs?: TurnoverSchemeSlab[];
 }
 
 /**
@@ -162,7 +162,8 @@ export interface DeleteTurnoverSchemeResponse {
 // ==================== Query Selection Types ====================
 
 /**
- * Standard query selection for turnover scheme with slabs
+ * Standard query selection for turnover scheme
+ * Note: turnover_scheme_slabs relationship is not available and must be queried separately if needed
  */
 export const TURNOVER_SCHEME_FIELDS = {
   id: true,
@@ -177,9 +178,4 @@ export const TURNOVER_SCHEME_FIELDS = {
   created_at: true,
   updated_at: true,
   fileName: true,
-  turnover_scheme_slabs: {
-    id: true,
-    value: true,
-    reward: true,
-  },
 } as const;
