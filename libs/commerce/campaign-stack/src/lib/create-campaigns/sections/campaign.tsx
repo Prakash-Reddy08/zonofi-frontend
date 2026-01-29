@@ -152,7 +152,8 @@ export const Campaign: React.FC<CampaignProps> = ({
               : currentStep === 'Audience'
                 ? campaignData?.audienceType === 'static'
                   ? 'Choose your audiences'
-                  : campaignData?.audienceType === 'dynamic'
+                  : campaignData?.audienceType === 'dynamic_algo' ||
+                      campaignData?.audienceType === 'dynamic_rule'
                     ? campaignData?.selectedTab === 0
                       ? 'Choose your audiences by dynamic segments'
                       : campaignData?.selectedTab === 1
@@ -243,8 +244,7 @@ export const Campaign: React.FC<CampaignProps> = ({
         <div className="create-campaign-campaign-page-product">
           {campaignData?.audienceType === 'static' && renderCustomerList()}
           {(campaignData?.audienceType === 'dynamic_algo' ||
-            campaignData?.audienceType === 'dynamic_rule' ||
-            campaignData?.audienceType === 'dynamic') &&
+            campaignData?.audienceType === 'dynamic_rule') &&
             (campaignData?.selectedTab === 0 ||
               campaignData?.selectedTab === 1) && (
               <DynamicSegmentsScreen
