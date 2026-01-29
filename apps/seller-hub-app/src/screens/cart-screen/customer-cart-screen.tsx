@@ -251,7 +251,7 @@ export const CustomerCartScreen: React.FC = () => {
               message="No Products found"
             />
           ) : (
-            <div className="cart-products-view--wrapper-products">
+            <>
               {productsInCart.map((lineItem, index) => {
                 return (
                   <OrderLineCard
@@ -273,7 +273,7 @@ export const CustomerCartScreen: React.FC = () => {
                   />
                 );
               })}
-            </div>
+            </>
           )}
         </div>
 
