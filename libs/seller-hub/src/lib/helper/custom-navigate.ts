@@ -20,7 +20,10 @@ export const useCustomNavigate = () => {
         return;
       }
     }
-
+    if (fallback) {
+      navigate(fallback);
+      return;
+    }
     navigate(-1);
   };
 

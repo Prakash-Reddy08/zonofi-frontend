@@ -23,6 +23,7 @@ import {
   updateActionToastData,
   MultiToastType,
   ListInputItemOptions,
+  clearSearch,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
@@ -144,6 +145,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
         })
       );
     }
+  };
+
+  const handleBack = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST);
+    dispatch(clearSearch());
   };
 
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
@@ -301,7 +307,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
     <div className="turnover-scheme-details">
       <TurnoverSchemeDetailsHeader
         summaryDetails={turnOverSchemeSummaryDetails}
-        onBack={() => window.history.back()}
+        onBack={handleBack}
         onSchemeDetailsClick={() => setIsSchemeDetailsDrawerOpen(true)}
       />
 

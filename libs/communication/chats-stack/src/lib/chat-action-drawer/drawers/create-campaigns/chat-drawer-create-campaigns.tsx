@@ -154,7 +154,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setSelectedLanguage,
     handleKeyEnter,
     isNoRecords,
-  } = useTemplates(CampaignActionType.TEMPLATE_VIEW);
+  } = useTemplates(CampaignActionType.TEMPLATE_VIEW, '');
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (

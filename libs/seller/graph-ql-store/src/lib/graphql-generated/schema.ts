@@ -813,6 +813,7 @@ export interface turnover_scheme {
   end_date: Scalars['date'] | null;
   fileName: Scalars['String'] | null;
   id: Scalars['uuid'];
+  is_disabled: Scalars['Boolean'];
   name: Scalars['String'];
   scheme_rule: Scalars['jsonb'] | null;
   sort_order: Scalars['Int'] | null;
@@ -914,6 +915,7 @@ export type turnover_scheme_select_column =
   | 'end_date'
   | 'fileName'
   | 'id'
+  | 'is_disabled'
   | 'name'
   | 'scheme_rule'
   | 'sort_order'
@@ -1134,6 +1136,7 @@ export type turnover_scheme_update_column =
   | 'end_date'
   | 'fileName'
   | 'id'
+  | 'is_disabled'
   | 'name'
   | 'scheme_rule'
   | 'sort_order'
@@ -1472,6 +1475,7 @@ export interface turnoverinvoice_line {
   invoice_id: Scalars['uuid'];
   issues: Scalars['json'] | null;
   lastUpdatedBy: Scalars['String'] | null;
+  points: Scalars['numeric'] | null;
   product_name: Scalars['String'];
   product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'];
@@ -1530,6 +1534,7 @@ export interface turnoverinvoice_line_avg_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
+  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1561,6 +1566,7 @@ export interface turnoverinvoice_line_max_fields {
   igst: Scalars['numeric'] | null;
   invoice_id: Scalars['uuid'] | null;
   lastUpdatedBy: Scalars['String'] | null;
+  points: Scalars['numeric'] | null;
   product_name: Scalars['String'] | null;
   product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
@@ -1597,6 +1603,7 @@ export interface turnoverinvoice_line_min_fields {
   igst: Scalars['numeric'] | null;
   invoice_id: Scalars['uuid'] | null;
   lastUpdatedBy: Scalars['String'] | null;
+  points: Scalars['numeric'] | null;
   product_name: Scalars['String'] | null;
   product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
@@ -1643,6 +1650,7 @@ export type turnoverinvoice_line_select_column =
   | 'invoice_id'
   | 'issues'
   | 'lastUpdatedBy'
+  | 'points'
   | 'product_name'
   | 'product_variant_id'
   | 'quantity'
@@ -1672,6 +1680,7 @@ export interface turnoverinvoice_line_stddev_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
+  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1695,6 +1704,7 @@ export interface turnoverinvoice_line_stddev_pop_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
+  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1718,6 +1728,7 @@ export interface turnoverinvoice_line_stddev_samp_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
+  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1741,6 +1752,7 @@ export interface turnoverinvoice_line_sum_fields {
   header_discount_amount: Scalars['numeric'] | null;
   header_discount_percentage: Scalars['numeric'] | null;
   igst: Scalars['numeric'] | null;
+  points: Scalars['numeric'] | null;
   quantity: Scalars['Int'] | null;
   secondary_discount: Scalars['numeric'] | null;
   serial_no: Scalars['Int'] | null;
@@ -1770,6 +1782,7 @@ export type turnoverinvoice_line_update_column =
   | 'invoice_id'
   | 'issues'
   | 'lastUpdatedBy'
+  | 'points'
   | 'product_name'
   | 'product_variant_id'
   | 'quantity'
@@ -1799,6 +1812,7 @@ export interface turnoverinvoice_line_var_pop_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
+  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1822,6 +1836,7 @@ export interface turnoverinvoice_line_var_samp_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
+  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1845,6 +1860,7 @@ export interface turnoverinvoice_line_variance_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
+  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -4773,6 +4789,7 @@ export interface turnover_schemeGenqlSelection {
   end_date?: boolean | number;
   fileName?: boolean | number;
   id?: boolean | number;
+  is_disabled?: boolean | number;
   name?: boolean | number;
   scheme_rule?:
     | {
@@ -4910,6 +4927,7 @@ export interface turnover_scheme_bool_exp {
   end_date?: date_comparison_exp | null;
   fileName?: String_comparison_exp | null;
   id?: uuid_comparison_exp | null;
+  is_disabled?: Boolean_comparison_exp | null;
   name?: String_comparison_exp | null;
   scheme_rule?: jsonb_comparison_exp | null;
   sort_order?: Int_comparison_exp | null;
@@ -4952,6 +4970,7 @@ export interface turnover_scheme_insert_input {
   end_date?: Scalars['date'] | null;
   fileName?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
+  is_disabled?: Scalars['Boolean'] | null;
   name?: Scalars['String'] | null;
   scheme_rule?: Scalars['jsonb'] | null;
   sort_order?: Scalars['Int'] | null;
@@ -5030,6 +5049,7 @@ export interface turnover_scheme_order_by {
   end_date?: order_by | null;
   fileName?: order_by | null;
   id?: order_by | null;
+  is_disabled?: order_by | null;
   name?: order_by | null;
   scheme_rule?: order_by | null;
   sort_order?: order_by | null;
@@ -5059,6 +5079,7 @@ export interface turnover_scheme_set_input {
   end_date?: Scalars['date'] | null;
   fileName?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
+  is_disabled?: Scalars['Boolean'] | null;
   name?: Scalars['String'] | null;
   scheme_rule?: Scalars['jsonb'] | null;
   sort_order?: Scalars['Int'] | null;
@@ -5400,6 +5421,7 @@ export interface turnover_scheme_stream_cursor_value_input {
   end_date?: Scalars['date'] | null;
   fileName?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
+  is_disabled?: Scalars['Boolean'] | null;
   name?: Scalars['String'] | null;
   scheme_rule?: Scalars['jsonb'] | null;
   sort_order?: Scalars['Int'] | null;
@@ -6339,6 +6361,7 @@ export interface turnoverinvoice_lineGenqlSelection {
     | boolean
     | number;
   lastUpdatedBy?: boolean | number;
+  points?: boolean | number;
   product_name?: boolean | number;
   product_variant_id?: boolean | number;
   quantity?: boolean | number;
@@ -6441,6 +6464,7 @@ export interface turnoverinvoice_line_avg_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
+  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -6465,6 +6489,7 @@ export interface turnoverinvoice_line_avg_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
+  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -6496,6 +6521,7 @@ export interface turnoverinvoice_line_bool_exp {
   invoice_id?: uuid_comparison_exp | null;
   issues?: json_comparison_exp | null;
   lastUpdatedBy?: String_comparison_exp | null;
+  points?: numeric_comparison_exp | null;
   product_name?: String_comparison_exp | null;
   product_variant_id?: String_comparison_exp | null;
   quantity?: Int_comparison_exp | null;
@@ -6528,6 +6554,7 @@ export interface turnoverinvoice_line_inc_input {
   header_discount_amount?: Scalars['numeric'] | null;
   header_discount_percentage?: Scalars['numeric'] | null;
   igst?: Scalars['numeric'] | null;
+  points?: Scalars['numeric'] | null;
   quantity?: Scalars['Int'] | null;
   secondary_discount?: Scalars['numeric'] | null;
   serial_no?: Scalars['Int'] | null;
@@ -6556,6 +6583,7 @@ export interface turnoverinvoice_line_insert_input {
   invoice_id?: Scalars['uuid'] | null;
   issues?: Scalars['json'] | null;
   lastUpdatedBy?: Scalars['String'] | null;
+  points?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
   product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
@@ -6593,6 +6621,7 @@ export interface turnoverinvoice_line_max_fieldsGenqlSelection {
   igst?: boolean | number;
   invoice_id?: boolean | number;
   lastUpdatedBy?: boolean | number;
+  points?: boolean | number;
   product_name?: boolean | number;
   product_variant_id?: boolean | number;
   quantity?: boolean | number;
@@ -6630,6 +6659,7 @@ export interface turnoverinvoice_line_max_order_by {
   igst?: order_by | null;
   invoice_id?: order_by | null;
   lastUpdatedBy?: order_by | null;
+  points?: order_by | null;
   product_name?: order_by | null;
   product_variant_id?: order_by | null;
   quantity?: order_by | null;
@@ -6665,6 +6695,7 @@ export interface turnoverinvoice_line_min_fieldsGenqlSelection {
   igst?: boolean | number;
   invoice_id?: boolean | number;
   lastUpdatedBy?: boolean | number;
+  points?: boolean | number;
   product_name?: boolean | number;
   product_variant_id?: boolean | number;
   quantity?: boolean | number;
@@ -6702,6 +6733,7 @@ export interface turnoverinvoice_line_min_order_by {
   igst?: order_by | null;
   invoice_id?: order_by | null;
   lastUpdatedBy?: order_by | null;
+  points?: order_by | null;
   product_name?: order_by | null;
   product_variant_id?: order_by | null;
   quantity?: order_by | null;
@@ -6755,6 +6787,7 @@ export interface turnoverinvoice_line_order_by {
   invoice_id?: order_by | null;
   issues?: order_by | null;
   lastUpdatedBy?: order_by | null;
+  points?: order_by | null;
   product_name?: order_by | null;
   product_variant_id?: order_by | null;
   quantity?: order_by | null;
@@ -6798,6 +6831,7 @@ export interface turnoverinvoice_line_set_input {
   invoice_id?: Scalars['uuid'] | null;
   issues?: Scalars['json'] | null;
   lastUpdatedBy?: Scalars['String'] | null;
+  points?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
   product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
@@ -6828,6 +6862,7 @@ export interface turnoverinvoice_line_stddev_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
+  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -6852,6 +6887,7 @@ export interface turnoverinvoice_line_stddev_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
+  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -6874,6 +6910,7 @@ export interface turnoverinvoice_line_stddev_pop_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
+  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -6898,6 +6935,7 @@ export interface turnoverinvoice_line_stddev_pop_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
+  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -6920,6 +6958,7 @@ export interface turnoverinvoice_line_stddev_samp_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
+  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -6944,6 +6983,7 @@ export interface turnoverinvoice_line_stddev_samp_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
+  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -6980,6 +7020,7 @@ export interface turnoverinvoice_line_stream_cursor_value_input {
   invoice_id?: Scalars['uuid'] | null;
   issues?: Scalars['json'] | null;
   lastUpdatedBy?: Scalars['String'] | null;
+  points?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
   product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
@@ -7010,6 +7051,7 @@ export interface turnoverinvoice_line_sum_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
+  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7034,6 +7076,7 @@ export interface turnoverinvoice_line_sum_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
+  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7065,6 +7108,7 @@ export interface turnoverinvoice_line_var_pop_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
+  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7089,6 +7133,7 @@ export interface turnoverinvoice_line_var_pop_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
+  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7111,6 +7156,7 @@ export interface turnoverinvoice_line_var_samp_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
+  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7135,6 +7181,7 @@ export interface turnoverinvoice_line_var_samp_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
+  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7157,6 +7204,7 @@ export interface turnoverinvoice_line_variance_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
+  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7181,6 +7229,7 @@ export interface turnoverinvoice_line_variance_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
+  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -9518,6 +9567,7 @@ export const enumTurnoverSchemeSelectColumn = {
   end_date: 'end_date' as const,
   fileName: 'fileName' as const,
   id: 'id' as const,
+  is_disabled: 'is_disabled' as const,
   name: 'name' as const,
   scheme_rule: 'scheme_rule' as const,
   sort_order: 'sort_order' as const,
@@ -9571,6 +9621,7 @@ export const enumTurnoverSchemeUpdateColumn = {
   end_date: 'end_date' as const,
   fileName: 'fileName' as const,
   id: 'id' as const,
+  is_disabled: 'is_disabled' as const,
   name: 'name' as const,
   scheme_rule: 'scheme_rule' as const,
   sort_order: 'sort_order' as const,
@@ -9674,6 +9725,7 @@ export const enumTurnoverinvoiceLineSelectColumn = {
   invoice_id: 'invoice_id' as const,
   issues: 'issues' as const,
   lastUpdatedBy: 'lastUpdatedBy' as const,
+  points: 'points' as const,
   product_name: 'product_name' as const,
   product_variant_id: 'product_variant_id' as const,
   quantity: 'quantity' as const,
@@ -9709,6 +9761,7 @@ export const enumTurnoverinvoiceLineUpdateColumn = {
   invoice_id: 'invoice_id' as const,
   issues: 'issues' as const,
   lastUpdatedBy: 'lastUpdatedBy' as const,
+  points: 'points' as const,
   product_name: 'product_name' as const,
   product_variant_id: 'product_variant_id' as const,
   quantity: 'quantity' as const,

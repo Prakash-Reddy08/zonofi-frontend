@@ -775,6 +775,10 @@ export const filtersSlice = createSlice({
       };
       state.appliedMobileFilters[screen] = {};
     },
+    clearSearch(state) {
+      state.searchActive = false;
+      state.searchKey = '';
+    },
   },
 });
 
@@ -817,6 +821,7 @@ export const {
   clearMobileAppliedFiltersByScreen,
   updateMobileSearchByScreen,
   updateListInputItemWithSearch,
+  clearSearch,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>

@@ -271,7 +271,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
                 }}
                 label={'Upload'}
                 startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
-                style={{ width: '120px' }}
+                style={{ width: '135px' }}
               />
               {isDropdownOpen && (
                 <div className="zo-sync-install-view-card-button-with-dropdown-options">
@@ -422,27 +422,21 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
           Syncing with External Systems
         </div>
         <div className="zo-sync-install-view-card">
-          <img src={SHARED_PNGS.SFTPIcon} width={40} alt="" />
+          <img src={SHARED_SVGS.ZotokAppsLogo} width={40} alt="" />
           <div className="zo-sync-install-view-card-content">
             <div className="zo-sync-install-view-card-content-heading primary-font-semibold">
-              SFTP Credentials
+              ZöSync Drive
             </div>
             <div className="zo-sync-install-view-card-content-description primary-font-regular">
-              SFTP (Secure File Transfer Protocol) credentials allow ZöTok to
-              securely connect with your server for syncing files such as
-              invoices, ledgers, or ERP exports.
+              ZöSync Drive allow ZöTok to securely connect with your server for
+              syncing files such as invoices, ledgers, or ERP exports.
             </div>
           </div>
           <ZoButton
             onClick={onClickGenerateSftpCredentials}
-            label={
-              getSFTPCredentialsAPIResponse?.isSuccess &&
-              getSFTPCredentialsAPIResponse?.data
-                ? 'View'
-                : 'Generate'
-            }
+            label={'View Details'}
             startIcon={<img src={SHARED_SVGS.GenerateKey} alt="" />}
-            style={{ width: '120px' }}
+            style={{ width: '135px' }}
           />
         </div>
         <div className="zo-sync-install-view-card">
@@ -461,7 +455,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
             onClick={onZoSyncDownload}
             label={'Install'}
             startIcon={<img src={SHARED_SVGS.DownloadWhiteIcon} alt="" />}
-            style={{ width: '120px' }}
+            style={{ width: '135px' }}
           />
         </div>
       </div>

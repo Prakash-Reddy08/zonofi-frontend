@@ -28,6 +28,7 @@ import {
   useSellerHubCart,
   OrderProductUpdateType,
   TouchableOpacity,
+  SELLER_WEBAPP_ROUTES,
 } from '@zonofi/seller-hub';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { getFormattedAmount } from '@zonofi/common';
@@ -54,6 +55,7 @@ export const CustomerCartScreen: React.FC = () => {
     onCartCheckout,
     checkoutApiResponse,
     onReplaceProduct,
+    poFileId,
   } = useSellerHubCart({
     sellerWorkspaceId: workspaceId,
     customerId: customerId ?? '',
@@ -88,10 +90,12 @@ export const CustomerCartScreen: React.FC = () => {
     open: boolean;
     message: string;
     description: string;
+    orderId?: string;
   }>({
     open: false,
     message: '',
     description: '',
+    orderId: '',
   });
   const [uomModalState, setUomModalState] = useState<{
     open: boolean;
@@ -198,17 +202,34 @@ export const CustomerCartScreen: React.FC = () => {
       setOpenCheckoutSuccess({
         open: true,
         message: 'Checkout Successful',
-        description: `${orders?.length} Order(s) placed!
-        Order Number: ${orders?.map((x) => x?.refOrderNumber).join(', ')}`,
+        description: `Order with ${orderSummary?.skuCount} SKU’s has been placed!\nOrder Number: ${orders?.map((x) => x?.refOrderNumber).join(', ')}`,
+        orderId: orders[0]?.orderId.toString(),
       });
     }
   }, [checkoutApiResponse]);
+
+  const RightAddComponent = () => (
+    <TouchableOpacity
+      className="header-right-container"
+      onPress={() => navigate(-1)}
+    >
+      <span className="header-right-container-text font-semibold">
+        {'+ Add'}
+      </span>
+    </TouchableOpacity>
+  );
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Cart',
         subtitle: customerDetails?.customerName || '',
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
+        rightIcons: [{ icon: <RightAddComponent />, allowCustomStyle: true }],
       }}
       disableScroll
     >
@@ -346,9 +367,13 @@ export const CustomerCartScreen: React.FC = () => {
               message: '',
               description: '',
             });
-            navigate(-1);
           },
-          phone: customerDetails.mobile,
+          showShareButton: false,
+          onMainTextPress: () => {
+            navigate(
+              `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${poFileId}?orderId=${openCheckoutSuccess?.orderId}`
+            );
+          },
         }}
         uom={{
           open: uomModalState.open,

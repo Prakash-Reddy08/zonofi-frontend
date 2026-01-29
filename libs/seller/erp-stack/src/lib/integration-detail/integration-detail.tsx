@@ -313,9 +313,9 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           host={getSFTPCredentialsAPIResponse?.data?.host || ''}
           port={getSFTPCredentialsAPIResponse?.data?.port || 0}
           username={getSFTPCredentialsAPIResponse?.data?.username || ''}
-          generatedPassword={
-            generateSFTPPasswordAPIResponse?.data?.password || ''
-          }
+          // generatedPassword={
+          //   generateSFTPPasswordAPIResponse?.data?.password || ''
+          // }?pdfType=invoice
         />
       )}
     </>
