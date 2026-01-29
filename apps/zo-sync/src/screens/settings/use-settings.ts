@@ -598,15 +598,6 @@ export const useSettings = () => {
   }, [erpFileUploadAPIResponse]);
 
   useEffect(() => {
-    if (config.isSyncVoucher && !config.isCustomerMaster) {
-      setConfig((prev) => ({
-        ...prev,
-        isCustomerMaster: true,
-      }));
-    }
-  }, [config?.isSyncVoucher, config?.isCustomerMaster]);
-
-  useEffect(() => {
     setConfig({
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',

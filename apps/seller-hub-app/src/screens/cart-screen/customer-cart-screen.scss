@@ -5,13 +5,18 @@
   background-color: #f0f0f0;
   overflow: auto;
 
+  &--count-pricelist {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 12px 10px 12px;
+  }
+
   &--count-view {
     display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
-    padding: 12px;
-    box-sizing: border-box;
-    background-color: #fff;
+    align-items: center;
+    gap: 4px;
 
     &-text {
       font-size: 16px;
@@ -19,26 +24,43 @@
     }
   }
 
+  &--pricelist-content {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &--pricelist-view {
+    padding: 6px 8px;
+    background-color: #fff;
+    border-radius: 4px;
+    border: 1px solid #d9d9d9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &-text {
+      font-size: 14px;
+      color: #262626;
+    }
+  }
+
   &--wrapper {
     display: flex;
+    flex-direction: column;
     width: 100%;
-    overflow-y: hidden;
+    overflow-y: auto;
     flex: 0.5;
-    padding: 8px;
+    padding: 0 10px 6px 10px;
     box-sizing: border-box;
-
-    &-products {
-      display: flex;
-      flex-direction: column;
-      overflow: auto;
-      width: 100%;
-      gap: 4px;
-    }
+    gap: 6px;
+    margin-bottom: 6px;
   }
 
   &--button-view-container {
     display: flex;
-    padding: 8px 12px;
+    padding: 6px 12px 10px 12px;
     flex-direction: column;
     align-items: center;
     background-color: var(--white);
@@ -52,31 +74,12 @@
   }
 
   &--button-view {
-    width: 92%;
+    width: 100%;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 16px;
-    background-color: #000;
-    border-radius: 12px;
-
-    &--left-text {
-      font-size: 14px;
-      color: #fff;
-    }
-
-    &--right {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
-    }
-
-    &--right-text {
-      font-size: 16px;
-      color: #fff;
-    }
+    gap: 10px;
   }
 }
 
@@ -87,7 +90,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding-bottom: 5px;
+    padding-bottom: 6px;
   }
 
   &-discount {
@@ -119,4 +122,17 @@
     font-size: 14px;
     color: var(--white);
   }
+}
+
+.confirmation-button-view {
+  flex: 1;
+  text-align: center;
+  height: 25px;
+}
+
+.checkout-button-view {
+  flex: 1;
+  text-align: center;
+  height: 24px;
+  background-image: linear-gradient(to right, #2abb7f, #005532);
 }

@@ -53,6 +53,7 @@ export interface UpdateTurnoverSchemeInput {
   fileName?: string;
   turnover_scheme_slabs?: TurnoverSchemeSlabsInsert; // Hasura nested insert format for updating slabs
   sort_order?: number;
+  is_disabled?: boolean;
 }
 
 /**
@@ -124,6 +125,7 @@ export interface TurnoverSchemeData {
   updated_at?: string | null;
   fileName?: string | null;
   turnover_scheme_slabs: TurnoverSchemeSlab[];
+  is_disabled?: boolean;
 }
 
 /**
@@ -177,6 +179,7 @@ export const TURNOVER_SCHEME_FIELDS = {
   created_at: true,
   updated_at: true,
   fileName: true,
+  is_disabled: true,
   turnover_scheme_slabs: {
     id: true,
     value: true,

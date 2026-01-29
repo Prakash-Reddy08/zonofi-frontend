@@ -96,6 +96,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   onCloseDrawer,
   isJourneyFlow,
 }) => {
+  console.log('check47', campaignData?.audienceType, campaignData?.selectedTab);
   const renderCustomerList = () => (
     <CustomersList
       campaignData={campaignData}
@@ -250,10 +251,11 @@ export const Campaign: React.FC<CampaignProps> = ({
                 dynamicSegmentIds={campaignData?.dynamicSegmentIds}
                 onChange={onChange}
                 selectedTab={campaignData?.selectedTab}
+                showFooter={true}
               />
             )}
 
-          {campaignData?.audienceType === 'dynamic' &&
+          {campaignData?.audienceType === 'dynamic_rule' &&
             (campaignData?.selectedTab === 2 ||
               campaignData?.selectedTab === 3 ||
               campaignData?.selectedTab === 4) && (

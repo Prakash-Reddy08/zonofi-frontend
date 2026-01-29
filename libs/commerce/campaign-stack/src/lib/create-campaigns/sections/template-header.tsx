@@ -174,11 +174,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
 
       <div
         className="campaign-template-header-right"
-        style={{
-          ...(selectedCampaignTemplate
-            ? { marginTop: -50 }
-            : { marginTop: -15 }),
-        }}
+        style={{ marginTop: -15 }}
       >
         <div style={globalStyles.displayFlex}>
           {templates?.map((template) => (
@@ -197,7 +193,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
             </div>
           ))}
         </div>
-        {renderSelectedTemplatePreview()}
+        {/* {renderSelectedTemplatePreview()} */}
         <div style={{ ...globalStyles.displayFlex }}>
           <CustomSearchComponent
             handleKeyEnter={handleKeyEnter}

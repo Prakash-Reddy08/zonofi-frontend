@@ -216,7 +216,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     isNoRecords,
     getTemplates,
     botLibraryData,
-  } = useTemplates(actionType);
+  } = useTemplates(actionType, currentStep);
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
@@ -570,8 +570,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               ? 'static'
               : data_.audienceType,
         ...(data_.audienceType === 'dynamic_algo' ||
-        data_.audienceType === 'dynamic_rule' ||
-        data_.audienceType === 'dynamic'
+        data_.audienceType === 'dynamic_rule'
           ? {
               selectedTab:
                 data_?.customerGroups?.[0]?.customerGroupType === 'routes'
@@ -581,7 +580,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
                     : data_?.customerGroups?.[0]?.customerGroupType ===
                         'life_cycle'
                       ? 4
-                      : 0,
+                      : data_.audienceType === 'dynamic_algo'
+                        ? 1
+                        : 0,
             }
           : {
               selectedTab: 0,
@@ -1073,11 +1074,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           campaignData?.audienceType &&
             formData.append(
               'audienceType',
-              campaignData?.selectedTab === 0
-                ? 'dynamic_rule'
-                : campaignData?.selectedTab === 1
-                  ? 'dynamic_algo'
-                  : campaignData?.audienceType
+              campaignData?.selectedTab === 1 ? 'dynamic_algo' : 'dynamic_rule'
             );
           //@ts-ignore
           formData.append('isCTWAEnabled', false);
