@@ -695,16 +695,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             );
           }
         }
-
         console.log('✅ Scheme updated successfully!');
-        dispatch(
-          updateActionToastData({
-            visibility: true,
-            title: 'Success',
-            description: 'Scheme updated successfully',
-            type: MultiToastType.SUCCESS,
-          })
-        );
       } else {
         // Create new scheme
         const createResponse = await createTurnoverScheme({
@@ -755,27 +746,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         }
 
         console.log('✅ Scheme created successfully!');
-        dispatch(
-          updateActionToastData({
-            visibility: true,
-            title: 'Success',
-            description: 'Scheme created successfully',
-            type: MultiToastType.SUCCESS,
-          })
-        );
       }
-
-      // Auto-hide toast after 3 seconds
-      setTimeout(() => {
-        dispatch(
-          updateActionToastData({
-            visibility: false,
-            title: '',
-            description: '',
-            type: MultiToastType.SUCCESS,
-          })
-        );
-      }, 3000);
 
       // Navigate back
       navigate(-1);
