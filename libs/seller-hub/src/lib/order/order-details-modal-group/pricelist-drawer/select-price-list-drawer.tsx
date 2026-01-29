@@ -98,6 +98,7 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
         dispatch(removeSearchKey());
         onClose?.();
       }}
+      leftTextStyle={'close-text'}
     >
       <SelectPriceListDrawerContent
         selectedPricelist={currentPricelist}

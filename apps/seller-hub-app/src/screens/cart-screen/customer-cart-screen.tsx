@@ -56,6 +56,8 @@ export const CustomerCartScreen: React.FC = () => {
     poFileId,
     confirmationLoading,
     onAskConfirmation,
+    selectedPricelist,
+    onSelectPricelist,
   } = useSellerHubCart({
     sellerWorkspaceId: workspaceId,
     customerId: customerId ?? '',
@@ -104,6 +106,8 @@ export const CustomerCartScreen: React.FC = () => {
     open: false,
     line: undefined,
   });
+  const [openPricelistDrawer, setOpenPriceListDrawer] =
+    useState<boolean>(false);
 
   /* ---------- existing effects ---------- */
   useEffect(() => {
@@ -244,10 +248,12 @@ export const CustomerCartScreen: React.FC = () => {
 
           <TouchableOpacity
             className="cart-products-view--pricelist-view"
-            onPress={() => {}}
+            onPress={() => setOpenPriceListDrawer(true)}
           >
             <span className="cart-products-view--pricelist-view-text font-regular">
-              {'Select Pricelist'}
+              {selectedPricelist?.pricelistName
+                ? selectedPricelist?.pricelistName
+                : 'Select Pricelist'}
             </span>
             <ArrowDown />
           </TouchableOpacity>
@@ -356,6 +362,11 @@ export const CustomerCartScreen: React.FC = () => {
             if (openReplaceProductDrawer.line)
               onReplaceProduct(pv, openReplaceProductDrawer.line);
           },
+        }}
+        pricelist={{
+          open: openPricelistDrawer,
+          onClose: () => setOpenPriceListDrawer(false),
+          onSelectPricelist: onSelectPricelist,
         }}
         comfirm={{
           ...openConfirmModal,

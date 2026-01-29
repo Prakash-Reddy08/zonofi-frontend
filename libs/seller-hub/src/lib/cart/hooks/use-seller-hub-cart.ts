@@ -11,6 +11,10 @@ import {
   useCheckoutOrdersMutation,
   ProductVariant,
   useNotifyToBuyerMutation,
+  getOrderPricelist,
+  useAppSelector,
+  dispatch,
+  updateOrderPricelist,
 } from '@zonofi/zono-money-store';
 import { mapPOLineDataToPOLine } from '../../helper';
 import { OrderDiscountLevel, OrderProductUpdateType } from '../../constants';
@@ -36,6 +40,10 @@ export const useSellerHubCart = ({
 
   const [productsInCart, setProductsInCart] = useState<POLine[]>([]);
   const [poFileId, setPoFileId] = useState('');
+  const selectedPricelist = useAppSelector(getOrderPricelist);
+  const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
+    dispatch(updateOrderPricelist({ pricelistId, pricelistName }));
+  };
 
   const callCartAPI = () => {
     if (customerId && sellerWorkspaceId) {
@@ -267,5 +275,7 @@ export const useSellerHubCart = ({
     poFileId,
     onAskConfirmation,
     confirmationLoading: notifyBuyerApiResponse?.isLoading,
+    selectedPricelist,
+    onSelectPricelist,
   };
 };
