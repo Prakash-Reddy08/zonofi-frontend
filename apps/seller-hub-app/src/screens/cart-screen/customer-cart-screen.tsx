@@ -29,6 +29,7 @@ import {
   OrderProductUpdateType,
   TouchableOpacity,
   SELLER_WEBAPP_ROUTES,
+  CommonButton,
 } from '@zonofi/seller-hub';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { getFormattedAmount } from '@zonofi/common';
@@ -56,6 +57,8 @@ export const CustomerCartScreen: React.FC = () => {
     checkoutApiResponse,
     onReplaceProduct,
     poFileId,
+    confirmationLoading,
+    onAskConfirmation,
   } = useSellerHubCart({
     sellerWorkspaceId: workspaceId,
     customerId: customerId ?? '',
@@ -280,10 +283,7 @@ export const CustomerCartScreen: React.FC = () => {
         />
       </div>
       {productsInCart.length > 0 && (
-        <TouchableOpacity
-          className="cart-products-view--button-view-container"
-          onPress={() => {}}
-        >
+        <div className="cart-products-view--button-view-container">
           <div className="cart-details-bottom-container-view">
             {orderDiscount && (
               <>
@@ -300,29 +300,29 @@ export const CustomerCartScreen: React.FC = () => {
               </span>
             </TouchableOpacity>
           </div>
-          <div
-            className="cart-products-view--button-view"
-            onClick={() => {
-              setOpenConfirmModal({
-                open: true,
-                heading: 'Confirmation',
-                description: `Total ${productsInCart.length} products will be checked out`,
-              });
-            }}
-          >
-            <div>
-              <span className="cart-products-view--button-view--left-text font-semibold">
-                {`${formatValue(productsInCart.length)} Items • ${formatValue(orderSummary?.quantity ?? 0)} Qty`}
-              </span>
-            </div>
-            <div className="cart-products-view--button-view--right">
-              <span className="cart-products-view--button-view--right-text font-semibold">
-                {'Check out'}
-              </span>
-              <ArrowRight color="#ffffff" width={20} height={20} />
-            </div>
+          <div className="cart-products-view--button-view">
+            <CommonButton
+              text="Ask Confirmation"
+              onPress={onAskConfirmation}
+              spinnerColor={'white'}
+              spinnerSize={20}
+              loading={confirmationLoading}
+              buttonStyle="confirmation-button-view"
+            />
+            <CommonButton
+              text="Checkout"
+              buttonStyle="checkout-button-view"
+              onPress={() =>
+                setOpenConfirmModal({
+                  open: true,
+                  heading: 'Confirmation',
+                  description: `Total ${productsInCart.length} products will be checked out`,
+                })
+              }
+              endIcon={<ArrowRight color="#ffffff" />}
+            />
           </div>
-        </TouchableOpacity>
+        </div>
       )}
       <OrderDetailsModalGroup
         discount={{

@@ -10,6 +10,7 @@ import {
   OrderDataLine,
   useCheckoutOrdersMutation,
   ProductVariant,
+  useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
 import { mapPOLineDataToPOLine } from '../../helper';
 import { OrderDiscountLevel, OrderProductUpdateType } from '../../constants';
@@ -31,6 +32,7 @@ export const useSellerHubCart = ({
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
+  const [notifyBuyerApi, notifyBuyerApiResponse] = useNotifyToBuyerMutation();
 
   const [productsInCart, setProductsInCart] = useState<POLine[]>([]);
   const [poFileId, setPoFileId] = useState('');
@@ -235,6 +237,16 @@ export const useSellerHubCart = ({
     });
   };
 
+  const onAskConfirmation = () => {
+    const poFileId = cartAPIResponse.data?.files?.[0]?.id;
+
+    notifyBuyerApi({
+      sellerWorkspaceId,
+      poFileId: String(poFileId),
+      customerId: String(customerId),
+    });
+  };
+
   return {
     callCartAPI,
     productsInCart,
@@ -253,5 +265,7 @@ export const useSellerHubCart = ({
     checkoutApiResponse,
     onReplaceProduct,
     poFileId,
+    onAskConfirmation,
+    confirmationLoading: notifyBuyerApiResponse?.isLoading,
   };
 };
