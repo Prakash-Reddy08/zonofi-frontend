@@ -228,14 +228,16 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   <Switch
                     value={
                       campaignData?.campaignFrequencyEnable ||
-                      (campaignData?.audienceType === 'dynamic' &&
+                      ((campaignData?.audienceType === 'dynamic_algo' ||
+                        campaignData?.audienceType === 'dynamic_rule') &&
                         campaignData?.selectedTab === 1)
                     }
                     backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                     borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                     color={
                       campaignData?.campaignFrequencyEnable ||
-                      (campaignData?.audienceType === 'dynamic' &&
+                      ((campaignData?.audienceType === 'dynamic_algo' ||
+                        campaignData?.audienceType === 'dynamic_rule') &&
                         campaignData?.selectedTab === 1)
                         ? '#FFFFFF'
                         : '#8C8C8C'
@@ -259,7 +261,8 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                 />
                 {(campaignData?.campaignFrequencyEnable ||
                   campaignData?.campaignFrequencyEnable ||
-                  (campaignData?.audienceType === 'dynamic' &&
+                  ((campaignData?.audienceType === 'dynamic_algo' ||
+                    campaignData?.audienceType === 'dynamic_rule') &&
                     campaignData?.selectedTab === 1)) && (
                   <>
                     <div
@@ -354,7 +357,8 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                             campaignData.campaignFrequency?.repeatFrequency
                           }
                           disabled={
-                            campaignData?.audienceType === 'dynamic' &&
+                            (campaignData?.audienceType === 'dynamic_algo' ||
+                              campaignData?.audienceType === 'dynamic_rule') &&
                             campaignData?.selectedTab === 1
                           }
                           inputFieldProps={{
@@ -396,7 +400,8 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                             })
                           )}
                           disabled={
-                            campaignData?.audienceType === 'dynamic' &&
+                            (campaignData?.audienceType === 'dynamic_algo' ||
+                              campaignData?.audienceType === 'dynamic_rule') &&
                             campaignData?.selectedTab === 1
                           }
                           placeholder=""

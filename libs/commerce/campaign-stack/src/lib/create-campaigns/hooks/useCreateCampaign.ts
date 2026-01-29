@@ -570,8 +570,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               ? 'static'
               : data_.audienceType,
         ...(data_.audienceType === 'dynamic_algo' ||
-        data_.audienceType === 'dynamic_rule' ||
-        data_.audienceType === 'dynamic'
+        data_.audienceType === 'dynamic_rule'
           ? {
               selectedTab:
                 data_?.customerGroups?.[0]?.customerGroupType === 'routes'
@@ -581,7 +580,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
                     : data_?.customerGroups?.[0]?.customerGroupType ===
                         'life_cycle'
                       ? 4
-                      : 0,
+                      : data_.audienceType === 'dynamic_algo'
+                        ? 1
+                        : 0,
             }
           : {
               selectedTab: 0,
@@ -1069,7 +1070,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           formData.append('isCTWAEnabled', false);
         }
 
-        if (campaignData?.audienceType === 'dynamic') {
+        if (
+          campaignData?.audienceType === 'dynamic_algo' ||
+          campaignData?.audienceType === 'dynamic_rule'
+        ) {
           campaignData?.audienceType &&
             formData.append(
               'audienceType',
@@ -1165,7 +1169,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (
       currentStep === 'Settings' &&
       (campaignData?.campaignFrequencyEnable ||
-        (campaignData?.audienceType === 'dynamic' &&
+        ((campaignData?.audienceType === 'dynamic_rule' ||
+          campaignData?.audienceType === 'dynamic_algo') &&
           campaignData?.selectedTab === 1))
     ) {
       //@ts-ignore

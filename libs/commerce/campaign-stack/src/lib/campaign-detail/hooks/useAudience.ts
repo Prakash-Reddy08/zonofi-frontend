@@ -313,7 +313,12 @@ export const useAudienceList = (props: AudienceListProps) => {
       campaignId,
       workspaceId: workspace.id,
       body: {
-        audienceType: audienceType === 'Customers' ? 'static' : 'dynamic',
+        audienceType:
+          audienceType === 'Customers'
+            ? 'static'
+            : audienceType === 'Dynamic Algo'
+              ? 'dynamic_algo'
+              : 'dynamic_rule',
         ...(audienceType === 'Customers' ? { customerIds: ids } : {}),
         ...(audienceType === 'Dynamic Algo' || audienceType === 'Dynamic Rule'
           ? { dynamicSegmentIds: ids }
