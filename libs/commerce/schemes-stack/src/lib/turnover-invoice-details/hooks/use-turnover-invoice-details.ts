@@ -905,7 +905,7 @@ export const useTurnoverInvoiceDetails = () => {
   }, [invoicedItems, localItems]);
 
   const updateTotalInvoiceAmount = useCallback(
-    async (value: number) => {
+    async (value: string) => {
       try {
         const query = {
           update_turnoverinvoice_by_pk: {
@@ -914,10 +914,18 @@ export const useTurnoverInvoiceDetails = () => {
                 id: invoiceId,
               },
               _set: {
-                invoice_amount: toMinorCurrency(value),
+                invoice_amount: toMinorCurrency(Number(value)),
+                lastUpdatedBy:
+                  userData.email ||
+                  (userData.firstName
+                    ? userData.lastName
+                      ? `${userData.firstName} ${userData.lastName}`
+                      : userData.firstName
+                    : null),
               },
             },
-            evaluate_status: true,
+            invoice_amount: true,
+            lastUpdatedBy: true,
           },
         };
 
@@ -1175,5 +1183,6 @@ export const useTurnoverInvoiceDetails = () => {
         apiInvoice?.validationStatus === 'DUPLICATE_INVOICE') ??
       false,
     onEvaluateClick,
+    updateTotalInvoiceAmount,
   };
 };

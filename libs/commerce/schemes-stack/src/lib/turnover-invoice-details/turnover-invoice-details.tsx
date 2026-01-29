@@ -104,6 +104,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     toastObj,
     evaluationStatus,
     onEvaluateClick,
+    updateTotalInvoiceAmount,
   } = useTurnoverInvoiceDetails();
 
   const [openActivityLogDrawer, setOpenActivityLogDrawer] = useState(false);
@@ -133,6 +134,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         isVisible: tableConfig?.[filteredKey]?.isVisible ?? false,
       }));
   }, [tableConfig]);
+
+  const totalInvoiceAmount = useMemo(() => {
+    return toMajorCurrency(Number(summary?.totalAmount));
+  }, [summary?.totalAmount]);
 
   // Handle column visibility changes for additional columns
   const handleSetColumns = useCallback(
@@ -681,16 +686,23 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 <span className="amount-container-item-heading primary-font-semibold">
                   Total Invoice Amount
                 </span>
-                <span className="amount-container-item-text primary-font-bold">
-                  <span className="amount-main">
-                    {getFormattedAmount(Number(summary?.totalAmount))}
-                  </span>
-                </span>
+                <ZoInputText
+                  name=""
+                  onBlur={(val) => {
+                    updateTotalInvoiceAmount(val);
+                  }}
+                  inputFieldProps={{
+                    type: 'number',
+                    style: { fontWeight: 700 },
+                  }}
+                  startAdornment={<span className="primary-font-bold">₹</span>}
+                  containerStyles={{
+                    width: '200px',
+                  }}
+                  value={totalInvoiceAmount}
+                />
               </div>
-              <div
-                className="amount-container-item"
-                style={{ justifyContent: 'space-between' }}
-              >
+              <div className="amount-container-item" style={{ gap: '8px' }}>
                 <span className="amount-container-item-heading primary-font-semibold">
                   Our Products Amount
                 </span>
