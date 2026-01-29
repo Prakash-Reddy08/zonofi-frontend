@@ -55,6 +55,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           onClick={handleClick}
           onFocus={handleFocus}
           onKeyDown={handleEnterPress}
+          autoFocus
         />
         {!isEmpty(searchKey) && (
           <CrossIcon
