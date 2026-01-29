@@ -12,8 +12,7 @@ import {
   useGetWorkspacePricelistMutation,
 } from '@zonofi/zono-money-store';
 import { SelectPriceListDrawerContent } from './select-price-list-drawer-content';
-import { isEmpty, isUndefined } from 'lodash';
-import { debounce } from 'lodash';
+import { isEmpty, debounce } from 'lodash';
 
 interface SelectPriceListDrawerProps {
   isOpen: boolean;
@@ -28,7 +27,7 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
 }) => {
   const debouncedFetchRef = useRef<any>(null);
 
-  const [isloading, setIsloading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [priceList, setPriceList] = useState<Pricing[]>([]);
   const [currentPricelist, setCurrentPricelist] = useState<OrderPricelist>({
     pricelistId: '',
@@ -38,17 +37,25 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const selectedPricelist = useAppSelector(getOrderPricelist);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
   const [getPriceListApi, priceListApiResponse] =
     useGetWorkspacePricelistMutation();
 
   useEffect(() => {
+    if (!isOpen) return;
+
     if (selectedPricelist?.pricelistId) {
       setCurrentPricelist({
         pricelistId: selectedPricelist.pricelistId,
         pricelistName: selectedPricelist.pricelistName,
       });
+    } else {
+      setCurrentPricelist({
+        pricelistId: '',
+        pricelistName: '',
+      });
     }
-  }, [selectedPricelist]);
+  }, [isOpen, selectedPricelist]);
 
   useEffect(() => {
     debouncedFetchRef.current = debounce((search?: string) => {
@@ -68,43 +75,53 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    setIsloading(true);
-    debouncedFetchRef.current(searchKey);
+
+    setIsLoading(true);
+    debouncedFetchRef.current?.(searchKey);
   }, [searchKey, isOpen]);
 
   useEffect(() => {
     if (priceListApiResponse.isSuccess && priceListApiResponse.data) {
       setPriceList(priceListApiResponse.data?.pricing ?? []);
-      setIsloading(false);
+      setIsLoading(false);
     }
   }, [priceListApiResponse]);
+
+  const handleClose = () => {
+    setCurrentPricelist({
+      pricelistId: selectedPricelist?.pricelistId ?? '',
+      pricelistName: selectedPricelist?.pricelistName ?? '',
+    });
+    onClose?.();
+  };
 
   return (
     <BottomModal
       leftText="Close"
       isVisible={isOpen}
-      onLeftAction={onClose}
+      onLeftAction={handleClose}
       title="Select Pricelist"
-      showSearch={true}
-      searchPlaceholder={'Search Pricelist'}
-      bottomButton={'Apply'}
-      isDisabled={isEmpty(priceList) || isUndefined(currentPricelist)}
+      showSearch
+      searchPlaceholder="Search Pricelist"
+      bottomButton="Apply"
+      isDisabled={isEmpty(priceList) || isEmpty(currentPricelist?.pricelistId)}
       onBottomAction={() => {
-        if (currentPricelist?.pricelistId && currentPricelist?.pricelistName)
+        if (currentPricelist?.pricelistId && currentPricelist?.pricelistName) {
           onSelectPricelist(
-            currentPricelist?.pricelistId,
-            currentPricelist?.pricelistName
+            currentPricelist.pricelistId,
+            currentPricelist.pricelistName
           );
+        }
         dispatch(removeSearchKey());
         onClose?.();
       }}
-      leftTextStyle={'close-text'}
+      leftTextStyle="close-text"
     >
       <SelectPriceListDrawerContent
         selectedPricelist={currentPricelist}
         setSelectedPricelist={setCurrentPricelist}
         priceList={priceList}
-        isloading={isloading}
+        isloading={isLoading}
       />
     </BottomModal>
   );
