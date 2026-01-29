@@ -117,13 +117,15 @@
   }
 }
 
-.checkout-button-view,
 .confirmation-button-view {
   flex: 1;
   text-align: center;
-  height: 24px;
+  height: 25px;
 }
 
 .checkout-button-view {
+  flex: 1;
+  text-align: center;
+  height: 24px;
   background-image: linear-gradient(to right, #2abb7f, #005532);
 }
