@@ -82,10 +82,11 @@ export const useTallyTaxMappingView = ({
               })}
               onSelectValue={(val) => {
                 setMappedTaxRates((prev) => {
-                  const curr = prev[masterColumnName];
-                  delete prev[masterColumnName];
+                  const newObject = { ...prev };
+                  const curr = newObject[masterColumnName];
+                  delete newObject[masterColumnName];
                   return {
-                    ...prev,
+                    ...newObject,
                     [val]: curr,
                   };
                 });
