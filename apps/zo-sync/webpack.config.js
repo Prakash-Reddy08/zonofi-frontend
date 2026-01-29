@@ -27,7 +27,8 @@ module.exports = composePlugins(withNx(), withReact(), (config, context) => {
   config.resolve.extensions.unshift('.ts');
   config.resolve.extensions.unshift('.tsx');
 
-  config.experiments = { outputModule: true };
+  config.experiments = { outputModule: false };
+  config.output.module = false;
   config.externalsType = 'import';
   config.output.environment = { module: true, dynamicImport: true };
 
