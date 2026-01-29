@@ -30,6 +30,8 @@ import {
   TouchableOpacity,
   SELLER_WEBAPP_ROUTES,
   CommonButton,
+  Tabs,
+  RenderTabs,
 } from '@zonofi/seller-hub';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { ReactComponent as ArrowDown } from '@zonofi/svg-icons/arrow_down.svg';
@@ -65,6 +67,8 @@ export const CustomerCartScreen: React.FC = () => {
     sellerWorkspaceId: workspaceId,
     customerId: customerId ?? '',
   });
+
+  const [selectedTab, setSelectedTab] = useState<number>(0);
 
   const [orderSummary, setOrderSummary] = useState<OrderSummary>();
   const [showDiscountModal, setShowDiscountModal] = useState(false);
@@ -226,6 +230,15 @@ export const CustomerCartScreen: React.FC = () => {
     </TouchableOpacity>
   );
 
+  const tabs: Tabs[] = [
+    {
+      title: 'Items',
+    },
+    {
+      title: 'Other Details',
+    },
+  ];
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -238,6 +251,13 @@ export const CustomerCartScreen: React.FC = () => {
         },
         rightIcons: [{ icon: <RightAddComponent />, allowCustomStyle: true }],
       }}
+      tabs={
+        <RenderTabs
+          tabs={tabs}
+          selectedTab={selectedTab}
+          onTabSelected={(tabIndex) => setSelectedTab(tabIndex)}
+        />
+      }
       disableScroll
     >
       <div className="cart-products-view">
