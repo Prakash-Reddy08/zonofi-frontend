@@ -102,6 +102,13 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
       onLeftAction={handleClose}
       title="Select Pricelist"
       showSearch
+      rightText="Clear"
+      onRightAction={() =>
+        setCurrentPricelist({
+          pricelistId: '',
+          pricelistName: '',
+        })
+      }
       searchPlaceholder="Search Pricelist"
       bottomButton="Apply"
       isDisabled={isEmpty(priceList) || isEmpty(currentPricelist?.pricelistId)}
@@ -116,6 +123,7 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
         onClose?.();
       }}
       leftTextStyle="close-text"
+      rightTextStyle="clear-text"
     >
       <SelectPriceListDrawerContent
         selectedPricelist={currentPricelist}
