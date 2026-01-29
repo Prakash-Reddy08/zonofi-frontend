@@ -539,13 +539,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} alt="" />}
                   disabled={isUpdating}
                 />
-                <ZoButton
-                  onClick={handleApproveClick}
-                  label={'Approve'}
-                  className="approve-btn"
-                  startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
-                  disabled={isUpdating}
-                />
+                {invoiceObj?.validationStatus !== 'DUPLICATE_INVOICE' && (
+                  <ZoButton
+                    onClick={handleApproveClick}
+                    label={'Approve'}
+                    className="approve-btn"
+                    startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
+                    disabled={isUpdating}
+                  />
+                )}
               </div>
             </>
           )}
@@ -686,21 +688,31 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 <span className="amount-container-item-heading primary-font-semibold">
                   Total Invoice Amount
                 </span>
-                <ZoInputText
-                  name=""
-                  onBlur={(val) => {
-                    updateTotalInvoiceAmount(val);
-                  }}
-                  inputFieldProps={{
-                    type: 'number',
-                    style: { fontWeight: 700 },
-                  }}
-                  startAdornment={<span className="primary-font-bold">₹</span>}
-                  containerStyles={{
-                    width: '200px',
-                  }}
-                  value={totalInvoiceAmount}
-                />
+                {isEditable ? (
+                  <ZoInputText
+                    name=""
+                    onBlur={(val) => {
+                      updateTotalInvoiceAmount(val);
+                    }}
+                    inputFieldProps={{
+                      type: 'number',
+                      style: { fontWeight: 700 },
+                    }}
+                    startAdornment={
+                      <span className="primary-font-bold">₹</span>
+                    }
+                    containerStyles={{
+                      width: '200px',
+                    }}
+                    value={totalInvoiceAmount}
+                  />
+                ) : (
+                  <span className="amount-container-item-text primary-font-bold">
+                    <span className="amount-main">
+                      {getFormattedAmount(Number(summary?.totalAmount))}
+                    </span>
+                  </span>
+                )}
               </div>
               <div className="amount-container-item" style={{ gap: '8px' }}>
                 <span className="amount-container-item-heading primary-font-semibold">
