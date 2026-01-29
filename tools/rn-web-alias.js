@@ -9,9 +9,38 @@ module.exports = (root) => {
     'react-native-maps': 'react-native-web-maps',
     'victory-native': 'victory',
 
+    'react-native-vector-icons/MaterialCommunityIcons': path.resolve(
+      root,
+      'mocks/react-native-vector-icons.js'
+    ),
     'react-native-vector-icons': path.resolve(
       root,
       'mocks/react-native-vector-icons.js'
+    ),
+
+    '@expo/vector-icons/MaterialCommunityIcons$': path.resolve(
+      root,
+      'mocks/react-native-vector-icons/MaterialCommunityIcons.js'
+    ),
+    '@react-native-vector-icons/material-design-icons$': path.resolve(
+      root,
+      'mocks/react-native-vector-icons/MaterialIcons.js'
+    ),
+    '@react-native-vector-icons/material-community-icons$': path.resolve(
+      root,
+      'mocks/react-native-vector-icons/MaterialCommunityIcons.js'
+    ),
+    '@react-native-vector-icons/MaterialCommunityIcons$': path.resolve(
+      root,
+      'mocks/react-native-vector-icons/MaterialCommunityIcons.js'
+    ),
+    '@react-native-vector-icons/fontawesome$': path.resolve(
+      root,
+      'mocks/react-native-vector-icons/FontAwesome5.js'
+    ),
+    '@react-native-vector-icons/ionicons$': path.resolve(
+      root,
+      'mocks/react-native-vector-icons/Ionicons.js'
     ),
 
     // Async storage

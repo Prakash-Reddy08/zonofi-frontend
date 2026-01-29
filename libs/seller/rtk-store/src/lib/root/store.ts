@@ -70,13 +70,7 @@ const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 
 // ✅ Create enhancers with Reactotron
 const createEnhancers = (getDefaultEnhancers: any) => {
-  if (__DEV__ && !isWeb()) {
-    const reactotron =
-      require('../../../../../../tools/reactotron-config').default;
-    return getDefaultEnhancers().concat(reactotron.createEnhancer());
-  } else {
-    return getDefaultEnhancers();
-  }
+  return getDefaultEnhancers();
 };
 
 // ✅ Configure Redux Store
@@ -90,24 +84,6 @@ const reduxStore = configureStore({
   ...(!isWeb() ? { enhancers: createEnhancers } : {}),
   devTools: __DEV__,
 });
-
-// ✅ Subscribe to state changes and manually send to Reactotron
-if (__DEV__ && !isWeb()) {
-  const reactotron =
-    require('../../../../../../tools/reactotron-config').default;
-
-  // Subscribe to store changes and display state
-  reduxStore.subscribe(() => {
-    const currentState = reduxStore.getState();
-
-    // Display current state in Reactotron
-    reactotron.display({
-      name: 'Redux State',
-      value: currentState,
-      preview: Object.keys(currentState || {}).join(', '),
-    });
-  });
-}
 
 // ✅ Exports
 export const store = reduxStore;
