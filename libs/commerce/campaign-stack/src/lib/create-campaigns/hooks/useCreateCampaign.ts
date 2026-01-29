@@ -570,8 +570,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               ? 'static'
               : data_.audienceType,
         ...(data_.audienceType === 'dynamic_algo' ||
-        data_.audienceType === 'dynamic_rule' ||
-        data_.audienceType === 'dynamic'
+        data_.audienceType === 'dynamic_rule'
           ? {
               selectedTab:
                 data_?.customerGroups?.[0]?.customerGroupType === 'routes'
@@ -581,7 +580,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
                     : data_?.customerGroups?.[0]?.customerGroupType ===
                         'life_cycle'
                       ? 4
-                      : 0,
+                      : data_.audienceType === 'dynamic_algo'
+                        ? 1
+                        : 0,
             }
           : {
               selectedTab: 0,
