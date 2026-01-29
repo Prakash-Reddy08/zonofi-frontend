@@ -255,7 +255,8 @@ export const Campaign: React.FC<CampaignProps> = ({
               />
             )}
 
-          {campaignData?.audienceType === 'dynamic_rule' &&
+          {(campaignData?.audienceType === 'dynamic_rule' ||
+            campaignData?.audienceType === 'dynamic_algo') &&
             (campaignData?.selectedTab === 2 ||
               campaignData?.selectedTab === 3 ||
               campaignData?.selectedTab === 4) && (
