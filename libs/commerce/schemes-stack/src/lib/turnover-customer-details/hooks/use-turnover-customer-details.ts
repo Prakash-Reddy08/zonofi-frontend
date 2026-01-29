@@ -757,10 +757,7 @@ export const useTurnoverCustomerDetails = () => {
         invoiceStatus = 'APPROVED';
       } else if (upperStatus === 'REJECTED') {
         invoiceStatus = 'REJECTED';
-      } else if (
-        upperStatus.includes('DUPLICATE') ||
-        upperValidationStatus === 'DUPLICATE_INVOICE'
-      ) {
+      } else if (upperStatus.includes('DUPLICATE')) {
         invoiceStatus = 'DUPLICATE';
       }
 
