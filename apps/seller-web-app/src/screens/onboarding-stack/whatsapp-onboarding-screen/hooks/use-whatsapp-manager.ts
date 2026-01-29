@@ -206,17 +206,34 @@ export const useWhatsappManager = () => {
         })
       );
     } else {
-      createLinkUserApi({
-        body: {
-          workspaceId: workspaceId,
-          phoneNumber: appendCountryCode(phoneNumber),
-          provider: 'WAHA',
-          disableMessageEventWebhooks: false,
-        },
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-      });
+      const isQrFetch = getConnectedUsersDataResponse?.data
+        ?.filter(
+          (user) =>
+            (user?.provider === 'WAHA' &&
+              user?.status === ConnectedUsersStatusEnum.STARTING) ||
+            user?.status === ConnectedUsersStatusEnum.FAILED ||
+            user?.status === ConnectedUsersStatusEnum.SCAN_QR_CODE
+        )
+        ?.some((user) => user?.whatsappPhoneNo?.includes(phoneNumber));
+
+      if (isQrFetch) {
+        const wahaId = getConnectedUsersDataResponse?.data?.find((user) =>
+          user?.whatsappPhoneNo?.includes(phoneNumber)
+        )?.id;
+        fetchUpdateWahaQrCodeApi(wahaId);
+      } else {
+        createLinkUserApi({
+          body: {
+            workspaceId: workspaceId,
+            phoneNumber: appendCountryCode(phoneNumber),
+            provider: 'WAHA',
+            disableMessageEventWebhooks: false,
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      }
       setInputDisabled(true);
       setIsEdit(true);
     }
@@ -343,26 +360,26 @@ export const useWhatsappManager = () => {
       },
     });
   };
-  useEffect(() => {
-    if (
-      (isLinkWhatsappOpen &&
-        createLinkUserApiResponse?.data?.waConfigSaved?.id) ||
-      updateWahaQrCodeResponse?.data?.qrCode
-    ) {
-      clearInterval(getCalltimeIntervalId);
-      const interval = setInterval(() => {
-        fetchContectedUserById(
-          _.isEmpty(selectedWahaId)
-            ? createLinkUserApiResponse?.data?.waConfigSaved?.id
-            : selectedWahaId
-        );
-      }, 0);
-      setGetCalltimeIntervalId(interval);
-      setTimeout(() => {
-        clearInterval(getCalltimeIntervalId);
-      }, 0);
-    }
-  }, [createLinkUserApiResponse, updateWahaQrCodeResponse]);
+  // useEffect(() => {
+  //   if (
+  //     (isLinkWhatsappOpen &&
+  //       createLinkUserApiResponse?.data?.waConfigSaved?.id) ||
+  //     updateWahaQrCodeResponse?.data?.qrCode
+  //   ) {
+  //     clearInterval(getCalltimeIntervalId);
+  //     const interval = setInterval(() => {
+  //       fetchContectedUserById(
+  //         _.isEmpty(selectedWahaId)
+  //           ? createLinkUserApiResponse?.data?.waConfigSaved?.id
+  //           : selectedWahaId
+  //       );
+  //     }, 0);
+  //     setGetCalltimeIntervalId(interval);
+  //     setTimeout(() => {
+  //       clearInterval(getCalltimeIntervalId);
+  //     }, 0);
+  //   }
+  // }, [createLinkUserApiResponse, updateWahaQrCodeResponse]);
 
   const onRefreshTemplate = async (waConfigId: string) => {
     const selectedWaba = getConnectedUsersDataResponse?.data?.find(
