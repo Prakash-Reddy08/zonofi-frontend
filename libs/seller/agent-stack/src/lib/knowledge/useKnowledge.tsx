@@ -152,28 +152,30 @@ export const useKnowledge = (setIsOpenDrawer: (val: boolean) => void) => {
             </div>
           ),
           status: (
-            <Chips
-              tags={
-                tags?.some(
-                  ({ Key, Value }) => Key === 'indexed' && Value === 'true'
-                )
-                  ? [
-                      {
-                        text: 'Indexed',
-                        color: '#1E855A',
-                        backgroundColor: '#CCEFE0',
-                      },
-                    ]
-                  : [
-                      {
-                        text: 'Not Indexed',
-                        color: '#DD360C',
-                        backgroundColor: '#FCEBE7',
-                      },
-                    ]
-              }
-              fontSize="12px"
-            />
+            <span style={{ whiteSpace: 'nowrap' }}>
+              <Chips
+                tags={
+                  tags?.some(
+                    ({ Key, Value }) => Key === 'indexed' && Value === 'true'
+                  )
+                    ? [
+                        {
+                          text: 'Indexed',
+                          color: '#1E855A',
+                          backgroundColor: '#CCEFE0',
+                        },
+                      ]
+                    : [
+                        {
+                          text: 'Not Indexed',
+                          color: '#DD360C',
+                          backgroundColor: '#FCEBE7',
+                        },
+                      ]
+                }
+                fontSize="12px"
+              />
+            </span>
           ),
           tags: (
             <Chips
@@ -218,6 +220,15 @@ export const useKnowledge = (setIsOpenDrawer: (val: boolean) => void) => {
                     },
                   },
                 ]}
+                anchorOrigin={{
+                  vertical: 'bottom',
+                  horizontal: 'right',
+                }}
+                transformOrigin={{
+                  vertical: 'top',
+                  horizontal: 'right',
+                }}
+                styles={{ marginTop: 5 }}
               />
             </div>
           ),

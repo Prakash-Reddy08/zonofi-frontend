@@ -479,9 +479,14 @@ export const useTurnoverInvoiceDetails = () => {
 
       // Get current contribution amount before refetch
       const currentContributionAmount =
-        getContributionAmountRes?.data?.turnoverinvoice?.[0]
+        (getContributionAmountRes?.data?.turnoverinvoice?.[0]
           ?.turnoverinvoice_detail?.turnoverinvoice
-          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ?? 0;
+          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ||
+          getContributionAmountRes?.data?.turnoverinvoice?.[0]
+            ?.turnoverinvoice_detail?.turnoverinvoice
+            ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
+            ?.total_amount_with_tax) ??
+        0;
 
       // Get invoice number using helper
       const { invoiceNumber } = getInvoiceDetails();
@@ -491,26 +496,25 @@ export const useTurnoverInvoiceDetails = () => {
         updateTurnoverInvoiceSuccessModal({
           isOpen: true,
           invoiceNumber,
-          contributionValue: getFormattedAmount(
-            toMajorCurrency(currentContributionAmount)
-          ),
+          contributionValue: getFormattedAmount(currentContributionAmount),
           status: 'APPROVED',
         })
       );
 
       // Navigate back to TurnoverSchemesScreen
       navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
-
-      // Refetch invoice details to get updated data
-      refetchInvoiceDetails();
     } catch (error) {
       setApproveConfirmDialogOpen(false);
       console.error('Error approving invoice:', error);
       setToastObj({
         displayToast: true,
-        toastMessage: 'Something went wrong while approving the invoice',
+        toastMessage:
+          (error as any)?.data?.message ??
+          'Something went wrong while approving the invoice',
         type: 'error',
       });
+    } finally {
+      refetchInvoiceDetails();
     }
   }, [
     invoiceId,
@@ -573,17 +577,18 @@ export const useTurnoverInvoiceDetails = () => {
 
       // Navigate back to TurnoverSchemesScreen
       navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
-
-      // Refetch invoice details to get updated data
-      refetchInvoiceDetails();
     } catch (error) {
       setRejectConfirmDialogOpen(false);
       console.error('Error rejecting invoice:', error);
       setToastObj({
         displayToast: true,
-        toastMessage: 'Something went wrong while rejecting the invoice',
+        toastMessage:
+          (error as any)?.data?.message ??
+          'Something went wrong while rejecting the invoice',
         type: 'error',
       });
+    } finally {
+      refetchInvoiceDetails();
     }
   }, [
     invoiceId,
@@ -793,8 +798,8 @@ export const useTurnoverInvoiceDetails = () => {
 
   const isEditable = useMemo(() => {
     return (
-      apiInvoice?.status === 'PENDING' ||
-      apiInvoice?.validationStatus === 'DUPLICATE_INVOICE'
+      apiInvoice?.status === 'PENDING' &&
+      apiInvoice?.validationStatus !== 'DUPLICATE_INVOICE'
     );
   }, [apiInvoice]);
 
@@ -1025,15 +1030,6 @@ export const useTurnoverInvoiceDetails = () => {
           field === 'discount'
             ? newNormalized
             : normalizeValue('discount', originalItem.discount);
-
-        if (
-          typeof price === 'number' &&
-          typeof qty === 'number' &&
-          typeof discount === 'number'
-        ) {
-          const subtotal = price * qty;
-          updatePayload.total_amount = subtotal - (subtotal * discount) / 100;
-        }
       }
 
       if (userData) {
