@@ -28,6 +28,7 @@ import {
   SequenceSortOrderModal,
   TurnoverChipFilters,
 } from '@zonofi/commerce-schemes-stack';
+import { ConfigSettingsDrawer } from '@zonofi/commerce-sales-settings-stack';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { KebabMenu } from '@zonofi/zo-components';
@@ -52,6 +53,7 @@ import {
   getActionToastData,
   MultiToastType,
   clearSearch,
+  Hierarchy,
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -266,6 +268,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     null
   );
   const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
+  const [configDrawerOpen, setConfigDrawerOpen] = useState(false);
   const navigate = useNavigate();
 
   const [isHovered, setIsHovered] = useState(false);
@@ -1157,6 +1160,19 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             // Also refetch the schemes for the modal to show updated sort order
             fetchAllSchemesForSortOrder();
           }}
+          onOpenConfigSettings={() => {
+            setOpenSortOrderModal(false);
+            setConfigDrawerOpen(true);
+          }}
+        />
+      )}
+      {configDrawerOpen && (
+        <ConfigSettingsDrawer
+          open={configDrawerOpen}
+          onClose={() => setConfigDrawerOpen(false)}
+          selectedId="turnover"
+          details={{ id: 'turnover', title: 'Turnover' }}
+          hierarchy={Hierarchy.WORKSPACE}
         />
       )}
     </div>

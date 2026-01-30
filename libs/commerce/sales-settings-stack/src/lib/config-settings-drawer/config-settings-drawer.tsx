@@ -24,9 +24,9 @@ import { ActivityIndicator } from 'react-native';
 import { ConfigSettingsToggle } from '../config-settings-toggle/config-settings-toggle';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
+import { toast } from 'react-toastify';
 import {
   ConfigSetting,
-  ErrorVariants,
   ConfigModule,
   useLazyGetConfigSchemaQuery,
   useLazyGetConfigDetailsQuery,
@@ -37,8 +37,6 @@ import {
   Hierarchy,
   Config,
   CreateConfigSettingsRequest,
-  dispatch,
-  showToast,
   CatalogueView,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
@@ -240,25 +238,11 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
 
   useEffect(() => {
     if (createConfigSettingsRes?.isSuccess && createConfigSettingsRes?.data) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Settings updated successfully',
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
+      toast.success('Settings updated successfully');
       setUpdatedSettings([]);
       onClose();
-    } else if (configSchemaRes?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Error updating setting',
-          responseStatus: 'ERROR',
-          type: ErrorVariants.DANGER,
-        })
-      );
+    } else if (createConfigSettingsRes?.isError) {
+      toast.error('Error updating setting');
       setUpdatedSettings([]);
       onClose();
     }
