@@ -56,6 +56,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     onCancelOrder,
     showFooter,
     openDrawer,
+    isGettingConfig,
   } = useOrderDetailsScreen();
 
   if (error?.show) {
@@ -125,13 +126,14 @@ export const OrderDetailsScreenV2: React.FC = () => {
         )}
       </div>
 
-      {isLoading && (
-        <div className="order-details-loading">
-          <LoadingSpinner />
-        </div>
-      )}
+      {isLoading ||
+        (isGettingConfig && (
+          <div className="order-details-loading">
+            <LoadingSpinner />
+          </div>
+        ))}
 
-      {!isLoading && (
+      {!isLoading && !isGettingConfig && (
         <div className="order-details-body">
           <div className="order-details-sections">
             <span

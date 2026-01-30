@@ -120,10 +120,14 @@
     align-items: center;
     gap: 4px;
     line-height: 20px;
-    font-size: 16px;
+    font-size: 14px;
+
+    span {
+      color: #454545;
+    }
 
     &-margin {
-      font-size: clamp(10px, 1vw, 12px);
+      font-size: 12px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -135,6 +139,8 @@
     &-striked {
       text-decoration: line-through;
       color: #8590a2;
+      line-height: 16px;
+      font-size: 12px;
     }
   }
 
@@ -158,12 +164,12 @@
     &-active {
       background-color: #e6f0ff;
       box-shadow: unset;
-      border: 1px solid #32a7e8;
-      box-shadow: 0px 1px 0px #32a7e8;
+      border: 1px solid #0067ff;
+      border-bottom: 2px solid #0067ff;
       font-size: 16px;
 
       svg {
-        fill: #32a7e8;
+        fill: #0067ff;
       }
     }
 
@@ -214,7 +220,6 @@
     border-radius: 20px;
     font-size: 14px;
     height: 34px;
-    width: 88px;
     text-align: center;
     align-items: center;
     display: flex;
@@ -434,6 +439,7 @@
     justify-content: space-around;
     position: relative;
     box-sizing: border-box;
+    padding: 0px 6px;
 
     input {
       color: #000000;
