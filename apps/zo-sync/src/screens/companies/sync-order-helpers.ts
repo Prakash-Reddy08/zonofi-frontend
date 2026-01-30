@@ -8,7 +8,7 @@ import { toast } from 'react-toastify';
 import { ToastPosition, SyncType, SyncMode } from './enums';
 import { getToastPosition, getSyncType, getSyncMode } from './utils';
 import { Company, Preferences, SalesOrder } from './types';
-import { getMappedWorkspaceId } from './sync-data-helpers';
+import { getMappedWorkspaceId } from '../helper/utils';
 import { buildHostname, shouldShowConfirmation } from './sync-data-helpers';
 
 export const getOrderResultFromResponse = (

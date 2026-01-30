@@ -137,3 +137,45 @@ export const saveTaxMappingToPreferences = async (taxMapping: any) => {
     console.error('Error saving tax_mapping to preferences:', error);
   }
 };
+
+export const getMappedWorkspaceId = async (
+  companyName: string,
+  defaultWorkspaceId: string
+): Promise<string> => {
+  try {
+    // @ts-ignore
+    const preferences = await window.electron?.getPreferences();
+
+    const selectedCompanies = preferences?.settings
+      ?.selectedCompanies as Record<
+      string,
+      { spaceName: string; workSpaceId: string }
+    >;
+
+    return selectedCompanies?.[companyName]?.workSpaceId || defaultWorkspaceId;
+  } catch (error) {
+    console.error('Error getting mapped workspaceId:', error);
+    return defaultWorkspaceId;
+  }
+};
+
+export const getMappedCompanyCode = async (
+  companyName: string,
+  defaultCompanyCode = ''
+): Promise<string> => {
+  try {
+    // @ts-ignore
+    const preferences = await window.electron?.getPreferences();
+
+    const selectedCompanies = preferences?.settings
+      ?.selectedCompanies as Record<
+      string,
+      { spaceName: string; workSpaceId: string; code?: string }
+    >;
+
+    return selectedCompanies?.[companyName]?.code || defaultCompanyCode;
+  } catch (error) {
+    console.error('Error getting mapped company code:', error);
+    return defaultCompanyCode;
+  }
+};

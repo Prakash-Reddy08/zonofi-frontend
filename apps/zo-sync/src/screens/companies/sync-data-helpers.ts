@@ -28,6 +28,7 @@ import {
   getErpSystem,
   getSyncMode,
 } from './utils';
+import { getMappedWorkspaceId, getMappedCompanyCode } from '../helper/utils';
 import { Company, Preferences } from './types';
 
 // Utility functions
@@ -51,36 +52,6 @@ export const createFormData = (xmlData: string): FormData => {
 
 export const hasVoucherInCombinedData = (data: string): boolean => {
   return data && /<VOUCHER\b[^>]*>/.test(data);
-};
-
-// Helper function to get mapped workspaceId for a company
-export const getMappedWorkspaceId = async (
-  companyName: string,
-  defaultWorkspaceId: string
-): Promise<string> => {
-  try {
-    // @ts-ignore
-    const preferences = await window.electron?.getPreferences();
-    const selectedCompanies =
-      (preferences?.settings?.selectedCompanies as
-        | Record<string, string>
-        | Record<string, { spaceName: string; workSpaceId: string }>) || {};
-
-    const companyMapping = selectedCompanies[companyName];
-
-    if (
-      companyMapping &&
-      typeof companyMapping === 'object' &&
-      'workSpaceId' in companyMapping
-    ) {
-      return companyMapping.workSpaceId || defaultWorkspaceId;
-    }
-
-    return defaultWorkspaceId;
-  } catch (error) {
-    console.error('Error getting mapped workspaceId:', error);
-    return defaultWorkspaceId;
-  }
 };
 
 export const updateAlterIds = async (
@@ -257,12 +228,16 @@ export const uploadErpFile = async (
     companyName,
     pref?.userData?.workspaceId || sellerWorkspaceId
   );
+  const mappedCompanyCode = await getMappedCompanyCode(
+    companyName,
+    pref?.userData?.code || companyCode
+  );
 
   await erpFileUploadAPI({
     params: {
       syncType: getSyncType(SyncType.AUTOMATIC),
       erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
-      companyCode: pref?.userData?.code || companyCode,
+      companyCode: mappedCompanyCode,
     },
     workspaceId: mappedWorkspaceId,
     body: formData,
@@ -305,12 +280,16 @@ export const uploadTrialBalance = async (
     companyName,
     pref?.userData?.workspaceId || sellerWorkspaceId
   );
+  const mappedCompanyCode = await getMappedCompanyCode(
+    companyName,
+    pref?.userData?.code || companyCode
+  );
 
   await erpFileUploadAPI({
     params: {
       syncType: getSyncType(SyncType.AUTOMATIC),
       erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
-      companyCode: pref?.userData?.code || companyCode,
+      companyCode: mappedCompanyCode,
     },
     workspaceId: mappedWorkspaceId,
     body: formData,
@@ -353,12 +332,16 @@ export const createVoucherUploadCallback = (
       companyName,
       pref?.userData?.workspaceId || sellerWorkspaceId
     );
+    const mappedCompanyCode = await getMappedCompanyCode(
+      companyName,
+      pref?.userData?.code || companyCode
+    );
 
     await erpFileUploadAPI({
       params: {
         syncType: getSyncType(SyncType.AUTOMATIC),
         erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
-        companyCode: pref?.userData?.code || companyCode,
+        companyCode: mappedCompanyCode,
       },
       workspaceId: mappedWorkspaceId,
       body: formData,
@@ -514,6 +497,10 @@ export const handleVouchersWithProductsCustomers = async (
     companyName,
     pref?.userData?.workspaceId || sellerWorkspaceId
   );
+  const mappedCompanyCode = await getMappedCompanyCode(
+    companyName,
+    pref?.userData?.code || companyCode
+  );
 
   const {
     combinedXmlDataVouchersProductsCustomers,
@@ -553,7 +540,7 @@ export const handleVouchersWithProductsCustomers = async (
       params: {
         syncType: getSyncType(SyncType.AUTOMATIC),
         erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
-        companyCode: pref?.userData?.code || companyCode,
+        companyCode: mappedCompanyCode,
       },
       workspaceId: mappedWorkspaceId,
       body: formData,
@@ -589,6 +576,10 @@ export const handleTrialBalanceOnce = async (
     companyName,
     pref?.userData?.workspaceId || sellerWorkspaceId
   );
+  const mappedCompanyCode = await getMappedCompanyCode(
+    companyName,
+    pref?.userData?.code || companyCode
+  );
 
   const { combinedXmlDataTrialBalance, validDataMaps, trialBalanceResponse } =
     await TallyTrialBalanceAPIWrapper({
@@ -606,7 +597,7 @@ export const handleTrialBalanceOnce = async (
       params: {
         syncType: getSyncType(SyncType.AUTOMATIC),
         erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
-        companyCode: pref?.userData?.code || companyCode,
+        companyCode: mappedCompanyCode,
       },
       workspaceId: mappedWorkspaceId,
       body: formData,

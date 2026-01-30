@@ -65,7 +65,7 @@ export const Companies: React.FC = () => {
     Record<string, boolean>
   >({});
   const [companyDropdownSelection, setCompanyDropdownSelection] = useState<
-    Record<string, { spaceName: string; workSpaceId: string }>
+    Record<string, { spaceName: string; workSpaceId: string; code: string }>
   >({});
   const [spaceName, setSpaceName] = useState<string>('Workspace');
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -90,12 +90,15 @@ export const Companies: React.FC = () => {
       const stored =
         (preferences?.settings?.selectedCompanies as
           | Record<string, string>
-          | Record<string, { spaceName: string; workSpaceId: string }>) || {};
+          | Record<
+              string,
+              { spaceName: string; workSpaceId: string; code?: string }
+            >) || {};
 
       // Handle backward compatibility: convert old format to new format
       const normalizedSelection: Record<
         string,
-        { spaceName: string; workSpaceId: string }
+        { spaceName: string; workSpaceId: string; code: string }
       > = {};
       Object.keys(stored).forEach((companyName) => {
         const value = stored[companyName];
@@ -106,10 +109,28 @@ export const Companies: React.FC = () => {
           normalizedSelection[companyName] = {
             spaceName: value,
             workSpaceId: workspace?.id || '',
+            code: workspace?.code || '',
           };
         } else if (value && 'spaceName' in value) {
-          // New format: object with spaceName and workSpaceId
-          normalizedSelection[companyName] = value;
+          // New format: object with spaceName, workSpaceId, and code
+          // Handle backward compatibility: if code doesn't exist, try to find it from workspace
+          if (!value.code) {
+            const workspace = workspaceOptions.find(
+              (w) =>
+                w.spaceName === value.spaceName || w.id === value.workSpaceId
+            );
+            normalizedSelection[companyName] = {
+              spaceName: value.spaceName,
+              workSpaceId: value.workSpaceId,
+              code: workspace?.code || '',
+            };
+          } else {
+            normalizedSelection[companyName] = {
+              spaceName: value.spaceName,
+              workSpaceId: value.workSpaceId,
+              code: value.code,
+            };
+          }
         }
       });
 
@@ -167,7 +188,10 @@ export const Companies: React.FC = () => {
   }, [workspaceId, fetchWorkspaces]);
 
   const persistSelections = async (
-    nextSelection: Record<string, { spaceName: string; workSpaceId: string }>
+    nextSelection: Record<
+      string,
+      { spaceName: string; workSpaceId: string; code: string }
+    >
   ) => {
     try {
       // @ts-ignore
@@ -283,7 +307,7 @@ export const Companies: React.FC = () => {
 
     // Check if no company is selected
     if (checkedKeys.length === 0) {
-      toast.warning('Please map at least one company to sync', toastOptions);
+      toast.warning('Please select at least one company to sync', toastOptions);
       return false;
     }
 
@@ -638,6 +662,7 @@ export const Companies: React.FC = () => {
                                       spaceName:
                                         selectedWorkspace.spaceName || '',
                                       workSpaceId: selectedWorkspace.id || '',
+                                      code: selectedWorkspace.code || '',
                                     },
                                   };
                                   persistSelections(next);
@@ -713,7 +738,7 @@ export const Companies: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="status-arrows">
+                    {/* <div className="status-arrows">
                       <ToolTip
                         title={
                           company.status === 'Disconnected'
@@ -826,8 +851,8 @@ export const Companies: React.FC = () => {
                           />
                         </span>
                       </ToolTip>
-                    </div>
-                    <div
+                    </div> */}
+                    {/* <div
                       className={`status_sec ${
                         company.status === 'Connected'
                           ? 'connected'
@@ -848,8 +873,8 @@ export const Companies: React.FC = () => {
                               ? 'Inactive'
                               : 'Disconnected'}
                       </span>
-                    </div>
-                    <button
+                    </div> */}
+                    {/* <button
                       className="close-company-btn"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -863,7 +888,7 @@ export const Companies: React.FC = () => {
                       aria-label="Close company"
                     >
                       ×
-                    </button>
+                    </button> */}
                   </li>
                 );
               })
