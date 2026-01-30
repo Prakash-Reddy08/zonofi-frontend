@@ -5,6 +5,11 @@ export interface Company {
   name: string;
   guid: string;
   status: 'Active' | 'Connected' | 'Inactive' | 'Disconnected';
+  isSelected?: boolean;
+  isRemoved?: boolean;
+  companyCode?: string;
+  workSpaceId?: string;
+  spaceName?: string;
 }
 
 interface TallyCompany {

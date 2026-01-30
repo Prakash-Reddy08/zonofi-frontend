@@ -182,20 +182,18 @@ export const useSyncData = () => {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
-      const selectedCompaniesMap =
-        (pref?.settings?.selectedCompanies as
-          | Record<string, string>
-          | Record<string, { spaceName: string; workSpaceId: string }>) || {};
-      const selectedCompanyNames = Object.keys(selectedCompaniesMap);
+      const companiesPrefList = Array.isArray(pref?.settings?.companies)
+        ? (pref?.settings?.companies as Company[])
+        : [];
+      const selectedCompanyNames = companiesPrefList
+        .filter((company: any) => company?.isSelected)
+        .map((company: any) => company?.name)
+        .filter(Boolean);
 
       if (!batchMode && !selectedCompany && selectedCompanyNames.length > 0) {
-        const companiesPref = Array.isArray(pref?.settings?.companies)
-          ? (pref?.settings?.companies as Company[])
-          : [];
-
         for (const name of selectedCompanyNames) {
           const companyEntry =
-            companiesPref.find((company) => company.name === name) || null;
+            companiesPrefList.find((company) => company.name === name) || null;
           await SyncData(
             isManual,
             skipCompanyCheck,
@@ -372,20 +370,21 @@ export const useSyncData = () => {
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
 
-      const selectedCompaniesMap =
-        (configOrder?.settings?.selectedCompanies as
-          | Record<string, string>
-          | Record<string, { spaceName: string; workSpaceId: string }>) || {};
-      const selectedCompanyNames = Object.keys(selectedCompaniesMap);
+      const orderCompaniesPrefList = Array.isArray(
+        configOrder?.settings?.companies
+      )
+        ? (configOrder?.settings?.companies as Company[])
+        : [];
+      const selectedCompanyNames = orderCompaniesPrefList
+        .filter((company: any) => company?.isSelected)
+        .map((company: any) => company?.name)
+        .filter(Boolean);
 
       if (!batchMode && !selectedCompany && selectedCompanyNames.length > 0) {
-        const companiesPref = Array.isArray(configOrder?.settings?.companies)
-          ? (configOrder?.settings?.companies as Company[])
-          : [];
-
         for (const name of selectedCompanyNames) {
           const companyEntry =
-            companiesPref.find((company) => company.name === name) || null;
+            orderCompaniesPrefList.find((company) => company.name === name) ||
+            null;
           await SyncOrder(
             isManual,
             skipCompanyCheck,
@@ -484,25 +483,18 @@ export const useSyncData = () => {
       );
 
       // Fetch sales orders
-      const selectedCompaniesMapForOrders =
-        (prefs?.settings?.selectedCompanies as
-          | Record<string, string>
-          | Record<
-              string,
-              { salesOrderDate?: number; latestAuditLogDate?: number }
-            >) || {};
+      const orderCompaniesPref = Array.isArray(prefs?.settings?.companies)
+        ? prefs.settings.companies
+        : [];
       const companyNameForOrders =
         finalSelectedCompany?.name ||
         prefs?.settings?.companyNamePrev ||
         prefs?.settings?.companyName ||
         '';
       const companyOrderPrefs =
-        (
-          selectedCompaniesMapForOrders as Record<
-            string,
-            { salesOrderDate?: number; latestAuditLogDate?: number }
-          >
-        )?.[companyNameForOrders] || {};
+        orderCompaniesPref.find(
+          (company: any) => company?.name === companyNameForOrders
+        ) || {};
       const latestAuditLogDate =
         companyOrderPrefs?.latestAuditLogDate ||
         prefs?.settings?.latestAuditLogDate;

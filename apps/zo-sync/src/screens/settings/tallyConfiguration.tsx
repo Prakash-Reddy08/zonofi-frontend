@@ -162,16 +162,25 @@ const TallyConfiguration: React.FC<Props> = ({
     fetchWorkspaces,
   ]);
 
-  const selectedCompaniesMap = useMemo(
-    () =>
-      (preferences?.settings?.selectedCompanies as
-        | Record<string, string>
-        | Record<
-            string,
-            { spaceName?: string; workSpaceId?: string; code?: string }
-          >) || {},
-    [preferences?.settings?.selectedCompanies]
-  );
+  const selectedCompaniesMap = useMemo(() => {
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const acc: Record<
+      string,
+      { spaceName?: string; workSpaceId?: string; code?: string }
+    > = {};
+    companies.forEach((company: any) => {
+      if (company?.isSelected && company?.name) {
+        acc[company.name] = {
+          spaceName: company.spaceName,
+          workSpaceId: company.workSpaceId,
+          code: company.companyCode,
+        };
+      }
+    });
+    return acc;
+  }, [preferences?.settings?.companies]);
 
   const selectedCompanyNames = useMemo(
     () => Object.keys(selectedCompaniesMap || {}),
@@ -190,26 +199,26 @@ const TallyConfiguration: React.FC<Props> = ({
       return;
     }
 
-    const nextSelectedCompanies = {
-      ...selectedCompaniesMap,
-      [companyName]: {
-        ...(
-          selectedCompaniesMap as Record<
-            string,
-            { spaceName?: string; workSpaceId?: string; code?: string }
-          >
-        )[companyName],
-        spaceName: selectedWorkspace.spaceName || '',
-        workSpaceId: selectedWorkspace.id || '',
-        code: selectedWorkspace.code || '',
-      },
-    };
+    const existingCompanies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const nextCompanies = existingCompanies.map((company: any) =>
+      company?.name === companyName
+        ? {
+            ...company,
+            isSelected: true,
+            spaceName: selectedWorkspace.spaceName || '',
+            workSpaceId: selectedWorkspace.id || '',
+            companyCode: selectedWorkspace.code || '',
+          }
+        : company
+    );
 
     const nextPreferences = {
       ...preferences,
       settings: {
         ...preferences?.settings,
-        selectedCompanies: nextSelectedCompanies,
+        companies: nextCompanies,
       },
     };
 

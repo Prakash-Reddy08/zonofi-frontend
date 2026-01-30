@@ -247,22 +247,22 @@ export const useSettings = () => {
         if (config?.salesOrderDate !== pref?.settings?.salesOrderDate) {
           isSalesDateUpdated = true;
         }
-        const companyNameKey =
-          pref?.settings?.companyNamePrev || pref?.settings?.companyName || '';
-        const selectedCompaniesMap = {
-          ...(pref?.settings?.selectedCompanies || {}),
-        };
-        const selectedCompanyNames = Object.keys(selectedCompaniesMap || {});
+        const companies = Array.isArray(pref?.settings?.companies)
+          ? pref.settings.companies
+          : [];
         const salesOrderDateValue = new Date(config.salesOrderDate).getTime();
         const latestAuditLogDateValue = isSalesDateUpdated
           ? salesOrderDateValue
           : config?.latestAuditLogDate;
-        selectedCompanyNames.forEach((company) => {
-          selectedCompaniesMap[company] = {
-            ...selectedCompaniesMap[company],
-            salesOrderDate: salesOrderDateValue,
-            latestAuditLogDate: latestAuditLogDateValue,
-          };
+        const updatedCompanies = companies.map((company: any) => {
+          if (company?.isSelected) {
+            return {
+              ...company,
+              salesOrderDate: salesOrderDateValue,
+              latestAuditLogDate: latestAuditLogDateValue,
+            };
+          }
+          return company;
         });
 
         //@ts-ignore
@@ -340,7 +340,7 @@ export const useSettings = () => {
           },
           settings: {
             ...pref?.settings,
-            selectedCompanies: selectedCompaniesMap,
+            companies: updatedCompanies,
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,

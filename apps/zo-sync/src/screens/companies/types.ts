@@ -25,16 +25,17 @@ export interface Preferences {
     isSalesOrder?: boolean;
     latestAuditLogDate?: number;
     salesOrderDate?: number;
-    selectedCompanies?: Record<
-      string,
-      {
-        spaceName?: string;
-        workSpaceId?: string;
-        code?: string;
-        salesOrderDate?: number;
-        latestAuditLogDate?: number;
-      }
-    >;
+    companies?: Array<{
+      name?: string;
+      guid?: string;
+      isSelected?: boolean;
+      isRemoved?: boolean;
+      companyCode?: string;
+      workSpaceId?: string;
+      spaceName?: string;
+      salesOrderDate?: number;
+      latestAuditLogDate?: number;
+    }>;
     disconnectedCompanies?: Company[];
   };
   userData?: {

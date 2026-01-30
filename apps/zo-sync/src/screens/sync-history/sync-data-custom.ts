@@ -355,8 +355,25 @@ export const useSyncNowCustom = () => {
       setIsOrder(true);
 
       console.log('Starting order synchronization...');
-      const latestAuditLogDate = configDataOrder?.settings?.latestAuditLogDate;
-      const salesOrderDate = configDataOrder?.settings?.salesOrderDate;
+      const companyNameForOrders =
+        configDataOrder?.settings?.companyNamePrev ||
+        configDataOrder?.settings?.companyName ||
+        '';
+      const orderCompaniesPref = Array.isArray(
+        configDataOrder?.settings?.companies
+      )
+        ? configDataOrder.settings.companies
+        : [];
+      const companyOrderPrefs =
+        orderCompaniesPref.find(
+          (company: any) => company?.name === companyNameForOrders
+        ) || {};
+      const latestAuditLogDate =
+        companyOrderPrefs?.latestAuditLogDate ||
+        configDataOrder?.settings?.latestAuditLogDate;
+      const salesOrderDate =
+        companyOrderPrefs?.salesOrderDate ||
+        configDataOrder?.settings?.salesOrderDate;
       const sellerWorkspaceIdUserData = configDataOrder?.userData?.workspaceId;
       const epochTime = latestAuditLogDate || salesOrderDate;
 
@@ -379,12 +396,24 @@ export const useSyncNowCustom = () => {
 
         // @ts-ignore
         window.electron?.getPreferences()?.then((pref) => {
+          const existingCompanies = Array.isArray(pref?.settings?.companies)
+            ? pref.settings.companies
+            : [];
+          const updatedCompanies = companyNameForOrders
+            ? existingCompanies.map((company: any) =>
+                company?.name === companyNameForOrders
+                  ? { ...company, latestAuditLogDate: latestTimestamp }
+                  : company
+              )
+            : existingCompanies;
+
           // @ts-ignore
           window.electron.setPreferences({
             ...pref,
             settings: {
               ...pref?.settings,
               latestAuditLogDate: latestTimestamp,
+              companies: updatedCompanies,
             },
           });
         });

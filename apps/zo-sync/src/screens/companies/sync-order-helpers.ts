@@ -175,11 +175,21 @@ export const updateLatestAuditLogDate = async (
     if (auditTimestamps.length > 0) {
       const latestTimestamp = Math.max(...auditTimestamps);
 
-      const selectedCompaniesMap = {
-        ...(prefs?.settings?.selectedCompanies || {}),
-      } as Record<string, { latestAuditLogDate?: number }>;
-      const hasCompanyEntry =
-        companyName && selectedCompaniesMap?.[companyName];
+      const existingCompanies = Array.isArray(prefs?.settings?.companies)
+        ? prefs.settings.companies
+        : [];
+      const hasCompanyEntry = companyName
+        ? existingCompanies.some(
+            (company: any) => company?.name === companyName
+          )
+        : false;
+      const updatedCompanies = hasCompanyEntry
+        ? existingCompanies.map((company: any) =>
+            company?.name === companyName
+              ? { ...company, latestAuditLogDate: latestTimestamp }
+              : company
+          )
+        : existingCompanies;
 
       // @ts-ignore
       await window.electron?.setPreferences({
@@ -187,15 +197,7 @@ export const updateLatestAuditLogDate = async (
         settings: {
           ...prefs?.settings,
           latestAuditLogDate: latestTimestamp,
-          selectedCompanies: hasCompanyEntry
-            ? {
-                ...selectedCompaniesMap,
-                [companyName as string]: {
-                  ...selectedCompaniesMap[companyName as string],
-                  latestAuditLogDate: latestTimestamp,
-                },
-              }
-            : prefs?.settings?.selectedCompanies,
+          companies: updatedCompanies,
         },
       });
     }

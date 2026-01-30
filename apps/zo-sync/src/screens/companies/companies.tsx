@@ -90,50 +90,24 @@ export const Companies: React.FC = () => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
-      const stored =
-        (preferences?.settings?.selectedCompanies as
-          | Record<string, string>
-          | Record<
-              string,
-              { spaceName: string; workSpaceId: string; code?: string }
-            >) || {};
+      const companies = Array.isArray(preferences?.settings?.companies)
+        ? preferences.settings.companies
+        : [];
 
-      // Handle backward compatibility: convert old format to new format
       const normalizedSelection: Record<
         string,
         { spaceName: string; workSpaceId: string; code: string }
       > = {};
-      Object.keys(stored).forEach((companyName) => {
-        const value = stored[companyName];
-        if (typeof value === 'string') {
-          // Old format: just the string value (legacy format)
-          // Try to find workspace by spaceName
-          const workspace = workspaceOptions.find((w) => w.spaceName === value);
-          normalizedSelection[companyName] = {
-            spaceName: value,
-            workSpaceId: workspace?.id || '',
-            code: workspace?.code || '',
+      const selectedFlags: Record<string, boolean> = {};
+
+      companies.forEach((company) => {
+        if (company?.isSelected && company?.name) {
+          normalizedSelection[company.name] = {
+            spaceName: company.spaceName || '',
+            workSpaceId: company.workSpaceId || '',
+            code: company.companyCode || '',
           };
-        } else if (value && 'spaceName' in value) {
-          // New format: object with spaceName, workSpaceId, and code
-          // Handle backward compatibility: if code doesn't exist, try to find it from workspace
-          if (!value.code) {
-            const workspace = workspaceOptions.find(
-              (w) =>
-                w.spaceName === value.spaceName || w.id === value.workSpaceId
-            );
-            normalizedSelection[companyName] = {
-              spaceName: value.spaceName,
-              workSpaceId: value.workSpaceId,
-              code: workspace?.code || '',
-            };
-          } else {
-            normalizedSelection[companyName] = {
-              spaceName: value.spaceName,
-              workSpaceId: value.workSpaceId,
-              code: value.code,
-            };
-          }
+          selectedFlags[company.name] = true;
         }
       });
 
@@ -148,15 +122,7 @@ export const Companies: React.FC = () => {
         });
         return next;
       });
-      setSelectedCompanies(
-        Object.keys(normalizedSelection).reduce<Record<string, boolean>>(
-          (acc, key) => {
-            acc[key] = true;
-            return acc;
-          },
-          {}
-        )
-      );
+      setSelectedCompanies(selectedFlags);
     } catch (error) {
       console.error('Error loading selected companies:', error);
     }
@@ -233,12 +199,35 @@ export const Companies: React.FC = () => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
+      const existingCompanies = Array.isArray(preferences?.settings?.companies)
+        ? preferences.settings.companies
+        : [];
+      const updatedCompanies = existingCompanies.map((company) => {
+        const mapped = nextSelection?.[company?.name];
+        if (mapped) {
+          return {
+            ...company,
+            isSelected: true,
+            isRemoved: false,
+            companyCode: mapped.code,
+            workSpaceId: mapped.workSpaceId,
+            spaceName: mapped.spaceName,
+          };
+        }
+        return {
+          ...company,
+          isSelected: false,
+          companyCode: undefined,
+          workSpaceId: undefined,
+          spaceName: undefined,
+        };
+      });
       // @ts-ignore
       await window.electron?.setPreferences({
         ...preferences,
         settings: {
           ...preferences?.settings,
-          selectedCompanies: nextSelection,
+          companies: updatedCompanies,
         },
       });
     } catch (error) {

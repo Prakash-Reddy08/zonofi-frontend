@@ -146,13 +146,14 @@ export const getMappedWorkspaceId = async (
     // @ts-ignore
     const preferences = await window.electron?.getPreferences();
 
-    const selectedCompanies = preferences?.settings
-      ?.selectedCompanies as Record<
-      string,
-      { spaceName: string; workSpaceId: string }
-    >;
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const matchedCompany = companies.find(
+      (company: { name?: string }) => company?.name === companyName
+    );
 
-    return selectedCompanies?.[companyName]?.workSpaceId || defaultWorkspaceId;
+    return matchedCompany?.workSpaceId || defaultWorkspaceId;
   } catch (error) {
     console.error('Error getting mapped workspaceId:', error);
     return defaultWorkspaceId;
@@ -167,13 +168,14 @@ export const getMappedCompanyCode = async (
     // @ts-ignore
     const preferences = await window.electron?.getPreferences();
 
-    const selectedCompanies = preferences?.settings
-      ?.selectedCompanies as Record<
-      string,
-      { spaceName: string; workSpaceId: string; code?: string }
-    >;
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const matchedCompany = companies.find(
+      (company: { name?: string }) => company?.name === companyName
+    );
 
-    return selectedCompanies?.[companyName]?.code || defaultCompanyCode;
+    return matchedCompany?.companyCode || defaultCompanyCode;
   } catch (error) {
     console.error('Error getting mapped company code:', error);
     return defaultCompanyCode;
