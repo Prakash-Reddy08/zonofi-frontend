@@ -82,7 +82,7 @@ export const Companies: React.FC = () => {
   );
   const [showDeletedCompaniesDrawer, setShowDeletedCompaniesDrawer] =
     useState(false);
-  const [closedCompanies, setClosedCompanies] = useState<
+  const [removedCompanies, setRemovedCompanies] = useState<
     Array<{ guid: string; name: string }>
   >([]);
 
@@ -235,33 +235,43 @@ export const Companies: React.FC = () => {
     }
   };
 
-  const loadClosedCompanies = useCallback(async () => {
+  const loadRemovedCompanies = useCallback(async () => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
-      const closed = preferences?.settings?.closedCompanies || [];
-      setClosedCompanies(closed);
+      const companies = Array.isArray(preferences?.settings?.companies)
+        ? preferences.settings.companies
+        : [];
+      const removed = companies
+        .filter((company: any) => company?.isRemoved)
+        .map((company: any) => ({
+          guid: company.guid,
+          name: company.name,
+        }))
+        .filter((company: any) => company?.guid && company?.name);
+      setRemovedCompanies(removed);
     } catch (error) {
-      console.error('Error loading closed companies:', error);
+      console.error('Error loading removed companies:', error);
     }
   }, []);
 
   const handleOpenDeletedCompaniesDrawer = useCallback(async () => {
-    await loadClosedCompanies();
+    await loadRemovedCompanies();
     setShowDeletedCompaniesDrawer(true);
-  }, [loadClosedCompanies]);
+  }, [loadRemovedCompanies]);
 
   const handleRestoreCompany = useCallback(
     async (companyGuid: string, companyName: string) => {
       try {
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
-        const closedCompanies = pref?.settings?.closedCompanies || [];
-
-        // Remove from closed companies
-        const updatedClosedCompanies = closedCompanies.filter(
-          (closed: { guid: string; name: string }) =>
-            !(closed.guid === companyGuid && closed.name === companyName)
+        const companies = Array.isArray(pref?.settings?.companies)
+          ? pref.settings.companies
+          : [];
+        const updatedCompanies = companies.map((company: any) =>
+          company?.guid === companyGuid && company?.name === companyName
+            ? { ...company, isRemoved: false }
+            : company
         );
 
         // Update preferences
@@ -270,19 +280,24 @@ export const Companies: React.FC = () => {
           ...pref,
           settings: {
             ...pref?.settings,
-            closedCompanies: updatedClosedCompanies,
+            companies: updatedCompanies,
           },
         });
 
         dispatch(
           updatePreferences({
             ...pref?.settings,
-            closedCompanies: updatedClosedCompanies,
+            companies: updatedCompanies,
           })
         );
 
         // Update local state
-        setClosedCompanies(updatedClosedCompanies);
+        setRemovedCompanies((prev) =>
+          prev.filter(
+            (company) =>
+              !(company.guid === companyGuid && company.name === companyName)
+          )
+        );
 
         // Refresh companies list
         await fetchCompaniesData();
@@ -961,9 +976,9 @@ export const Companies: React.FC = () => {
               </button>
             </div>
             <div className="deleted-companies-content">
-              {closedCompanies.length > 0 ? (
+              {removedCompanies.length > 0 ? (
                 <ul className="deleted-companies-list">
-                  {closedCompanies.map((company) => (
+                  {removedCompanies.map((company) => (
                     <li
                       key={`${company.name}-${company.guid}`}
                       className="deleted-company-item"

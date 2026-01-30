@@ -26,12 +26,13 @@ export const processCompanies = async (
   activeCompanyGUID: string,
   pref: any
 ) => {
-  // Get closed companies from preferences
-  const closedCompanies = pref?.settings?.closedCompanies || [];
-  const closedCompaniesSet = new Set(
-    closedCompanies.map(
-      (closed: { guid: string; name: string }) =>
-        `${closed.name}-${closed.guid}`
+  const removedCompanies = Array.isArray(pref?.settings?.companies)
+    ? pref.settings.companies.filter((company: any) => company?.isRemoved)
+    : [];
+  const removedCompaniesSet = new Set(
+    removedCompanies.map(
+      (removed: { guid: string; name: string }) =>
+        `${removed.name}-${removed.guid}`
     )
   );
 
@@ -44,12 +45,12 @@ export const processCompanies = async (
   ]);
 
   // Find companies that exist in preferences but not in Tally API
-  // Also filter out closed companies
+  // Also filter out removed companies
   const disconnectedCompanies = existingCompanies
     .filter(
       (company) =>
         !tallyCompanies.has(`${company.name}-${company.guid}`) &&
-        !closedCompaniesSet.has(`${company.name}-${company.guid}`)
+        !removedCompaniesSet.has(`${company.name}-${company.guid}`)
     )
     .map((company) => ({
       ...company,
@@ -133,23 +134,23 @@ export const processCompanies = async (
     }
   });
 
-  // Add disconnected companies (already filtered to exclude closed ones)
+  // Add disconnected companies (already filtered to exclude removed ones)
   disconnectedCompanies.forEach((company) => {
     if (company.guid) {
       const companyIdentifier = `${company.name}-${company.guid}`;
       // Double check it's not in closed companies
       if (
         !companiesMap.has(companyIdentifier) &&
-        !closedCompaniesSet.has(companyIdentifier)
+        !removedCompaniesSet.has(companyIdentifier)
       ) {
         companiesMap.set(companyIdentifier, company);
       }
     }
   });
 
-  // Filter out any closed companies from the final result
+  // Filter out any removed companies from the final result
   const finalCompanies = Array.from(companiesMap.values()).filter(
-    (company) => !closedCompaniesSet.has(`${company.name}-${company.guid}`)
+    (company) => !removedCompaniesSet.has(`${company.name}-${company.guid}`)
   );
 
   return finalCompanies;

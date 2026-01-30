@@ -195,17 +195,19 @@ export const useCompanies = () => {
 
         const disconnectedCompanies =
           pref?.settings?.disconnectedCompanies ?? [];
-        const closedCompanies = pref?.settings?.closedCompanies || [];
-        const closedCompaniesSet = new Set(
-          closedCompanies.map(
-            (closed: { guid: string; name: string }) =>
-              `${closed.name}-${closed.guid}`
+        const removedCompanies = Array.isArray(pref?.settings?.companies)
+          ? pref.settings.companies.filter((company: any) => company?.isRemoved)
+          : [];
+        const removedCompaniesSet = new Set(
+          removedCompanies.map(
+            (removed: { guid: string; name: string }) =>
+              `${removed.name}-${removed.guid}`
           )
         );
-        // Filter out closed companies from disconnected companies list
+        // Filter out removed companies from disconnected companies list
         const filteredDisconnectedCompanies = disconnectedCompanies.filter(
           (company: Company) =>
-            !closedCompaniesSet.has(`${company.name}-${company.guid}`)
+            !removedCompaniesSet.has(`${company.name}-${company.guid}`)
         );
         setCompaniesList(filteredDisconnectedCompanies);
         setSelectedCompany(null);
@@ -223,47 +225,40 @@ export const useCompanies = () => {
     try {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
-      const closedCompanies = pref?.settings?.closedCompanies || [];
+      const companies = Array.isArray(pref?.settings?.companies)
+        ? pref.settings.companies
+        : [];
 
-      // Check if company is already closed
-      const companyIdentifier = `${companyName}-${companyGuid}`;
-      const isAlreadyClosed = closedCompanies.some(
-        (closed: { guid: string; name: string }) =>
-          closed.guid === companyGuid && closed.name === companyName
+      const updatedCompanies = companies.map((company: any) =>
+        company.guid === companyGuid && company.name === companyName
+          ? { ...company, isRemoved: true, isSelected: false }
+          : company
       );
 
-      if (!isAlreadyClosed) {
-        // Add to closed companies list
-        const updatedClosedCompanies = [
-          ...closedCompanies,
-          { guid: companyGuid, name: companyName },
-        ];
+      // Update preferences
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...pref,
+        settings: {
+          ...pref?.settings,
+          companies: updatedCompanies,
+        },
+      });
 
-        // Update preferences
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            closedCompanies: updatedClosedCompanies,
-          },
-        });
+      dispatch(
+        updatePreferences({
+          ...pref?.settings,
+          companies: updatedCompanies,
+        })
+      );
 
-        dispatch(
-          updatePreferences({
-            ...pref?.settings,
-            closedCompanies: updatedClosedCompanies,
-          })
-        );
-
-        // Remove from current companies list
-        setCompaniesList((prevList) =>
-          prevList.filter(
-            (company) =>
-              !(company.guid === companyGuid && company.name === companyName)
-          )
-        );
-      }
+      // Remove from current companies list
+      setCompaniesList((prevList) =>
+        prevList.filter(
+          (company) =>
+            !(company.guid === companyGuid && company.name === companyName)
+        )
+      );
     } catch (error) {
       console.error('Error closing company:', error);
     }
