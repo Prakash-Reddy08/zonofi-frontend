@@ -348,7 +348,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 colors={{
                   fill: hovered ? '#32A7E8' : '#262626',
                 }}
-                onClick={}
               />
             )}
           </Hoverable>
