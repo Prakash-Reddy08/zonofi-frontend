@@ -35,6 +35,7 @@ import { ReactComponent as ArrowDown } from '@zonofi/svg-icons/arrow_down.svg';
 import { ReactComponent as CartProductIcon } from '@zonofi/svg-icons/cart-product.svg';
 import { ReactComponent as RemoveIcon } from '@zonofi/svg-icons/remove.svg';
 import './cart-details-content.scss';
+import { CartOtherDetails } from './other-details/cart-other-details';
 
 interface CartDetailsContentProps {
   selectedTab: number;
@@ -295,7 +296,7 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
           />
         </div>
       )}
-      {selectedTab === 1 && <></>}
+      {selectedTab === 1 && <CartOtherDetails />}
 
       {productsInCart.length > 0 && (
         <div className="cart-products-view--button-view-container">
