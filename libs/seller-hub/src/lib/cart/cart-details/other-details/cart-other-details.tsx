@@ -1,50 +1,90 @@
-import React from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import './cart-other-details.scss';
 import { SVGS } from '@zonofi/seller-hub/assets';
 import { Divider } from '@zonofi/seller-hub/components';
 import { TouchableOpacity } from '@zonofi/seller-hub/common';
+import { useOrderNote } from '@zonofi/seller-hub/order';
+
+const toLabel = (key: string) =>
+  key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase());
 
 export const CartOtherDetails: React.FC = () => {
-  const otherDetailsCard = [
-    {
-      key: 'note',
-      title: 'Notes (Custom)',
-      data: [
-        {
-          key: 'remarks',
-          lable: 'Remarks',
-          required: true,
-        },
-        {
-          key: 'orderType',
-          lable: 'Order Type',
-          required: true,
-        },
-      ],
+  const { orderNoteFromEditor: orderNote } = useOrderNote();
+
+  const [inputValues, setInputValues] = useState<Record<string, string>>({});
+
+  const { noteData, requiredKeys } = useMemo(() => {
+    if (!orderNote?.properties) {
+      return {
+        noteData: [],
+        requiredKeys: [],
+      };
+    }
+
+    const data = Object.keys(orderNote.properties).map((key) => ({
+      key,
+      lable: toLabel(key),
+      required: orderNote.required?.includes(key) ?? false,
+    }));
+
+    return {
+      noteData: data,
+      requiredKeys: data
+        .filter((item) => item.required)
+        .map((item) => item.key),
+    };
+  }, [orderNote]);
+
+  const isSaveDisabled = useMemo(() => {
+    return requiredKeys.some((key) => !inputValues[key]?.trim());
+  }, [requiredKeys, inputValues]);
+
+  const otherDetailsCard = useMemo(
+    () => [
+      {
+        key: 'note',
+        title: 'Notes (Custom)',
+        data: noteData,
+      },
+      {
+        key: 'details',
+        title: 'Other Details',
+        data: [
+          {
+            key: 'poNumber',
+            lable: 'PO Number',
+            required: false,
+          },
+          {
+            key: 'permanentAddress',
+            lable: 'Permanent Address',
+            required: false,
+          },
+          {
+            key: 'location',
+            lable: 'Location',
+            required: false,
+            icon: SVGS.MapIcon,
+          },
+        ],
+      },
+    ],
+    [noteData]
+  );
+
+  const handleChange = useCallback(
+    (key: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      setInputValues((prev) => ({
+        ...prev,
+        [key]: e.target.value,
+      }));
     },
-    {
-      key: 'details',
-      title: 'Other Details',
-      data: [
-        {
-          key: 'poNumber',
-          lable: 'PO Number',
-          required: false,
-        },
-        {
-          key: 'permanentAddress',
-          lable: 'Permanent Address',
-          required: false,
-        },
-        {
-          key: 'location',
-          lable: 'Location',
-          required: false,
-          icon: SVGS.MapIcon,
-        },
-      ],
-    },
-  ];
+    []
+  );
+
+  const onSaveDetails = () => {
+    console.log('inputValues-=-==--=<>>>', inputValues);
+  };
 
   return (
     <div className="other-details-container">
@@ -81,10 +121,8 @@ export const CartOtherDetails: React.FC = () => {
                       <input
                         type="text"
                         placeholder={`Enter ${subItem?.lable}`}
-                        // value={''}
-                        onChange={(e) => {
-                          e.stopPropagation();
-                        }}
+                        value={inputValues[subItem.key] ?? ''}
+                        onChange={handleChange(subItem.key)}
                         onClick={(e) => e.stopPropagation()}
                         className="other-details-input-wrapper--text-input font-regular"
                       />
@@ -134,10 +172,8 @@ export const CartOtherDetails: React.FC = () => {
                 <input
                   type="text"
                   placeholder={`Enter T&C`}
-                  // value={''}
-                  onChange={(e) => {
-                    e.stopPropagation();
-                  }}
+                  value={inputValues.termsAndConditions ?? ''}
+                  onChange={handleChange('termsAndConditions')}
                   onClick={(e) => e.stopPropagation()}
                   className="other-details-input-wrapper--text-input font-regular"
                 />
@@ -146,7 +182,11 @@ export const CartOtherDetails: React.FC = () => {
           </div>
         </div>
 
-        <TouchableOpacity className="other-details-save-view">
+        <TouchableOpacity
+          className="other-details-save-view"
+          onPress={onSaveDetails}
+          disabled={isSaveDisabled}
+        >
           <span className="other-details-save-view-text font-semibold">
             {'Save Details'}
           </span>
