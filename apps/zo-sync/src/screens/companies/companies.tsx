@@ -67,6 +67,9 @@ export const Companies: React.FC = () => {
   const [companyDropdownSelection, setCompanyDropdownSelection] = useState<
     Record<string, { spaceName: string; workSpaceId: string; code: string }>
   >({});
+  const [pendingWorkspaceSelection, setPendingWorkspaceSelection] = useState<
+    Record<string, string>
+  >({});
   const [spaceName, setSpaceName] = useState<string>('Workspace');
   const workspaceId = useAppSelector(getWorkspaceId);
   const [
@@ -135,6 +138,16 @@ export const Companies: React.FC = () => {
       });
 
       setCompanyDropdownSelection(normalizedSelection);
+      setPendingWorkspaceSelection((prev) => {
+        const next = { ...prev };
+        Object.keys(normalizedSelection).forEach((companyName) => {
+          if (!next[companyName]) {
+            next[companyName] =
+              normalizedSelection[companyName]?.spaceName || '';
+          }
+        });
+        return next;
+      });
       setSelectedCompanies(
         Object.keys(normalizedSelection).reduce<Record<string, boolean>>(
           (acc, key) => {
@@ -148,6 +161,30 @@ export const Companies: React.FC = () => {
       console.error('Error loading selected companies:', error);
     }
   }, [workspaceOptions]);
+
+  const handleSaveWorkspaceMapping = async (
+    companyKey: string,
+    selectedSpaceName: string
+  ) => {
+    const selectedWorkspace = workspaceOptions.find(
+      (w) => w.spaceName === selectedSpaceName
+    );
+    if (!selectedWorkspace) {
+      return;
+    }
+    setCompanyDropdownSelection((prev) => {
+      const next = {
+        ...prev,
+        [companyKey]: {
+          spaceName: selectedWorkspace.spaceName || '',
+          workSpaceId: selectedWorkspace.id || '',
+          code: selectedWorkspace.code || '',
+        },
+      };
+      persistSelections(next);
+      return next;
+    });
+  };
 
   useEffect(() => {
     loadSelectedCompanies();
@@ -637,69 +674,79 @@ export const Companies: React.FC = () => {
 
                       {selectedCompanies[companyKey] && (
                         <div className="company-dropdown">
-                          <label
-                            htmlFor={`${checkboxId}-dropdown`}
-                            className="sr-only"
-                          >
-                            Company
-                          </label>
-                          <select
-                            id={`${checkboxId}-dropdown`}
-                            value={
-                              companyDropdownSelection[companyKey]?.spaceName ||
-                              ''
-                            }
-                            onChange={(e) => {
-                              const selectedSpaceName = e.target.value;
-                              const selectedWorkspace = workspaceOptions.find(
-                                (w) => w.spaceName === selectedSpaceName
-                              );
-                              if (selectedWorkspace) {
-                                setCompanyDropdownSelection((prev) => {
-                                  const next = {
-                                    ...prev,
-                                    [companyKey]: {
-                                      spaceName:
-                                        selectedWorkspace.spaceName || '',
-                                      workSpaceId: selectedWorkspace.id || '',
-                                      code: selectedWorkspace.code || '',
-                                    },
-                                  };
-                                  persistSelections(next);
-                                  return next;
-                                });
-                              }
-                            }}
-                          >
-                            <option
-                              value=""
-                              disabled
-                              style={{ fontWeight: 600 }}
-                            >
-                              Select
-                            </option>
-                            {isFetchingWorkspaces && (
-                              <option value="" disabled>
-                                Loading {spaceName}s...
-                              </option>
-                            )}
-                            {!isFetchingWorkspaces &&
-                              workspaceOptions.map((workspace) => (
-                                <option
-                                  key={workspace.id}
-                                  value={workspace.spaceName || ''}
+                          Zotok Workspace:{' '}
+                          {companyDropdownSelection[companyKey]?.spaceName ? (
+                            <div className="company-mapped-workspace">
+                              {companyDropdownSelection[companyKey]?.spaceName}
+                            </div>
+                          ) : (
+                            <>
+                              <label
+                                htmlFor={`${checkboxId}-dropdown`}
+                                className="sr-only"
+                              >
+                                Zotok Workspace
+                              </label>
+                              <div className="company-dropdown-actions">
+                                <select
+                                  id={`${checkboxId}-dropdown`}
+                                  value={
+                                    pendingWorkspaceSelection[companyKey] || ''
+                                  }
+                                  onChange={(e) =>
+                                    setPendingWorkspaceSelection((prev) => ({
+                                      ...prev,
+                                      [companyKey]: e.target.value,
+                                    }))
+                                  }
                                 >
-                                  {workspace.spaceName ||
-                                    `Unnamed ${spaceName}`}
-                                </option>
-                              ))}
-                            {!isFetchingWorkspaces &&
-                              workspaceOptions.length === 0 && (
-                                <option value="" disabled>
-                                  No {spaceName}s available
-                                </option>
-                              )}
-                          </select>
+                                  <option
+                                    value=""
+                                    disabled
+                                    style={{ fontWeight: 600 }}
+                                  >
+                                    Select
+                                  </option>
+                                  {isFetchingWorkspaces && (
+                                    <option value="" disabled>
+                                      Loading {spaceName}s...
+                                    </option>
+                                  )}
+                                  {!isFetchingWorkspaces &&
+                                    workspaceOptions.map((workspace) => (
+                                      <option
+                                        key={workspace.id}
+                                        value={workspace.spaceName || ''}
+                                      >
+                                        {workspace.spaceName ||
+                                          `Unnamed ${spaceName}`}
+                                      </option>
+                                    ))}
+                                  {!isFetchingWorkspaces &&
+                                    workspaceOptions.length === 0 && (
+                                      <option value="" disabled>
+                                        No {spaceName}s available
+                                      </option>
+                                    )}
+                                </select>
+                                <button
+                                  type="button"
+                                  className="save-company-mapping-btn"
+                                  disabled={
+                                    !pendingWorkspaceSelection[companyKey]
+                                  }
+                                  onClick={() =>
+                                    handleSaveWorkspaceMapping(
+                                      companyKey,
+                                      pendingWorkspaceSelection[companyKey]
+                                    )
+                                  }
+                                >
+                                  Save
+                                </button>
+                              </div>
+                            </>
+                          )}
                         </div>
                       )}
                       <span className="pipeline">|</span>

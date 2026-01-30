@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
@@ -10,6 +10,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetSyncWorkspaceQuery,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/sync-store';
 import { toast } from 'react-toastify';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
@@ -129,6 +130,15 @@ const TallyConfiguration: React.FC<Props> = ({
   const [preferences, setPreferences] = useState<any>(null);
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [
+    fetchWorkspaces,
+    { data: workspacesData, isFetching: isFetchingWorkspaces },
+  ] = useLazyGetWorkspaceQuery();
+  const workspaceOptions = useMemo(
+    () => workspacesData ?? [],
+    [workspacesData]
+  );
 
   const hasStartDate =
     !!preferences?.settings?.startDate || !!config?.startDate;
@@ -138,6 +148,78 @@ const TallyConfiguration: React.FC<Props> = ({
       setSalesOrderDate(moment(latestAuditLogDate).toDate());
     }
   }, [latestAuditLogDate]);
+
+  useEffect(() => {
+    const storedWorkspaceId =
+      preferences?.userData?.workspaceId || workspaceId || sellerWorkspaceId;
+    if (storedWorkspaceId) {
+      fetchWorkspaces();
+    }
+  }, [
+    preferences?.userData?.workspaceId,
+    workspaceId,
+    sellerWorkspaceId,
+    fetchWorkspaces,
+  ]);
+
+  const selectedCompaniesMap = useMemo(
+    () =>
+      (preferences?.settings?.selectedCompanies as
+        | Record<string, string>
+        | Record<
+            string,
+            { spaceName?: string; workSpaceId?: string; code?: string }
+          >) || {},
+    [preferences?.settings?.selectedCompanies]
+  );
+
+  const selectedCompanyNames = useMemo(
+    () => Object.keys(selectedCompaniesMap || {}),
+    [selectedCompaniesMap]
+  );
+
+  const handleWorkspaceSelectionChange = async (
+    companyName: string,
+    selectedSpaceName: string
+  ) => {
+    const selectedWorkspace = workspaceOptions.find(
+      (workspace) => workspace.spaceName === selectedSpaceName
+    );
+
+    if (!preferences || !companyName || !selectedWorkspace) {
+      return;
+    }
+
+    const nextSelectedCompanies = {
+      ...selectedCompaniesMap,
+      [companyName]: {
+        ...(
+          selectedCompaniesMap as Record<
+            string,
+            { spaceName?: string; workSpaceId?: string; code?: string }
+          >
+        )[companyName],
+        spaceName: selectedWorkspace.spaceName || '',
+        workSpaceId: selectedWorkspace.id || '',
+        code: selectedWorkspace.code || '',
+      },
+    };
+
+    const nextPreferences = {
+      ...preferences,
+      settings: {
+        ...preferences?.settings,
+        selectedCompanies: nextSelectedCompanies,
+      },
+    };
+
+    // @ts-ignore
+    await window.electron?.setPreferences(nextPreferences);
+    setPreferences(nextPreferences);
+    if (getDataFromPrefAndUpdateStore) {
+      await getDataFromPrefAndUpdateStore();
+    }
+  };
 
   useEffect(() => {
     const loadSyncComplete = async () => {
@@ -262,6 +344,84 @@ const TallyConfiguration: React.FC<Props> = ({
         isVisible={showAlterIdWarning}
         onClose={() => setShowAlterIdWarning(false)}
       />
+      <div className="tallySettingTopSectioon">
+        <h3 className="head">Connected Zotok Workspace to Tally</h3>
+        <div className="tallyDetails tallyConnection">
+          <div className="tallyConnectionRow tallyConnectionHeader">
+            <div className="tallyConnectionColumn">
+              <span className="tallyConnectionHeaderLabel">
+                Zotok Workspace
+              </span>
+            </div>
+            <div className="tallyConnectionColumn">
+              <span className="tallyConnectionHeaderLabel">Tally Company</span>
+            </div>
+          </div>
+          {selectedCompanyNames.length === 0 && (
+            <div className="tallyConnectionEmpty">
+              No connected companies selected
+            </div>
+          )}
+          {selectedCompanyNames.map((companyName) => {
+            const companyEntry =
+              (
+                selectedCompaniesMap as Record<
+                  string,
+                  { spaceName?: string; workSpaceId?: string; code?: string }
+                >
+              )[companyName] || {};
+            return (
+              <div className="tallyConnectionRow" key={companyName}>
+                <div className="tallyConnectionColumn">
+                  <select
+                    id={`tallyWorkspaceSelect-${companyName}`}
+                    className="tallyConnectionSelect"
+                    value={companyEntry?.spaceName || ''}
+                    onChange={(e) =>
+                      handleWorkspaceSelectionChange(
+                        companyName,
+                        e.target.value
+                      )
+                    }
+                  >
+                    <option value="" disabled>
+                      {isFetchingWorkspaces
+                        ? 'Loading workspaces...'
+                        : 'Select'}
+                    </option>
+                    {!isFetchingWorkspaces &&
+                      workspaceOptions.map((workspace) => (
+                        <option
+                          key={workspace.id}
+                          value={workspace.spaceName || ''}
+                        >
+                          {workspace.spaceName || 'Unnamed Workspace'}
+                        </option>
+                      ))}
+                    {!isFetchingWorkspaces && workspaceOptions.length === 0 && (
+                      <option value="" disabled>
+                        No workspaces available
+                      </option>
+                    )}
+                  </select>
+                </div>
+                <div className="tallyConnectionArrowImage">
+                  <img
+                    width={24}
+                    src={ZO_SVGS.mappingArrow}
+                    alt="Mapping arrow"
+                  />
+                </div>
+                <div className="tallyConnectionColumn">
+                  <div className="tallyConnectionCompanyName">
+                    {companyName || 'Company Name'}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
       <div className="tallySettingTopSectioon">
         <h3 className="head">Sync details</h3>
         <div className="tallyDetails">
@@ -874,11 +1034,7 @@ const TallyConfiguration: React.FC<Props> = ({
               >
                 Order Date:
               </label>
-              <div
-                className={`my-date-container ${
-                  salesOrderDate ? 'disabled-field' : ''
-                }`}
-              >
+              <div className="my-date-container">
                 <DatePicker
                   showMonthDropdown
                   showYearDropdown
@@ -890,16 +1046,14 @@ const TallyConfiguration: React.FC<Props> = ({
                       ? new Date(latestAuditLogDate)
                       : salesOrderDate
                   }
-                  disabled={!!salesOrderDate}
                   onChange={(date: Date | null) => {
-                    if (date && !salesOrderDate) {
+                    if (date) {
                       setSalesOrderDate(date);
                       onChangeVal('latestAuditLogDate', date.getTime());
                       setOpenSalesOrder(false);
                     }
                   }}
                   onChangeRaw={(e) => {
-                    if (salesOrderDate) return;
                     const inputValue = (e.target as HTMLInputElement).value;
 
                     const fullDateFormat = moment(
@@ -937,20 +1091,16 @@ const TallyConfiguration: React.FC<Props> = ({
                   timeIntervals={1}
                   dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
                   placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-                  open={salesOrderDate ? false : openSalesOrder}
+                  open={openSalesOrder}
                   onInputClick={() => {
-                    if (!salesOrderDate) {
-                      setOpenSalesOrder(!openSalesOrder);
-                    }
+                    setOpenSalesOrder(!openSalesOrder);
                   }}
                   onClickOutside={() => setOpenSalesOrder(false)}
                 />
 
                 <div
                   onClick={() => {
-                    if (!salesOrderDate) {
-                      setOpenSalesOrder(!openSalesOrder);
-                    }
+                    setOpenSalesOrder(!openSalesOrder);
                   }}
                 >
                   <img

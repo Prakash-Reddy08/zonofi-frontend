@@ -637,6 +637,11 @@
           display: flex;
           align-items: center;
           gap: 16px;
+          .company-dropdown-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
           label {
             font-size: 14px;
             color: #454545;
@@ -663,6 +668,37 @@
               border-color: #2abb7f;
               box-shadow: 0 0 0 3px rgba(42, 187, 127, 0.15);
             }
+          }
+          .save-company-mapping-btn {
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 4px;
+            border: 1px solid #32a7e8;
+            background: #32a7e8;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: opacity 0.2s ease, background-color 0.2s ease;
+            &:disabled {
+              cursor: not-allowed;
+              opacity: 0.6;
+              background: #9dcff1;
+              border-color: #9dcff1;
+            }
+          }
+          .company-mapped-workspace {
+            min-width: 61px;
+            padding: 4px 8px;
+            border: 1px solid #BDDFEF;
+            border-radius: 4px;
+            background: #E2F1F8;
+            font-size: 12px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            color: #333;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            box-sizing: border-box;
           }
         }
         .progress-container {
