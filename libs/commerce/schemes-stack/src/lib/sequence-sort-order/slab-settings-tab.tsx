@@ -84,10 +84,10 @@ export const SlabSettingsTab = forwardRef<
 
   // Initialize original slabs when entering edit mode
   useEffect(() => {
-    if (isEditMode && originalSlabs.length === 0) {
+    if (isEditMode && originalSlabs.length === 0 && slabs.length > 0) {
       setOriginalSlabs([...slabs]);
     }
-  }, [isEditMode]);
+  }, [isEditMode, slabs.length]);
 
   const handleEdit = () => {
     setIsEditMode(true);
@@ -306,7 +306,7 @@ export const SlabSettingsTab = forwardRef<
                 key={slab.id}
                 className={`slab-settings-tab-table-row ${
                   index === slabs.length - 1 ? 'last-row' : ''
-                }`}
+                } ${isEditMode ? 'edit-mode' : 'view-mode'}`}
               >
                 <div className="slab-settings-tab-table-cell">
                   <GetString
@@ -315,40 +315,24 @@ export const SlabSettingsTab = forwardRef<
                     fontColor="#262626"
                   />
                 </div>
-                <div className="slab-settings-tab-table-cell">
+                <div
+                  className={`slab-settings-tab-table-cell ${isEditMode ? 'cell-with-input' : ''}`}
+                >
                   {isEditMode ? (
-                    <ZoInputText
-                      name={`${isPointBased ? 'points' : 'amount'}-${slab.id}`}
-                      title=""
+                    <input
+                      type="text"
+                      className="slab-settings-tab-points-input"
                       value={
                         isPointBased ? slab.points || '' : slab.amount || ''
                       }
-                      placeholder=""
-                      onBlur={() => {}}
-                      onFocus={() => {}}
-                      customZoInputContainerStyle={{
-                        width: '73px',
-                      }}
-                      textFeildStyleProps={{
-                        height: '28px',
-                      }}
-                      inputFieldProps={{
-                        name: `${isPointBased ? 'points' : 'amount'}-${slab.id}`,
-                        value: isPointBased
-                          ? slab.points || ''
-                          : slab.amount || '',
-                        onChange: (e) =>
-                          updateSlab(
-                            slab.id,
-                            isPointBased ? 'points' : 'amount',
-                            e.target.value
-                          ),
-                        type: 'text',
-                        style: {
-                          padding: '4px 8px',
-                          fontSize: '14px',
-                        },
-                      }}
+                      placeholder="Placeholder"
+                      onChange={(e) =>
+                        updateSlab(
+                          slab.id,
+                          isPointBased ? 'points' : 'amount',
+                          e.target.value
+                        )
+                      }
                     />
                   ) : (
                     <GetString
@@ -364,7 +348,9 @@ export const SlabSettingsTab = forwardRef<
                     />
                   )}
                 </div>
-                <div className="slab-settings-tab-table-cell slab-settings-tab-table-cell-reward">
+                <div
+                  className={`slab-settings-tab-table-cell slab-settings-tab-table-cell-reward ${isEditMode ? 'cell-with-input' : ''}`}
+                >
                   {isEditMode ? (
                     <div className="slab-settings-tab-reward-input-wrapper">
                       <div className="slab-settings-tab-reward-input-container">
@@ -378,8 +364,8 @@ export const SlabSettingsTab = forwardRef<
                           <img
                             src={SHARED_SVGS.SelectArrowDown as string}
                             alt="dropdown"
-                            width={10}
-                            height={10}
+                            width={16}
+                            height={16}
                           />
                         </div>
                         <div className="slab-settings-tab-reward-divider" />
@@ -419,39 +405,19 @@ export const SlabSettingsTab = forwardRef<
       </div>
 
       {isEditMode && (
-        <Button
-          variant="outlined"
-          startIcon={
-            <img
-              src={
-                (SHARED_SVGS as any).AddCircleBlueOutlined ||
-                (SHARED_SVGS.AddCircle as string)
-              }
-              width={20}
-              height={20}
-              alt=""
-            />
-          }
+        <button
           onClick={handleAddSlab}
-          sx={{
-            color: '#32A7E8',
-            textTransform: 'none',
-            backgroundColor: '#EBF6FD',
-            borderColor: '#32A7E8',
-            fontSize: '14px',
-            marginTop: '12px',
-            padding: '6px 12px',
-            borderRadius: '4px',
-            fontFamily: "'Segoe-UI-VF-semiBold', sans-serif",
-            fontWeight: 600,
-            '&:hover': {
-              backgroundColor: '#EBF6FD',
-              borderColor: '#32A7E8',
-            },
-          }}
+          className="slab-settings-tab-add-button"
         >
-          Add Slab
-        </Button>
+          <img
+            src={SHARED_SVGS.AddCircle as string}
+            width={20}
+            height={20}
+            alt=""
+            style={{ filter: 'brightness(0) invert(1)' }}
+          />
+          <span>Add Slab</span>
+        </button>
       )}
     </div>
   );

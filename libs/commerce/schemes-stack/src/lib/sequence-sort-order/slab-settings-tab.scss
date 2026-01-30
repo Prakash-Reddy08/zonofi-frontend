@@ -73,6 +73,28 @@
       &.last-row {
         border-bottom: none;
       }
+
+      &.view-mode {
+        .slab-settings-tab-table-cell {
+          padding: 12px 16px;
+        }
+      }
+
+      &.edit-mode {
+        .slab-settings-tab-table-cell {
+          &:first-child {
+            padding: 12px 16px;
+          }
+
+          &.cell-with-input {
+            padding: 8px 16px;
+          }
+
+          &-reward.cell-with-input {
+            padding: 8px 12px 8px 16px;
+          }
+        }
+      }
     }
 
     &-cell {
@@ -84,7 +106,6 @@
 
       &-reward {
         flex: 1;
-        padding-right: 16px;
       }
     }
   }
@@ -154,6 +175,55 @@
 
     &:hover {
       opacity: 0.7;
+    }
+  }
+
+  &-points-input {
+    width: 100%;
+    max-width: 73px;
+    height: 28px;
+    padding: 6px 8px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 12px;
+    font-family: 'Segoe-UI-VF', sans-serif;
+    color: #1e1e1e;
+    outline: none;
+    box-sizing: border-box;
+
+    &::placeholder {
+      color: #1e1e1e;
+    }
+
+    &:focus {
+      border-color: #40a9ff;
+    }
+  }
+
+  &-add-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 8px;
+    background-color: #32a7e8;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'Segoe-UI-VF-semiBold', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: #2a8fc7;
+    }
+
+    span {
+      line-height: 16px;
     }
   }
 }

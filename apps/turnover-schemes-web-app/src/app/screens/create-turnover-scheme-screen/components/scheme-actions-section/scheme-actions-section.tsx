@@ -6,15 +6,24 @@ import React, {
   forwardRef,
 } from 'react';
 import { Button } from '@mui/material';
-import { GetString, ZoInputText, ZoSwitch } from '@zonofi/zo-components';
+import {
+  GetString,
+  ZoInputText,
+  ZoSwitch,
+  ZoSelect,
+} from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './scheme-actions-section.scss';
 
 export interface Action {
   id: string;
   purchaseQuantity: string;
-  points: string;
-  quantityMultiplier: boolean;
+  // Point-based fields
+  points?: string;
+  quantityMultiplier?: boolean;
+  // Value-based fields
+  evaluationRule?: string; // 'INVOICE_LINE_ITEM_TOTAL' | 'CUSTOM_CONSIDERATION'
+  rewardAmount?: string;
 }
 
 export interface SchemeActionsSectionRef {
@@ -24,22 +33,33 @@ export interface SchemeActionsSectionRef {
 export interface SchemeActionsSectionProps {
   onChange?: () => void;
   initialActions?: Action[];
+  isPointBased?: boolean; // Add scheme type prop
 }
 
 export const SchemeActionsSection = forwardRef<
   SchemeActionsSectionRef,
   SchemeActionsSectionProps
 >((props, ref) => {
-  const { onChange, initialActions } = props;
+  const { onChange, initialActions, isPointBased = true } = props;
   const [isInitialized, setIsInitialized] = useState(false);
   const [actions, setActions] = useState<Action[]>([
     {
       id: '1',
       purchaseQuantity: '',
-      points: '',
-      quantityMultiplier: false,
+      ...(isPointBased
+        ? { points: '', quantityMultiplier: false }
+        : { evaluationRule: '', rewardAmount: '' }),
     },
   ]);
+
+  // Evaluation rule options for value-based schemes
+  const evaluationRuleOptions = [
+    {
+      label: 'Consider invoice line item total value',
+      value: 'INVOICE_LINE_ITEM_TOTAL',
+    },
+    { label: 'Custom consideration value', value: 'CUSTOM_CONSIDERATION' },
+  ];
 
   // Initialize with initial actions when editing
   useEffect(() => {
@@ -56,8 +76,9 @@ export const SchemeActionsSection = forwardRef<
       {
         id: newId,
         purchaseQuantity: '',
-        points: '',
-        quantityMultiplier: false,
+        ...(isPointBased
+          ? { points: '', quantityMultiplier: false }
+          : { evaluationRule: '', rewardAmount: '' }),
       },
     ]);
   };
@@ -70,7 +91,12 @@ export const SchemeActionsSection = forwardRef<
 
   const updateAction = (
     id: string,
-    field: 'purchaseQuantity' | 'points' | 'quantityMultiplier',
+    field:
+      | 'purchaseQuantity'
+      | 'points'
+      | 'quantityMultiplier'
+      | 'evaluationRule'
+      | 'rewardAmount',
     value: string | boolean
   ) => {
     setActions((prevActions) =>
@@ -82,7 +108,9 @@ export const SchemeActionsSection = forwardRef<
 
   // Expose data via ref
   useImperativeHandle(ref, () => ({
-    getActions: () => actions,
+    getActions: () => {
+      return actions;
+    },
   }));
 
   // Notify parent when actions state changes - debounced to prevent excessive re-renders
@@ -105,7 +133,11 @@ export const SchemeActionsSection = forwardRef<
           style={{ lineHeight: '22px' }}
         />
         <GetString
-          text="Add actions for this scheme"
+          text={
+            isPointBased
+              ? 'Add actions for this scheme'
+              : 'Define reward rules based on purchase quantity and invoice value.'
+          }
           fontSize="14px"
           fontColor="#8C8C8C"
           style={{ lineHeight: '20px' }}
@@ -118,25 +150,28 @@ export const SchemeActionsSection = forwardRef<
         {actions.map((action, index) => (
           <div key={action.id} className="scheme-action-item">
             <div className="scheme-action-row">
-              <div className="scheme-action-field">
-                <div className="scheme-action-field-header">
-                  <GetString
-                    text="Purchase Quantity"
-                    fontSize="12px"
-                    fontColor="#262626"
-                    style={{ lineHeight: '16px' }}
-                  />
-                  <span className="required-asterisk">*</span>
-                  <div className="info-icon">
-                    <img
-                      src={SHARED_SVGS.InfoIcon as string}
-                      alt="info"
-                      width={16}
-                      height={16}
-                      style={{ display: 'block' }}
+              {/* Purchase Quantity - Common for both types */}
+              <div className="scheme-action-field scheme-action-field-fixed">
+                {index === 0 && (
+                  <div className="scheme-action-field-header">
+                    <GetString
+                      text="Purchase Quantity"
+                      fontSize="12px"
+                      fontColor="#262626"
+                      style={{ lineHeight: '16px' }}
                     />
+                    <span className="required-asterisk">*</span>
+                    <div className="info-icon">
+                      <img
+                        src={SHARED_SVGS.InfoIcon as string}
+                        alt="info"
+                        width={16}
+                        height={16}
+                        style={{ display: 'block' }}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
                 <ZoInputText
                   name={`purchaseQuantity-${action.id}`}
                   title=""
@@ -145,10 +180,11 @@ export const SchemeActionsSection = forwardRef<
                   onBlur={() => {}}
                   onFocus={() => {}}
                   customZoInputContainerStyle={{
-                    width: '300px',
+                    width: '100%',
                   }}
                   textFeildStyleProps={{
                     height: '38px',
+                    borderRadius: '6px',
                   }}
                   inputFieldProps={{
                     name: `purchaseQuantity-${action.id}`,
@@ -164,90 +200,227 @@ export const SchemeActionsSection = forwardRef<
                     style: {
                       padding: '8px',
                       fontSize: '14px',
+                      lineHeight: '20px',
+                      borderRadius: '6px',
                     },
                   }}
                 />
               </div>
 
-              <div className="scheme-action-field">
-                <div className="scheme-action-field-header">
-                  <GetString
-                    text="Points"
-                    fontSize="12px"
-                    fontColor="#262626"
-                    style={{ lineHeight: '16px' }}
-                  />
-                  <span className="required-asterisk">*</span>
-                  <div className="info-icon">
-                    <img
-                      src={SHARED_SVGS.InfoIcon as string}
-                      alt="info"
-                      width={16}
-                      height={16}
-                      style={{ display: 'block' }}
+              {isPointBased ? (
+                <>
+                  {/* Points - Point-based only */}
+                  <div className="scheme-action-field scheme-action-field-fixed">
+                    {index === 0 && (
+                      <div className="scheme-action-field-header">
+                        <GetString
+                          text="Points"
+                          fontSize="12px"
+                          fontColor="#262626"
+                          style={{ lineHeight: '16px' }}
+                        />
+                        <span className="required-asterisk">*</span>
+                        <div className="info-icon">
+                          <img
+                            src={SHARED_SVGS.InfoIcon as string}
+                            alt="info"
+                            width={16}
+                            height={16}
+                            style={{ display: 'block' }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    <ZoInputText
+                      name={`points-${action.id}`}
+                      title=""
+                      value={action.points || ''}
+                      placeholder="1"
+                      onBlur={() => {}}
+                      onFocus={() => {}}
+                      customZoInputContainerStyle={{
+                        width: '100%',
+                      }}
+                      textFeildStyleProps={{
+                        height: '38px',
+                        borderRadius: '6px',
+                      }}
+                      inputFieldProps={{
+                        name: `points-${action.id}`,
+                        value: action.points || '',
+                        onChange: (e) =>
+                          updateAction(action.id, 'points', e.target.value),
+                        type: 'text',
+                        placeholder: '1',
+                        style: {
+                          padding: '8px',
+                          fontSize: '14px',
+                          lineHeight: '20px',
+                          borderRadius: '6px',
+                        },
+                      }}
                     />
                   </div>
-                </div>
-                <ZoInputText
-                  name={`points-${action.id}`}
-                  title=""
-                  value={action.points}
-                  placeholder="1"
-                  onBlur={() => {}}
-                  onFocus={() => {}}
-                  customZoInputContainerStyle={{
-                    width: '300px',
-                  }}
-                  textFeildStyleProps={{
-                    height: '38px',
-                  }}
-                  inputFieldProps={{
-                    name: `points-${action.id}`,
-                    value: action.points,
-                    onChange: (e) =>
-                      updateAction(action.id, 'points', e.target.value),
-                    type: 'text',
-                    placeholder: '1',
-                    style: {
-                      padding: '8px',
-                      fontSize: '14px',
-                    },
-                  }}
-                />
-              </div>
 
-              <div className="scheme-action-field scheme-action-multiplier">
-                <div className="scheme-action-field-header">
-                  <GetString
-                    text="Quantity Multiplier"
-                    fontSize="12px"
-                    fontColor="#262626"
-                    style={{ lineHeight: '16px' }}
-                  />
-                  <div className="info-icon">
-                    <img
-                      src={SHARED_SVGS.InfoIcon as string}
-                      alt="info"
-                      width={16}
-                      height={16}
-                      style={{ display: 'block' }}
+                  {/* Quantity Multiplier - Point-based only */}
+                  <div className="scheme-action-field scheme-action-multiplier">
+                    {index === 0 && (
+                      <div className="scheme-action-field-header">
+                        <GetString
+                          text="Quantity Multiplier"
+                          fontSize="12px"
+                          fontColor="#262626"
+                          style={{ lineHeight: '16px' }}
+                        />
+                        <div className="info-icon">
+                          <img
+                            src={SHARED_SVGS.InfoIcon as string}
+                            alt="info"
+                            width={16}
+                            height={16}
+                            style={{ display: 'block' }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    <div className="scheme-action-toggle-container">
+                      <ZoSwitch
+                        checked={action.quantityMultiplier || false}
+                        onClick={() =>
+                          updateAction(
+                            action.id,
+                            'quantityMultiplier',
+                            !action.quantityMultiplier
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Evaluation Rule - Value-based only */}
+                  <div className="scheme-action-field scheme-action-field-flexible">
+                    {index === 0 && (
+                      <div className="scheme-action-field-header">
+                        <GetString
+                          text="Evaluation Rule"
+                          fontSize="12px"
+                          fontColor="#262626"
+                          style={{ lineHeight: '16px' }}
+                        />
+                        <span className="required-asterisk">*</span>
+                        <div className="info-icon">
+                          <img
+                            src={SHARED_SVGS.InfoIcon as string}
+                            alt="info"
+                            width={16}
+                            height={16}
+                            style={{ display: 'block' }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    <ZoSelect
+                      options={evaluationRuleOptions}
+                      value={action.evaluationRule || ''}
+                      onSelectValue={(val) =>
+                        updateAction(action.id, 'evaluationRule', val)
+                      }
+                      placeholder="Select"
+                      customZoContainerStyle={{
+                        width: '100%',
+                      }}
+                      selectInputStyle={{
+                        height: '38px',
+                        padding: '8px',
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                        borderRadius: '6px',
+                      }}
                     />
                   </div>
-                </div>
-                <div className="scheme-action-toggle-container">
-                  <ZoSwitch
-                    checked={action.quantityMultiplier}
-                    onClick={() =>
-                      updateAction(
-                        action.id,
-                        'quantityMultiplier',
-                        !action.quantityMultiplier
-                      )
-                    }
-                  />
-                </div>
-              </div>
 
+                  {/* Reward Amount - Value-based only */}
+                  <div className="scheme-action-field scheme-action-field-fixed">
+                    {index === 0 && (
+                      <div className="scheme-action-field-header">
+                        <GetString
+                          text="Amount"
+                          fontSize="12px"
+                          fontColor="#262626"
+                          style={{ lineHeight: '16px' }}
+                        />
+                        <div className="info-icon">
+                          <img
+                            src={SHARED_SVGS.InfoIcon as string}
+                            alt="info"
+                            width={16}
+                            height={16}
+                            style={{ display: 'block' }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    <div className="scheme-action-amount-wrapper">
+                      <div className="rupee-icon-wrapper">
+                        <img
+                          src={SHARED_SVGS.Rupee as string}
+                          alt="rupee"
+                          width={16}
+                          height={16}
+                        />
+                        <div className="rupee-divider" />
+                      </div>
+                      <ZoInputText
+                        name={`rewardAmount-${action.id}`}
+                        title=""
+                        value={action.rewardAmount || ''}
+                        placeholder=""
+                        onBlur={() => {}}
+                        onFocus={() => {}}
+                        customZoInputContainerStyle={{
+                          width: '100%',
+                        }}
+                        textFeildStyleProps={{
+                          height: '38px',
+                          borderRadius: '6px',
+                        }}
+                        inputFieldProps={{
+                          name: `rewardAmount-${action.id}`,
+                          value: action.rewardAmount || '',
+                          onChange: (e) => {
+                            // Format as currency
+                            const value = e.target.value.replace(/[^0-9]/g, '');
+                            const formatted = value
+                              ? Number(value).toLocaleString('en-IN')
+                              : '';
+                            updateAction(action.id, 'rewardAmount', formatted);
+                          },
+                          type: 'text',
+                          placeholder: '',
+                          disabled:
+                            action.evaluationRule === 'INVOICE_LINE_ITEM_TOTAL',
+                          style: {
+                            padding: '8px',
+                            paddingLeft: '36px',
+                            fontSize: '14px',
+                            lineHeight: '20px',
+                            borderRadius: '6px',
+                            backgroundColor:
+                              action.evaluationRule ===
+                              'INVOICE_LINE_ITEM_TOTAL'
+                                ? '#f0f0f0'
+                                : 'white',
+                          },
+                        }}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Delete button */}
               <div className="scheme-action-delete">
                 <div
                   className="scheme-action-delete-icon"
@@ -268,7 +441,7 @@ export const SchemeActionsSection = forwardRef<
       </div>
 
       <Button
-        variant="outlined"
+        variant="text"
         startIcon={
           <img
             src={SHARED_SVGS.AddCircleBlueOutlined}
@@ -282,14 +455,14 @@ export const SchemeActionsSection = forwardRef<
           color: '#32A7E8',
           textTransform: 'none',
           backgroundColor: '#EBF6FD',
-          borderColor: '#32A7E8',
+          border: 'none',
           fontSize: '14px',
           marginTop: '0px',
           padding: '6px 12px',
           borderRadius: '4px',
           '&:hover': {
-            backgroundColor: '#EBF6FD',
-            borderColor: '#32A7E8',
+            backgroundColor: '#D4EDFA',
+            border: 'none',
           },
         }}
       >
