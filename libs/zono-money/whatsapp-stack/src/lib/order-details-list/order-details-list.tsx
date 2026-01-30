@@ -166,7 +166,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                       </div>
                     ) : (
                       <input
-                        className="order-details-list-item-qty-selector-input"
+                        className="order-details-list-item-qty-selector-input font-primary-semibold"
                         type="text"
                         inputMode="numeric"
                         pattern="[0-9]*[.,]?[0-9]+"
@@ -229,7 +229,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ) : (
               <></>
             )}
-            <span className="order-details-list-item-qty-total font-primary-semibold">
+            <span className="order-details-list-item-qty-total font-primary">
               {!showOrderEdit ? (
                 <span className="order-details-list-item-qty-total-label font-primary">
                   {`Total Amount: `}
@@ -238,7 +238,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 <></>
               )}
               {showPrices && (
-                <span className="order-details-list-item-info-price-container-single-item font-primary-semibold">
+                <span className="order-details-list-item-info-price-container-single-item font-primary">
                   {getFormattedAmount(item?.discountedTotal)}
                 </span>
               )}

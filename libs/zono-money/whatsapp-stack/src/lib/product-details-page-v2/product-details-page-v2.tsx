@@ -97,7 +97,7 @@ export const ProductDetailsPageV2: React.FC = () => {
                                       .join(', ')}`
                                   : ''}
                               </span>
-                              {!hidePrice && variant?.price && (
+                              {!hidePrice && (
                                 <span className="product-variant-item-left-text-price font-primary-semibold">
                                   {getFormattedAmount(variant?.price)}
                                 </span>
@@ -136,7 +136,7 @@ export const ProductDetailsPageV2: React.FC = () => {
                                     );
                                   }}
                                 />
-                                <span className="product-variant-item-right-button-text font-primary-semibold font-size-medium">
+                                <span className="product-variant-item-right-button-text font-primary-semibold">
                                   {variant?.itemInCart?.quantity}
                                 </span>
                                 <img
