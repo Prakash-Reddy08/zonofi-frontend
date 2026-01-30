@@ -90,7 +90,7 @@
     // overflow-wrap: break-word;
     justify-content: center;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
 
     &-tags {
       display: flex;
@@ -109,7 +109,7 @@
   &-info-name {
     font-weight: 400;
     font-size: 14px;
-    line-height: 14px;
+    line-height: 18px;
     // white-space: nowrap;
     // text-overflow: ellipsis;    // :for future needs
     // overflow: hidden;
@@ -156,8 +156,11 @@
     gap: 8px;
 
     &-active {
+      background-color: #e6f0ff;
+      box-shadow: unset;
       border: 1px solid #32a7e8;
       box-shadow: 0px 1px 0px #32a7e8;
+      font-size: 16px;
 
       svg {
         fill: #32a7e8;
@@ -203,10 +206,11 @@
   }
 
   &-qty-selector {
-    color: #fff;
-    background-color: #000;
+    color: #000000;
+    background-color: #e6f0ff;
     // border: 1px solid #32a7e8;
-    border-bottom-width: 3px;
+    border: 1px solid #0067ff;
+    border-bottom-width: 2px;
     border-radius: 20px;
     font-size: 14px;
     height: 34px;
@@ -219,7 +223,7 @@
     box-sizing: border-box;
 
     input {
-      color: #fff;
+      color: #000000;
     }
   }
 
@@ -234,6 +238,7 @@
     max-width: 35px;
     text-align: center;
     border: 0;
+    font-size: 14px;
     background-color: inherit;
   }
 
@@ -305,6 +310,7 @@
     gap: 6px;
     padding: 4px 8px;
     box-sizing: border-box;
+    margin-bottom: 8px;
   }
 
   &-info {
@@ -312,7 +318,7 @@
     width: 100%;
     max-width: 100%;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     text-wrap: wrap;
     overflow-wrap: break-word;
     white-space: normal;
@@ -336,7 +342,7 @@
   &-info-name {
     font-weight: 400;
     font-size: 14px;
-    line-height: 15.96px;
+    line-height: 20px;
     // height: 26px;
     // max-height: 26px;
   }
@@ -374,8 +380,11 @@
     margin: 0 8px;
 
     &-active {
-      border: 1px solid #32a7e8;
-      box-shadow: 0px 1px 0px #32a7e8;
+      background-color: #e6f0ff;
+      border: 1px solid #0067ff;
+      box-shadow: unset;
+      border-bottom: 2px solid #0067ff;
+      font-size: 16px;
 
       svg {
         fill: #32a7e8;
@@ -412,8 +421,8 @@
 
   &-qty-selector {
     color: #fff;
-    background-color: #000;
-    border: 1px solid #000;
+    background-color: #e6f0ff;
+    border: 1px solid #0067ff;
     border-bottom-width: 2px;
     border-radius: 20px;
     font-size: 14px;
@@ -427,7 +436,7 @@
     box-sizing: border-box;
 
     input {
-      color: #fff;
+      color: #000000;
     }
   }
 
