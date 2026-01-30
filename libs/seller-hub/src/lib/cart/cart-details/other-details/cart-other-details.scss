@@ -19,7 +19,7 @@
   border-radius: 8px;
   border: 1px solid #d9d9d9;
   overflow-y: auto;
-  
+
   &-required {
     color: #dd360c;
   }
@@ -119,5 +119,17 @@
   &-sub-text {
     font-size: 14px;
     color: #758195;
+  }
+}
+
+.other-details-save-view {
+  padding: 10px 12px;
+  border-radius: 4px;
+  background-color: #000000;
+  align-self: flex-start;
+
+  &-text {
+    font-size: 14px;
+    color: #fff;
   }
 }

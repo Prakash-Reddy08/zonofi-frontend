@@ -147,6 +147,12 @@ export const CartOtherDetails: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <TouchableOpacity className="other-details-save-view">
+          <span className="other-details-save-view-text font-semibold">
+            {'Save Details'}
+          </span>
+        </TouchableOpacity>
       </div>
     </div>
   );
