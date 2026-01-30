@@ -21,9 +21,9 @@
 
   &-item {
     padding: 6px 14px;
-    border: 1px solid #d9d9d9;
-    color: #000000;
-    font-size: 12px;
+    border: 1px solid #8c8c8c;
+    color: #8c8c8c;
+    font-size: 14px;
     border-radius: 50px;
     cursor: pointer;
 
@@ -286,9 +286,9 @@
   }
 
   &-qty-selector {
-    background-color: #000;
-    // border: 1px solid #32a7e8;
-    border-bottom-width: 3px;
+    background-color: #e6f0ff;
+    border: 1px solid #0067ff;
+    border-bottom-width: 2px;
     border-radius: 20px;
     font-size: 14px;
     height: 34px;
@@ -301,7 +301,7 @@
     box-sizing: border-box;
 
     input {
-      color: #fff;
+      color: #000000;
     }
 
     &-delete {

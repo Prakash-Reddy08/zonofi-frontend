@@ -51,6 +51,9 @@ export const useProductDetailsPageV2 = () => {
     []
   );
   const [showImageGallery, setShowImageGallery] = useState(false);
+  const [editingVariant, setEditingVariant] = useState<ProductDetailsV2 | null>(
+    null
+  );
 
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
     useGetOrderDetailsMutation();
@@ -68,6 +71,7 @@ export const useProductDetailsPageV2 = () => {
   }, [sourceOrderId]);
 
   const deleteVariantFromCart = (variant: ProductDetailsV2) => {
+    setEditingVariant(variant);
     onDelete(
       {
         sequence: '',
@@ -96,14 +100,13 @@ export const useProductDetailsPageV2 = () => {
   const isLoading = useMemo(() => {
     return (
       addToCartAPIResponse?.isLoading ||
-      editOrderResponse?.isLoading ||
       addItemToSubmittedOrderAPIResponse?.isLoading
     );
-  }, [
-    addToCartAPIResponse,
-    editOrderResponse,
-    addItemToSubmittedOrderAPIResponse,
-  ]);
+  }, [addToCartAPIResponse, addItemToSubmittedOrderAPIResponse]);
+
+  const isEditing = useMemo(() => {
+    return editOrderResponse?.isLoading;
+  }, [editOrderResponse]);
 
   const onAddToCart = () => {
     const stagedVariants = productVariants?.filter(
@@ -322,6 +325,7 @@ export const useProductDetailsPageV2 = () => {
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
+      setEditingVariant(null);
       if (fromSource === 'order') {
         if (isPoFile) {
           fetchPoFileDetailsAPI({
@@ -511,5 +515,7 @@ export const useProductDetailsPageV2 = () => {
     totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount ?? 0,
     waConfig,
     workspaceId,
+    isEditing,
+    editingVariant,
   };
 };
