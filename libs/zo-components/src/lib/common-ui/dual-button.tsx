@@ -77,7 +77,10 @@ export const DualButton = (props: DualButtonProps) => {
       {/* {primary.isLoading  && <LoadingSpinner size={'small'} /> } */}
       {/* uploading customers */}
       <Button
-        onClick={() => {
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
           primary.onClick();
         }}
         startIcon={
@@ -149,7 +152,12 @@ export const DualButton = (props: DualButtonProps) => {
       </Button>
       {secondary && (
         <Button
-          onClick={() => secondary?.onClick()}
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            secondary?.onClick();
+          }}
           className={`${primary?.font ? font : 'primary-font-regular'}`}
           style={{
             fontSize: secondary.fontSize || '14px',

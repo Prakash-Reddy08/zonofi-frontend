@@ -31,7 +31,7 @@ console.log('Generating Hasura GraphQL client...');
 console.log(`Endpoint: ${config.endpoint}`);
 console.log(`Output: ${config.output}\n`);
 
-const command = `npx genql --endpoint '${config.endpoint}' --output '${config.output}' --header "x-hasura-admin-secret:${config.adminSecret}"`;
+const command = `npx --yes @genql/cli --endpoint '${config.endpoint}' --output '${config.output}' --header "x-hasura-admin-secret:${config.adminSecret}"`;
 
 try {
   execSync(command, { stdio: 'inherit', shell: true });
