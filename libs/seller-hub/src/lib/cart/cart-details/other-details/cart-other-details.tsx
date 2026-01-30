@@ -56,11 +56,11 @@ export const CartOtherDetails: React.FC = () => {
                 {item?.title}
               </span>
               <Divider />
-              <div className="other-details-info-card--sub-view">
+              <div className="other-details-sub-view">
                 {item?.data.map((subItem) => (
                   <div key={subItem.key}>
-                    <div className="other-details-info-card--sub-view-lable">
-                      <span className="other-details-info-card--sub-view-lable-text font-semibold">
+                    <div className="other-details-sub-view-lable">
+                      <span className="other-details-sub-view-lable-text font-semibold">
                         {subItem?.lable}
                       </span>
                       {subItem?.required && (
@@ -70,7 +70,7 @@ export const CartOtherDetails: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="other-details-info-card--sub-view-input-wrapper">
+                    <div className="other-details-sub-view-input-wrapper">
                       {subItem?.icon && (
                         <>
                           <img
@@ -88,7 +88,7 @@ export const CartOtherDetails: React.FC = () => {
                           e.stopPropagation();
                         }}
                         onClick={(e) => e.stopPropagation()}
-                        className="other-details-info-card--sub-view-input-wrapper--text-input font-regular"
+                        className="other-details-sub-view-input-wrapper--text-input font-regular"
                       />
                     </div>
                     {subItem?.key === 'location' && (
@@ -113,7 +113,7 @@ export const CartOtherDetails: React.FC = () => {
           <span className="other-details-info-card--title font-semibold">
             {'Additional Settings'}
           </span>
-          <div className="other-details-info-card--sub-view">
+          <div className="other-details-sub-view">
             <TouchableOpacity className="other-details-addition-card">
               <img src={SVGS.UncheckedBox} width={20} height={20} />
               <div>
@@ -132,7 +132,7 @@ export const CartOtherDetails: React.FC = () => {
               <span className="other-details-addition-card-text font-semibold">
                 {'Terms & Conditions'}
               </span>
-              <div className="other-details-info-card--sub-view-input-wrapper">
+              <div className="other-details-sub-view-input-wrapper">
                 <input
                   type="text"
                   placeholder={`Enter T&C`}
@@ -141,7 +141,7 @@ export const CartOtherDetails: React.FC = () => {
                     e.stopPropagation();
                   }}
                   onClick={(e) => e.stopPropagation()}
-                  className="other-details-info-card--sub-view-input-wrapper--text-input font-regular"
+                  className="other-details-sub-view-input-wrapper--text-input font-regular"
                 />
               </div>
             </div>
