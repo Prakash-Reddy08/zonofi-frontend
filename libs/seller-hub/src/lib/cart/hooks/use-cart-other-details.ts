@@ -1,13 +1,23 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOrderNote } from '../../order';
 import { SVGS } from '../../assets';
 
 const toLabel = (key: string) =>
   key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase());
 
-export const useCartOtherDetails = () => {
+export const useCartOtherDetails = (location?: string) => {
   const { orderNoteFromEditor: orderNote } = useOrderNote();
   const [inputValues, setInputValues] = useState<Record<string, string>>({});
+  const [includePaymentLink, setIncludePaymentLink] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (location) {
+      setInputValues((prev) => ({
+        ...prev,
+        location,
+      }));
+    }
+  }, [location]);
 
   const { noteData, requiredKeys } = useMemo(() => {
     if (!orderNote?.properties) {
@@ -74,17 +84,13 @@ export const useCartOtherDetails = () => {
     []
   );
 
-  const isSaveDisabled = requiredKeys.some((key) => !inputValues[key]?.trim());
-
-  const onSaveDetails = () => {
-    console.log('inputValues-=-==--=<>>>', inputValues);
-  };
+  const onSendPaymentLink = () => setIncludePaymentLink((prev) => !prev);
 
   return {
     otherDetailsCard,
     handleChange,
-    onSaveDetails,
-    isSaveDisabled,
     inputValues,
+    onSendPaymentLink,
+    includePaymentLink,
   };
 };

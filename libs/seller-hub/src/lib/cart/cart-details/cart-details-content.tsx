@@ -36,6 +36,7 @@ import { ReactComponent as CartProductIcon } from '@zonofi/svg-icons/cart-produc
 import { ReactComponent as RemoveIcon } from '@zonofi/svg-icons/remove.svg';
 import './cart-details-content.scss';
 import { CartOtherDetails } from './other-details/cart-other-details';
+import { LocationModal } from '../..';
 
 interface CartDetailsContentProps {
   selectedTab: number;
@@ -95,7 +96,15 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
   });
   const [openPricelistDrawer, setOpenPriceListDrawer] =
     useState<boolean>(false);
+  const [selectedLocation, setselectedLocation] = useState('');
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
+  const [posCords, setPosCords] = useState<{
+    latitude: number;
+    longitude: number;
+  }>({
+    latitude: 0,
+    longitude: 0,
+  });
 
   const {
     callCartAPI,
@@ -114,6 +123,8 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
     onAskConfirmation,
     selectedPricelist,
     onSelectPricelist,
+    onSaveDetails,
+    savingDetailsLoader,
   } = useSellerHubCart({
     sellerWorkspaceId: workspaceId,
     customerId: customerId,
@@ -222,6 +233,19 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
     }
   }, [checkoutApiResponse]);
 
+  const fetchLocation = () => {
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setPosCords({ latitude, longitude });
+      },
+      (err) => {
+        console.log('Location Error: ', err);
+      },
+      { enableHighAccuracy: true }
+    );
+  };
+
   return (
     <>
       {selectedTab === 0 && (
@@ -298,7 +322,15 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
         </div>
       )}
       {selectedTab === 1 && (
-        <CartOtherDetails onLocationClick={() => setShowLocationModal(true)} />
+        <CartOtherDetails
+          onLocationClick={() => {
+            fetchLocation();
+            setShowLocationModal(true);
+          }}
+          location={selectedLocation}
+          onSaveDetails={onSaveDetails}
+          isLoading={savingDetailsLoader}
+        />
       )}
 
       {productsInCart.length > 0 && (
@@ -406,6 +438,12 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
           onUomChange: onChangeUom,
           currentLine: uomModalState.line,
         }}
+      />
+      <LocationModal
+        open={showLocationModal}
+        onClose={() => setShowLocationModal(false)}
+        posCords={posCords}
+        onLocationSelected={(location) => setselectedLocation(location)}
       />
     </>
   );

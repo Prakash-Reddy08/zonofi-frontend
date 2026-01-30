@@ -1,25 +1,34 @@
 import React from 'react';
 import './cart-other-details.scss';
-import { SVGS } from '@zonofi/seller-hub/assets';
-import { Divider } from '@zonofi/seller-hub/components';
-import { TouchableOpacity } from '@zonofi/seller-hub/common';
+import { SVGS } from '../../../assets';
+import { Divider, SpinnerLoader } from '../../../components';
+import { TouchableOpacity } from '../../../common';
 import { TextFieldComp } from './text-field-comp';
 import { useCartOtherDetails } from '../../hooks/use-cart-other-details';
 
 interface CartOtherDetailsProps {
   onLocationClick: () => void;
+  location?: string;
+  onSaveDetails?: (
+    inputValues: Record<string, string>,
+    includePaymentLink: boolean
+  ) => void;
+  isLoading?: boolean;
 }
 
 export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
   onLocationClick,
+  location = '',
+  onSaveDetails,
+  isLoading,
 }) => {
   const {
     otherDetailsCard,
     inputValues,
     handleChange,
-    onSaveDetails,
-    isSaveDisabled,
-  } = useCartOtherDetails();
+    onSendPaymentLink,
+    includePaymentLink,
+  } = useCartOtherDetails(location);
 
   return (
     <div className="other-details-container">
@@ -51,8 +60,17 @@ export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
             {'Additional Settings'}
           </span>
           <div className="other-details-sub-view">
-            <TouchableOpacity className="other-details-addition-card">
-              <img src={SVGS.UncheckedBox} width={20} height={20} />
+            <TouchableOpacity
+              className="other-details-addition-card"
+              onPress={onSendPaymentLink}
+            >
+              <img
+                src={
+                  includePaymentLink ? SVGS.CheckboxBlack : SVGS.UncheckedBox
+                }
+                width={20}
+                height={20}
+              />
               <div>
                 <span className="other-details-addition-card-text font-semibold">
                   {'Collect payment on order checkout'}
@@ -76,12 +94,19 @@ export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
 
         <TouchableOpacity
           className="other-details-save-view"
-          onPress={onSaveDetails}
-          disabled={isSaveDisabled}
+          onPress={() => onSaveDetails?.(inputValues, includePaymentLink)}
         >
-          <span className="other-details-save-view-text font-semibold">
-            {'Save Details'}
-          </span>
+          {isLoading ? (
+            <SpinnerLoader
+              className={`other-details-save-view-loader`}
+              color={'white'}
+              size={18}
+            />
+          ) : (
+            <span className="other-details-save-view-text font-semibold">
+              {'Save Details'}
+            </span>
+          )}
         </TouchableOpacity>
       </div>
     </div>
