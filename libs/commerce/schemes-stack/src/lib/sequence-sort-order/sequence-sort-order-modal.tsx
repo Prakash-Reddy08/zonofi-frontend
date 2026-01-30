@@ -8,6 +8,7 @@ import {
   useUpdateTurnoverSchemeSortOrderMutation,
   useAppSelector,
   getWorkspaceId,
+  useLazyGetTurnoverConfigQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { SlabSettingsTab, SlabSettingsTabFooter } from './slab-settings-tab';
@@ -39,11 +40,6 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
   isLoading: isLoadingSchemes = false,
   onSaveSuccess,
 }) => {
-  // TEST VARIABLE: Manually set scheme type for testing
-  // Set to 'POINTS' for point-based schemes, 'VALUE' for amount-based schemes
-  // TODO: Replace with workspace settings API integration
-  const TEST_SCHEME_TYPE = 'POINTS' as 'POINTS' | 'VALUE';
-
   const [schemes, setSchemes] = useState<TurnoverScheme[]>(initialSchemes);
   const [isEditMode, setIsEditMode] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
@@ -53,6 +49,52 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [updateSortOrder, { isLoading: isUpdating }] =
     useUpdateTurnoverSchemeSortOrderMutation();
+  const [fetchTurnoverConfig] = useLazyGetTurnoverConfigQuery();
+
+  // Fetch scheme type from config settings
+  const [schemeTypeFromConfig, setSchemeTypeFromConfig] = useState<
+    'POINTS' | 'VALUE'
+  >('VALUE');
+
+  // Fetch scheme type on mount
+  React.useEffect(() => {
+    const fetchSchemeType = async () => {
+      if (!workspaceId) {
+        return;
+      }
+
+      try {
+        const response = await fetchTurnoverConfig({
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
+        }).unwrap();
+
+        // Extract scheme type from config.schema_type
+        // Map "Value based" -> "VALUE", "Points based" -> "POINTS"
+        const schemaType = (response?.config as any)?.schema_type;
+        if (schemaType) {
+          const normalizedType = schemaType.toLowerCase().trim();
+          if (normalizedType.includes('point')) {
+            setSchemeTypeFromConfig('POINTS');
+          } else if (normalizedType.includes('value')) {
+            setSchemeTypeFromConfig('VALUE');
+          } else {
+            // Default to 'VALUE' if unknown
+            setSchemeTypeFromConfig('VALUE');
+          }
+        } else {
+          // Default to 'VALUE' if not found
+          setSchemeTypeFromConfig('VALUE');
+        }
+      } catch (error) {
+        console.error('Error fetching scheme type from config:', error);
+        // Default to 'VALUE' on error
+        setSchemeTypeFromConfig('VALUE');
+      }
+    };
+
+    fetchSchemeType();
+  }, [workspaceId, fetchTurnoverConfig]);
 
   // Handle edit mode change from slab settings tab
   const handleSlabEditModeChange = (isEdit: boolean) => {
@@ -383,7 +425,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
           // Slab Settings Tab
           <SlabSettingsTab
             ref={slabSettingsTabRef}
-            schemeType={TEST_SCHEME_TYPE}
+            schemeType={schemeTypeFromConfig}
             onSaveSuccess={onSaveSuccess}
             onEditModeChange={handleSlabEditModeChange}
           />

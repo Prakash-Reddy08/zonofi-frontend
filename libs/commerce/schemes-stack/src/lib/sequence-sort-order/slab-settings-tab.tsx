@@ -7,6 +7,11 @@ import React, {
 import { SHARED_SVGS } from '@zonofi/shared';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import { Button } from '@mui/material';
+import {
+  useGetWorkspaceSlabsQuery,
+  useUpsertWorkspaceSlabsMutation,
+} from '@zonofi/graph-ql-store';
+import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
 import './slab-settings-tab.scss';
 
 interface SlabSettingsTabProps {
@@ -31,32 +36,51 @@ interface Slab {
   rewardType?: string;
 }
 
-// Mock data - TODO: Replace with actual API data
-const MOCK_AMOUNT_BASED_SLABS: Slab[] = [
-  { id: '1', name: 'Slab 1', amount: '20000', reward: '₹1,000 amazon coupon' },
-  { id: '2', name: 'Slab 2', amount: '20000', reward: '₹1,000 amazon coupon' },
-  { id: '3', name: 'Slab 3', amount: '20000', reward: '₹1,000 amazon coupon' },
-  { id: '4', name: 'Slab 4', amount: '20000', reward: '₹1,000 amazon coupon' },
-];
-
-const MOCK_POINT_BASED_SLABS: Slab[] = [
-  { id: '1', name: 'Slab 1', points: '12', reward: '₹1,000 amazon coupon' },
-  { id: '2', name: 'Slab 2', points: '12', reward: '₹1,000 amazon coupon' },
-  { id: '3', name: 'Slab 3', points: '12', reward: '₹1,000 amazon coupon' },
-  { id: '4', name: 'Slab 4', points: '12', reward: '₹1,000 amazon coupon' },
-];
-
 export const SlabSettingsTab = forwardRef<
   SlabSettingsTabRef,
   SlabSettingsTabProps
 >(({ schemeType, onSaveSuccess, onEditModeChange }, ref) => {
   const isPointBased = schemeType === 'POINTS';
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [isEditMode, setIsEditMode] = useState(false);
-  const [slabs, setSlabs] = useState<Slab[]>(
-    isPointBased ? [...MOCK_POINT_BASED_SLABS] : [...MOCK_AMOUNT_BASED_SLABS]
-  );
+  const [slabs, setSlabs] = useState<Slab[]>([]);
   const [originalSlabs, setOriginalSlabs] = useState<Slab[]>([]);
   const schemeTypeText = isPointBased ? 'point based' : 'amount based';
+
+  // Fetch workspace slabs
+  const {
+    data: workspaceSlabs = [],
+    isLoading: isLoadingSlabs,
+    refetch: refetchSlabs,
+  } = useGetWorkspaceSlabsQuery(
+    {
+      sellerWorkspaceId: workspaceId,
+      workspaceId: workspaceId,
+    },
+    {
+      skip: !workspaceId,
+    }
+  );
+
+  const [upsertSlabs, { isLoading: isSaving }] =
+    useUpsertWorkspaceSlabsMutation();
+
+  // Convert workspace slabs to component Slab format
+  useEffect(() => {
+    if (workspaceSlabs && workspaceSlabs.length > 0) {
+      const convertedSlabs: Slab[] = workspaceSlabs.map((ws, index) => ({
+        id: ws.id,
+        name: `Slab ${index + 1}`,
+        amount: isPointBased ? undefined : String(ws.contribution),
+        points: isPointBased ? String(ws.contribution) : undefined,
+        reward: ws.reward || '',
+      }));
+      setSlabs(convertedSlabs);
+    } else if (!isLoadingSlabs) {
+      // If no slabs exist, initialize with empty array
+      setSlabs([]);
+    }
+  }, [workspaceSlabs, isLoadingSlabs, isPointBased]);
 
   // Initialize original slabs when entering edit mode
   useEffect(() => {
@@ -83,15 +107,51 @@ export const SlabSettingsTab = forwardRef<
   };
 
   const handleSave = async () => {
-    // TODO: Save slabs to API
-    console.log('Saving slabs:', slabs);
-    setIsEditMode(false);
-    setOriginalSlabs([]);
-    if (onEditModeChange) {
-      onEditModeChange(false);
+    if (!workspaceId) {
+      console.error('Workspace ID is required to save slabs');
+      return;
     }
-    if (onSaveSuccess) {
-      onSaveSuccess();
+
+    try {
+      // Convert component Slab format to API WorkspaceSlabInput format
+      const slabsToSave = slabs
+        .filter((slab) => {
+          // Filter out empty slabs
+          const contribution = isPointBased ? slab.points : slab.amount;
+          return contribution && contribution.trim() !== '';
+        })
+        .map((slab) => {
+          const contribution = isPointBased
+            ? parseFloat(slab.points || '0')
+            : parseFloat(slab.amount?.replace(/[^0-9.]/g, '') || '0');
+
+          return {
+            contribution,
+            reward: slab.reward || null,
+          };
+        });
+
+      await upsertSlabs({
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+        slabs: slabsToSave,
+      }).unwrap();
+
+      // Refetch slabs to get updated data with new IDs
+      await refetchSlabs();
+
+      setIsEditMode(false);
+      setOriginalSlabs([]);
+      if (onEditModeChange) {
+        onEditModeChange(false);
+      }
+      if (onSaveSuccess) {
+        onSaveSuccess();
+      }
+    } catch (error) {
+      console.error('Error saving slabs:', error);
+      // Optionally show error toast/notification
+      throw error; // Re-throw to let parent handle error state
     }
   };
 
@@ -111,8 +171,8 @@ export const SlabSettingsTab = forwardRef<
   }));
 
   const handleAddSlab = () => {
-    const newId = String(slabs.length + 1);
-    setSlabs([
+    const newId = `temp-${Date.now()}-${slabs.length}`;
+    const newSlabs = [
       ...slabs,
       {
         id: newId,
@@ -121,12 +181,24 @@ export const SlabSettingsTab = forwardRef<
         points: isPointBased ? '' : undefined,
         reward: '',
       },
-    ]);
+    ];
+    // Update names for all slabs to ensure correct numbering
+    const updatedSlabs = newSlabs.map((slab, index) => ({
+      ...slab,
+      name: `Slab ${index + 1}`,
+    }));
+    setSlabs(updatedSlabs);
   };
 
   const handleDeleteSlab = (id: string) => {
     if (slabs.length > 1) {
-      setSlabs(slabs.filter((slab) => slab.id !== id));
+      const filteredSlabs = slabs.filter((slab) => slab.id !== id);
+      // Update names for all remaining slabs to ensure correct numbering
+      const updatedSlabs = filteredSlabs.map((slab, index) => ({
+        ...slab,
+        name: `Slab ${index + 1}`,
+      }));
+      setSlabs(updatedSlabs);
     }
   };
 
@@ -146,6 +218,17 @@ export const SlabSettingsTab = forwardRef<
     if (!numValue) return '';
     return `₹${Number(numValue).toLocaleString('en-IN')}`;
   };
+
+  // Show loading state while fetching
+  if (isLoadingSlabs) {
+    return (
+      <div className="slab-settings-tab">
+        <div style={{ padding: '20px', textAlign: 'center' }}>
+          Loading slabs...
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="slab-settings-tab">
@@ -207,117 +290,131 @@ export const SlabSettingsTab = forwardRef<
           </div>
 
           {/* Rows */}
-          {slabs.map((slab, index) => (
+          {slabs.length === 0 && !isEditMode ? (
             <div
-              key={slab.id}
-              className={`slab-settings-tab-table-row ${
-                index === slabs.length - 1 ? 'last-row' : ''
-              }`}
+              style={{
+                padding: '20px',
+                textAlign: 'center',
+                color: '#8C8C8C',
+              }}
             >
-              <div className="slab-settings-tab-table-cell">
-                <GetString
-                  text={slab.name}
-                  fontSize="14px"
-                  fontColor="#262626"
-                />
-              </div>
-              <div className="slab-settings-tab-table-cell">
-                {isEditMode ? (
-                  <ZoInputText
-                    name={`${isPointBased ? 'points' : 'amount'}-${slab.id}`}
-                    title=""
-                    value={isPointBased ? slab.points || '' : slab.amount || ''}
-                    placeholder=""
-                    onBlur={() => {}}
-                    onFocus={() => {}}
-                    customZoInputContainerStyle={{
-                      width: '73px',
-                    }}
-                    textFeildStyleProps={{
-                      height: '28px',
-                    }}
-                    inputFieldProps={{
-                      name: `${isPointBased ? 'points' : 'amount'}-${slab.id}`,
-                      value: isPointBased
-                        ? slab.points || ''
-                        : slab.amount || '',
-                      onChange: (e) =>
-                        updateSlab(
-                          slab.id,
-                          isPointBased ? 'points' : 'amount',
-                          e.target.value
-                        ),
-                      type: 'text',
-                      style: {
-                        padding: '4px 8px',
-                        fontSize: '14px',
-                      },
-                    }}
-                  />
-                ) : (
+              No slabs configured. Click Edit to add slabs.
+            </div>
+          ) : (
+            slabs.map((slab, index) => (
+              <div
+                key={slab.id}
+                className={`slab-settings-tab-table-row ${
+                  index === slabs.length - 1 ? 'last-row' : ''
+                }`}
+              >
+                <div className="slab-settings-tab-table-cell">
                   <GetString
-                    text={
-                      isPointBased
-                        ? slab.points || ''
-                        : slab.amount
-                          ? formatAmount(slab.amount)
-                          : ''
-                    }
+                    text={slab.name}
                     fontSize="14px"
-                    fontColor="#454545"
+                    fontColor="#262626"
                   />
-                )}
-              </div>
-              <div className="slab-settings-tab-table-cell slab-settings-tab-table-cell-reward">
-                {isEditMode ? (
-                  <div className="slab-settings-tab-reward-input-wrapper">
-                    <div className="slab-settings-tab-reward-input-container">
-                      <div className="slab-settings-tab-reward-icon-selector">
-                        <img
-                          src={SHARED_SVGS.ZoCoinIcon as string}
-                          alt="coin"
-                          width={20}
-                          height={20}
-                        />
-                        <img
-                          src={SHARED_SVGS.SelectArrowDown as string}
-                          alt="dropdown"
-                          width={10}
-                          height={10}
+                </div>
+                <div className="slab-settings-tab-table-cell">
+                  {isEditMode ? (
+                    <ZoInputText
+                      name={`${isPointBased ? 'points' : 'amount'}-${slab.id}`}
+                      title=""
+                      value={
+                        isPointBased ? slab.points || '' : slab.amount || ''
+                      }
+                      placeholder=""
+                      onBlur={() => {}}
+                      onFocus={() => {}}
+                      customZoInputContainerStyle={{
+                        width: '73px',
+                      }}
+                      textFeildStyleProps={{
+                        height: '28px',
+                      }}
+                      inputFieldProps={{
+                        name: `${isPointBased ? 'points' : 'amount'}-${slab.id}`,
+                        value: isPointBased
+                          ? slab.points || ''
+                          : slab.amount || '',
+                        onChange: (e) =>
+                          updateSlab(
+                            slab.id,
+                            isPointBased ? 'points' : 'amount',
+                            e.target.value
+                          ),
+                        type: 'text',
+                        style: {
+                          padding: '4px 8px',
+                          fontSize: '14px',
+                        },
+                      }}
+                    />
+                  ) : (
+                    <GetString
+                      text={
+                        isPointBased
+                          ? slab.points || ''
+                          : slab.amount
+                            ? formatAmount(slab.amount)
+                            : ''
+                      }
+                      fontSize="14px"
+                      fontColor="#454545"
+                    />
+                  )}
+                </div>
+                <div className="slab-settings-tab-table-cell slab-settings-tab-table-cell-reward">
+                  {isEditMode ? (
+                    <div className="slab-settings-tab-reward-input-wrapper">
+                      <div className="slab-settings-tab-reward-input-container">
+                        <div className="slab-settings-tab-reward-icon-selector">
+                          <img
+                            src={SHARED_SVGS.ZoCoinIcon as string}
+                            alt="coin"
+                            width={20}
+                            height={20}
+                          />
+                          <img
+                            src={SHARED_SVGS.SelectArrowDown as string}
+                            alt="dropdown"
+                            width={10}
+                            height={10}
+                          />
+                        </div>
+                        <div className="slab-settings-tab-reward-divider" />
+                        <input
+                          type="text"
+                          className="slab-settings-tab-reward-text-input"
+                          placeholder="✏️ Input text"
+                          value={slab.reward}
+                          onChange={(e) =>
+                            updateSlab(slab.id, 'reward', e.target.value)
+                          }
                         />
                       </div>
-                      <div className="slab-settings-tab-reward-divider" />
-                      <input
-                        type="text"
-                        className="slab-settings-tab-reward-text-input"
-                        placeholder="✏️ Input text"
-                        value={slab.reward}
-                        onChange={(e) =>
-                          updateSlab(slab.id, 'reward', e.target.value)
-                        }
-                      />
+                      {slabs.length > 1 && (
+                        <img
+                          src={SHARED_SVGS.CloseIconSmall as string}
+                          alt="delete"
+                          width={16}
+                          height={16}
+                          className="slab-settings-tab-delete-icon"
+                          onClick={() => handleDeleteSlab(slab.id)}
+                        />
+                      )}
                     </div>
-                    {slabs.length > 1 && (
-                      <img
-                        src={SHARED_SVGS.CloseIconSmall as string}
-                        alt="delete"
-                        width={16}
-                        height={16}
-                        className="slab-settings-tab-delete-icon"
-                        onClick={() => handleDeleteSlab(slab.id)}
-                      />
-                    )}
-                  </div>
-                ) : (
-                  <GetString
-                    text={slab.reward}
-                    fontSize="14px"
-                    fontColor="#454545"
-                  />
-                )}
+                  ) : (
+                    <GetString
+                      text={slab.reward}
+                      fontSize="14px"
+                      fontColor="#454545"
+                    />
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 

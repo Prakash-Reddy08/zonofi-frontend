@@ -35,7 +35,7 @@ export interface CreateTurnoverSchemeInput {
   end_date?: string; // Format: YYYY-MM-DD
   workspace_id: string;
   scheme_rule?: Record<string, any>; // JSON Rules Engine format: { "any": [...] } or { "all": [...] }
-  turnover_scheme_slabs: TurnoverSchemeSlabsInsert; // Hasura nested insert format
+  turnover_scheme_slabs?: TurnoverSchemeSlabsInsert; // Optional - slabs are created separately
   sort_order?: number;
 }
 
