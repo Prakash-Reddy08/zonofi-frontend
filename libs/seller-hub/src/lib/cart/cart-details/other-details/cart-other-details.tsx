@@ -45,6 +45,7 @@ export const CartOtherDetails: React.FC = () => {
       ],
     },
   ];
+
   return (
     <div className="other-details-container">
       <div className="other-details-info-view">
@@ -107,6 +108,45 @@ export const CartOtherDetails: React.FC = () => {
             </div>
           );
         })}
+
+        <div className="other-details-info-card">
+          <span className="other-details-info-card--title font-semibold">
+            {'Additional Settings'}
+          </span>
+          <div className="other-details-info-card--sub-view">
+            <TouchableOpacity className="other-details-addition-card">
+              <img src={SVGS.UncheckedBox} width={20} height={20} />
+              <div>
+                <span className="other-details-addition-card-text font-semibold">
+                  {'Collect payment on order checkout'}
+                </span>
+                <div className="other-details-addition-card-sub-text font-regular">
+                  {
+                    'If checked, payment will be requested once the order is submitted.'
+                  }
+                </div>
+              </div>
+            </TouchableOpacity>
+            <Divider />
+            <div>
+              <span className="other-details-addition-card-text font-semibold">
+                {'Terms & Conditions'}
+              </span>
+              <div className="other-details-info-card--sub-view-input-wrapper">
+                <input
+                  type="text"
+                  placeholder={`Enter T&C`}
+                  // value={''}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="other-details-info-card--sub-view-input-wrapper--text-input font-regular"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
