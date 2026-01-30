@@ -202,7 +202,7 @@
   }
 
   &-add-button {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
@@ -217,6 +217,7 @@
     cursor: pointer;
     outline: none;
     transition: background-color 0.2s;
+    align-self: flex-start;
 
     &:hover {
       background-color: #2a8fc7;
@@ -224,6 +225,11 @@
 
     span {
       line-height: 16px;
+      white-space: nowrap;
+    }
+
+    svg {
+      flex-shrink: 0;
     }
   }
 }
