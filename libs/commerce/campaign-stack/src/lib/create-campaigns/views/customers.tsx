@@ -13,15 +13,22 @@ import {
   Hoverable,
   SHARED_SVGS,
   TableSkeleton,
-  TexWithTruncate,
-  Tooltip,
   globalStyles,
 } from '@zonofi/shared';
+import { Radio } from '@mui/material';
 import Popup from 'reactjs-popup';
 import Switch from 'react-js-switch';
 import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
-import { DualButton, GetString, ZoButton } from '@zonofi/zo-components';
+import {
+  DualButton,
+  GetString,
+  ZoButton,
+  ZoDatePicker,
+  ZoInputText,
+  ZoSelect,
+  ZoTimePicker,
+} from '@zonofi/zo-components';
 import { ZoDateTimePicker } from '@zonofi/zo-components';
 import {
   clearAppliedFilter,
@@ -32,6 +39,10 @@ import {
   TreeInputItemOptions,
   CampaignCustomer,
   CampaignDataProps,
+  RepeatTypeEnum,
+  FrequencyWeekDay,
+  TriggerOnWeekDay,
+  FrequencyWeekDays,
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
@@ -54,6 +65,7 @@ interface CustomersListProps {
   setDetailsDrawerData?: React.Dispatch<
     React.SetStateAction<DetailsDrawerData>
   >;
+  getCampaignFrequencyText: (id?: string) => string;
   onCloseDrawer?: () => void;
 }
 
@@ -68,6 +80,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   draftCampaignId,
   detailsDrawerData,
   setDetailsDrawerData,
+  getCampaignFrequencyText,
   onCloseDrawer,
 }) => {
   const closeDetailsDrawer = () => {
@@ -79,6 +92,17 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         }));
       onCloseDrawer && onCloseDrawer();
     }
+  };
+  const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
+    return (
+      <img
+        alt="icon"
+        src={src}
+        width={size || '20px'}
+        height={size || '20px'}
+        style={{ marginLeft: marginLeft || '8px', cursor: 'pointer' }}
+      />
+    );
   };
 
   const {
@@ -120,6 +144,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     popup,
     scheduleNow,
     setScheduleNow,
+    openCampaignReccurence,
+    setOpenCampaignReccurence,
   } = useCustomersList({
     campaignData,
     onChange,
@@ -305,6 +331,700 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     });
   };
 
+  const renderReccurenceComponent = (id: string) => {
+    const campaignFrequency =
+      id == 'all'
+        ? campaignData?.campaignFrequency
+        : campaignData?.customerLevelCampaignFrequency?.find(
+            (x) => x?.inviteId === id
+          );
+    return (
+      <Popup
+        trigger={
+          <Hoverable>
+            {(hovered) => (
+              <CustomSvg
+                svg={SHARED_SVGS.CalenderScheduleIcon}
+                colors={{
+                  fill: hovered ? '#32A7E8' : '#262626',
+                }}
+                onClick={}
+              />
+            )}
+          </Hoverable>
+        }
+        on={['click']}
+        position={['bottom center', 'bottom right', 'bottom left']}
+        closeOnDocumentClick={true}
+        contentStyle={{
+          zIndex: 9999999,
+          maxWidth: 404,
+        }}
+        // arrowStyle={{
+        //   color: '#132C45',
+        // }}
+        keepTooltipInside={false}
+        open={openCampaignReccurence?.id === id && openCampaignReccurence?.open}
+        offsetY={8}
+        onOpen={() => {
+          setOpenCampaignReccurence({
+            open: true,
+            id,
+          });
+        }}
+        onClose={() => {
+          setOpenCampaignReccurence({
+            open: false,
+            id: '',
+          });
+        }}
+        disabled={false}
+      >
+        <div
+          style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
+        >
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              width: '100%',
+              gap: 8,
+              ...globalStyles.mT10,
+            }}
+          >
+            <div style={{ width: '18%' }}>
+              <GetString text={'Start Date:'} fontSize="12px" />
+            </div>
+
+            <div style={{ width: '30%', ...globalStyles.mR10 }}>
+              <ZoDatePicker
+                label={''}
+                disablePast
+                error={false}
+                onChange={(val) => {
+                  if (id == 'all') {
+                    onChange('campaignFrequency', {
+                      ...campaignData?.campaignFrequency,
+                      startDate: val,
+                    });
+                  } else {
+                    const newData =
+                      campaignData?.customerLevelCampaignFrequency?.map((x) => {
+                        if (x?.inviteId === id) {
+                          return { ...x, startDate: val };
+                        } else {
+                          return x;
+                        }
+                      });
+                    onChange('customerLevelCampaignFrequency', newData);
+                  }
+                }}
+                isRequired={true}
+                title={''}
+                value={campaignFrequency?.startDate}
+                placeholder="DD/MM/YYYY"
+                endAdornment={getImageIcon(
+                  SHARED_SVGS.CalendarIcon,
+                  '0px',
+                  '15px'
+                )}
+                height={38}
+                inputFieldProps={{ padding: '8px 10px' }}
+                dateFeildStyleProps={{ padding: '8px 10px' }}
+              />
+            </div>
+            <div style={{ width: '30%' }}>
+              <ZoTimePicker
+                label=""
+                placeholder="HH:MM"
+                value={campaignFrequency?.startTime}
+                onChange={(newValue) => {
+                  if (id == 'all') {
+                    onChange('campaignFrequency', {
+                      ...campaignData?.campaignFrequency,
+                      startTime: newValue,
+                    });
+                  } else {
+                    const newData =
+                      campaignData?.customerLevelCampaignFrequency?.map((x) => {
+                        if (x?.inviteId === id) {
+                          return { ...x, startTime: newValue };
+                        } else {
+                          return x;
+                        }
+                      });
+                    onChange('customerLevelCampaignFrequency', newData);
+                  }
+                }}
+                endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                error={false}
+                inputFieldProps={{ padding: '8px 10px' }}
+              />
+            </div>
+          </div>
+
+          <div
+            style={{
+              height: '1px',
+              width: '100%',
+              backgroundColor: '#D9D9D9',
+              ...globalStyles.mT10,
+            }}
+          />
+
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              width: '100%',
+              gap: 8,
+              ...globalStyles.mT10,
+            }}
+          >
+            <div style={{ width: '18%' }}>
+              <GetString text={'Repeat Every:'} fontSize="12px" />
+            </div>
+
+            <div style={{ width: '30%', ...globalStyles.mR10 }}>
+              <ZoInputText
+                name=""
+                value={campaignFrequency?.repeatFrequency}
+                disabled={false}
+                inputFieldProps={{
+                  name: '',
+                  value: campaignFrequency?.repeatFrequency,
+                  onChange: (e) => {
+                    if (id == 'all') {
+                      onChange('campaignFrequency', {
+                        ...campaignData.campaignFrequency,
+                        repeatFrequency: e?.target?.value?.toString(),
+                      });
+                    } else {
+                      const newData =
+                        campaignData?.customerLevelCampaignFrequency?.map(
+                          (x) => {
+                            if (x?.inviteId === id) {
+                              return {
+                                ...x,
+                                repeatFrequency: e?.target?.value?.toString(),
+                              };
+                            } else {
+                              return x;
+                            }
+                          }
+                        );
+                      onChange('customerLevelCampaignFrequency', newData);
+                    }
+                  },
+                  type: 'number',
+                }}
+                min={1}
+                max={99}
+                maxLength={2}
+                placeholder=""
+                required={true}
+                onFocus={() => {}}
+                onBlur={() => {}}
+                customZoInputContainerTitle={{
+                  paddingBottom: 2,
+                  marginBottom: 2,
+                  fontWeight: 500,
+                  lineHeight: '20px',
+                  fontFamily: 'Segoe-UI-SemiBold',
+                }}
+              />
+            </div>
+
+            <div style={{ width: '30%' }}>
+              <ZoSelect
+                title=""
+                value={campaignFrequency?.repeatType}
+                options={Object.values(RepeatTypeEnum).map((item) => ({
+                  label: item,
+                  value: item,
+                }))}
+                disabled={false}
+                placeholder=""
+                onSelectValue={(selctedValue) => {
+                  if (id == 'all') {
+                    onChange('campaignFrequency', {
+                      ...campaignData?.campaignFrequency,
+                      repeatType: selctedValue,
+                    });
+                  } else {
+                    const newData =
+                      campaignData?.customerLevelCampaignFrequency?.map((x) => {
+                        if (x?.inviteId === id) {
+                          return {
+                            ...x,
+                            repeatType: selctedValue,
+                          };
+                        } else {
+                          return x;
+                        }
+                      });
+                    onChange('customerLevelCampaignFrequency', newData);
+                  }
+                }}
+                required={true}
+              />
+            </div>
+          </div>
+          {campaignFrequency?.repeatType === RepeatTypeEnum.WEEK && (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                ...globalStyles.mT4,
+                marginLeft: '19.6%',
+              }}
+            >
+              {FrequencyWeekDay?.map((item) => (
+                <GetString
+                  text={item?.label}
+                  fontSize="14px"
+                  onClick={() => {
+                    const isIncludes = campaignFrequency?.weekDays?.includes(
+                      item?.value
+                    );
+                    const weekDays = isIncludes
+                      ? campaignFrequency?.weekDays?.replace(item?.value, '')
+                      : campaignFrequency?.weekDays + item?.value;
+                    if (id === 'all') {
+                      onChange('campaignFrequency', {
+                        ...campaignData?.campaignFrequency,
+                        weekDays: weekDays ?? '',
+                      });
+                    } else {
+                      const newData =
+                        campaignData?.customerLevelCampaignFrequency?.map(
+                          (x) => {
+                            if (x?.inviteId === id) {
+                              return {
+                                ...x,
+                                weekDays: weekDays ?? '',
+                              };
+                            } else {
+                              return x;
+                            }
+                          }
+                        );
+                      onChange('customerLevelCampaignFrequency', newData);
+                    }
+                  }}
+                  style={{
+                    ...globalStyles.pT4,
+                    borderRadius: '50px',
+                    ...globalStyles.mR8,
+                    height: '30px',
+                    width: '30px',
+                    boxSizing: 'border-box',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    backgroundColor: campaignFrequency?.weekDays?.includes(
+                      item?.value
+                    )
+                      ? '#32A7E8'
+                      : 'transparent',
+
+                    ...(campaignFrequency?.weekDays?.includes(item?.value)
+                      ? {}
+                      : { border: '1px solid #D9D9D9' }),
+                  }}
+                  fontColor={
+                    campaignFrequency?.weekDays?.includes(item?.value)
+                      ? '#fff'
+                      : '#000'
+                  }
+                />
+              ))}
+            </div>
+          )}
+
+          {campaignFrequency?.repeatType === RepeatTypeEnum.MONTH && (
+            <>
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  gap: 8,
+                  ...globalStyles.mT10,
+                }}
+              >
+                <div
+                  style={{
+                    width: '18%',
+                    gap: '12px',
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                  }}
+                >
+                  <Radio
+                    checked={campaignFrequency?.isTriggerOnDay}
+                    size="small"
+                    value={campaignFrequency?.isTriggerOnDay}
+                    onChange={() => {
+                      if (id === 'all') {
+                        onChange('campaignFrequency', {
+                          ...campaignData.campaignFrequency,
+                          isTriggerOnDay: true,
+                          weekDays: '',
+                        });
+                      } else {
+                        const newData =
+                          campaignData?.customerLevelCampaignFrequency?.map(
+                            (x) => {
+                              if (x?.inviteId === id) {
+                                return {
+                                  ...x,
+                                  isTriggerOnDay: true,
+                                  weekDays: '',
+                                };
+                              } else {
+                                return x;
+                              }
+                            }
+                          );
+                        onChange('customerLevelCampaignFrequency', newData);
+                      }
+                    }}
+                    style={{
+                      padding: '0px',
+                      color: `${
+                        !campaignFrequency?.isTriggerOnDay
+                          ? '#758195'
+                          : '#32A7E8'
+                      }`,
+                    }}
+                  />
+                  <div
+                    className="campaign-form-radio-text"
+                    onClick={() => {
+                      if (id === 'all') {
+                        onChange('campaignFrequency', {
+                          ...campaignData.campaignFrequency,
+                          isTriggerOnDay: true,
+                          weekDays: '',
+                        });
+                      } else {
+                        const newData =
+                          campaignData?.customerLevelCampaignFrequency?.map(
+                            (x) => {
+                              if (x?.inviteId === id) {
+                                return {
+                                  ...x,
+                                  isTriggerOnDay: true,
+                                  weekDays: '',
+                                };
+                              } else {
+                                return x;
+                              }
+                            }
+                          );
+                        onChange('customerLevelCampaignFrequency', newData);
+                      }
+                    }}
+                  >
+                    <GetString text="On Day" fontStyle="semibold" />
+                  </div>
+                </div>
+
+                <div style={{ width: '30%' }}>
+                  <ZoInputText
+                    name=""
+                    value={campaignFrequency?.triggerOnDay}
+                    inputFieldProps={{
+                      name: '',
+                      value: campaignFrequency?.triggerOnDay,
+                      onChange: (e) => {
+                        if (id === 'all') {
+                          onChange('campaignFrequency', {
+                            ...campaignData.campaignFrequency,
+                            triggerOnDay: e?.target?.value?.toString(),
+                          });
+                        } else {
+                          const newData =
+                            campaignData?.customerLevelCampaignFrequency?.map(
+                              (x) => {
+                                if (x?.inviteId === id) {
+                                  return {
+                                    ...x,
+                                    triggerOnDay: e?.target?.value?.toString(),
+                                  };
+                                } else {
+                                  return x;
+                                }
+                              }
+                            );
+                          onChange('customerLevelCampaignFrequency', newData);
+                        }
+                      },
+                      type: 'number',
+                    }}
+                    min={1}
+                    max={99}
+                    maxLength={2}
+                    placeholder=""
+                    required={true}
+                    disabled={!campaignFrequency?.isTriggerOnDay}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    customZoInputContainerTitle={{
+                      paddingBottom: 2,
+                      marginBottom: 2,
+                      fontWeight: 500,
+                      lineHeight: '20px',
+                      fontFamily: 'Segoe-UI-SemiBold',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  width: '100%',
+                  gap: 8,
+                  ...globalStyles.mT10,
+                }}
+              >
+                <div
+                  style={{
+                    width: '18%',
+                    gap: '12px',
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                  }}
+                >
+                  <Radio
+                    checked={!campaignFrequency?.isTriggerOnDay}
+                    size="small"
+                    value={campaignFrequency?.isTriggerOnDay}
+                    onChange={() => {
+                      if (id === 'all') {
+                        onChange('campaignFrequency', {
+                          ...campaignData.campaignFrequency,
+                          isTriggerOnDay: false,
+                          weekDays: 'Monday',
+                        });
+                      } else {
+                        const newData =
+                          campaignData?.customerLevelCampaignFrequency?.map(
+                            (x) => {
+                              if (x?.inviteId === id) {
+                                return {
+                                  ...x,
+                                  isTriggerOnDay: false,
+                                  weekDays: 'Monday',
+                                };
+                              } else {
+                                return x;
+                              }
+                            }
+                          );
+                        onChange('customerLevelCampaignFrequency', newData);
+                      }
+                    }}
+                    style={{
+                      padding: '0px',
+                      color: `${
+                        campaignFrequency?.isTriggerOnDay
+                          ? '#758195'
+                          : '#32A7E8'
+                      }`,
+                    }}
+                  />
+                  <div
+                    className="campaign-form-radio-text"
+                    onClick={() => {
+                      if (id === 'all') {
+                        onChange('campaignFrequency', {
+                          ...campaignData.campaignFrequency,
+                          isTriggerOnDay: false,
+                          weekDays: 'Monday',
+                        });
+                      } else {
+                        const newData =
+                          campaignData?.customerLevelCampaignFrequency?.map(
+                            (x) => {
+                              if (x?.inviteId === id) {
+                                return {
+                                  ...x,
+                                  isTriggerOnDay: false,
+                                  weekDays: 'Monday',
+                                };
+                              } else {
+                                return x;
+                              }
+                            }
+                          );
+                        onChange('customerLevelCampaignFrequency', newData);
+                      }
+                    }}
+                  >
+                    <GetString text="On the" fontStyle="semibold" />
+                  </div>
+                </div>
+
+                <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                  <ZoSelect
+                    title=""
+                    value={campaignFrequency?.triggerOnWeekDay}
+                    disabled={campaignFrequency?.isTriggerOnDay}
+                    options={TriggerOnWeekDay}
+                    placeholder=""
+                    onSelectValue={(selctedValue) => {
+                      if (id === 'all') {
+                        onChange('campaignFrequency', {
+                          ...campaignData?.campaignFrequency,
+                          triggerOnWeekDay: selctedValue,
+                        });
+                      } else {
+                        const newData =
+                          campaignData?.customerLevelCampaignFrequency?.map(
+                            (x) => {
+                              if (x?.inviteId === id) {
+                                return {
+                                  ...x,
+                                  triggerOnWeekDay: selctedValue,
+                                };
+                              } else {
+                                return x;
+                              }
+                            }
+                          );
+                        onChange('customerLevelCampaignFrequency', newData);
+                      }
+                    }}
+                    required={true}
+                  />
+                </div>
+                <div style={{ width: '30%' }}>
+                  <ZoSelect
+                    title=""
+                    value={campaignFrequency?.weekDays}
+                    options={FrequencyWeekDays}
+                    placeholder=""
+                    disabled={campaignFrequency?.isTriggerOnDay}
+                    onSelectValue={(selctedValue) => {
+                      if (id === 'all') {
+                        onChange('campaignFrequency', {
+                          ...campaignData?.campaignFrequency,
+                          weekDays: selctedValue,
+                        });
+                      } else {
+                        const newData =
+                          campaignData?.customerLevelCampaignFrequency?.map(
+                            (x) => {
+                              if (x?.inviteId === id) {
+                                return {
+                                  ...x,
+                                  weekDays: selctedValue,
+                                };
+                              } else {
+                                return x;
+                              }
+                            }
+                          );
+                        onChange('customerLevelCampaignFrequency', newData);
+                      }
+                    }}
+                    required={true}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          <div
+            style={{
+              height: '1px',
+              width: '100%',
+              backgroundColor: '#D9D9D9',
+              ...globalStyles.mT10,
+            }}
+          />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              width: '100%',
+              gap: 8,
+              ...globalStyles.mT10,
+              ...globalStyles.mB10,
+            }}
+          >
+            <div style={{ width: '18%' }}>
+              <GetString text={'End Date:'} fontSize="12px" />
+            </div>
+
+            <div style={{ width: '30%', ...globalStyles.mR10 }}>
+              <ZoDatePicker
+                title={''}
+                label={''}
+                disablePast
+                error={false}
+                onChange={(val) => {
+                  if (id === 'all') {
+                    onChange('campaignFrequency', {
+                      ...campaignData?.campaignFrequency,
+                      endDate: val,
+                    });
+                  } else {
+                    const newData =
+                      campaignData?.customerLevelCampaignFrequency?.map((x) => {
+                        if (x?.inviteId === id) {
+                          return {
+                            ...x,
+                            endDate: val,
+                          };
+                        } else {
+                          return x;
+                        }
+                      });
+                    onChange('customerLevelCampaignFrequency', newData);
+                  }
+                }}
+                height={38}
+                isRequired={true}
+                value={campaignFrequency?.endDate ?? ''}
+                placeholder="DD/MM/YYYY"
+                endAdornment={getImageIcon(
+                  SHARED_SVGS.CalendarIcon,
+                  '0px',
+                  '15px'
+                )}
+                inputFieldProps={{ padding: '8px 10px' }}
+                dateFeildStyleProps={{ padding: '8px 10px' }}
+              />
+            </div>
+          </div>
+
+          {campaignFrequency?.startDate &&
+            !_.isEmpty(campaignFrequency?.startDate) && (
+              <div className="scheduler-tool-tip-info">
+                <img
+                  src={SHARED_SVGS.InfoIcon}
+                  style={{
+                    height: 16,
+                    width: 16,
+                    ...globalStyles.mR4,
+                  }}
+                />
+
+                <GetString
+                  text={getCampaignFrequencyText(id)}
+                  fontSize="12px"
+                />
+              </div>
+            )}
+        </div>
+      </Popup>
+    );
+  };
+
   const renderCustomerLevelSchedulingComponent = () => {
     return (
       <Popup
@@ -338,10 +1058,13 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 }
                 size={34}
                 onChange={() => {
+                  onChange(
+                    'scheduleCustomerLevel',
+                    !campaignData?.scheduleCustomerLevel
+                  );
                   if (campaignData?.scheduleCustomerLevel) {
-                    onChange('scheduleCustomerLevel', false);
+                    setPopup(true);
                   }
-                  setPopup(!popup);
                 }}
               />
             </div>
@@ -447,23 +1170,32 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 fontSize="12px"
               />
             </div>
-            <ZoDateTimePicker
-              title={''}
-              label={''}
-              error={false}
-              onChange={(val) => {
-                onChange('startDate', val);
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                gap: 4,
               }}
-              containerFieldProps={{
-                backgroundColor: '#fff',
-              }}
-              value={campaignData?.startDate ?? ''}
-              placeholder="Select"
-              disablePast={true}
-              isRequired
-              inputFieldProps={{ padding: '8px 10px' }}
-              dateFeildStyleProps={{ padding: '8px 10px' }}
-            />
+            >
+              <ZoDateTimePicker
+                title={''}
+                label={''}
+                error={false}
+                onChange={(val) => {
+                  onChange('startDate', val);
+                }}
+                containerFieldProps={{
+                  backgroundColor: '#fff',
+                }}
+                value={campaignData?.startDate ?? ''}
+                placeholder="Select"
+                disablePast={true}
+                isRequired
+                inputFieldProps={{ padding: '8px 10px' }}
+                dateFeildStyleProps={{ padding: '8px 10px' }}
+              />
+              {/* {renderReccurenceComponent('all')} */}
+            </div>
 
             <div
               style={{

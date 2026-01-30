@@ -96,6 +96,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [customersAdded, setCustomersAdded] = useState<boolean>(false);
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
+  const [openCampaignReccurence, setOpenCampaignReccurence] = useState<{
+    open: boolean;
+    id: string;
+  }>({
+    open: false,
+    id: '',
+  });
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
@@ -835,5 +842,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     popup,
     scheduleNow,
     setScheduleNow,
+    openCampaignReccurence,
+    setOpenCampaignReccurence,
   };
 };
