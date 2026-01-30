@@ -17,6 +17,7 @@ import {
   updateOrderPricelist,
   showToast,
   ErrorVariants,
+  updateOrderDetailsData,
 } from '@zonofi/zono-money-store';
 import { mapPOLineDataToPOLine } from '../../helper';
 import { OrderDiscountLevel, OrderProductUpdateType } from '../../constants';
@@ -196,6 +197,20 @@ export const useSellerHubCart = ({
         const cartLines = lines.map(mapPOLineDataToPOLine);
         return cartLines.sort((a, b) => a.sequence - b.sequence);
       });
+
+      const notes = cartAPIResponse?.data?.notes ?? {};
+      dispatch(
+        updateOrderDetailsData({
+          data: {
+            poNumber: cartAPIResponse?.data?.poNumber || '',
+            termsAndConditions: cartAPIResponse?.data?.deliveryTerms || '',
+            location: cartAPIResponse?.data?.shippingAddress?.streetLine1 || '',
+            ...notes,
+          },
+          includePaymentLink:
+            cartAPIResponse?.data?.includePaymentLink || false,
+        })
+      );
     }
   }, [cartAPIResponse]);
 
