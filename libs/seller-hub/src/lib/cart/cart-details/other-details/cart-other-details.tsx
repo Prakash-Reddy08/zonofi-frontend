@@ -48,11 +48,11 @@ export const CartOtherDetails: React.FC = () => {
 
   return (
     <div className="other-details-container">
-      <div className="other-details-info-view">
+      <div className="other-details-view">
         {otherDetailsCard.map((item) => {
           return (
-            <div key={item.key} className="other-details-info-card">
-              <span className="other-details-info-card--title font-semibold">
+            <div key={item.key} className="other-details-info">
+              <span className="other-details-info--title font-semibold">
                 {item?.title}
               </span>
               <Divider />
@@ -64,13 +64,11 @@ export const CartOtherDetails: React.FC = () => {
                         {subItem?.lable}
                       </span>
                       {subItem?.required && (
-                        <div className="other-details-info-card-required">
-                          {'*'}
-                        </div>
+                        <div className="other-details-info-required">{'*'}</div>
                       )}
                     </div>
 
-                    <div className="other-details-sub-view-input-wrapper">
+                    <div className="other-details-input-wrapper">
                       {subItem?.icon && (
                         <>
                           <img
@@ -88,7 +86,7 @@ export const CartOtherDetails: React.FC = () => {
                           e.stopPropagation();
                         }}
                         onClick={(e) => e.stopPropagation()}
-                        className="other-details-sub-view-input-wrapper--text-input font-regular"
+                        className="other-details-input-wrapper--text-input font-regular"
                       />
                     </div>
                     {subItem?.key === 'location' && (
@@ -109,8 +107,8 @@ export const CartOtherDetails: React.FC = () => {
           );
         })}
 
-        <div className="other-details-info-card">
-          <span className="other-details-info-card--title font-semibold">
+        <div className="other-details-info">
+          <span className="other-details-info--title font-semibold">
             {'Additional Settings'}
           </span>
           <div className="other-details-sub-view">
@@ -132,7 +130,7 @@ export const CartOtherDetails: React.FC = () => {
               <span className="other-details-addition-card-text font-semibold">
                 {'Terms & Conditions'}
               </span>
-              <div className="other-details-sub-view-input-wrapper">
+              <div className="other-details-input-wrapper">
                 <input
                   type="text"
                   placeholder={`Enter T&C`}
@@ -141,7 +139,7 @@ export const CartOtherDetails: React.FC = () => {
                     e.stopPropagation();
                   }}
                   onClick={(e) => e.stopPropagation()}
-                  className="other-details-sub-view-input-wrapper--text-input font-regular"
+                  className="other-details-input-wrapper--text-input font-regular"
                 />
               </div>
             </div>
