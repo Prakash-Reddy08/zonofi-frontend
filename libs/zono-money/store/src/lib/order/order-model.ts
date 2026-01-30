@@ -694,12 +694,12 @@ export interface ErrorsRes {
 
 export interface EditOrderRequest {
   workspaceId: string;
-  orderId?: string;
+  orderId?: string | number;
   customerId?: string;
   poFileId?: string;
   lines?: any;
   body?: {
-    orderId?: string;
+    orderId?: string | number;
     customerId: string;
     lines?: UpdatedLine[];
     poFileId?: string;

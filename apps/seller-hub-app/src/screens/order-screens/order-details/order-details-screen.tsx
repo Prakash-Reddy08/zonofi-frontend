@@ -1,4 +1,4 @@
-import './order-details-screen.scss';
+import React, { useState } from 'react';
 import {
   PoOrderDetailsResponse,
   ProductCardVariant,
@@ -6,26 +6,21 @@ import {
   getOrderPricelist,
   removeOrderPricelist,
   updateExtraDetails,
-  updateOrderPricelist,
   updateProductLineItems,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../layout';
-import { useState } from 'react';
 import {
   OrderDetailsScreenContent,
+  RenderTabs,
   SELLER_WEBAPP_ROUTES,
+  Tabs,
   TouchableOpacity,
   useCustomNavigate,
 } from '@zonofi/seller-hub';
 import { useSearchParams } from 'react-router-dom';
 import { ReactComponent as EmptyProduct } from '@zonofi/svg-icons/empty-product.svg';
 import { ReactComponent as OtherDetailsIcon } from '@zonofi/svg-icons/reports.svg';
-
-interface Tabs {
-  title: string;
-  icon: React.ReactNode;
-}
 
 export const OrderDetailsScreen: React.FC = () => {
   const { navigate, onBack } = useCustomNavigate();
@@ -84,29 +79,6 @@ export const OrderDetailsScreen: React.FC = () => {
     },
   ];
 
-  const renderTabs = (tabs?: Tabs[]) => (
-    <div className="order-details-tabs">
-      {tabs?.map((tab, idx) => (
-        <div
-          className={`order-details-tabs-tab ${
-            selectedTab === idx ? 'active' : ''
-          }`}
-          onClick={() => setSelectedTab(idx)}
-          key={idx}
-        >
-          {tab.icon}
-          <span
-            className={`order-details-tabs-tab-text font-semibold ${
-              selectedTab === idx ? 'active' : ''
-            }`}
-          >
-            {tab.title}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-
   return (
     <>
       <ScreenWrapper
@@ -128,7 +100,13 @@ export const OrderDetailsScreen: React.FC = () => {
                 ],
               }),
         }}
-        tabs={renderTabs(tabs)}
+        tabs={
+          <RenderTabs
+            tabs={tabs}
+            selectedTab={selectedTab}
+            onTabSelected={(tabIndex) => setSelectedTab(tabIndex)}
+          />
+        }
         disableScroll={true}
       >
         <OrderDetailsScreenContent
