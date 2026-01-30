@@ -1,6 +1,7 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersList } from '../configs/customers';
 import { parsedCustomersList } from '../configs/parsedCustomers';
+import { scheduleLevelCustomers } from '../configs/schedule-level-customers';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
   getAppliedFilters,
@@ -76,6 +77,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     useState<boolean>(false);
   const [parsedSelectedCustomers, setParsedSelectedCustomers] =
     useState<boolean>(false);
+  const [popup, setPopup] = useState(true);
+  const [scheduleNow, setScheduleNow] = useState(false);
 
   const [sortBy, setSortBy] = useState('');
   const [customerFilter] = useLazyGetCustomerFilterQuery();
@@ -729,7 +732,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   );
 
   const parsedColumns = useReactTableCell(
-    parsedCustomersList,
+    campaignData?.scheduleCustomerLevel
+      ? scheduleLevelCustomers
+      : parsedCustomersList,
     () => {},
     '',
     () => {},
@@ -826,5 +831,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     onClearSelection,
     parsedSelectedCustomers,
     updateIntoSelectedPage,
+    setPopup,
+    popup,
+    scheduleNow,
+    setScheduleNow,
   };
 };
