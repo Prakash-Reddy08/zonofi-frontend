@@ -23,7 +23,7 @@ export const CartOtherDetails: React.FC = () => {
 
     const data = Object.keys(orderNote.properties).map((key) => ({
       key,
-      lable: toLabel(key),
+      label: toLabel(key),
       required: orderNote.required?.includes(key) ?? false,
     }));
 
@@ -52,17 +52,17 @@ export const CartOtherDetails: React.FC = () => {
         data: [
           {
             key: 'poNumber',
-            lable: 'PO Number',
+            label: 'PO Number',
             required: false,
           },
           {
             key: 'permanentAddress',
-            lable: 'Permanent Address',
+            label: 'Permanent Address',
             required: false,
           },
           {
             key: 'location',
-            lable: 'Location',
+            label: 'Location',
             required: false,
             icon: SVGS.MapIcon,
           },
@@ -99,9 +99,9 @@ export const CartOtherDetails: React.FC = () => {
               <div className="other-details-sub-view">
                 {item?.data.map((subItem) => (
                   <div key={subItem.key}>
-                    <div className="other-details-sub-view-lable">
-                      <span className="other-details-sub-view-lable-text font-semibold">
-                        {subItem?.lable}
+                    <div className="other-details-sub-view-label">
+                      <span className="other-details-sub-view-label-text font-semibold">
+                        {subItem?.label}
                       </span>
                       {subItem?.required && (
                         <div className="other-details-info-required">{'*'}</div>
@@ -120,7 +120,7 @@ export const CartOtherDetails: React.FC = () => {
                       )}
                       <input
                         type="text"
-                        placeholder={`Enter ${subItem?.lable}`}
+                        placeholder={`Enter ${subItem?.label}`}
                         value={inputValues[subItem.key] ?? ''}
                         onChange={handleChange(subItem.key)}
                         onClick={(e) => e.stopPropagation()}
