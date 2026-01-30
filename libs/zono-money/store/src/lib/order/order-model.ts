@@ -785,6 +785,11 @@ export interface PoListOrderRequest {
 }
 
 export interface PoListOrderResponse {
+  poNumber?: string;
+  deliveryTerms?: string;
+  shippingAddress?: any;
+  includePaymentLink?: boolean;
+  notes?: {};
   files: PoFile[];
   summary: PoSummary;
   status: string;

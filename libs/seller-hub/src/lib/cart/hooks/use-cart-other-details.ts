@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOrderNote } from '../../order';
 import { SVGS } from '../../assets';
+import { getOrderDetailsData, useAppSelector } from '@zonofi/zono-money-store';
 
 const toLabel = (key: string) =>
   key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase());
@@ -9,6 +10,7 @@ export const useCartOtherDetails = (location?: string) => {
   const { orderNoteFromEditor: orderNote } = useOrderNote();
   const [inputValues, setInputValues] = useState<Record<string, string>>({});
   const [includePaymentLink, setIncludePaymentLink] = useState<boolean>(false);
+  const orderDetailsValue = useAppSelector(getOrderDetailsData);
 
   useEffect(() => {
     if (location) {
@@ -18,6 +20,13 @@ export const useCartOtherDetails = (location?: string) => {
       }));
     }
   }, [location]);
+
+  useEffect(() => {
+    if (orderDetailsValue?.data) {
+      setInputValues(orderDetailsValue?.data);
+      setIncludePaymentLink(orderDetailsValue?.includePaymentLink);
+    }
+  }, [orderDetailsValue]);
 
   const { noteData, requiredKeys } = useMemo(() => {
     if (!orderNote?.properties) {

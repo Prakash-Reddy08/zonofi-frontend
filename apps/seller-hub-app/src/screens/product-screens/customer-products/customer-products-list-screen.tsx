@@ -3,6 +3,7 @@ import { ScreenWrapper } from '../../layout';
 import './customer-products-list-screen.scss';
 import {
   CategoryTreeItem,
+  clearOrderDetailsData,
   dispatch,
   removeOrderPricelist,
 } from '@zonofi/zono-money-store';
@@ -68,6 +69,7 @@ export const CustomerProductsListScreen: React.FC = () => {
 
   useEffect(() => {
     const handleBrowserBack = () => {
+      dispatch(clearOrderDetailsData());
       dispatch(removeOrderPricelist());
     };
 
@@ -86,6 +88,7 @@ export const CustomerProductsListScreen: React.FC = () => {
           leftIcon: {
             onPress: () => {
               navigate(-1);
+              dispatch(clearOrderDetailsData());
               dispatch(removeOrderPricelist());
             },
           },
