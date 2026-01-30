@@ -12,10 +12,10 @@ import {
   updateExtraDetails,
   updateSearchKey,
   UOM,
+  removeOrderPricelist,
 } from '@zonofi/zono-money-store';
 import './customer-cart-screen.scss';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ReactComponent as CartProductIcon } from '@zonofi/svg-icons/cart-product.svg';
 import { isEmpty } from 'lodash';
 import {
   EmptyStateView,
@@ -29,13 +29,14 @@ import {
   OrderProductUpdateType,
   TouchableOpacity,
   SELLER_WEBAPP_ROUTES,
+  CommonButton,
 } from '@zonofi/seller-hub';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
-import { getFormattedAmount } from '@zonofi/common';
+import { ReactComponent as ArrowDown } from '@zonofi/svg-icons/arrow_down.svg';
+import { ReactComponent as CartProductIcon } from '@zonofi/svg-icons/cart-product.svg';
+import { ReactComponent as RemoveIcon } from '@zonofi/svg-icons/remove.svg';
 
-const formatValue = (value: number) => {
-  return value < 10 ? `0${value}` : `${value}`;
-};
+import { getFormattedAmount } from '@zonofi/common';
 
 export const CustomerCartScreen: React.FC = () => {
   const { customerId } = useParams();
@@ -55,7 +56,11 @@ export const CustomerCartScreen: React.FC = () => {
     onCartCheckout,
     checkoutApiResponse,
     onReplaceProduct,
-    cartAPIResponse,
+    poFileId,
+    confirmationLoading,
+    onAskConfirmation,
+    selectedPricelist,
+    onSelectPricelist,
   } = useSellerHubCart({
     sellerWorkspaceId: workspaceId,
     customerId: customerId ?? '',
@@ -104,6 +109,8 @@ export const CustomerCartScreen: React.FC = () => {
     open: false,
     line: undefined,
   });
+  const [openPricelistDrawer, setOpenPriceListDrawer] =
+    useState<boolean>(false);
 
   /* ---------- existing effects ---------- */
   useEffect(() => {
@@ -224,16 +231,44 @@ export const CustomerCartScreen: React.FC = () => {
       headerProps={{
         title: 'Cart',
         subtitle: customerDetails?.customerName || '',
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
         rightIcons: [{ icon: <RightAddComponent />, allowCustomStyle: true }],
       }}
       disableScroll
     >
       <div className="cart-products-view">
-        <div className="cart-products-view--count-view">
-          <CartProductIcon />
-          <span className="cart-products-view--count-view-text font-semibold">
-            {`${productsInCart.length} items`}
-          </span>
+        <div className="cart-products-view--count-pricelist">
+          <div className="cart-products-view--count-view">
+            <CartProductIcon />
+            <span className="cart-products-view--count-view-text font-semibold">
+              {`${productsInCart.length} items`}
+            </span>
+          </div>
+
+          <div className="cart-products-view--pricelist-content">
+            <TouchableOpacity
+              className="cart-products-view--pricelist-view"
+              onPress={() => setOpenPriceListDrawer(true)}
+            >
+              <span className="cart-products-view--pricelist-view-text font-regular">
+                {selectedPricelist?.pricelistName
+                  ? selectedPricelist?.pricelistName
+                  : 'Select Pricelist'}
+              </span>
+              <ArrowDown />
+            </TouchableOpacity>
+            {selectedPricelist?.pricelistName && (
+              <TouchableOpacity
+                onPress={() => dispatch(removeOrderPricelist())}
+              >
+                <RemoveIcon color="#dd360c" />
+              </TouchableOpacity>
+            )}
+          </div>
         </div>
 
         <div className="cart-products-view--wrapper">
@@ -243,7 +278,7 @@ export const CustomerCartScreen: React.FC = () => {
               message="No Products found"
             />
           ) : (
-            <div className="cart-products-view--wrapper-products">
+            <>
               {productsInCart.map((lineItem, index) => {
                 return (
                   <OrderLineCard
@@ -265,7 +300,7 @@ export const CustomerCartScreen: React.FC = () => {
                   />
                 );
               })}
-            </div>
+            </>
           )}
         </div>
 
@@ -275,10 +310,7 @@ export const CustomerCartScreen: React.FC = () => {
         />
       </div>
       {productsInCart.length > 0 && (
-        <TouchableOpacity
-          className="cart-products-view--button-view-container"
-          onPress={() => {}}
-        >
+        <div className="cart-products-view--button-view-container">
           <div className="cart-details-bottom-container-view">
             {orderDiscount && (
               <>
@@ -295,29 +327,29 @@ export const CustomerCartScreen: React.FC = () => {
               </span>
             </TouchableOpacity>
           </div>
-          <div
-            className="cart-products-view--button-view"
-            onClick={() => {
-              setOpenConfirmModal({
-                open: true,
-                heading: 'Confirmation',
-                description: `Total ${productsInCart.length} products will be checked out`,
-              });
-            }}
-          >
-            <div>
-              <span className="cart-products-view--button-view--left-text font-semibold">
-                {`${formatValue(productsInCart.length)} Items • ${formatValue(orderSummary?.quantity ?? 0)} Qty`}
-              </span>
-            </div>
-            <div className="cart-products-view--button-view--right">
-              <span className="cart-products-view--button-view--right-text font-semibold">
-                {'Check out'}
-              </span>
-              <ArrowRight color="#ffffff" width={20} height={20} />
-            </div>
+          <div className="cart-products-view--button-view">
+            <CommonButton
+              text="Ask Confirmation"
+              onPress={onAskConfirmation}
+              spinnerColor={'white'}
+              spinnerSize={20}
+              loading={confirmationLoading}
+              buttonStyle="confirmation-button-view"
+            />
+            <CommonButton
+              text="Checkout"
+              buttonStyle="checkout-button-view"
+              onPress={() =>
+                setOpenConfirmModal({
+                  open: true,
+                  heading: 'Confirmation',
+                  description: `Total ${productsInCart.length} products will be checked out`,
+                })
+              }
+              endIcon={<ArrowRight color="#ffffff" />}
+            />
           </div>
-        </TouchableOpacity>
+        </div>
       )}
       <OrderDetailsModalGroup
         discount={{
@@ -343,6 +375,11 @@ export const CustomerCartScreen: React.FC = () => {
               onReplaceProduct(pv, openReplaceProductDrawer.line);
           },
         }}
+        pricelist={{
+          open: openPricelistDrawer,
+          onClose: () => setOpenPriceListDrawer(false),
+          onSelectPricelist: onSelectPricelist,
+        }}
         comfirm={{
           ...openConfirmModal,
           onClose: () =>
@@ -365,7 +402,6 @@ export const CustomerCartScreen: React.FC = () => {
           },
           showShareButton: false,
           onMainTextPress: () => {
-            const poFileId = cartAPIResponse.data?.files?.[0]?.id;
             navigate(
               `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${poFileId}?orderId=${openCheckoutSuccess?.orderId}`
             );

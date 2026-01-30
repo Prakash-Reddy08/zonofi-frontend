@@ -14,6 +14,7 @@ import {
   ChipFilters,
   useNetworkContext,
   offlineQueue,
+  CustomerSkeleton,
 } from '@zonofi/seller-hub';
 import {
   allCustomerCatalogDownloadStatus,
@@ -39,13 +40,18 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
-  const [activityCount, setActivityCount] = useState(offlineQueue.getSize());
+  const [activityCount, setActivityCount] = useState(0);
+
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
   );
   const allCatalogsDownloaded = useAppSelector(
     allCustomerCatalogDownloadStatus
   );
+
+  useEffect(() => {
+    setActivityCount(offlineQueue.getSize());
+  }, []);
 
   useEffect(() => {
     let lastCount = offlineQueue.getSize();
@@ -161,20 +167,21 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           }),
         }}
       >
-        {tabs && (
-          <ChipFilters
-            sections={tabs}
-            chipFilterStyles={{
-              alignSelf: 'flex-start',
-              position: 'sticky',
-              width: '100%',
-              boxSizing: 'border-box',
-              ...(showSearch && { padding: 0 }),
-            }}
-            {...(searchProp && searchProp)}
-          />
-        )}
-        {isEmptyData ? (
+        <ChipFilters
+          sections={tabs}
+          chipFilterStyles={{
+            alignSelf: 'flex-start',
+            position: 'sticky',
+            width: '100%',
+            boxSizing: 'border-box',
+            ...(showSearch && { padding: 0 }),
+          }}
+          {...(searchProp && searchProp)}
+        />
+
+        {isLoading ? (
+          <CustomerSkeleton />
+        ) : isEmptyData ? (
           <EmptyStateView
             key={`${selectedTab}`}
             imageSrc={SVGS.NoCustomer}

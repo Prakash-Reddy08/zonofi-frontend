@@ -110,6 +110,8 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
           setInput.fileName = arg.input.fileName;
         if (arg.input.sort_order !== undefined)
           setInput.sort_order = arg.input.sort_order;
+        if (arg.input.is_disabled !== undefined)
+          setInput.is_disabled = arg.input.is_disabled;
 
         // Build the mutation request
         const request: any = {

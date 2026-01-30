@@ -334,6 +334,14 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                       quantity: Number(lineItem?.quantity),
                       title: lineItem.productVariant?.translations?.[0]?.name,
                       orderId: lineItem?.orderId,
+                      ...(lineItem?.lineDiscount?.discount
+                        ? {
+                            lineDiscount: {
+                              discount: lineItem.lineDiscount.discount,
+                              discountType: lineItem.lineDiscount.discountType,
+                            },
+                          }
+                        : {}),
                     },
                     'item'
                   )

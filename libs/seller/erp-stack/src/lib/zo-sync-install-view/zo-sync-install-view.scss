@@ -32,7 +32,6 @@
       border-color: #32a7e8 !important;
     }
   }
-
 }
 
 .zo-sync-install-view-card {
@@ -179,7 +178,7 @@
 .upload-pdf-button {
   background-color: #32a7e8;
   color: #fff;
-  width: 120px;
+  width: 135px;
   border-radius: 4px;
   padding: 12px 16px;
   font-size: 14px;
@@ -188,7 +187,9 @@
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
   box-sizing: border-box;
 
   &-options {

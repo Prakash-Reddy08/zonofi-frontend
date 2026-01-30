@@ -218,6 +218,7 @@ export const Audience: React.FC = () => {
             columns={columns}
             data={getRowCellDataMap(audienceResponse?.data?.customers || [])}
             overrideCellWidth={true}
+            wrapperClassName={'fixActionColumn audience-list-view'}
           />
         )}
       </div>

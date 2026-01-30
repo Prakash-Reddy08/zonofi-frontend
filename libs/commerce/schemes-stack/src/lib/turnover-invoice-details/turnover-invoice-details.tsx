@@ -7,6 +7,7 @@ import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
 import {
   ZoButton,
+  ZoInputText,
   ZoInputTextArea,
   ZoToast,
   ZoTooltip,
@@ -38,7 +39,7 @@ import {
 } from './components';
 import Menu from '@mui/material/Menu';
 import { Dialog, Button } from '@mui/material';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import moment from 'moment';
 import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
 import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
@@ -103,6 +104,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     toastObj,
     evaluationStatus,
     onEvaluateClick,
+    updateTotalInvoiceAmount,
   } = useTurnoverInvoiceDetails();
 
   const [openActivityLogDrawer, setOpenActivityLogDrawer] = useState(false);
@@ -132,6 +134,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         isVisible: tableConfig?.[filteredKey]?.isVisible ?? false,
       }));
   }, [tableConfig]);
+
+  const totalInvoiceAmount = useMemo(() => {
+    return toMajorCurrency(Number(summary?.totalAmount));
+  }, [summary?.totalAmount]);
 
   // Handle column visibility changes for additional columns
   const handleSetColumns = useCallback(
@@ -533,13 +539,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} alt="" />}
                   disabled={isUpdating}
                 />
-                <ZoButton
-                  onClick={handleApproveClick}
-                  label={'Approve'}
-                  className="approve-btn"
-                  startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
-                  disabled={isUpdating}
-                />
+                {invoiceObj?.validationStatus !== 'DUPLICATE_INVOICE' && (
+                  <ZoButton
+                    onClick={handleApproveClick}
+                    label={'Approve'}
+                    className="approve-btn"
+                    startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
+                    disabled={isUpdating}
+                  />
+                )}
               </div>
             </>
           )}
@@ -680,13 +688,33 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 <span className="amount-container-item-heading primary-font-semibold">
                   Total Invoice Amount
                 </span>
-                <span className="amount-container-item-text primary-font-bold">
-                  <span className="amount-main">
-                    {getFormattedAmount(Number(summary?.totalAmount))}
+                {isEditable ? (
+                  <ZoInputText
+                    name=""
+                    onBlur={(val) => {
+                      updateTotalInvoiceAmount(val);
+                    }}
+                    inputFieldProps={{
+                      type: 'number',
+                      style: { fontWeight: 700 },
+                    }}
+                    startAdornment={
+                      <span className="primary-font-bold">₹</span>
+                    }
+                    containerStyles={{
+                      width: '200px',
+                    }}
+                    value={totalInvoiceAmount}
+                  />
+                ) : (
+                  <span className="amount-container-item-text primary-font-bold">
+                    <span className="amount-main">
+                      {getFormattedAmount(Number(summary?.totalAmount))}
+                    </span>
                   </span>
-                </span>
+                )}
               </div>
-              <div className="amount-container-item">
+              <div className="amount-container-item" style={{ gap: '8px' }}>
                 <span className="amount-container-item-heading primary-font-semibold">
                   Our Products Amount
                 </span>

@@ -34,6 +34,8 @@ export interface BottomModalProps {
   searchPlaceholder?: string;
   isDisabled?: boolean;
   clearSearchOnClose?: boolean;
+  leftTextStyle?: string;
+  rightTextStyle?: string;
 }
 
 export const BottomModal: React.FC<BottomModalProps> = ({
@@ -56,6 +58,8 @@ export const BottomModal: React.FC<BottomModalProps> = ({
   searchPlaceholder = 'Search',
   isDisabled = false,
   clearSearchOnClose = true,
+  leftTextStyle = '',
+  rightTextStyle = '',
 }) => {
   const searchKey = useAppSelector(getSearchKey);
 
@@ -90,7 +94,9 @@ export const BottomModal: React.FC<BottomModalProps> = ({
         {showHeader && (
           <div className="bottom-modal__header">
             <TouchableOpacity onPress={handleClose}>
-              <span className="bottom-modal__header-text font-semibold">
+              <span
+                className={`bottom-modal__header-text ${leftTextStyle} font-semibold`}
+              >
                 {leftText}
               </span>
             </TouchableOpacity>
@@ -106,7 +112,9 @@ export const BottomModal: React.FC<BottomModalProps> = ({
                   onRightAction?.();
                 }}
               >
-                <span className="bottom-modal__header-text font-semibold">
+                <span
+                  className={`bottom-modal__header-text ${rightTextStyle} font-semibold`}
+                >
                   {rightText}
                 </span>
               </TouchableOpacity>

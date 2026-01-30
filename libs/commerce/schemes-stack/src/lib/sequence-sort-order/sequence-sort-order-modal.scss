@@ -173,6 +173,11 @@
     background: #fff1f0;
     color: #cf1322;
   }
+
+  &.disabled {
+    background-color: #f0f0f0;
+    color: #8c8c8c;
+  }
 }
 
 .btn-cancel {
