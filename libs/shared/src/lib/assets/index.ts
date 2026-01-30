@@ -955,6 +955,8 @@ import SequenceChangeIconNewComponent from './svgs/sequence-change-new.svg?compo
 import UnavailableIcon from './svgs/unavailable-icon.svg';
 import Unavailable from './pngs/unavailable.png';
 import SaveIconWhite from './svgs/save-icon-white.svg';
+import CalenderScheduleIcon from './svgs/calendar-schedule.svg?component';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1134,6 +1136,7 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   DragHandle: DragHandleComp,
+  CalenderScheduleIcon,
   Bysegments,
   Standard,
   NotificationIcon,

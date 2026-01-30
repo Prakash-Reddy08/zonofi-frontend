@@ -947,6 +947,20 @@ export interface CampaignReportRequest {
   groupBy: 'dateRange' | 'overall';
 }
 
+export interface CampaignFrequency {
+  startDate: any;
+  startTime: any;
+  repeatFrequency: string;
+  repeatType: RepeatTypeEnum;
+  endDate: any;
+  weekDays: string;
+  isTriggerOnDay: boolean;
+  triggerOnDay: string;
+  triggerOnWeekDay: string;
+  inviteId?: string;
+  index?: number;
+}
+
 export interface CampaignDataProps {
   campaignName: string;
   campaignDescription: string;
@@ -973,6 +987,7 @@ export interface CampaignDataProps {
   publishNow: boolean;
   status?: PublishStatus;
   messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
+  scheduleCustomerLevel?: boolean;
   template?: WhatsappTemplateData;
   whatsAddEnabled?: boolean;
   AddId?: string;
@@ -1026,17 +1041,8 @@ export interface CampaignDataProps {
   customerSegmentIds?: string[];
   routeIds?: string[];
   lifecycleIds?: string[];
-  campaignFrequency?: {
-    startDate: any;
-    startTime: any;
-    repeatFrequency: string;
-    repeatType: RepeatTypeEnum;
-    endDate: any;
-    weekDays: string;
-    isTriggerOnDay: boolean;
-    triggerOnDay: string;
-    triggerOnWeekDay: string;
-  };
+  customerLevelCampaignFrequency?: CampaignFrequency[];
+  campaignFrequency?: CampaignFrequency;
 }
 
 export interface CreateTrialCampaignRequest {

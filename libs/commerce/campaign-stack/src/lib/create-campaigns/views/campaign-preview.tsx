@@ -260,7 +260,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   fontColor="#8C8C8C"
                 />
                 {(campaignData?.campaignFrequencyEnable ||
-                  campaignData?.campaignFrequencyEnable ||
                   ((campaignData?.audienceType === 'dynamic_algo' ||
                     campaignData?.audienceType === 'dynamic_rule') &&
                     campaignData?.selectedTab === 1)) && (
