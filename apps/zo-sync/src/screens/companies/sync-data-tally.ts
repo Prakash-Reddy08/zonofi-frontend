@@ -411,10 +411,15 @@ export const useSyncData = () => {
         return;
       }
 
-      validateSalesOrderSettings(configOrder);
-
       const finalSelectedCompany =
         await handleCompanySelection(selectedCompany);
+
+      const companyNameForOrdersValidation =
+        finalSelectedCompany?.name ||
+        configOrder?.settings?.companyNamePrev ||
+        configOrder?.settings?.companyName ||
+        '';
+      validateSalesOrderSettings(configOrder, companyNameForOrdersValidation);
 
       // Check if the selected company is disconnected
       const disconnectedCompanies =

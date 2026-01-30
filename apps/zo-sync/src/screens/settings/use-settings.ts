@@ -155,11 +155,20 @@ export const useSettings = () => {
         ) || null
       );
 
+      const companyNameKey =
+        pref?.settings?.companyNamePrev || pref?.settings?.companyName || '';
+      const companies = Array.isArray(pref?.settings?.companies)
+        ? pref.settings.companies
+        : [];
+      const companySettings =
+        companies.find((company: any) => company?.name === companyNameKey) ||
+        {};
+
       dispatch(
         updatePreferences({
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
-          startDate: pref?.settings?.startDate,
+          startDate: companySettings?.startDate || pref?.settings?.startDate,
           salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
@@ -168,14 +177,23 @@ export const useSettings = () => {
             (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
           logRotation: pref?.settings?.logRotation || 15,
           batchSize: pref?.settings?.batchSize || 2000,
-          isProductMaster: pref?.settings?.isProductMaster,
-          isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
-          isCustomerMaster: pref?.settings?.isCustomerMaster,
-          isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
-          isSyncVoucher: pref?.settings?.isSyncVoucher,
+          isProductMaster:
+            companySettings?.isProductMaster ?? pref?.settings?.isProductMaster,
+          isVoucherProductMaster:
+            companySettings?.isVoucherProductMaster ??
+            pref?.settings?.isVoucherProductMaster,
+          isCustomerMaster:
+            companySettings?.isCustomerMaster ??
+            pref?.settings?.isCustomerMaster,
+          isVoucherCustomerMaster:
+            companySettings?.isVoucherCustomerMaster ??
+            pref?.settings?.isVoucherCustomerMaster,
+          isSyncVoucher:
+            companySettings?.isSyncVoucher ?? pref?.settings?.isSyncVoucher,
           isInvoicedDocuments: pref?.settings?.isInvoicedDocuments,
           isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
-          isSalesOrder: pref?.settings?.isSalesOrder,
+          isSalesOrder:
+            companySettings?.isSalesOrder ?? pref?.settings?.isSalesOrder,
           latestAuditLogDate,
           totalBatches: pref?.settings?.totalBatches,
           uploadedBatches: pref?.settings?.uploadedBatches,
@@ -194,7 +212,7 @@ export const useSettings = () => {
           isSyncCfa: pref?.settings?.isSyncCfa,
           isAll: pref?.settings?.isAll,
           isTallyConnected: pref?.settings?.isTallyConnected,
-          taxMapping: pref?.settings?.taxMapping,
+          taxMapping: companySettings?.taxMapping || pref?.settings?.taxMapping,
           customerAlterId:
             pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
               pref?.settings?.companyNamePrev
@@ -254,16 +272,25 @@ export const useSettings = () => {
         const latestAuditLogDateValue = isSalesDateUpdated
           ? salesOrderDateValue
           : config?.latestAuditLogDate;
-        const updatedCompanies = companies.map((company: any) => {
-          if (company?.isSelected) {
-            return {
-              ...company,
-              salesOrderDate: salesOrderDateValue,
-              latestAuditLogDate: latestAuditLogDateValue,
-            };
-          }
-          return company;
-        });
+        const configAny = config as any;
+        const updatedCompanies = companies.map((company: any) => ({
+          ...company,
+          startDate: config?.startDate,
+          isCustomerMaster: config?.isCustomerMaster,
+          isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
+          isProductMaster: config?.isProductMaster,
+          isVoucherProductMaster: config?.isVoucherProductMaster,
+          isSalesOrder: config?.isSalesOrder,
+          excludedProductCategories: configAny?.excludedProductCategories,
+          taxMapping: config?.taxMapping || pref?.settings?.taxMapping,
+          isSyncVoucher: config?.isSyncVoucher,
+          ...(company?.isSelected
+            ? {
+                salesOrderDate: salesOrderDateValue,
+                latestAuditLogDate: latestAuditLogDateValue,
+              }
+            : {}),
+        }));
 
         //@ts-ignore
         await window?.electron?.setPreferences({

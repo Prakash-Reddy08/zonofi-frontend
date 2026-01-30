@@ -33,6 +33,15 @@ export interface Preferences {
       companyCode?: string;
       workSpaceId?: string;
       spaceName?: string;
+      startDate?: string;
+      isCustomerMaster?: boolean;
+      isVoucherCustomerMaster?: boolean;
+      isProductMaster?: boolean;
+      isVoucherProductMaster?: boolean;
+      isSalesOrder?: boolean;
+      excludedProductCategories?: string;
+      taxMapping?: any;
+      isSyncVoucher?: boolean;
       salesOrderDate?: number;
       latestAuditLogDate?: number;
     }>;

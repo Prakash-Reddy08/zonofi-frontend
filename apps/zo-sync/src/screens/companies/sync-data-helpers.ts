@@ -31,6 +31,13 @@ import {
 import { getMappedWorkspaceId, getMappedCompanyCode } from '../helper/utils';
 import { Company, Preferences } from './types';
 
+const getCompanySettings = (pref: Preferences, companyName: string) => {
+  const companies = Array.isArray(pref?.settings?.companies)
+    ? pref.settings.companies
+    : [];
+  return companies.find((company: any) => company?.name === companyName) || {};
+};
+
 // Utility functions
 export const getCurrentTimestamp = (): string => {
   return moment
@@ -416,6 +423,7 @@ export const handleProductsAndCustomers = async (
   // Get mapped workspaceId for the company
   const companyName =
     selectedCompany?.name || pref?.settings?.companyName || '';
+  const companySettings = getCompanySettings(pref, companyName);
   const mappedWorkspaceId = await getMappedWorkspaceId(
     companyName,
     pref?.userData?.workspaceId || sellerWorkspaceId
@@ -429,8 +437,12 @@ export const handleProductsAndCustomers = async (
     workspaceId: mappedWorkspaceId,
     config: {
       ...config,
-      isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
-      isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
+      isVoucherProductMaster:
+        companySettings?.isVoucherProductMaster ??
+        pref?.settings?.isVoucherProductMaster,
+      isVoucherCustomerMaster:
+        companySettings?.isVoucherCustomerMaster ??
+        pref?.settings?.isVoucherCustomerMaster,
     },
     selectedCompany: selectedCompany?.name,
     selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
@@ -440,11 +452,18 @@ export const handleProductsAndCustomers = async (
     !isNull(combinedXmlDataProductsCustomers) &&
     validDataMap &&
     Object.keys(validDataMap).length > 0 &&
-    ((pref?.settings?.isProductMaster &&
-      !pref?.settings?.isVoucherProductMaster &&
+    (((companySettings?.isProductMaster ?? pref?.settings?.isProductMaster) &&
+      !(
+        companySettings?.isVoucherProductMaster ??
+        pref?.settings?.isVoucherProductMaster
+      ) &&
       validDataMap.product) ||
-      (pref?.settings?.isCustomerMaster &&
-        !pref?.settings?.isVoucherCustomerMaster &&
+      ((companySettings?.isCustomerMaster ??
+        pref?.settings?.isCustomerMaster) &&
+        !(
+          companySettings?.isVoucherCustomerMaster ??
+          pref?.settings?.isVoucherCustomerMaster
+        ) &&
         validDataMap.customer))
   ) {
     let successMessage = '';
@@ -493,6 +512,7 @@ export const handleVouchersWithProductsCustomers = async (
   // Get mapped workspaceId for the company
   const companyName =
     selectedCompany?.name || pref?.settings?.companyName || '';
+  const companySettings = getCompanySettings(pref, companyName);
   const mappedWorkspaceId = await getMappedWorkspaceId(
     companyName,
     pref?.userData?.workspaceId || sellerWorkspaceId
@@ -517,9 +537,12 @@ export const handleVouchersWithProductsCustomers = async (
     !isNull(combinedXmlDataVouchersProductsCustomers) &&
     validDataMaps &&
     Object.keys(validDataMaps).length > 0 &&
-    ((pref?.settings?.isVoucherCustomerMaster &&
+    (((companySettings?.isVoucherCustomerMaster ??
+      pref?.settings?.isVoucherCustomerMaster) &&
       validDataMaps?.voucherCustomer) ||
-      (pref?.settings?.isVoucherProductMaster && validDataMaps?.voucherProduct))
+      ((companySettings?.isVoucherProductMaster ??
+        pref?.settings?.isVoucherProductMaster) &&
+        validDataMaps?.voucherProduct))
   ) {
     let successMessage = '';
     const companyLabel =

@@ -77,8 +77,21 @@ export const handleOrderError = (
   order.error = error;
 };
 
-export const validateSalesOrderSettings = (configOrder: Preferences): void => {
-  if (!configOrder?.settings?.isSalesOrder) {
+const getCompanySettings = (prefs: Preferences, companyName: string) => {
+  const companies = Array.isArray(prefs?.settings?.companies)
+    ? prefs.settings.companies
+    : [];
+  return companies.find((company: any) => company?.name === companyName) || {};
+};
+
+export const validateSalesOrderSettings = (
+  configOrder: Preferences,
+  companyName: string
+): void => {
+  const companySettings = getCompanySettings(configOrder, companyName);
+  const isSalesOrderEnabled =
+    companySettings?.isSalesOrder ?? configOrder?.settings?.isSalesOrder;
+  if (!isSalesOrderEnabled) {
     toast.warning(
       'Please select a sales order to export data on the settings!',
       {
@@ -254,7 +267,13 @@ export const processOrders = async (
 ): Promise<void> => {
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
-  const taxMapping = pref?.settings?.taxMapping;
+  const companyName =
+    selectedCompany?.name ||
+    pref?.settings?.companyNamePrev ||
+    pref?.settings?.companyName ||
+    '';
+  const companySettings = getCompanySettings(pref, companyName);
+  const taxMapping = companySettings?.taxMapping || pref?.settings?.taxMapping;
 
   for (const order of updatedJson) {
     const xmlRequest = getTallySalesOrderInsert(
