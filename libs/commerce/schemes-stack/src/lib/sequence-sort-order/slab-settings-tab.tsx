@@ -66,7 +66,10 @@ export const SlabSettingsTab = forwardRef<
     useUpsertWorkspaceSlabsMutation();
 
   // Convert workspace slabs to component Slab format
+  // Only run when NOT in edit mode to prevent overwriting user changes
   useEffect(() => {
+    if (isEditMode) return; // Don't overwrite slabs while editing
+
     if (workspaceSlabs && workspaceSlabs.length > 0) {
       const convertedSlabs: Slab[] = workspaceSlabs.map((ws, index) => ({
         id: ws.id,
@@ -80,7 +83,7 @@ export const SlabSettingsTab = forwardRef<
       // If no slabs exist, initialize with empty array
       setSlabs([]);
     }
-  }, [workspaceSlabs, isLoadingSlabs, isPointBased]);
+  }, [workspaceSlabs, isLoadingSlabs, isPointBased, isEditMode]);
 
   // Initialize original slabs when entering edit mode
   useEffect(() => {
@@ -408,14 +411,23 @@ export const SlabSettingsTab = forwardRef<
         <button
           onClick={handleAddSlab}
           className="slab-settings-tab-add-button"
+          type="button"
         >
-          <img
-            src={SHARED_SVGS.AddCircle as string}
-            width={20}
-            height={20}
-            alt=""
-            style={{ filter: 'brightness(0) invert(1)' }}
-          />
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M10 4V16M4 10H16"
+              stroke="white"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           <span>Add Slab</span>
         </button>
       )}

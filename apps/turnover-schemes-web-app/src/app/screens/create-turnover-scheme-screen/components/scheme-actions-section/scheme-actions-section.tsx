@@ -362,15 +362,42 @@ export const SchemeActionsSection = forwardRef<
                         </div>
                       </div>
                     )}
-                    <div className="scheme-action-amount-wrapper">
-                      <div className="rupee-icon-wrapper">
+                    <div
+                      style={{
+                        position: 'relative',
+                        width: '100%',
+                        maxWidth: '100%',
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: '9px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '2px',
+                          pointerEvents: 'none',
+                          zIndex: 2,
+                        }}
+                      >
                         <img
                           src={SHARED_SVGS.Rupee as string}
                           alt="rupee"
                           width={16}
                           height={16}
+                          style={{ display: 'block' }}
                         />
-                        <div className="rupee-divider" />
+                        <div
+                          style={{
+                            width: '1px',
+                            height: '16px',
+                            backgroundColor: '#d9d9d9',
+                            borderRadius: '4px',
+                            marginLeft: '4px',
+                          }}
+                        />
                       </div>
                       <ZoInputText
                         name={`rewardAmount-${action.id}`}
@@ -407,11 +434,11 @@ export const SchemeActionsSection = forwardRef<
                             fontSize: '14px',
                             lineHeight: '20px',
                             borderRadius: '6px',
-                            backgroundColor:
-                              action.evaluationRule ===
-                              'INVOICE_LINE_ITEM_TOTAL'
-                                ? '#f0f0f0'
-                                : 'white',
+                            // backgroundColor:
+                            //   action.evaluationRule ===
+                            //   'INVOICE_LINE_ITEM_TOTAL'
+                            //     ? '#f0f0f0'
+                            //     : 'white',
                           },
                         }}
                       />
