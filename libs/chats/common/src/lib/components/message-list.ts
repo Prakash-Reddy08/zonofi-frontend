@@ -278,6 +278,14 @@ export const useMessageListCore = ({
     getInternalNotes,
   ]);
 
+  const oldestNonInternalMessage = useMemo(() => {
+    const msg = visibleMessages.find(
+      (m) => typeof m === 'object' && !m.isInternalNote
+    ) as MessageEnvelope | undefined;
+
+    return msg;
+  }, [visibleMessages]);
+
   // Fetch message history with intelligent note merging
   const fetchHistory = useCallback(async () => {
     if (fetchingMessages) return;
@@ -299,7 +307,7 @@ export const useMessageListCore = ({
         const options = {
           channels: [channelId],
           count: 25,
-          start: (messages?.[0]?.timetoken as string) || undefined,
+          start: (oldestNonInternalMessage?.timetoken as string) || undefined,
           includeMessageActions: true,
         };
 
@@ -375,6 +383,7 @@ export const useMessageListCore = ({
     setPaginationEnd,
     setMessages,
     setInternalNotePaginationKey,
+    oldestNonInternalMessage,
   ]);
 
   // Auto-fetch more notes if they exist in the timeline
@@ -525,5 +534,6 @@ export const useMessageListCore = ({
     internalNotePaginationKey,
     internalNotesPaginationEnd,
     allPaginationEnded,
+    oldestNonInternalMessageId: oldestNonInternalMessage?.message?._id,
   };
 };
