@@ -6,7 +6,13 @@ import { TouchableOpacity } from '@zonofi/seller-hub/common';
 import { TextFieldComp } from './text-field-comp';
 import { useCartOtherDetails } from '../../hooks/use-cart-other-details';
 
-export const CartOtherDetails: React.FC = () => {
+interface CartOtherDetailsProps {
+  onLocationClick: () => void;
+}
+
+export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
+  onLocationClick,
+}) => {
   const {
     otherDetailsCard,
     inputValues,
@@ -32,7 +38,7 @@ export const CartOtherDetails: React.FC = () => {
                     item={subItem}
                     value={inputValues[subItem.key] ?? ''}
                     onChange={handleChange(subItem.key)}
-                    onLocationClick={() => {}}
+                    onLocationClick={onLocationClick}
                   />
                 ))}
               </div>

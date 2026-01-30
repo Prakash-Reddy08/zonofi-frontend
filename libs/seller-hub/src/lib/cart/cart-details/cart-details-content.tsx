@@ -95,6 +95,7 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
   });
   const [openPricelistDrawer, setOpenPriceListDrawer] =
     useState<boolean>(false);
+  const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
 
   const {
     callCartAPI,
@@ -296,7 +297,9 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
           />
         </div>
       )}
-      {selectedTab === 1 && <CartOtherDetails />}
+      {selectedTab === 1 && (
+        <CartOtherDetails onLocationClick={() => setShowLocationModal(true)} />
+      )}
 
       {productsInCart.length > 0 && (
         <div className="cart-products-view--button-view-container">
