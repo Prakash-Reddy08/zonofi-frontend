@@ -24,10 +24,11 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
                 where: {
                   workspaceId: { _eq: arg.workspaceId },
                 },
-                order_by: [{ value: 'asc' }],
+                // Note: DB column is 'contribution', cast needed until types are regenerated
+                order_by: [{ contribution: 'asc' }] as any,
               },
               id: true,
-              value: true,
+              contribution: true,
               reward: true,
               workspaceId: true,
             },
@@ -36,15 +37,14 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
         transformResponse: (response: {
           turnover_scheme_slabs: Array<{
             id: string;
-            value: number;
+            contribution: number;
             reward: string | null;
             workspaceId: string;
           }>;
         }) => {
-          // Map GraphQL response (value) to our model (contribution)
           return (response.turnover_scheme_slabs || []).map((slab) => ({
             id: slab.id,
-            contribution: slab.value,
+            contribution: slab.contribution,
             reward: slab.reward,
             workspaceId: slab.workspaceId,
           }));
@@ -78,14 +78,14 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
           request.insert_turnover_scheme_slabs = {
             __args: {
               objects: arg.slabs.map((slab) => ({
-                value: slab.contribution,
+                contribution: slab.contribution,
                 reward: slab.reward,
                 workspaceId: arg.workspaceId,
               })),
             },
             returning: {
               id: true,
-              value: true,
+              contribution: true,
               reward: true,
               workspaceId: true,
             },
