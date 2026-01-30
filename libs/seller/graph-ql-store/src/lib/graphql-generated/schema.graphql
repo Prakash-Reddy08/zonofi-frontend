@@ -688,6 +688,19 @@ type mutation_root {
   ): turnover_scheme_mutation_response
 
   """
+  delete data from the table: "turnover_scheme_actions"
+  """
+  delete_turnover_scheme_actions(
+    """filter the rows which have to be deleted"""
+    where: turnover_scheme_actions_bool_exp!
+  ): turnover_scheme_actions_mutation_response
+
+  """
+  delete single row from the table: "turnover_scheme_actions"
+  """
+  delete_turnover_scheme_actions_by_pk(id: uuid!): turnover_scheme_actions
+
+  """
   delete single row from the table: "turnover_scheme"
   """
   delete_turnover_scheme_by_pk(id: uuid!): turnover_scheme
@@ -859,6 +872,28 @@ type mutation_root {
     """upsert condition"""
     on_conflict: turnover_scheme_on_conflict
   ): turnover_scheme_mutation_response
+
+  """
+  insert data into the table: "turnover_scheme_actions"
+  """
+  insert_turnover_scheme_actions(
+    """the rows to be inserted"""
+    objects: [turnover_scheme_actions_insert_input!]!
+
+    """upsert condition"""
+    on_conflict: turnover_scheme_actions_on_conflict
+  ): turnover_scheme_actions_mutation_response
+
+  """
+  insert a single row into the table: "turnover_scheme_actions"
+  """
+  insert_turnover_scheme_actions_one(
+    """the row to be inserted"""
+    object: turnover_scheme_actions_insert_input!
+
+    """upsert condition"""
+    on_conflict: turnover_scheme_actions_on_conflict
+  ): turnover_scheme_actions
 
   """
   insert a single row into the table: "turnover_scheme"
@@ -1155,6 +1190,40 @@ type mutation_root {
     """filter the rows which have to be updated"""
     where: turnover_scheme_bool_exp!
   ): turnover_scheme_mutation_response
+
+  """
+  update data of the table: "turnover_scheme_actions"
+  """
+  update_turnover_scheme_actions(
+    """increments the numeric columns with given value of the filtered values"""
+    _inc: turnover_scheme_actions_inc_input
+
+    """sets the columns of the filtered rows to the given values"""
+    _set: turnover_scheme_actions_set_input
+
+    """filter the rows which have to be updated"""
+    where: turnover_scheme_actions_bool_exp!
+  ): turnover_scheme_actions_mutation_response
+
+  """
+  update single row of the table: "turnover_scheme_actions"
+  """
+  update_turnover_scheme_actions_by_pk(
+    """increments the numeric columns with given value of the filtered values"""
+    _inc: turnover_scheme_actions_inc_input
+
+    """sets the columns of the filtered rows to the given values"""
+    _set: turnover_scheme_actions_set_input
+    pk_columns: turnover_scheme_actions_pk_columns_input!
+  ): turnover_scheme_actions
+
+  """
+  update multiples rows of table: "turnover_scheme_actions"
+  """
+  update_turnover_scheme_actions_many(
+    """updates to execute, in order"""
+    updates: [turnover_scheme_actions_updates!]!
+  ): [turnover_scheme_actions_mutation_response]
 
   """
   update single row of the table: "turnover_scheme"
@@ -1691,6 +1760,51 @@ type query_root {
   ): [turnover_scheme!]!
 
   """
+  fetch data from the table: "turnover_scheme_actions"
+  """
+  turnover_scheme_actions(
+    """distinct select on columns"""
+    distinct_on: [turnover_scheme_actions_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnover_scheme_actions_order_by!]
+
+    """filter the rows returned"""
+    where: turnover_scheme_actions_bool_exp
+  ): [turnover_scheme_actions!]!
+
+  """
+  fetch aggregated fields from the table: "turnover_scheme_actions"
+  """
+  turnover_scheme_actions_aggregate(
+    """distinct select on columns"""
+    distinct_on: [turnover_scheme_actions_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnover_scheme_actions_order_by!]
+
+    """filter the rows returned"""
+    where: turnover_scheme_actions_bool_exp
+  ): turnover_scheme_actions_aggregate!
+
+  """
+  fetch data from the table: "turnover_scheme_actions" using primary key columns
+  """
+  turnover_scheme_actions_by_pk(id: uuid!): turnover_scheme_actions
+
+  """
   fetch aggregated fields from the table: "turnover_scheme"
   """
   turnover_scheme_aggregate(
@@ -1713,7 +1827,9 @@ type query_root {
   """fetch data from the table: "turnover_scheme" using primary key columns"""
   turnover_scheme_by_pk(id: uuid!): turnover_scheme
 
-  """An array relationship"""
+  """
+  fetch data from the table: "turnover_scheme_slabs"
+  """
   turnover_scheme_slabs(
     """distinct select on columns"""
     distinct_on: [turnover_scheme_slabs_select_column!]
@@ -1731,7 +1847,9 @@ type query_root {
     where: turnover_scheme_slabs_bool_exp
   ): [turnover_scheme_slabs!]!
 
-  """An aggregate relationship"""
+  """
+  fetch aggregated fields from the table: "turnover_scheme_slabs"
+  """
   turnover_scheme_slabs_aggregate(
     """distinct select on columns"""
     distinct_on: [turnover_scheme_slabs_select_column!]
@@ -2222,6 +2340,65 @@ type subscription_root {
   ): [turnover_scheme!]!
 
   """
+  fetch data from the table: "turnover_scheme_actions"
+  """
+  turnover_scheme_actions(
+    """distinct select on columns"""
+    distinct_on: [turnover_scheme_actions_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnover_scheme_actions_order_by!]
+
+    """filter the rows returned"""
+    where: turnover_scheme_actions_bool_exp
+  ): [turnover_scheme_actions!]!
+
+  """
+  fetch aggregated fields from the table: "turnover_scheme_actions"
+  """
+  turnover_scheme_actions_aggregate(
+    """distinct select on columns"""
+    distinct_on: [turnover_scheme_actions_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnover_scheme_actions_order_by!]
+
+    """filter the rows returned"""
+    where: turnover_scheme_actions_bool_exp
+  ): turnover_scheme_actions_aggregate!
+
+  """
+  fetch data from the table: "turnover_scheme_actions" using primary key columns
+  """
+  turnover_scheme_actions_by_pk(id: uuid!): turnover_scheme_actions
+
+  """
+  fetch data from the table in a streaming manner: "turnover_scheme_actions"
+  """
+  turnover_scheme_actions_stream(
+    """maximum number of rows returned in a single batch"""
+    batch_size: Int!
+
+    """cursor to stream the results returned by the query"""
+    cursor: [turnover_scheme_actions_stream_cursor_input]!
+
+    """filter the rows returned"""
+    where: turnover_scheme_actions_bool_exp
+  ): [turnover_scheme_actions!]!
+
+  """
   fetch aggregated fields from the table: "turnover_scheme"
   """
   turnover_scheme_aggregate(
@@ -2244,7 +2421,9 @@ type subscription_root {
   """fetch data from the table: "turnover_scheme" using primary key columns"""
   turnover_scheme_by_pk(id: uuid!): turnover_scheme
 
-  """An array relationship"""
+  """
+  fetch data from the table: "turnover_scheme_slabs"
+  """
   turnover_scheme_slabs(
     """distinct select on columns"""
     distinct_on: [turnover_scheme_slabs_select_column!]
@@ -2262,7 +2441,9 @@ type subscription_root {
     where: turnover_scheme_slabs_bool_exp
   ): [turnover_scheme_slabs!]!
 
-  """An aggregate relationship"""
+  """
+  fetch aggregated fields from the table: "turnover_scheme_slabs"
+  """
   turnover_scheme_slabs_aggregate(
     """distinct select on columns"""
     distinct_on: [turnover_scheme_slabs_select_column!]
@@ -3315,42 +3496,6 @@ type turnover_scheme {
   start_date: date!
 
   """An array relationship"""
-  turnover_scheme_slabs(
-    """distinct select on columns"""
-    distinct_on: [turnover_scheme_slabs_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [turnover_scheme_slabs_order_by!]
-
-    """filter the rows returned"""
-    where: turnover_scheme_slabs_bool_exp
-  ): [turnover_scheme_slabs!]!
-
-  """An aggregate relationship"""
-  turnover_scheme_slabs_aggregate(
-    """distinct select on columns"""
-    distinct_on: [turnover_scheme_slabs_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [turnover_scheme_slabs_order_by!]
-
-    """filter the rows returned"""
-    where: turnover_scheme_slabs_bool_exp
-  ): turnover_scheme_slabs_aggregate!
-
-  """An array relationship"""
   turnoverinvoice_lines(
     """distinct select on columns"""
     distinct_on: [turnoverinvoice_line_select_column!]
@@ -3388,6 +3533,361 @@ type turnover_scheme {
   type: turnover_scheme_type_enum
   updated_at: timestamp
   workspace_id: uuid!
+}
+
+"""
+columns and relationships of "turnover_scheme_actions"
+"""
+type turnover_scheme_actions {
+  contribution: numeric
+  created_at: timestamptz!
+  id: uuid!
+  points: Int
+  quantity: Int
+  quantity_multiplier: numeric
+  scheme_id: uuid!
+
+  """An object relationship"""
+  turnoverschemeactions: turnover_scheme
+  type: String!
+  updated_at: timestamptz!
+  workspace_id: uuid!
+}
+
+"""
+aggregated selection of "turnover_scheme_actions"
+"""
+type turnover_scheme_actions_aggregate {
+  aggregate: turnover_scheme_actions_aggregate_fields
+  nodes: [turnover_scheme_actions!]!
+}
+
+"""
+aggregate fields of "turnover_scheme_actions"
+"""
+type turnover_scheme_actions_aggregate_fields {
+  avg: turnover_scheme_actions_avg_fields
+  count(columns: [turnover_scheme_actions_select_column!], distinct: Boolean): Int!
+  max: turnover_scheme_actions_max_fields
+  min: turnover_scheme_actions_min_fields
+  stddev: turnover_scheme_actions_stddev_fields
+  stddev_pop: turnover_scheme_actions_stddev_pop_fields
+  stddev_samp: turnover_scheme_actions_stddev_samp_fields
+  sum: turnover_scheme_actions_sum_fields
+  var_pop: turnover_scheme_actions_var_pop_fields
+  var_samp: turnover_scheme_actions_var_samp_fields
+  variance: turnover_scheme_actions_variance_fields
+}
+
+"""aggregate avg on columns"""
+type turnover_scheme_actions_avg_fields {
+  contribution: Float
+  points: Float
+  quantity: Float
+  quantity_multiplier: Float
+}
+
+"""
+Boolean expression to filter rows from the table "turnover_scheme_actions". All fields are combined with a logical 'AND'.
+"""
+input turnover_scheme_actions_bool_exp {
+  _and: [turnover_scheme_actions_bool_exp!]
+  _not: turnover_scheme_actions_bool_exp
+  _or: [turnover_scheme_actions_bool_exp!]
+  contribution: numeric_comparison_exp
+  created_at: timestamptz_comparison_exp
+  id: uuid_comparison_exp
+  points: Int_comparison_exp
+  quantity: Int_comparison_exp
+  quantity_multiplier: numeric_comparison_exp
+  scheme_id: uuid_comparison_exp
+  turnoverschemeactions: turnover_scheme_bool_exp
+  type: String_comparison_exp
+  updated_at: timestamptz_comparison_exp
+  workspace_id: uuid_comparison_exp
+}
+
+"""
+unique or primary key constraints on table "turnover_scheme_actions"
+"""
+enum turnover_scheme_actions_constraint {
+  """
+  unique or primary key constraint on columns "id"
+  """
+  turnover_scheme_actions_pkey
+}
+
+"""
+input type for incrementing numeric columns in table "turnover_scheme_actions"
+"""
+input turnover_scheme_actions_inc_input {
+  contribution: numeric
+  points: Int
+  quantity: Int
+  quantity_multiplier: numeric
+}
+
+"""
+input type for inserting data into table "turnover_scheme_actions"
+"""
+input turnover_scheme_actions_insert_input {
+  contribution: numeric
+  created_at: timestamptz
+  id: uuid
+  points: Int
+  quantity: Int
+  quantity_multiplier: numeric
+  scheme_id: uuid
+  turnoverschemeactions: turnover_scheme_obj_rel_insert_input
+  type: String
+  updated_at: timestamptz
+  workspace_id: uuid
+}
+
+"""aggregate max on columns"""
+type turnover_scheme_actions_max_fields {
+  contribution: numeric
+  created_at: timestamptz
+  id: uuid
+  points: Int
+  quantity: Int
+  quantity_multiplier: numeric
+  scheme_id: uuid
+  type: String
+  updated_at: timestamptz
+  workspace_id: uuid
+}
+
+"""aggregate min on columns"""
+type turnover_scheme_actions_min_fields {
+  contribution: numeric
+  created_at: timestamptz
+  id: uuid
+  points: Int
+  quantity: Int
+  quantity_multiplier: numeric
+  scheme_id: uuid
+  type: String
+  updated_at: timestamptz
+  workspace_id: uuid
+}
+
+"""
+response of any mutation on the table "turnover_scheme_actions"
+"""
+type turnover_scheme_actions_mutation_response {
+  """number of rows affected by the mutation"""
+  affected_rows: Int!
+
+  """data from the rows affected by the mutation"""
+  returning: [turnover_scheme_actions!]!
+}
+
+"""
+on_conflict condition type for table "turnover_scheme_actions"
+"""
+input turnover_scheme_actions_on_conflict {
+  constraint: turnover_scheme_actions_constraint!
+  update_columns: [turnover_scheme_actions_update_column!]! = []
+  where: turnover_scheme_actions_bool_exp
+}
+
+"""Ordering options when selecting data from "turnover_scheme_actions"."""
+input turnover_scheme_actions_order_by {
+  contribution: order_by
+  created_at: order_by
+  id: order_by
+  points: order_by
+  quantity: order_by
+  quantity_multiplier: order_by
+  scheme_id: order_by
+  turnoverschemeactions: turnover_scheme_order_by
+  type: order_by
+  updated_at: order_by
+  workspace_id: order_by
+}
+
+"""primary key columns input for table: turnover_scheme_actions"""
+input turnover_scheme_actions_pk_columns_input {
+  id: uuid!
+}
+
+"""
+select columns of table "turnover_scheme_actions"
+"""
+enum turnover_scheme_actions_select_column {
+  """column name"""
+  contribution
+
+  """column name"""
+  created_at
+
+  """column name"""
+  id
+
+  """column name"""
+  points
+
+  """column name"""
+  quantity
+
+  """column name"""
+  quantity_multiplier
+
+  """column name"""
+  scheme_id
+
+  """column name"""
+  type
+
+  """column name"""
+  updated_at
+
+  """column name"""
+  workspace_id
+}
+
+"""
+input type for updating data in table "turnover_scheme_actions"
+"""
+input turnover_scheme_actions_set_input {
+  contribution: numeric
+  created_at: timestamptz
+  id: uuid
+  points: Int
+  quantity: Int
+  quantity_multiplier: numeric
+  scheme_id: uuid
+  type: String
+  updated_at: timestamptz
+  workspace_id: uuid
+}
+
+"""aggregate stddev on columns"""
+type turnover_scheme_actions_stddev_fields {
+  contribution: Float
+  points: Float
+  quantity: Float
+  quantity_multiplier: Float
+}
+
+"""aggregate stddev_pop on columns"""
+type turnover_scheme_actions_stddev_pop_fields {
+  contribution: Float
+  points: Float
+  quantity: Float
+  quantity_multiplier: Float
+}
+
+"""aggregate stddev_samp on columns"""
+type turnover_scheme_actions_stddev_samp_fields {
+  contribution: Float
+  points: Float
+  quantity: Float
+  quantity_multiplier: Float
+}
+
+"""
+Streaming cursor of the table "turnover_scheme_actions"
+"""
+input turnover_scheme_actions_stream_cursor_input {
+  """Stream column input with initial value"""
+  initial_value: turnover_scheme_actions_stream_cursor_value_input!
+
+  """cursor ordering"""
+  ordering: cursor_ordering
+}
+
+"""Initial value of the column from where the streaming should start"""
+input turnover_scheme_actions_stream_cursor_value_input {
+  contribution: numeric
+  created_at: timestamptz
+  id: uuid
+  points: Int
+  quantity: Int
+  quantity_multiplier: numeric
+  scheme_id: uuid
+  type: String
+  updated_at: timestamptz
+  workspace_id: uuid
+}
+
+"""aggregate sum on columns"""
+type turnover_scheme_actions_sum_fields {
+  contribution: numeric
+  points: Int
+  quantity: Int
+  quantity_multiplier: numeric
+}
+
+"""
+update columns of table "turnover_scheme_actions"
+"""
+enum turnover_scheme_actions_update_column {
+  """column name"""
+  contribution
+
+  """column name"""
+  created_at
+
+  """column name"""
+  id
+
+  """column name"""
+  points
+
+  """column name"""
+  quantity
+
+  """column name"""
+  quantity_multiplier
+
+  """column name"""
+  scheme_id
+
+  """column name"""
+  type
+
+  """column name"""
+  updated_at
+
+  """column name"""
+  workspace_id
+}
+
+input turnover_scheme_actions_updates {
+  """increments the numeric columns with given value of the filtered values"""
+  _inc: turnover_scheme_actions_inc_input
+
+  """sets the columns of the filtered rows to the given values"""
+  _set: turnover_scheme_actions_set_input
+
+  """filter the rows which have to be updated"""
+  where: turnover_scheme_actions_bool_exp!
+}
+
+"""aggregate var_pop on columns"""
+type turnover_scheme_actions_var_pop_fields {
+  contribution: Float
+  points: Float
+  quantity: Float
+  quantity_multiplier: Float
+}
+
+"""aggregate var_samp on columns"""
+type turnover_scheme_actions_var_samp_fields {
+  contribution: Float
+  points: Float
+  quantity: Float
+  quantity_multiplier: Float
+}
+
+"""aggregate variance on columns"""
+type turnover_scheme_actions_variance_fields {
+  contribution: Float
+  points: Float
+  quantity: Float
+  quantity_multiplier: Float
 }
 
 """
@@ -3445,8 +3945,6 @@ input turnover_scheme_bool_exp {
   scheme_rule: jsonb_comparison_exp
   sort_order: Int_comparison_exp
   start_date: date_comparison_exp
-  turnover_scheme_slabs: turnover_scheme_slabs_bool_exp
-  turnover_scheme_slabs_aggregate: turnover_scheme_slabs_aggregate_bool_exp
   turnoverinvoice_lines: turnoverinvoice_line_bool_exp
   turnoverinvoice_lines_aggregate: turnoverinvoice_line_aggregate_bool_exp
   type: turnover_scheme_type_enum_comparison_exp
@@ -3513,7 +4011,6 @@ input turnover_scheme_insert_input {
   scheme_rule: jsonb
   sort_order: Int
   start_date: date
-  turnover_scheme_slabs: turnover_scheme_slabs_arr_rel_insert_input
   turnoverinvoice_lines: turnoverinvoice_line_arr_rel_insert_input
   type: turnover_scheme_type_enum
   updated_at: timestamp
@@ -3594,7 +4091,6 @@ input turnover_scheme_order_by {
   scheme_rule: order_by
   sort_order: order_by
   start_date: order_by
-  turnover_scheme_slabs_aggregate: turnover_scheme_slabs_aggregate_order_by
   turnoverinvoice_lines_aggregate: turnoverinvoice_line_aggregate_order_by
   type: order_by
   updated_at: order_by
@@ -3684,8 +4180,8 @@ columns and relationships of "turnover_scheme_slabs"
 type turnover_scheme_slabs {
   id: uuid!
   reward: String
-  scheme_id: uuid!
   value: numeric!
+  workspaceId: String
 }
 
 """
@@ -3694,17 +4190,6 @@ aggregated selection of "turnover_scheme_slabs"
 type turnover_scheme_slabs_aggregate {
   aggregate: turnover_scheme_slabs_aggregate_fields
   nodes: [turnover_scheme_slabs!]!
-}
-
-input turnover_scheme_slabs_aggregate_bool_exp {
-  count: turnover_scheme_slabs_aggregate_bool_exp_count
-}
-
-input turnover_scheme_slabs_aggregate_bool_exp_count {
-  arguments: [turnover_scheme_slabs_select_column!]
-  distinct: Boolean
-  filter: turnover_scheme_slabs_bool_exp
-  predicate: Int_comparison_exp!
 }
 
 """
@@ -3724,43 +4209,9 @@ type turnover_scheme_slabs_aggregate_fields {
   variance: turnover_scheme_slabs_variance_fields
 }
 
-"""
-order by aggregate values of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_aggregate_order_by {
-  avg: turnover_scheme_slabs_avg_order_by
-  count: order_by
-  max: turnover_scheme_slabs_max_order_by
-  min: turnover_scheme_slabs_min_order_by
-  stddev: turnover_scheme_slabs_stddev_order_by
-  stddev_pop: turnover_scheme_slabs_stddev_pop_order_by
-  stddev_samp: turnover_scheme_slabs_stddev_samp_order_by
-  sum: turnover_scheme_slabs_sum_order_by
-  var_pop: turnover_scheme_slabs_var_pop_order_by
-  var_samp: turnover_scheme_slabs_var_samp_order_by
-  variance: turnover_scheme_slabs_variance_order_by
-}
-
-"""
-input type for inserting array relation for remote table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_arr_rel_insert_input {
-  data: [turnover_scheme_slabs_insert_input!]!
-
-  """upsert condition"""
-  on_conflict: turnover_scheme_slabs_on_conflict
-}
-
 """aggregate avg on columns"""
 type turnover_scheme_slabs_avg_fields {
   value: Float
-}
-
-"""
-order by avg() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_avg_order_by {
-  value: order_by
 }
 
 """
@@ -3772,8 +4223,8 @@ input turnover_scheme_slabs_bool_exp {
   _or: [turnover_scheme_slabs_bool_exp!]
   id: uuid_comparison_exp
   reward: String_comparison_exp
-  scheme_id: uuid_comparison_exp
   value: numeric_comparison_exp
+  workspaceId: String_comparison_exp
 }
 
 """
@@ -3799,44 +4250,24 @@ input type for inserting data into table "turnover_scheme_slabs"
 input turnover_scheme_slabs_insert_input {
   id: uuid
   reward: String
-  scheme_id: uuid
   value: numeric
+  workspaceId: String
 }
 
 """aggregate max on columns"""
 type turnover_scheme_slabs_max_fields {
   id: uuid
   reward: String
-  scheme_id: uuid
   value: numeric
-}
-
-"""
-order by max() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_max_order_by {
-  id: order_by
-  reward: order_by
-  scheme_id: order_by
-  value: order_by
+  workspaceId: String
 }
 
 """aggregate min on columns"""
 type turnover_scheme_slabs_min_fields {
   id: uuid
   reward: String
-  scheme_id: uuid
   value: numeric
-}
-
-"""
-order by min() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_min_order_by {
-  id: order_by
-  reward: order_by
-  scheme_id: order_by
-  value: order_by
+  workspaceId: String
 }
 
 """
@@ -3863,8 +4294,8 @@ input turnover_scheme_slabs_on_conflict {
 input turnover_scheme_slabs_order_by {
   id: order_by
   reward: order_by
-  scheme_id: order_by
   value: order_by
+  workspaceId: order_by
 }
 
 """primary key columns input for table: turnover_scheme_slabs"""
@@ -3883,10 +4314,10 @@ enum turnover_scheme_slabs_select_column {
   reward
 
   """column name"""
-  scheme_id
+  value
 
   """column name"""
-  value
+  workspaceId
 }
 
 """
@@ -3895,8 +4326,8 @@ input type for updating data in table "turnover_scheme_slabs"
 input turnover_scheme_slabs_set_input {
   id: uuid
   reward: String
-  scheme_id: uuid
   value: numeric
+  workspaceId: String
 }
 
 """aggregate stddev on columns"""
@@ -3904,35 +4335,14 @@ type turnover_scheme_slabs_stddev_fields {
   value: Float
 }
 
-"""
-order by stddev() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_stddev_order_by {
-  value: order_by
-}
-
 """aggregate stddev_pop on columns"""
 type turnover_scheme_slabs_stddev_pop_fields {
   value: Float
 }
 
-"""
-order by stddev_pop() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_stddev_pop_order_by {
-  value: order_by
-}
-
 """aggregate stddev_samp on columns"""
 type turnover_scheme_slabs_stddev_samp_fields {
   value: Float
-}
-
-"""
-order by stddev_samp() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_stddev_samp_order_by {
-  value: order_by
 }
 
 """
@@ -3950,20 +4360,13 @@ input turnover_scheme_slabs_stream_cursor_input {
 input turnover_scheme_slabs_stream_cursor_value_input {
   id: uuid
   reward: String
-  scheme_id: uuid
   value: numeric
+  workspaceId: String
 }
 
 """aggregate sum on columns"""
 type turnover_scheme_slabs_sum_fields {
   value: numeric
-}
-
-"""
-order by sum() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_sum_order_by {
-  value: order_by
 }
 
 """
@@ -3977,10 +4380,10 @@ enum turnover_scheme_slabs_update_column {
   reward
 
   """column name"""
-  scheme_id
+  value
 
   """column name"""
-  value
+  workspaceId
 }
 
 input turnover_scheme_slabs_updates {
@@ -3999,35 +4402,14 @@ type turnover_scheme_slabs_var_pop_fields {
   value: Float
 }
 
-"""
-order by var_pop() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_var_pop_order_by {
-  value: order_by
-}
-
 """aggregate var_samp on columns"""
 type turnover_scheme_slabs_var_samp_fields {
   value: Float
 }
 
-"""
-order by var_samp() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_var_samp_order_by {
-  value: order_by
-}
-
 """aggregate variance on columns"""
 type turnover_scheme_slabs_variance_fields {
   value: Float
-}
-
-"""
-order by variance() on columns of table "turnover_scheme_slabs"
-"""
-input turnover_scheme_slabs_variance_order_by {
-  value: order_by
 }
 
 """aggregate stddev on columns"""

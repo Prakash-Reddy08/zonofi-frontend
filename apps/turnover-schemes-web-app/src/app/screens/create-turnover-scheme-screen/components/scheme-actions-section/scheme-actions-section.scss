@@ -1,0 +1,127 @@
+.scheme-actions-section {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.16);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  overflow: visible;
+
+  * {
+    box-sizing: border-box;
+  }
+
+  &-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &-divider {
+    height: 1px;
+    background-color: #f0f0f0;
+    width: 100%;
+  }
+
+  &-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: visible;
+  }
+}
+
+.scheme-action-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+
+  .scheme-action-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .scheme-action-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+
+    &-header {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      height: 20px;
+      margin-bottom: 0;
+
+      .required-asterisk {
+        color: #dd360c;
+        font-size: 12px;
+        line-height: 16px;
+      }
+
+      .info-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+    }
+
+    // Fixed width fields (Purchase Quantity, Amount)
+    &-fixed {
+      width: 300px;
+      max-width: 300px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    // Flexible width field (Evaluation Rule)
+    &-flexible {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    &.scheme-action-multiplier {
+      flex: 1;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+  }
+
+  .scheme-action-toggle-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .scheme-action-delete {
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 11px;
+    flex-shrink: 0;
+    align-self: stretch;
+
+    &-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+  }
+}
+

@@ -1,7 +1,14 @@
 import React, { useContext, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
+import Button from '@mui/material/Button';
 import { View } from 'react-native';
-import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  CustomSvg,
+  SHARED_SVGS,
+} from '@zonofi/shared';
+import { GetString } from '@zonofi/zo-components';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -21,6 +28,7 @@ export interface SchemeDetailsDrawerProps {
   schemeId: number;
   onClose: () => void;
   onClickEdit?: (id: number) => any;
+  onClickDelete?: (id: number) => any;
 }
 
 export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
@@ -28,6 +36,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   schemeId,
   onClose,
   onClickEdit,
+  onClickDelete,
 }) => {
   const defaultScheme: GetScheme = {
     productVariantId: 0,
@@ -242,12 +251,88 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           <div
             style={{
               overflowY: 'scroll',
+              flex: 1,
             }}
           >
             <SchemeDetailsList schemeDetails={data} />
             <SchemeProductDetails schemeDetails={data} />
             <SchemeDetailsApplied schemeDetails={data} />
           </div>
+          {(onClickEdit || onClickDelete) && (
+            <div
+              style={{
+                display: 'flex',
+                gap: '12px',
+                padding: '16px 24px',
+                borderTop: '1px solid #d9d9d9',
+                backgroundColor: '#fff',
+              }}
+            >
+              {onClickDelete && (
+                <Button
+                  variant="outlined"
+                  onClick={() => onClickDelete(schemeId)}
+                  startIcon={
+                    // @ts-ignore - SVG components accept SVG props at runtime
+                    <SHARED_SVGS.DeleteIcon width={18} height={18} />
+                  }
+                  sx={{
+                    textTransform: 'none',
+                    color: '#DD360C',
+                    borderColor: '#DD360C',
+                    fontFamily: "'Segoe-UI-VF-semiBold', sans-serif",
+                    fontSize: '14px',
+                    padding: '10px 24px',
+                    borderRadius: '4px',
+                    '&:hover': {
+                      borderColor: '#DD360C',
+                      backgroundColor: 'transparent',
+                    },
+                  }}
+                >
+                  <GetString
+                    text="Delete"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                    fontColor="#DD360C"
+                  />
+                </Button>
+              )}
+              {onClickEdit && (
+                <Button
+                  variant="contained"
+                  onClick={() => onClickEdit(schemeId)}
+                  startIcon={
+                    // @ts-ignore - SVG components accept SVG props at runtime
+                    <CustomSvg
+                      svg={SHARED_SVGS.EditIconNew}
+                      colors={{ fill: '#FFFFFF' }}
+                      width={18}
+                      height={18}
+                    />
+                  }
+                  sx={{
+                    textTransform: 'none',
+                    backgroundColor: '#32A7E8',
+                    fontFamily: "'Segoe-UI-VF-semiBold', sans-serif",
+                    fontSize: '14px',
+                    padding: '10px 24px',
+                    borderRadius: '4px',
+                    '&:hover': {
+                      backgroundColor: '#2a8fc7',
+                    },
+                  }}
+                >
+                  <GetString
+                    text="Edit"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                    fontColor="#FFFFFF"
+                  />
+                </Button>
+              )}
+            </div>
+          )}
         </>
       )}
     </Drawer>

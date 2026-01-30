@@ -19,6 +19,7 @@ export enum ConfigModule {
   WBA = 'WBA',
   PRICING = 'Pricing',
   FIELD_AUTOMATION = 'Field Automation',
+  TURNOVER = 'Turnover',
 }
 
 export interface ConfigSummaryRequest {
@@ -77,6 +78,8 @@ export interface Config {
   geoFencingRadius?: number;
   enableTripStockEntry?: boolean;
   disableRetailingWithoutCheckIn?: boolean;
+  schemeType?: 'POINTS' | 'VALUE';
+  schema_type?: string;
 }
 
 export interface ConfigDetailsResponse {

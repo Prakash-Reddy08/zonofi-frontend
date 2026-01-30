@@ -449,11 +449,6 @@ export const useTurnoverCustomerDetails = () => {
           start_date: true,
           end_date: true,
           workspace_id: true,
-          turnover_scheme_slabs: {
-            id: true,
-            value: true,
-            reward: true,
-          },
         },
         turnover_scheme_aggregate: {
           __args: {
