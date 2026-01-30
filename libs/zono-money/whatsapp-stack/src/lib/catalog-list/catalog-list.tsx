@@ -250,7 +250,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                         <span className="catalog-list-item-info-price-container font-primary-semibold">
                           {getFormattedAmount(item?.pts ?? 0) ?? 0}
                         </span>
-                        <span className="catalog-list-item-info-price-container-striked font-primary-semibold">
+                        <span className="catalog-list-item-info-price-container-striked font-primary">
                           {getFormattedAmount(item?.mrp ?? 0) ?? 0}
                         </span>
                       </div>
