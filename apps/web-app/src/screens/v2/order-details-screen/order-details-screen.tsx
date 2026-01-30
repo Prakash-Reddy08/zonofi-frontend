@@ -135,7 +135,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
         <div className="order-details-body">
           <div className="order-details-sections">
             <span
-              className={`order-details-sections-item font-primary ${
+              className={`order-details-sections-item font-primary-medium ${
                 selectedSection === 0 ? 'selected-section' : ''
               }`}
               onClick={() => {
@@ -147,7 +147,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
               Items
             </span>
             <span
-              className={`order-details-sections-item font-primary ${
+              className={`order-details-sections-item font-primary-medium ${
                 selectedSection === 1 ? 'selected-section' : ''
               }`}
               onClick={() => {
