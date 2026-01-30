@@ -114,6 +114,8 @@ export const useSettings = () => {
 
       console.log('Preferences Response:', pref);
       const workspaceIdPref = pref?.userData?.workspaceId;
+      const salesOrderDate = pref?.settings?.salesOrderDate;
+      const latestAuditLogDate = pref?.settings?.latestAuditLogDate;
 
       setProductHideAlterId(
         Number(
@@ -158,7 +160,7 @@ export const useSettings = () => {
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
-          salesOrderDate: pref?.settings?.salesOrderDate,
+          salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency:
@@ -174,7 +176,7 @@ export const useSettings = () => {
           isInvoicedDocuments: pref?.settings?.isInvoicedDocuments,
           isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
           isSalesOrder: pref?.settings?.isSalesOrder,
-          latestAuditLogDate: pref?.settings?.latestAuditLogDate,
+          latestAuditLogDate,
           totalBatches: pref?.settings?.totalBatches,
           uploadedBatches: pref?.settings?.uploadedBatches,
           salesFolderPath: pref?.settings?.salesFolderPath,
@@ -245,6 +247,23 @@ export const useSettings = () => {
         if (config?.salesOrderDate !== pref?.settings?.salesOrderDate) {
           isSalesDateUpdated = true;
         }
+        const companyNameKey =
+          pref?.settings?.companyNamePrev || pref?.settings?.companyName || '';
+        const selectedCompaniesMap = {
+          ...(pref?.settings?.selectedCompanies || {}),
+        };
+        const selectedCompanyNames = Object.keys(selectedCompaniesMap || {});
+        const salesOrderDateValue = new Date(config.salesOrderDate).getTime();
+        const latestAuditLogDateValue = isSalesDateUpdated
+          ? salesOrderDateValue
+          : config?.latestAuditLogDate;
+        selectedCompanyNames.forEach((company) => {
+          selectedCompaniesMap[company] = {
+            ...selectedCompaniesMap[company],
+            salesOrderDate: salesOrderDateValue,
+            latestAuditLogDate: latestAuditLogDateValue,
+          };
+        });
 
         //@ts-ignore
         await window?.electron?.setPreferences({
@@ -321,6 +340,7 @@ export const useSettings = () => {
           },
           settings: {
             ...pref?.settings,
+            selectedCompanies: selectedCompaniesMap,
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,

@@ -161,7 +161,8 @@ export const fetchSalesOrders = async (
 
 export const updateLatestAuditLogDate = async (
   ordersArray: SalesOrder[],
-  prefs: Preferences
+  prefs: Preferences,
+  companyName?: string
 ): Promise<void> => {
   if (ordersArray?.length) {
     const auditTimestamps = ordersArray
@@ -174,12 +175,27 @@ export const updateLatestAuditLogDate = async (
     if (auditTimestamps.length > 0) {
       const latestTimestamp = Math.max(...auditTimestamps);
 
+      const selectedCompaniesMap = {
+        ...(prefs?.settings?.selectedCompanies || {}),
+      } as Record<string, { latestAuditLogDate?: number }>;
+      const hasCompanyEntry =
+        companyName && selectedCompaniesMap?.[companyName];
+
       // @ts-ignore
       await window.electron?.setPreferences({
         ...prefs,
         settings: {
           ...prefs?.settings,
           latestAuditLogDate: latestTimestamp,
+          selectedCompanies: hasCompanyEntry
+            ? {
+                ...selectedCompaniesMap,
+                [companyName as string]: {
+                  ...selectedCompaniesMap[companyName as string],
+                  latestAuditLogDate: latestTimestamp,
+                },
+              }
+            : prefs?.settings?.selectedCompanies,
         },
       });
     }
