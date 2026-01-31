@@ -23,6 +23,8 @@ export interface Company {
     mapping?: {
       temp_customer_alterid?: string | number | null;
       customer_alterid?: string | number | null;
+      temp_vouchers_alterid?: string | number | null;
+      voucher_alterid?: string | number | null;
       temp_voucher_products_alterid?: string | number | null;
       voucher_product_alterid?: string | number | null;
     };

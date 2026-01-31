@@ -558,28 +558,59 @@ export default class App {
                   app.getPath('userData')
                 );
 
-                if (
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
-                    currentCompanyName
-                  ] ||
-                  savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
-                    currentCompanyName
-                  ] < maxAlterId
-                ) {
-                  savePreferences({
-                    ...savedPreferences,
-                    TEMP_VOUCHERS_ALTERID: {
-                      ...savedPreferences.TEMP_VOUCHERS_ALTERID,
-                      [workspaceId]: {
-                        ...(savedPreferences.TEMP_VOUCHERS_ALTERID?.[
-                          workspaceId
-                        ] || {}),
-                        [currentCompanyName]: maxAlterId,
+                const targetCompanyName =
+                  savedPreferences?.settings?.companyNamePrev ||
+                  currentCompanyName;
+                const companies = Array.isArray(
+                  savedPreferences?.settings?.companies
+                )
+                  ? savedPreferences.settings.companies
+                  : [];
+
+                if (targetCompanyName && companies.length) {
+                  let preferencesUpdated = false;
+                  const updatedCompanies = companies.map((company) => {
+                    if (company?.name !== targetCompanyName) {
+                      return company;
+                    }
+                    const existingMapping = company?.alterIds?.mapping || {};
+                    const existingTempAlterId =
+                      existingMapping?.temp_vouchers_alterid;
+
+                    if (
+                      existingTempAlterId !== undefined &&
+                      existingTempAlterId !== null &&
+                      Number(existingTempAlterId) >= maxAlterId
+                    ) {
+                      return company;
+                    }
+
+                    preferencesUpdated = true;
+                    return {
+                      ...company,
+                      alterIds: {
+                        ...company?.alterIds,
+                        mapping: {
+                          ...existingMapping,
+                          temp_vouchers_alterid: maxAlterId,
+                        },
                       },
-                    },
+                    };
                   });
+
+                  if (preferencesUpdated) {
+                    const cleanedPreferences = { ...savedPreferences };
+                    delete cleanedPreferences.VOUCHERS_ALTERID;
+                    delete cleanedPreferences.TEMP_VOUCHERS_ALTERID;
+
+                    savePreferences({
+                      ...cleanedPreferences,
+                      settings: {
+                        ...(cleanedPreferences.settings || {}),
+                        companies: updatedCompanies,
+                      },
+                    });
+                  }
                 }
               } else {
                 saveVoucherNumbersToFile(
@@ -2129,40 +2160,53 @@ export default class App {
       console.log('Previous sync company:', companyNamePrev);
       console.log('Current company GUID:', currentCompanyGuid);
       console.log('Previous company name:', companyNamePrev);
-      console.log(
-        'TEMP_VOUCHERS_ALTERID:',
-        savedPreferences?.TEMP_VOUCHERS_ALTERID
+      const companies = Array.isArray(savedPreferences?.settings?.companies)
+        ? savedPreferences.settings.companies
+        : [];
+      const targetCompanyName =
+        companyNamePrev || savedPreferences?.settings?.companyName;
+      const targetCompany = companies.find(
+        (company) => company?.name === targetCompanyName
       );
+      const companyAlterId =
+        targetCompany?.alterIds?.mapping?.temp_vouchers_alterid;
 
-      if (savedPreferences?.TEMP_VOUCHERS_ALTERID?.[workspaceId]) {
-        console.log('Found temporary alter ID for workspace:', workspaceId);
-
-        const companyAlterId =
-          savedPreferences.TEMP_VOUCHERS_ALTERID[workspaceId][companyNamePrev];
-
-        if (companyAlterId) {
-          console.log('Found company-specific alter ID:', companyAlterId);
-
-          savePreferences({
-            ...savedPreferences,
-            VOUCHERS_ALTERID: {
-              ...savedPreferences.VOUCHERS_ALTERID,
-              [workspaceId]: {
-                ...(savedPreferences.VOUCHERS_ALTERID?.[workspaceId] || {}),
-                [companyNamePrev]: companyAlterId,
+      if (companyAlterId) {
+        console.log('Found company-specific alter ID:', companyAlterId);
+        const updatedCompanies = companies.map((company) => {
+          if (company?.name !== targetCompanyName) {
+            return company;
+          }
+          return {
+            ...company,
+            alterIds: {
+              ...company?.alterIds,
+              mapping: {
+                ...(company?.alterIds?.mapping || {}),
+                voucher_alterid: companyAlterId,
               },
             },
-          });
+          };
+        });
 
-          console.log('Successfully saved VOUCHERS_ALTERID');
-        } else {
-          console.log(
-            'No company-specific alter ID found for:',
-            companyNamePrev
-          );
-        }
+        const cleanedPreferences = { ...savedPreferences };
+        delete cleanedPreferences.VOUCHERS_ALTERID;
+        delete cleanedPreferences.TEMP_VOUCHERS_ALTERID;
+
+        savePreferences({
+          ...cleanedPreferences,
+          settings: {
+            ...(cleanedPreferences.settings || {}),
+            companies: updatedCompanies,
+          },
+        });
+
+        console.log('Successfully saved voucher_alterid');
       } else {
-        console.log('No temporary alter ID found for workspace:', workspaceId);
+        console.log(
+          'No company-specific temp voucher alter ID found for:',
+          targetCompanyName
+        );
       }
     });
 

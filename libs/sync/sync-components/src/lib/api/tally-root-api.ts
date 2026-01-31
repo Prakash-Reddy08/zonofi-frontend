@@ -278,7 +278,8 @@ export const TallyAPIVouchers = async ({
   );
 
   const VOUCHERS_ALTERID =
-    preferences?.VOUCHERS_ALTERID?.[mappedWorkspaceId]?.[companyNamePrev];
+    companySettings?.alterIds?.mapping?.voucher_alterid ??
+    companySettings?.alterIds?.mapping?.temp_vouchers_alterid;
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
   if (preferences?.settings?.port && preferences?.settings?.isSyncVoucher) {

@@ -27,7 +27,7 @@ const hasVoucher = (response: string) =>
   );
 
 interface TallyVoucherAPIProps {
-  VOUCHERS_ALTERID: string;
+  VOUCHERS_ALTERID?: string | number | null;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -66,6 +66,16 @@ export const TallyVoucherAPI = async ({
     const resolvedCompanyName =
       companyName || preferences?.settings?.companyNamePrev;
     const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const companySettings =
+      companies.find((company: any) => company?.name === resolvedCompanyName) ||
+      {};
+    const resolvedVoucherAlterId =
+      VOUCHERS_ALTERID ??
+      companySettings?.alterIds?.mapping?.voucher_alterid ??
+      companySettings?.alterIds?.mapping?.temp_vouchers_alterid;
 
     // Get mapped workspaceId for the company
     const defaultWorkspaceId =
@@ -75,11 +85,8 @@ export const TallyVoucherAPI = async ({
       defaultWorkspaceId
     );
 
-    if (
-      VOUCHERS_ALTERID &&
-      VOUCHERS_ALTERID !== undefined &&
-      VOUCHERS_ALTERID > '0'
-    ) {
+    if (Number(resolvedVoucherAlterId) > 0) {
+      const alterIdValue = String(resolvedVoucherAlterId);
       console.log(
         'Request Payload Invoices Group: ',
         tallyInvoicesGroupRequestPayload(replacedCompanyName)
@@ -97,7 +104,7 @@ export const TallyVoucherAPI = async ({
         await window.electron.getVoucherAlterIdsAfter({
           hostname,
           xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(
-            VOUCHERS_ALTERID,
+            alterIdValue,
             replacedCompanyName
           ),
           workspaceId: mappedWorkspaceId,
@@ -106,7 +113,7 @@ export const TallyVoucherAPI = async ({
       console.log(
         'voucherGroupsResponseafter',
         getTallyVoucherAlterIdsWithinDateRangeAfter(
-          VOUCHERS_ALTERID,
+          alterIdValue,
           replacedCompanyName
         )
       );
