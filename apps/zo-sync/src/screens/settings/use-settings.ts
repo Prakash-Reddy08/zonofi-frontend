@@ -183,7 +183,9 @@ export const useSettings = () => {
             pref?.settings?.isVoucherCustomerMaster,
           isSyncVoucher:
             companySettings?.isSyncVoucher ?? pref?.settings?.isSyncVoucher,
-          isInvoicedDocuments: pref?.settings?.isInvoicedDocuments,
+          isInvoicedDocuments:
+            companySettings?.isInvoicedDocuments ??
+            pref?.settings?.isInvoicedDocuments,
           isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
           isSalesOrder:
             companySettings?.isSalesOrder ?? pref?.settings?.isSalesOrder,
@@ -191,7 +193,9 @@ export const useSettings = () => {
           totalBatches: pref?.settings?.totalBatches,
           uploadedBatches: pref?.settings?.uploadedBatches,
           salesFolderPath: pref?.settings?.salesFolderPath,
-          invoicedFolderPath: pref?.settings?.invoicedFolderPath,
+          invoicedFolderPath:
+            companySettings?.invoicedFolderPath ??
+            pref?.settings?.invoicedFolderPath,
           invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
           isSyncCustomer: pref?.settings?.isSyncCustomer,
           isSyncProducts: pref?.settings?.isSyncProducts,
@@ -288,10 +292,12 @@ export const useSettings = () => {
             isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
             isProductMaster: config?.isProductMaster,
             isVoucherProductMaster: config?.isVoucherProductMaster,
+            isInvoicedDocuments: config?.isInvoicedDocuments,
             isSalesOrder: config?.isSalesOrder,
             excludedProductCategories: configAny?.excludedProductCategories,
             taxMapping: config?.taxMapping || pref?.settings?.taxMapping,
             isSyncVoucher: config?.isSyncVoucher,
+            invoicedFolderPath: config?.invoicedFolderPath,
             ...(isTargetCompany
               ? {
                   alterIds: {

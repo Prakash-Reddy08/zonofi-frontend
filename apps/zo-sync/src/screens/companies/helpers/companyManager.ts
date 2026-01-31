@@ -16,9 +16,11 @@ export interface Company {
   isProductMaster?: boolean;
   isVoucherProductMaster?: boolean;
   isSalesOrder?: boolean;
+  isInvoicedDocuments?: boolean;
   excludedProductCategories?: string;
   taxMapping?: any;
   isSyncVoucher?: boolean;
+  invoicedFolderPath?: string;
   alterIds?: {
     mapping?: {
       temp_customer_alterid?: string | number | null;
