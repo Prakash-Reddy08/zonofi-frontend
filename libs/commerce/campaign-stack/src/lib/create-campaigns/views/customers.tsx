@@ -65,7 +65,7 @@ interface CustomersListProps {
   setDetailsDrawerData?: React.Dispatch<
     React.SetStateAction<DetailsDrawerData>
   >;
-  getCampaignFrequencyText: (id?: string) => string;
+  getCampaignFrequencyText?: (id?: string) => string;
   onCloseDrawer?: () => void;
 }
 
@@ -1014,7 +1014,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 />
 
                 <GetString
-                  text={getCampaignFrequencyText(id)}
+                  text={
+                    getCampaignFrequencyText ? getCampaignFrequencyText(id) : ''
+                  }
                   fontSize="12px"
                 />
               </div>
@@ -1062,6 +1064,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                     !campaignData?.scheduleCustomerLevel
                   );
                   if (campaignData?.scheduleCustomerLevel) {
+                    setPopup(false);
+                  } else {
                     setPopup(true);
                   }
                 }}
@@ -1209,6 +1213,26 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 onClick={() => {
                   setPopup(false);
                   onChange('scheduleCustomerLevel', true);
+                  const data = customersData
+                    ?.filter(
+                      (invite, index, self) =>
+                        index ===
+                        self.findIndex((i) => i.inviteId === invite.inviteId)
+                    )
+                    ?.map((x, index) => ({
+                      startDate: campaignData?.startDate,
+                      startTime: campaignData?.startTime,
+                      repeatFrequency: '',
+                      repeatType: '',
+                      endDate: '',
+                      weekDays: '',
+                      triggerOnDay: '',
+                      triggerOnWeekDay: '',
+                      isTriggerOnDay: false,
+                      inviteId: x?.inviteId,
+                      index: index,
+                    }));
+                  onChange('customerLevelCampaignFrequency', data);
                 }}
               />
             </div>
