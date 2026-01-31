@@ -44,6 +44,12 @@ export interface Preferences {
       isSyncVoucher?: boolean;
       salesOrderDate?: number;
       latestAuditLogDate?: number;
+      alterIds?: {
+        mapping?: {
+          temp_voucher_products_alterid?: string | number | null;
+          voucher_product_alterid?: string | number | null;
+        };
+      };
     }>;
     disconnectedCompanies?: Company[];
   };

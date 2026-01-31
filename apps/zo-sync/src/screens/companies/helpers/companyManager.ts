@@ -19,6 +19,12 @@ export interface Company {
   excludedProductCategories?: string;
   taxMapping?: any;
   isSyncVoucher?: boolean;
+  alterIds?: {
+    mapping?: {
+      temp_voucher_products_alterid?: string | number | null;
+      voucher_product_alterid?: string | number | null;
+    };
+  };
 }
 
 interface TallyCompany {

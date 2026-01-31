@@ -328,15 +328,21 @@ export const TallyVouchersProductsCustomersAPI = async ({
     selectedCompanyName,
     defaultWorkspaceId
   );
+  const companies = Array.isArray(preferences?.settings?.companies)
+    ? preferences.settings.companies
+    : [];
+  const companySettings =
+    companies.find((company: any) => company?.name === selectedCompanyName) ||
+    companies.find((company: any) => company?.name === companyNamePrev) ||
+    {};
 
   const VOUCHERS_CUSTOMERS_ALTERID =
     preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[mappedWorkspaceId]?.[
       companyNamePrev
     ];
   const VOUCHERS_PRODUCTS_ALTERID =
-    preferences?.VOUCHERS_PRODUCTS_ALTERID?.[mappedWorkspaceId]?.[
-      companyNamePrev
-    ];
+    companySettings?.alterIds?.mapping?.voucher_product_alterid ??
+    companySettings?.alterIds?.mapping?.temp_voucher_products_alterid;
 
   const { fromDate: voucherCustomerStartDate, toDate: voucherCustomerToDate } =
     await getTallyFinancialYearRange(config, 'VOUCHERCUSTOMERS');

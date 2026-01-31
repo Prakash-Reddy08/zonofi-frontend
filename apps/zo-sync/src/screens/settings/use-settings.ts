@@ -125,13 +125,20 @@ export const useSettings = () => {
         ) || null
       );
 
-      setVoucherProductHideAlterId(
-        Number(
-          pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyNamePrev
-          ]
-        ) || null
-      );
+      const companyNameKey =
+        pref?.settings?.companyNamePrev || pref?.settings?.companyName || '';
+      const companies = Array.isArray(pref?.settings?.companies)
+        ? pref.settings.companies
+        : [];
+      const companySettings =
+        companies.find((company: any) => company?.name === companyNameKey) ||
+        {};
+
+      const voucherProductsAlterIdValue =
+        companySettings?.alterIds?.mapping?.voucher_product_alterid ??
+        companySettings?.alterIds?.mapping?.temp_voucher_products_alterid;
+
+      setVoucherProductHideAlterId(Number(voucherProductsAlterIdValue) || null);
 
       setCustomerHideAlterId(
         Number(
@@ -154,15 +161,6 @@ export const useSettings = () => {
           ]
         ) || null
       );
-
-      const companyNameKey =
-        pref?.settings?.companyNamePrev || pref?.settings?.companyName || '';
-      const companies = Array.isArray(pref?.settings?.companies)
-        ? pref.settings.companies
-        : [];
-      const companySettings =
-        companies.find((company: any) => company?.name === companyNameKey) ||
-        {};
 
       dispatch(
         updatePreferences({
@@ -221,10 +219,7 @@ export const useSettings = () => {
             pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
               pref?.settings?.companyNamePrev
             ],
-          voucherProductAlterID:
-            pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyNamePrev
-            ],
+          voucherProductAlterID: voucherProductsAlterIdValue,
           voucherAlterId:
             pref?.VOUCHERS_ALTERID?.[workspaceIdPref]?.[
               pref?.settings?.companyNamePrev
@@ -273,28 +268,54 @@ export const useSettings = () => {
           ? salesOrderDateValue
           : config?.latestAuditLogDate;
         const configAny = config as any;
-        const updatedCompanies = companies.map((company: any) => ({
-          ...company,
-          startDate: config?.startDate,
-          isCustomerMaster: config?.isCustomerMaster,
-          isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
-          isProductMaster: config?.isProductMaster,
-          isVoucherProductMaster: config?.isVoucherProductMaster,
-          isSalesOrder: config?.isSalesOrder,
-          excludedProductCategories: configAny?.excludedProductCategories,
-          taxMapping: config?.taxMapping || pref?.settings?.taxMapping,
-          isSyncVoucher: config?.isSyncVoucher,
-          ...(company?.isSelected
+        const targetCompanyName =
+          pref?.settings?.companyNamePrev || pref?.settings?.companyName;
+        const updatedCompanies = companies.map((company: any) => {
+          const isTargetCompany = company?.name === targetCompanyName;
+          const existingMapping = company?.alterIds?.mapping || {};
+          const voucherProductsAlterIds = isTargetCompany
             ? {
-                salesOrderDate: salesOrderDateValue,
-                latestAuditLogDate: latestAuditLogDateValue,
+                temp_voucher_products_alterid: config.voucherProductAlterID,
+                voucher_product_alterid: config.voucherProductAlterID,
               }
-            : {}),
-        }));
+            : {};
+
+          return {
+            ...company,
+            startDate: config?.startDate,
+            isCustomerMaster: config?.isCustomerMaster,
+            isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
+            isProductMaster: config?.isProductMaster,
+            isVoucherProductMaster: config?.isVoucherProductMaster,
+            isSalesOrder: config?.isSalesOrder,
+            excludedProductCategories: configAny?.excludedProductCategories,
+            taxMapping: config?.taxMapping || pref?.settings?.taxMapping,
+            isSyncVoucher: config?.isSyncVoucher,
+            ...(isTargetCompany
+              ? {
+                  alterIds: {
+                    ...company?.alterIds,
+                    mapping: {
+                      ...existingMapping,
+                      ...voucherProductsAlterIds,
+                    },
+                  },
+                }
+              : {}),
+            ...(company?.isSelected
+              ? {
+                  salesOrderDate: salesOrderDateValue,
+                  latestAuditLogDate: latestAuditLogDateValue,
+                }
+              : {}),
+          };
+        });
+
+        const cleanedPref = { ...pref };
 
         //@ts-ignore
         await window?.electron?.setPreferences({
-          ...pref,
+          ...cleanedPref,
           PRODUCT_ALTERID: {
             ...pref?.PRODUCT_ALTERID,
             [workspaceIdPref]: {
@@ -309,20 +330,7 @@ export const useSettings = () => {
               [pref?.settings?.companyNamePrev]: config.productAlterId,
             },
           },
-          VOUCHERS_PRODUCTS_ALTERID: {
-            ...pref?.VOUCHERS_PRODUCTS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherProductAlterID,
-            },
-          },
-          TEMP_VOUCHERS_PRODUCTS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherProductAlterID,
-            },
-          },
+          // Voucher products alterIds are saved per company in settings.companies
           CUSTOMER_ALTERID: {
             ...pref?.CUSTOMER_ALTERID,
             [workspaceIdPref]: {
@@ -366,7 +374,7 @@ export const useSettings = () => {
             },
           },
           settings: {
-            ...pref?.settings,
+            ...cleanedPref?.settings,
             companies: updatedCompanies,
             ipAddress: config?.ipAddress,
             port: config?.port,

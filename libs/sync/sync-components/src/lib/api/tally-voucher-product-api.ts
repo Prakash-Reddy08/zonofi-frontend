@@ -15,7 +15,7 @@ import { getTallyStockGroups } from '../helpers/tally-product-payload';
 import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyAPIVoucherProductsProps {
-  VOUCHERS_PRODUCTS_ALTERID: string;
+  VOUCHERS_PRODUCTS_ALTERID?: string | number | null;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -38,6 +38,20 @@ export const TallyAPIVoucherProducts = async ({
   const SPECIAL_PREFIX = '&#4;';
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
+  const companies = Array.isArray(pref?.settings?.companies)
+    ? pref.settings.companies
+    : [];
+  const companySettings =
+    companies.find((company: any) => company?.name === resolvedCompanyName) ||
+    {};
+  const resolvedVoucherProductAlterId =
+    VOUCHERS_PRODUCTS_ALTERID ??
+    companySettings?.alterIds?.mapping?.voucher_product_alterid ??
+    companySettings?.alterIds?.mapping?.temp_voucher_products_alterid;
+
+  console.log('resolvedVoucherProductAlterId', resolvedVoucherProductAlterId);
+  console.log('companySettings', companySettings);
+  console.log('VOUCHERS_PRODUCTS_ALTERID', VOUCHERS_PRODUCTS_ALTERID);
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
   const newFromDate = moment(fromDate).subtract(1, 'years').format('YYYYMMDD');
@@ -84,15 +98,12 @@ export const TallyAPIVoucherProducts = async ({
     defaultWorkspaceId
   );
 
-  if (
-    VOUCHERS_PRODUCTS_ALTERID &&
-    VOUCHERS_PRODUCTS_ALTERID !== undefined &&
-    VOUCHERS_PRODUCTS_ALTERID > '0'
-  ) {
+  if (Number(resolvedVoucherProductAlterId) > 0) {
+    const alterIdValue = String(resolvedVoucherProductAlterId);
     console.log(
       'Request Payload voucherProducts(Stock Items) with AlterId: ',
       getTallyVoucherProductsWithAlterId(
-        VOUCHERS_PRODUCTS_ALTERID,
+        alterIdValue,
         replacedCompanyName,
         finalExcluded
       )
@@ -103,7 +114,7 @@ export const TallyAPIVoucherProducts = async ({
     voucherProductsResponse = await window.electron.getVoucherStockItems({
       hostname,
       xmlReqData: getTallyVoucherProductsWithAlterId(
-        VOUCHERS_PRODUCTS_ALTERID,
+        alterIdValue,
         replacedCompanyName,
         finalExcluded
       ),
