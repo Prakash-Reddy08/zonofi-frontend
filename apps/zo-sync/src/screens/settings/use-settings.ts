@@ -140,13 +140,11 @@ export const useSettings = () => {
 
       setVoucherProductHideAlterId(Number(voucherProductsAlterIdValue) || null);
 
-      setCustomerHideAlterId(
-        Number(
-          pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyNamePrev
-          ]
-        ) || null
-      );
+      const customerAlterIdValue =
+        companySettings?.alterIds?.mapping?.customer_alterid ??
+        companySettings?.alterIds?.mapping?.temp_customer_alterid;
+
+      setCustomerHideAlterId(Number(customerAlterIdValue) || null);
       setVoucherCustomerHideAlterId(
         Number(
           pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
@@ -211,10 +209,7 @@ export const useSettings = () => {
           isAll: pref?.settings?.isAll,
           isTallyConnected: pref?.settings?.isTallyConnected,
           taxMapping: companySettings?.taxMapping || pref?.settings?.taxMapping,
-          customerAlterId:
-            pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyNamePrev
-            ],
+          customerAlterId: customerAlterIdValue,
           productAlterId:
             pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
               pref?.settings?.companyNamePrev
@@ -279,6 +274,12 @@ export const useSettings = () => {
                 voucher_product_alterid: config.voucherProductAlterID,
               }
             : {};
+          const customerAlterIds = isTargetCompany
+            ? {
+                temp_customer_alterid: config.customerAlterId,
+                customer_alterid: config.customerAlterId,
+              }
+            : {};
 
           return {
             ...company,
@@ -298,6 +299,7 @@ export const useSettings = () => {
                     mapping: {
                       ...existingMapping,
                       ...voucherProductsAlterIds,
+                      ...customerAlterIds,
                     },
                   },
                 }
@@ -330,21 +332,7 @@ export const useSettings = () => {
               [pref?.settings?.companyNamePrev]: config.productAlterId,
             },
           },
-          // Voucher products alterIds are saved per company in settings.companies
-          CUSTOMER_ALTERID: {
-            ...pref?.CUSTOMER_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.CUSTOMER_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.customerAlterId,
-            },
-          },
-          TEMP_CUSTOMER_ALTERID: {
-            ...pref?.TEMP_CUSTOMER_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.TEMP_CUSTOMER_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.customerAlterId,
-            },
-          },
+          // Voucher product and customer alterIds are saved per company
           VOUCHERS_ALTERID: {
             ...pref?.VOUCHERS_ALTERID,
             [workspaceIdPref]: {

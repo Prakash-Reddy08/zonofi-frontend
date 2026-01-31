@@ -670,31 +670,53 @@ export default class App {
           console.log('customerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.companyName;
           const currentCompanyName = savedPreferences?.settings?.companyName;
+          const targetCompanyName = companyNamePrev || currentCompanyName;
+          const companies = Array.isArray(savedPreferences?.settings?.companies)
+            ? savedPreferences.settings.companies
+            : [];
 
-          // Only proceed if we have a current company name
-          if (currentCompanyName) {
-            // Update workspace-based alter ID with nested company structure
-            if (
-              !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
-              !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] ||
-              !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId][
-                currentCompanyName
-              ] ||
-              savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId][
-                currentCompanyName
-              ] < latestAlterId
-            ) {
-              savePreferences({
-                ...savedPreferences,
-                TEMP_CUSTOMER_ALTERID: {
-                  ...savedPreferences.TEMP_CUSTOMER_ALTERID,
-                  [workspaceId]: {
-                    ...(savedPreferences.TEMP_CUSTOMER_ALTERID?.[workspaceId] ||
-                      {}),
-                    [currentCompanyName]: latestAlterId,
+          if (targetCompanyName && companies.length) {
+            let preferencesUpdated = false;
+            const updatedCompanies = companies.map((company) => {
+              if (company?.name !== targetCompanyName) {
+                return company;
+              }
+              const existingMapping = company?.alterIds?.mapping || {};
+              const existingTempAlterId =
+                existingMapping?.temp_customer_alterid;
+
+              if (
+                existingTempAlterId !== undefined &&
+                existingTempAlterId !== null &&
+                Number(existingTempAlterId) >= latestAlterId
+              ) {
+                return company;
+              }
+
+              preferencesUpdated = true;
+              return {
+                ...company,
+                alterIds: {
+                  ...company?.alterIds,
+                  mapping: {
+                    ...existingMapping,
+                    temp_customer_alterid: latestAlterId,
                   },
+                },
+              };
+            });
+
+            if (preferencesUpdated) {
+              const cleanedPreferences = { ...savedPreferences };
+              delete cleanedPreferences.CUSTOMER_ALTERID;
+              delete cleanedPreferences.TEMP_CUSTOMER_ALTERID;
+
+              savePreferences({
+                ...cleanedPreferences,
+                settings: {
+                  ...(cleanedPreferences.settings || {}),
+                  companies: updatedCompanies,
                 },
               });
             }
@@ -2157,40 +2179,53 @@ export default class App {
       console.log('Previous sync company:', companyNamePrev);
       console.log('Current company GUID:', currentCompanyGuid);
       console.log('Previous company name:', companyNamePrev);
-      console.log(
-        'TEMP_CUSTOMER_ALTERID:',
-        savedPreferences?.TEMP_CUSTOMER_ALTERID
+      const companies = Array.isArray(savedPreferences?.settings?.companies)
+        ? savedPreferences.settings.companies
+        : [];
+      const targetCompanyName =
+        companyNamePrev || savedPreferences?.settings?.companyName;
+      const targetCompany = companies.find(
+        (company) => company?.name === targetCompanyName
       );
+      const companyAlterId =
+        targetCompany?.alterIds?.mapping?.temp_customer_alterid;
 
-      if (savedPreferences?.TEMP_CUSTOMER_ALTERID?.[workspaceId]) {
-        console.log('Found temporary alter ID for workspace:', workspaceId);
-
-        const companyAlterId =
-          savedPreferences.TEMP_CUSTOMER_ALTERID[workspaceId][companyNamePrev];
-
-        if (companyAlterId) {
-          console.log('Found company-specific alter ID:', companyAlterId);
-
-          savePreferences({
-            ...savedPreferences,
-            CUSTOMER_ALTERID: {
-              ...savedPreferences.CUSTOMER_ALTERID,
-              [workspaceId]: {
-                ...(savedPreferences.CUSTOMER_ALTERID?.[workspaceId] || {}),
-                [companyNamePrev]: companyAlterId,
+      if (companyAlterId) {
+        console.log('Found company-specific alter ID:', companyAlterId);
+        const updatedCompanies = companies.map((company) => {
+          if (company?.name !== targetCompanyName) {
+            return company;
+          }
+          return {
+            ...company,
+            alterIds: {
+              ...company?.alterIds,
+              mapping: {
+                ...(company?.alterIds?.mapping || {}),
+                customer_alterid: companyAlterId,
               },
             },
-          });
+          };
+        });
 
-          console.log('Successfully saved CUSTOMER_ALTERID');
-        } else {
-          console.log(
-            'No company-specific alter ID found for:',
-            companyNamePrev
-          );
-        }
+        const cleanedPreferences = { ...savedPreferences };
+        delete cleanedPreferences.CUSTOMER_ALTERID;
+        delete cleanedPreferences.TEMP_CUSTOMER_ALTERID;
+
+        savePreferences({
+          ...cleanedPreferences,
+          settings: {
+            ...(cleanedPreferences.settings || {}),
+            companies: updatedCompanies,
+          },
+        });
+
+        console.log('Successfully saved customer_alterid');
       } else {
-        console.log('No temporary alter ID found for workspace:', workspaceId);
+        console.log(
+          'No company-specific temp customer alter ID found for:',
+          targetCompanyName
+        );
       }
     });
 

@@ -274,8 +274,15 @@ export const useSyncData = () => {
 
       const isTrialBalanceSynced = updatedPref?.settings?.isTrialBalanceSynced;
       const companyNamePrev = updatedPref?.settings?.companyNamePrev;
+      const companies = Array.isArray(updatedPref?.settings?.companies)
+        ? updatedPref.settings.companies
+        : [];
+      const companySettings =
+        companies.find((company: any) => company?.name === companyNamePrev) ||
+        {};
       const CUSTOMER_ALTERID =
-        updatedPref?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
+        companySettings?.alterIds?.mapping?.customer_alterid ??
+        companySettings?.alterIds?.mapping?.temp_customer_alterid;
       if (
         isTrialBalanceSynced !== true &&
         updatedPref?.settings?.isCustomerMaster === true &&
