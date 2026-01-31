@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -47,6 +47,14 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
 
   const [isFocused, setIsFocused] = useState(false);
 
+  const [tempValue, setTempValue] = useState<dayjs.Dayjs | null>(
+    value ? dayjs(value) : null
+  );
+
+  useEffect(() => {
+    setTempValue(value ? dayjs(value) : null);
+  }, [value]);
+
   const inputFeildStyleContainer = {
     fontSize: '14px',
     color: `${value ? '#091E42' : '#8f8f8f'}`,
@@ -56,7 +64,18 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
   };
 
   const handleClearDate = () => {
+    setTempValue(null);
     onChange(null);
+    setOpen(false);
+  };
+
+  const handleAccept = () => {
+    onChange(tempValue);
+    setOpen(false);
+  };
+
+  const handleCancel = () => {
+    setTempValue(value ? dayjs(value) : null);
     setOpen(false);
   };
 
@@ -67,16 +86,13 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
     return (
       <InputAdornment position="start">
         <Box sx={{ display: 'flex', alignItems: 'center', width: 156 }}>
-          {/* Date */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <img src={SHARED_SVGS.CalendarIcon} alt="" />
             <span className="primary-font-regular">{date}</span>
           </Box>
 
-          {/* Divider */}
           <Divider orientation="vertical" flexItem sx={{ mx: 2, height: 24 }} />
 
-          {/* Time */}
           <Box
             sx={{ display: 'flex', alignItems: 'center', gap: 1, width: 119 }}
           >
@@ -175,7 +191,10 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
           disablePast={disablePast}
           minDate={minDate}
           open={!disabled && open}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            setOpen(false);
+            handleCancel();
+          }}
           sx={{
             '& .MuiOutlinedInput-root': {
               ...(containerFieldProps ? containerFieldProps : {}),
@@ -192,8 +211,10 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
               },
             },
           }}
-          onChange={(value) => onChange(value)}
-          value={value ? dayjs(value) : null}
+          onAccept={handleAccept}
+          onChange={(val) => setTempValue(val)}
+          value={tempValue}
+          slots={{ actionBar: CustomActionBar }}
           slotProps={{
             popper: {
               sx: {
