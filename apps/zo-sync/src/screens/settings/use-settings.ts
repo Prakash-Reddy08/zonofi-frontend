@@ -117,14 +117,6 @@ export const useSettings = () => {
       const salesOrderDate = pref?.settings?.salesOrderDate;
       const latestAuditLogDate = pref?.settings?.latestAuditLogDate;
 
-      setProductHideAlterId(
-        Number(
-          pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyNamePrev
-          ]
-        ) || null
-      );
-
       const companyNameKey =
         pref?.settings?.companyNamePrev || pref?.settings?.companyName || '';
       const companies = Array.isArray(pref?.settings?.companies)
@@ -133,6 +125,11 @@ export const useSettings = () => {
       const companySettings =
         companies.find((company: any) => company?.name === companyNameKey) ||
         {};
+
+      const productAlterIdValue =
+        companySettings?.alterIds?.mapping?.product_alterid ??
+        companySettings?.alterIds?.mapping?.temp_product_alterid;
+      setProductHideAlterId(Number(productAlterIdValue) || null);
 
       const voucherProductsAlterIdValue =
         companySettings?.alterIds?.mapping?.voucher_product_alterid ??
@@ -145,12 +142,11 @@ export const useSettings = () => {
         companySettings?.alterIds?.mapping?.temp_customer_alterid;
 
       setCustomerHideAlterId(Number(customerAlterIdValue) || null);
+      const voucherCustomerAlterIdValue =
+        companySettings?.alterIds?.mapping?.voucher_customer_alterid ??
+        companySettings?.alterIds?.mapping?.temp_voucher_customers_alterid;
       setVoucherCustomerHideAlterId(
-        Number(
-          pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyNamePrev
-          ]
-        ) || null
+        Number(voucherCustomerAlterIdValue) || null
       );
       const vouchersAlterIdValue =
         companySettings?.alterIds?.mapping?.voucher_alterid ??
@@ -211,16 +207,10 @@ export const useSettings = () => {
           isTallyConnected: pref?.settings?.isTallyConnected,
           taxMapping: companySettings?.taxMapping || pref?.settings?.taxMapping,
           customerAlterId: customerAlterIdValue,
-          productAlterId:
-            pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyNamePrev
-            ],
+          productAlterId: productAlterIdValue,
           voucherProductAlterID: voucherProductsAlterIdValue,
           voucherAlterId: vouchersAlterIdValue,
-          voucherCustomerAlterId:
-            pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyNamePrev
-            ],
+          voucherCustomerAlterId: voucherCustomerAlterIdValue,
         })
       );
     } catch (error) {
@@ -284,6 +274,18 @@ export const useSettings = () => {
                 voucher_alterid: config.voucherAlterId,
               }
             : {};
+          const productAlterIds = isTargetCompany
+            ? {
+                temp_product_alterid: config.productAlterId,
+                product_alterid: config.productAlterId,
+              }
+            : {};
+          const voucherCustomerAlterIds = isTargetCompany
+            ? {
+                temp_voucher_customers_alterid: config.voucherCustomerAlterId,
+                voucher_customer_alterid: config.voucherCustomerAlterId,
+              }
+            : {};
 
           return {
             ...company,
@@ -307,6 +309,8 @@ export const useSettings = () => {
                       ...voucherProductsAlterIds,
                       ...customerAlterIds,
                       ...voucherAlterIds,
+                      ...productAlterIds,
+                      ...voucherCustomerAlterIds,
                     },
                   },
                 }
@@ -327,39 +331,17 @@ export const useSettings = () => {
         delete cleanedPref.TEMP_CUSTOMER_ALTERID;
         delete cleanedPref.VOUCHERS_ALTERID;
         delete cleanedPref.TEMP_VOUCHERS_ALTERID;
+        delete cleanedPref.PRODUCT_ALTERID;
+        delete cleanedPref.TEMP_PRODUCT_ALTERID;
+        delete cleanedPref.VOUCHERS_CUSTOMERS_ALTERID;
+        delete cleanedPref.TEMP_VOUCHERS_CUSTOMERS_ALTERID;
 
         //@ts-ignore
         await window?.electron?.setPreferences({
           ...cleanedPref,
-          PRODUCT_ALTERID: {
-            ...pref?.PRODUCT_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.PRODUCT_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.productAlterId,
-            },
-          },
-          TEMP_PRODUCT_ALTERID: {
-            ...pref?.TEMP_PRODUCT_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.TEMP_PRODUCT_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.productAlterId,
-            },
-          },
+          // Voucher product, customer, voucher, and product alterIds are saved per company
           // Voucher product, customer, and voucher alterIds are saved per company
-          VOUCHERS_CUSTOMERS_ALTERID: {
-            ...pref?.VOUCHERS_CUSTOMERS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherCustomerAlterId,
-            },
-          },
-          TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherCustomerAlterId,
-            },
-          },
+          // Voucher product, customer, voucher, product, and voucher customer alterIds are saved per company
           settings: {
             ...cleanedPref?.settings,
             companies: updatedCompanies,

@@ -14,7 +14,7 @@ import {
 import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyProductAPIProps {
-  PRODUCT_ALTERID: string;
+  PRODUCT_ALTERID?: string | number | null;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -35,6 +35,16 @@ export const TallyProductAPI = async ({
   const pref = await window.electron?.getPreferences();
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
+  const companies = Array.isArray(pref?.settings?.companies)
+    ? pref.settings.companies
+    : [];
+  const companySettings =
+    companies.find((company: any) => company?.name === resolvedCompanyName) ||
+    {};
+  const resolvedProductAlterId =
+    PRODUCT_ALTERID ??
+    companySettings?.alterIds?.mapping?.product_alterid ??
+    companySettings?.alterIds?.mapping?.temp_product_alterid;
 
   // Get mapped workspaceId for the company
   const defaultWorkspaceId = pref?.userData?.workspaceId || workspaceId;
@@ -55,11 +65,8 @@ export const TallyProductAPI = async ({
     : [];
   let productsResponse = null;
   let stockGroupResponse: any = null;
-  if (
-    PRODUCT_ALTERID &&
-    PRODUCT_ALTERID !== undefined &&
-    PRODUCT_ALTERID > '0'
-  ) {
+  if (Number(resolvedProductAlterId) > 0) {
+    const alterIdValue = String(resolvedProductAlterId);
     // Call stock groups collection before fetching stock items
     try {
       //@ts-ignore
@@ -85,7 +92,7 @@ export const TallyProductAPI = async ({
     ]);
     const finalExcluded = Array.from(unique);
     const xmlPayload = getTallyProductsWithAlterId(
-      PRODUCT_ALTERID,
+      alterIdValue,
       replacedCompanyName,
       finalExcluded
     );

@@ -67,7 +67,8 @@ export const TallyAPIProductsCustomers = async ({
 
   console.log('preferences: ', preferences);
   const PRODUCT_ALTERID =
-    preferences?.PRODUCT_ALTERID?.[mappedWorkspaceId]?.[companyNamePrev];
+    companySettings?.alterIds?.mapping?.product_alterid ??
+    companySettings?.alterIds?.mapping?.temp_product_alterid;
   console.log('PRODUCT_ALTERID: ', PRODUCT_ALTERID);
   const CUSTOMER_ALTERID =
     companySettings?.alterIds?.mapping?.customer_alterid ??
@@ -135,11 +136,7 @@ export const TallyAPIProductsCustomers = async ({
       !preferences?.settings?.isVoucherProductMaster;
 
     if (isSyncProducts) {
-      if (
-        PRODUCT_ALTERID &&
-        PRODUCT_ALTERID !== undefined &&
-        PRODUCT_ALTERID > '0'
-      ) {
+      if (Number(PRODUCT_ALTERID) > 0) {
         const data = await TallyProductAPI({
           PRODUCT_ALTERID,
           hostname,
@@ -347,9 +344,8 @@ export const TallyVouchersProductsCustomersAPI = async ({
     defaultWorkspaceId
   );
   const VOUCHERS_CUSTOMERS_ALTERID =
-    preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[mappedWorkspaceId]?.[
-      companyNamePrev
-    ];
+    companySettings?.alterIds?.mapping?.voucher_customer_alterid ??
+    companySettings?.alterIds?.mapping?.temp_voucher_customers_alterid;
   const VOUCHERS_PRODUCTS_ALTERID =
     companySettings?.alterIds?.mapping?.voucher_product_alterid ??
     companySettings?.alterIds?.mapping?.temp_voucher_products_alterid;

@@ -52,6 +52,10 @@ export interface Preferences {
           customer_alterid?: string | number | null;
           temp_vouchers_alterid?: string | number | null;
           voucher_alterid?: string | number | null;
+          temp_product_alterid?: string | number | null;
+          product_alterid?: string | number | null;
+          temp_voucher_customers_alterid?: string | number | null;
+          voucher_customer_alterid?: string | number | null;
           temp_voucher_products_alterid?: string | number | null;
           voucher_product_alterid?: string | number | null;
         };

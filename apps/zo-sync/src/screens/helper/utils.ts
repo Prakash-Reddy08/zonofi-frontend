@@ -41,10 +41,6 @@ export const callSyncWorkspace = async (
       const lastSyncedAt = getCurrentTimestamp();
       const syncSettings = {
         ...(pref?.settings || {}),
-        PRODUCT_ALTERID: pref?.PRODUCT_ALTERID,
-        VOUCHERS_CUSTOMERS_ALTERID: pref?.VOUCHERS_CUSTOMERS_ALTERID,
-        TEMP_PRODUCT_ALTERID: pref?.TEMP_PRODUCT_ALTERID,
-        TEMP_VOUCHERS_CUSTOMERS_ALTERID: pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
       };
 
       await syncWorkspace({
@@ -70,12 +66,7 @@ export const processSyncSettingsAndUpdatePreferences = (
   syncSettings: any,
   preferences: any
 ): { settingsToUpdate: any; alterIdUpdates: any; updatedPreferences: any } => {
-  const alterIdFields = [
-    'PRODUCT_ALTERID',
-    'VOUCHERS_CUSTOMERS_ALTERID',
-    'TEMP_PRODUCT_ALTERID',
-    'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
-  ];
+  const alterIdFields = [];
 
   const ignoredFields = [
     'VOUCHERS_PRODUCTS_ALTERID',
@@ -84,6 +75,10 @@ export const processSyncSettingsAndUpdatePreferences = (
     'TEMP_CUSTOMER_ALTERID',
     'VOUCHERS_ALTERID',
     'TEMP_VOUCHERS_ALTERID',
+    'PRODUCT_ALTERID',
+    'TEMP_PRODUCT_ALTERID',
+    'VOUCHERS_CUSTOMERS_ALTERID',
+    'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
   ];
 
   const excludedFields = [...alterIdFields, ...ignoredFields, 'userData'];
