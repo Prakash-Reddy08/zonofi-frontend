@@ -44,6 +44,15 @@ export const useSyncNowCustom = () => {
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
 
+  const getCustomSettings = (preferences: any) => {
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    return (
+      companies.find((company: any) => company?.companyType === 'CUSTOM') || {}
+    );
+  };
+
   function base64ToBlob(base64, mimeType = 'application/octet-stream') {
     const binaryString = atob(base64);
     const byteArray = new Uint8Array(binaryString.length);
@@ -143,9 +152,10 @@ export const useSyncNowCustom = () => {
             erpFileUploadAPIResponse?.data
           );
 
+          const customSettings = getCustomSettings(useConfigData);
           //@ts-ignore
           await window.electron.moveLocalFiles({
-            folderPath: useConfigData?.settings?.folderPath,
+            folderPath: customSettings?.folderPath,
           });
 
           setIsSyncing(false);
@@ -164,18 +174,19 @@ export const useSyncNowCustom = () => {
   const syncNow = async () => {
     // @ts-ignore
     const configData = await window.electron?.getPreferences();
+    const customSettings = getCustomSettings(configData);
     if (
-      !configData?.settings?.isSyncCustomer &&
-      !configData?.settings?.isSyncProducts &&
-      !configData?.settings?.isSyncPriceList &&
-      !configData?.settings?.isSyncInvoices &&
-      !configData?.settings?.isSyncLedger &&
-      !configData?.settings?.isSyncCfa &&
-      !configData?.settings?.isSyncDivisions &&
-      !configData?.settings?.isSyncTrialBalance &&
-      !configData?.settings?.isSyncOrderInbound &&
-      !configData?.settings?.isSyncDispatchInbound &&
-      !configData?.settings?.isInvoicedDocumentCustom
+      !customSettings?.isSyncCustomer &&
+      !customSettings?.isSyncProducts &&
+      !customSettings?.isSyncPriceList &&
+      !customSettings?.isSyncInvoices &&
+      !customSettings?.isSyncLedger &&
+      !customSettings?.isSyncCfa &&
+      !customSettings?.isSyncDivisions &&
+      !customSettings?.isSyncTrialBalance &&
+      !customSettings?.isSyncOrderInbound &&
+      !customSettings?.isSyncDispatchInbound &&
+      !customSettings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
         'Please select at least one master for importing the file from configurations'
@@ -220,34 +231,34 @@ export const useSyncNowCustom = () => {
       };
 
       const missingMasters = [
-        configData?.settings?.isSyncCustomer &&
+        customSettings?.isSyncCustomer &&
           !mappedMasters.includes('CUSTOMER_MASTER') &&
           'CUSTOMER_MASTER',
-        configData?.settings?.isSyncProducts &&
+        customSettings?.isSyncProducts &&
           !mappedMasters.includes('PRODUCT_MASTER') &&
           'PRODUCT_MASTER',
-        configData?.settings?.isSyncPriceList &&
+        customSettings?.isSyncPriceList &&
           !mappedMasters.includes('PRICE_LIST') &&
           'PRICE_LIST',
-        configData?.settings?.isSyncInvoices &&
+        customSettings?.isSyncInvoices &&
           !mappedMasters.includes('INVOICE_INBOUND') &&
           'INVOICE_INBOUND',
-        configData?.settings?.isSyncLedger &&
+        customSettings?.isSyncLedger &&
           !mappedMasters.includes('LEDGER_DETAILS') &&
           'LEDGER_DETAILS',
-        configData?.settings?.isSyncCfa &&
+        customSettings?.isSyncCfa &&
           !mappedMasters.includes('CFA_MASTER') &&
           'CFA_MASTER',
-        configData?.settings?.isSyncDivisions &&
+        customSettings?.isSyncDivisions &&
           !mappedMasters.includes('DIVISION_MASTER') &&
           'DIVISION_MASTER',
-        configData?.settings?.isSyncTrialBalance &&
+        customSettings?.isSyncTrialBalance &&
           !mappedMasters.includes('TRIALBALANCE_MASTER') &&
           'TRIALBALANCE_MASTER',
-        configData?.settings?.isSyncOrderInbound &&
+        customSettings?.isSyncOrderInbound &&
           !mappedMasters.includes('ORDER_INBOUND') &&
           'ORDER_INBOUND',
-        configData?.settings?.isSyncDispatchInbound &&
+        customSettings?.isSyncDispatchInbound &&
           !mappedMasters.includes('DISPATCH_INBOUND') &&
           'DISPATCH_INBOUND',
       ].filter(Boolean);
@@ -255,7 +266,7 @@ export const useSyncNowCustom = () => {
       // @ts-ignore
       window.electron
         .getLocalFiles({
-          folderPath: configData?.settings?.folderPath,
+          folderPath: customSettings?.folderPath,
         })
         .then(
           async (response: {

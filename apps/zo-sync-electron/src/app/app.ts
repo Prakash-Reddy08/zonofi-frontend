@@ -1548,6 +1548,10 @@ export default class App {
         const validFiles = [];
 
         const savedPreferences = loadPreferences();
+        const customSettings =
+          savedPreferences?.userData?.selectedErpType === 'CUSTOM'
+            ? getCustomSettings(savedPreferences)
+            : savedPreferences?.settings;
         const {
           isSyncCustomer,
           isSyncProducts,
@@ -1559,7 +1563,7 @@ export default class App {
           isSyncTrialBalance,
           isSyncOrderInbound,
           isSyncDispatchInbound,
-        } = savedPreferences?.settings || {};
+        } = customSettings || {};
 
         const masterSyncMap = {
           CUSTOMER_MASTER: isSyncCustomer,
@@ -1664,19 +1668,22 @@ export default class App {
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
         const savedPreferences = loadPreferences();
+        const customSettings =
+          savedPreferences?.userData?.selectedErpType === 'CUSTOM'
+            ? getCustomSettings(savedPreferences)
+            : savedPreferences?.settings;
         const filters = {
-          isSyncCustomer: savedPreferences?.settings?.isSyncCustomer,
-          isSyncProducts: savedPreferences?.settings?.isSyncProducts,
-          isSyncPriceList: savedPreferences?.settings?.isSyncPriceList,
-          isSyncInvoices: savedPreferences?.settings?.isSyncInvoices,
-          isSyncLedger: savedPreferences?.settings?.isSyncLedger,
-          isSyncCfa: savedPreferences?.settings?.isSyncCfa,
-          isSyncDivisions: savedPreferences?.settings?.isSyncDivisions,
-          isSyncTrialBalance: savedPreferences?.settings?.isSyncTrialBalance,
-          isSyncOrderInbound: savedPreferences?.settings?.isSyncOrderInbound,
-          isSyncDispatchInbound:
-            savedPreferences?.settings?.isSyncDispatchInbound,
-          isAll: savedPreferences?.settings?.isAll,
+          isSyncCustomer: customSettings?.isSyncCustomer,
+          isSyncProducts: customSettings?.isSyncProducts,
+          isSyncPriceList: customSettings?.isSyncPriceList,
+          isSyncInvoices: customSettings?.isSyncInvoices,
+          isSyncLedger: customSettings?.isSyncLedger,
+          isSyncCfa: customSettings?.isSyncCfa,
+          isSyncDivisions: customSettings?.isSyncDivisions,
+          isSyncTrialBalance: customSettings?.isSyncTrialBalance,
+          isSyncOrderInbound: customSettings?.isSyncOrderInbound,
+          isSyncDispatchInbound: customSettings?.isSyncDispatchInbound,
+          isAll: customSettings?.isAll,
         };
 
         let files = readdirSync(folderPath).filter((file) =>
@@ -1886,6 +1893,15 @@ export default class App {
       } catch (error) {
         return {};
       }
+    }
+
+    function getCustomSettings(preferences) {
+      const companies = Array.isArray(preferences?.settings?.companies)
+        ? preferences.settings.companies
+        : [];
+      return (
+        companies.find((company) => company?.companyType === 'CUSTOM') || {}
+      );
     }
 
     // Save preferences

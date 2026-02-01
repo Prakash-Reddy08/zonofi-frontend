@@ -125,6 +125,9 @@ export const useSettings = () => {
       const companySettings =
         companies.find((company: any) => company?.name === companyNameKey) ||
         {};
+      const customCompanySettings =
+        companies.find((company: any) => company?.companyType === 'CUSTOM') ||
+        {};
 
       const productAlterIdValue =
         companySettings?.alterIds?.mapping?.product_alterid ??
@@ -182,27 +185,51 @@ export const useSettings = () => {
           isInvoicedDocuments:
             companySettings?.isInvoicedDocuments ??
             pref?.settings?.isInvoicedDocuments,
-          isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
+          isInvoicedDocumentCustom:
+            customCompanySettings?.isInvoicedDocumentCustom ??
+            pref?.settings?.isInvoicedDocumentCustom,
           isSalesOrder:
             companySettings?.isSalesOrder ?? pref?.settings?.isSalesOrder,
           latestAuditLogDate,
           totalBatches: pref?.settings?.totalBatches,
           uploadedBatches: pref?.settings?.uploadedBatches,
-          salesFolderPath: pref?.settings?.salesFolderPath,
+          salesFolderPath:
+            customCompanySettings?.salesFolderPath ??
+            pref?.settings?.salesFolderPath,
           invoicedFolderPath:
             companySettings?.invoicedFolderPath ??
             pref?.settings?.invoicedFolderPath,
-          invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
-          isSyncCustomer: pref?.settings?.isSyncCustomer,
-          isSyncProducts: pref?.settings?.isSyncProducts,
-          isSyncPriceList: pref?.settings?.isSyncPriceList,
-          isSyncInvoices: pref?.settings?.isSyncInvoices,
-          isSyncLedger: pref?.settings?.isSyncLedger,
-          isSyncDivisions: pref?.settings?.isSyncDivisions,
-          isSyncTrialBalance: pref?.settings?.isSyncTrialBalance,
-          isSyncOrderInbound: pref?.settings?.isSyncOrderInbound,
-          isSyncDispatchInbound: pref?.settings?.isSyncDispatchInbound,
-          isSyncCfa: pref?.settings?.isSyncCfa,
+          invoicedFolderPathCustom:
+            customCompanySettings?.invoicedFolderPathCustom ??
+            pref?.settings?.invoicedFolderPathCustom,
+          isSyncCustomer:
+            customCompanySettings?.isSyncCustomer ??
+            pref?.settings?.isSyncCustomer,
+          isSyncProducts:
+            customCompanySettings?.isSyncProducts ??
+            pref?.settings?.isSyncProducts,
+          isSyncPriceList:
+            customCompanySettings?.isSyncPriceList ??
+            pref?.settings?.isSyncPriceList,
+          isSyncInvoices:
+            customCompanySettings?.isSyncInvoices ??
+            pref?.settings?.isSyncInvoices,
+          isSyncLedger:
+            customCompanySettings?.isSyncLedger ?? pref?.settings?.isSyncLedger,
+          isSyncDivisions:
+            customCompanySettings?.isSyncDivisions ??
+            pref?.settings?.isSyncDivisions,
+          isSyncTrialBalance:
+            customCompanySettings?.isSyncTrialBalance ??
+            pref?.settings?.isSyncTrialBalance,
+          isSyncOrderInbound:
+            customCompanySettings?.isSyncOrderInbound ??
+            pref?.settings?.isSyncOrderInbound,
+          isSyncDispatchInbound:
+            customCompanySettings?.isSyncDispatchInbound ??
+            pref?.settings?.isSyncDispatchInbound,
+          isSyncCfa:
+            customCompanySettings?.isSyncCfa ?? pref?.settings?.isSyncCfa,
           isAll: pref?.settings?.isAll,
           isTallyConnected: pref?.settings?.isTallyConnected,
           taxMapping: companySettings?.taxMapping || pref?.settings?.taxMapping,
@@ -324,6 +351,40 @@ export const useSettings = () => {
           };
         });
 
+        const customCompanyIndex = updatedCompanies.findIndex(
+          (company: any) => company?.companyType === 'CUSTOM'
+        );
+        const customCompanyData = {
+          ...(customCompanyIndex >= 0
+            ? updatedCompanies[customCompanyIndex]
+            : {}),
+          companyType: 'CUSTOM',
+          folderPath: config?.folderPath,
+          salesFolderPath: config?.salesFolderPath,
+          invoicedFolderPathCustom: config?.invoicedFolderPathCustom,
+          isInvoicedDocumentCustom: config?.isInvoicedDocumentCustom,
+          isSyncCustomer: config?.isSyncCustomer,
+          isSyncProducts: config?.isSyncProducts,
+          isSyncPriceList: config?.isSyncPriceList,
+          isSyncInvoices: config?.isSyncInvoices,
+          isSyncLedger: config?.isSyncLedger,
+          isSyncCfa: config?.isSyncCfa,
+          isSyncDivisions: config?.isSyncDivisions,
+          isSyncTrialBalance: config?.isSyncTrialBalance,
+          isSyncOrderInbound: config?.isSyncOrderInbound,
+          isSyncDispatchInbound: config?.isSyncDispatchInbound,
+          isSalesOrder: config?.isSalesOrder,
+          salesOrderDate: salesOrderDateValue,
+          latestAuditLogDate: config?.latestAuditLogDate,
+          logRotation: config?.logRotation,
+        };
+
+        if (customCompanyIndex >= 0) {
+          updatedCompanies[customCompanyIndex] = customCompanyData;
+        } else {
+          updatedCompanies.push(customCompanyData);
+        }
+
         const cleanedPref = { ...pref };
         delete cleanedPref.VOUCHERS_PRODUCTS_ALTERID;
         delete cleanedPref.TEMP_VOUCHERS_PRODUCTS_ALTERID;
@@ -336,6 +397,24 @@ export const useSettings = () => {
         delete cleanedPref.VOUCHERS_CUSTOMERS_ALTERID;
         delete cleanedPref.TEMP_VOUCHERS_CUSTOMERS_ALTERID;
 
+        const {
+          folderPath: _folderPath,
+          salesFolderPath: _salesFolderPath,
+          invoicedFolderPathCustom: _invoicedFolderPathCustom,
+          isInvoicedDocumentCustom: _isInvoicedDocumentCustom,
+          isSyncCustomer: _isSyncCustomer,
+          isSyncProducts: _isSyncProducts,
+          isSyncPriceList: _isSyncPriceList,
+          isSyncInvoices: _isSyncInvoices,
+          isSyncLedger: _isSyncLedger,
+          isSyncCfa: _isSyncCfa,
+          isSyncDivisions: _isSyncDivisions,
+          isSyncTrialBalance: _isSyncTrialBalance,
+          isSyncOrderInbound: _isSyncOrderInbound,
+          isSyncDispatchInbound: _isSyncDispatchInbound,
+          ...customSettings
+        } = cleanedPref?.settings || {};
+
         //@ts-ignore
         await window?.electron?.setPreferences({
           ...cleanedPref,
@@ -343,13 +422,12 @@ export const useSettings = () => {
           // Voucher product, customer, and voucher alterIds are saved per company
           // Voucher product, customer, voucher, product, and voucher customer alterIds are saved per company
           settings: {
-            ...cleanedPref?.settings,
+            ...customSettings,
             companies: updatedCompanies,
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,
             salesOrderDate: new Date(config.salesOrderDate).getTime(),
-            folderPath: config?.folderPath,
             syncType: config?.syncType,
             frequency: config?.frequency,
             logRotation: config?.logRotation,
@@ -360,25 +438,13 @@ export const useSettings = () => {
             isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
             isSyncVoucher: config?.isSyncVoucher,
             isInvoicedDocuments: config?.isInvoicedDocuments,
-            isInvoicedDocumentCustom: config?.isInvoicedDocumentCustom,
             isSalesOrder: config?.isSalesOrder,
             latestAuditLogDate: isSalesDateUpdated
               ? new Date(config?.salesOrderDate).getTime()
               : config?.latestAuditLogDate,
             totalBatches: config?.totalBatches,
             uploadedBatches: config?.uploadedBatches,
-            salesFolderPath: config?.salesFolderPath,
             invoicedFolderPath: config?.invoicedFolderPath,
-            invoicedFolderPathCustom: config?.invoicedFolderPathCustom,
-            isSyncCustomer: config?.isSyncCustomer,
-            isSyncProducts: config?.isSyncProducts,
-            isSyncPriceList: config?.isSyncPriceList,
-            isSyncInvoices: config?.isSyncInvoices,
-            isSyncLedger: config?.isSyncLedger,
-            isSyncDivisions: config?.isSyncDivisions,
-            isSyncTrialBalance: config?.isSyncTrialBalance,
-            isSyncOrderInbound: config?.isSyncOrderInbound,
-            isSyncDispatchInbound: config?.isSyncDispatchInbound,
             isSyncCfa: config?.isSyncCfa,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
