@@ -32,12 +32,20 @@
 
 .font-primary {
   font-family: Segoe-UI-VF;
+  font-weight: 400;
+}
+
+.font-primary-medium {
+  font-family: Segoe-UI-VF;
+  font-weight: 500;
 }
 
 .font-primary-semibold {
-  font-family: Segoe-UI-SemiBold;
+  font-family: Segoe-UI-VF;
+  font-weight: 600;
 }
 
 .font-primary-bold {
-  font-family: Segoe-UI-Bold;
+  font-family: Segoe-UI-VF;
+  font-weight: 700;
 }

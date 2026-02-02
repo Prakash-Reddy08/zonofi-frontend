@@ -12,6 +12,7 @@ import {
   useAppSelector,
   useGetConfigDetailsMutation,
 } from '@zonofi/zono-money-store';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 
 export const ProductDetailsScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
@@ -33,6 +34,14 @@ export const ProductDetailsScreen = () => {
       rollback: false,
     });
   }, [workspaceId]);
+
+  if (getConfigAPIResponse?.isLoading) {
+    return (
+      <div className="product-details-loading">
+        <LoadingSpinner />
+      </div>
+    );
+  }
 
   switch (pdpType) {
     case ProductDetailsPageView.FacetView:

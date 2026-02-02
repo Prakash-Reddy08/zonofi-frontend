@@ -27,11 +27,12 @@ export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
           <img
             src={SVGS.LeftArrowBlack}
             alt="back"
-            width={'24px'}
-            height={'24px'}
+            width={'20px'}
+            height={'20px'}
+            onClick={() => navigate(-1)}
           />
         </div>
-        <div className="product-name font-primary-semibold" title={productName}>
+        <div className="product-name font-primary-medium" title={productName}>
           {productName}
         </div>
       </div>

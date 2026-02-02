@@ -2,11 +2,11 @@ import React from 'react';
 import { ProductDetailsHeader } from '../product-details-header/product-details-header';
 import { useProductDetailsPageV2 } from './hooks/use-product-details-page-v2';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
-import { ProductDetailsImageGallery } from '../product-details-image-gallery/product-details-image-gallery';
 import { ProductDetailsGalleryView } from '../product-details-gallery-view/product-details-gallery-view';
 import './product-details-page-v2.scss';
 import { onClickRaiseRequest } from '../utilities';
 import { getFormattedAmount } from '@zonofi/common';
+import { ProductDetailsImageGalleryV2 } from '../product-details-image-gallery-v2/product-details-image-gallery-v2';
 
 export const ProductDetailsPageV2: React.FC = () => {
   const {
@@ -28,6 +28,8 @@ export const ProductDetailsPageV2: React.FC = () => {
     totalCartItems,
     waConfig,
     workspaceId,
+    isEditing,
+    editingVariant,
   } = useProductDetailsPageV2();
 
   return (
@@ -46,27 +48,22 @@ export const ProductDetailsPageV2: React.FC = () => {
             <div className="product-details-pagev2-body">
               {!hideImages && (
                 <div className="product-details-pagev2-body-images">
-                  <ProductDetailsImageGallery
+                  <ProductDetailsImageGalleryV2
                     images={productImages}
                     setShowImageGallery={setShowImageGallery}
                   />
                 </div>
               )}
               <div className="product-details-pagev2-body-content">
-                <div className="content-description">
+                {/* <div className="content-description">
                   <span className="content-description-title font-primary-bold">
                     Description
                   </span>
                   <span className="content-description-text font-primary">
                     {activeProductVariant?.shortDescription ?? '-'}
                   </span>
-                </div>
+                </div> */}
                 <div className="product-variants">
-                  <div className="product-variants-header">
-                    <span className="product-variants-header-text font-primary-semibold">
-                      Select to add variant to cart
-                    </span>
-                  </div>
                   <div className="product-variants-body">
                     {productVariants?.map((variant) => {
                       return (
@@ -88,7 +85,7 @@ export const ProductDetailsPageV2: React.FC = () => {
                             />
                             <div className="product-variant-item-left-text">
                               <span className="product-variant-item-left-text-name font-primary">
-                                {variant?.title}
+                                {variant?.title?.toLowerCase()}
                                 {variant?.facets?.length
                                   ? `, ${variant.facets
                                       .map(
@@ -100,16 +97,35 @@ export const ProductDetailsPageV2: React.FC = () => {
                                       .join(', ')}`
                                   : ''}
                               </span>
-                              <span className="product-variant-item-left-text-price font-primary-semibold">
-                                {!hidePrice && variant?.price
-                                  ? getFormattedAmount(variant?.price)
-                                  : '-'}
-                              </span>
+                              {!hidePrice && (
+                                <span className="product-variant-item-left-text-price font-primary-semibold">
+                                  {getFormattedAmount(variant?.price)}
+                                </span>
+                              )}
                             </div>
                           </div>
                           {(variant?.itemInCart?.inCart ||
                             variant?.itemInCart?.staging) && (
                             <div className="product-variant-item-right">
+                              {variant?.itemInCart?.inCart &&
+                                (isEditing &&
+                                variant?.productVariantId ===
+                                  editingVariant?.productVariantId ? (
+                                  <LoadingSpinner size={14} />
+                                ) : (
+                                  <img
+                                    src={SVGS.DeleteRed}
+                                    alt=""
+                                    onClick={() => {
+                                      deleteVariantFromCart(variant);
+                                    }}
+                                    width={20}
+                                    height={20}
+                                    style={{
+                                      padding: '5px',
+                                    }}
+                                  />
+                                ))}
                               <div className="product-variant-item-right-button">
                                 <img
                                   src={SVGS.MinuxIconBlue}
@@ -120,7 +136,9 @@ export const ProductDetailsPageV2: React.FC = () => {
                                     );
                                   }}
                                 />
-                                {variant?.itemInCart?.quantity}
+                                <span className="product-variant-item-right-button-text font-primary-semibold">
+                                  {variant?.itemInCart?.quantity}
+                                </span>
                                 <img
                                   src={SVGS.AddIconBlue}
                                   alt=""
@@ -131,18 +149,6 @@ export const ProductDetailsPageV2: React.FC = () => {
                                   }}
                                 />
                               </div>
-                              <img
-                                src={SVGS.DeleteRed}
-                                alt=""
-                                onClick={() => {
-                                  deleteVariantFromCart(variant);
-                                }}
-                                style={{
-                                  visibility: variant?.itemInCart?.inCart
-                                    ? 'visible'
-                                    : 'hidden',
-                                }}
-                              />
                             </div>
                           )}
                         </div>
@@ -165,16 +171,16 @@ export const ProductDetailsPageV2: React.FC = () => {
               >
                 <img src={SVGS.WhatsAppIconWhite} alt="" />
                 <div className="product-details-footer-query-button-text">
-                  <span className="product-details-footer-query-button-text-small">
+                  <span className="product-details-footer-query-button-text-small font-primary">
                     Any query?
                   </span>
-                  <span className="product-details-footer-query-button-text-big font-primary-semibold">
+                  <span className="product-details-footer-query-button-text-big font-primary-semibold font-size-medium">
                     Chat With Us
                   </span>
                 </div>
               </button>
               <button
-                className="product-details-footer-add-to-cart-button"
+                className="product-details-footer-add-to-cart-button font-primary-semibold font-size-medium"
                 onClick={() => onAddToCart()}
               >
                 <img src={SVGS.CartIconWhite} alt="" />
