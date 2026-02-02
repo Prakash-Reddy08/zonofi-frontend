@@ -105,11 +105,84 @@
   &-footer {
     display: flex;
     align-items: center;
-    background-color: #ffffff;
-    padding: 16px;
+    background-color: #1a283b;
+    padding: 16px 24px;
     gap: 12px;
-    justify-content: flex-end;
-    border-top: 1px solid #d9d9d9;
+    justify-content: stretch;
+    border-top: none;
+
+    // Buttons take full width (equal share)
+    .zo-button {
+      flex: 1;
+      width: 100% !important;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .slab-settings-tab-footer {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+
+      .slab-settings-tab-footer-cancel,
+      .slab-settings-tab-footer-save {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    // Figma design: Cancel (outline orange) and Save (solid blue) with rounded corners
+    .sequence-sort-order-modal-footer-cancel {
+      background-color: transparent !important;
+      border: 1px solid #e8653f !important;
+      color: #e8653f !important;
+      border-radius: 8px;
+
+      &:hover:not(:disabled) {
+        background-color: rgba(232, 101, 63, 0.1) !important;
+        border-color: #e8653f !important;
+        color: #e8653f !important;
+      }
+    }
+
+    .sequence-sort-order-modal-footer-save {
+      background-color: #3498db !important;
+      border: none !important;
+      color: #ffffff !important;
+      border-radius: 8px;
+
+      &:hover:not(:disabled) {
+        background-color: #2980b9 !important;
+        color: #ffffff !important;
+      }
+    }
+
+    // Slab tab footer buttons (same Figma design when inside this footer)
+    .slab-settings-tab-footer-cancel {
+      background-color: transparent !important;
+      border: 1px solid #e8653f !important;
+      color: #e8653f !important;
+      border-radius: 8px;
+
+      &:hover:not(:disabled) {
+        background-color: rgba(232, 101, 63, 0.1) !important;
+        border-color: #e8653f !important;
+        color: #e8653f !important;
+      }
+    }
+
+    .slab-settings-tab-footer-save {
+      background-color: #3498db !important;
+      border: none !important;
+      color: #ffffff !important;
+      border-radius: 8px;
+
+      &:hover:not(:disabled) {
+        background-color: #2980b9 !important;
+        color: #ffffff !important;
+      }
+    }
   }
 }
 
