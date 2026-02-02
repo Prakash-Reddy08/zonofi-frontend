@@ -4,7 +4,6 @@ import {
   TallyAPIProductsCustomers,
   TallyAPIVouchers,
   TallyVouchersProductsCustomersAPI,
-  TallyTrialBalanceAPIWrapper,
 } from '@zonofi/sync-components';
 import { toast } from 'react-toastify';
 import moment from 'moment-timezone';
@@ -485,18 +484,6 @@ export const handleProductsAndCustomers = async (
       sellerWorkspaceId,
       selectedCompany
     );
-    if (validDataMap.customer) {
-      // @ts-ignore
-      const latestPref = await window.electron.getPreferences();
-      // @ts-ignore
-      await window.electron?.setPreferences({
-        ...latestPref,
-        settings: {
-          ...(latestPref?.settings || {}),
-          isTrialBalanceSynced: true,
-        },
-      });
-    }
   }
 };
 
@@ -581,76 +568,6 @@ export const handleVouchersWithProductsCustomers = async (
         );
       });
   }
-};
-
-export const handleTrialBalanceOnce = async (
-  pref: Preferences,
-  config: any,
-  selectedCompany: Company,
-  erpFileUploadAPI: any,
-  erpSystemCode: string,
-  companyCode: string,
-  sellerWorkspaceId: string
-): Promise<void> => {
-  // Get mapped workspaceId for the company
-  const companyName =
-    selectedCompany?.name || pref?.settings?.companyName || '';
-  const mappedWorkspaceId = await getMappedWorkspaceId(
-    companyName,
-    pref?.userData?.workspaceId || sellerWorkspaceId
-  );
-  const mappedCompanyCode = await getMappedCompanyCode(
-    companyName,
-    pref?.userData?.code || companyCode
-  );
-
-  const { combinedXmlDataTrialBalance, validDataMaps, trialBalanceResponse } =
-    await TallyTrialBalanceAPIWrapper({
-      workspaceId: mappedWorkspaceId,
-      config,
-      selectedCompany: selectedCompany?.name,
-      selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
-    });
-
-  if (!isNull(combinedXmlDataTrialBalance)) {
-    const successMessage = 'Successfully synced trial balance';
-
-    const formData = createFormData(combinedXmlDataTrialBalance);
-    await erpFileUploadAPI({
-      params: {
-        syncType: getSyncType(SyncType.AUTOMATIC),
-        erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
-        companyCode: mappedCompanyCode,
-      },
-      workspaceId: mappedWorkspaceId,
-      body: formData,
-    })
-      ?.unwrap()
-      ?.then(async (res) => {
-        console.log('Trail Balance upload response:', res);
-        toast.success(successMessage);
-
-        // Use the currently syncing company, not companyNamePrev from preferences
-        await updateAlterIdsForVouchers(
-          mappedWorkspaceId,
-          companyName,
-          selectedCompany?.guid || pref?.settings?.companyGuid || ''
-        );
-        // @ts-ignore
-        const latestPref = await window.electron.getPreferences();
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...latestPref,
-          settings: {
-            ...(latestPref?.settings || {}),
-            isTrialBalanceSynced: true,
-          },
-        });
-      });
-  }
-
-  // Note: trialBalanceResponse is already included in combinedXmlDataTrialBalance
-  // so we don't need to upload it separately to avoid duplicate uploads
 };
 
 export const handleVouchers = async (
