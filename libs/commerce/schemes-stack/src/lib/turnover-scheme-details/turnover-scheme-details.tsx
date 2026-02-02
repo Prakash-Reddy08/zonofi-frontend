@@ -42,6 +42,7 @@ import {
   TurnOverSchemeInvoiceStatus,
 } from './hooks/use-turnover-scheme-details';
 import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/turnover-scheme-details-drawer';
+import { getValidationStatusClass } from '../constants/turnover-validation-status';
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
@@ -273,6 +274,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
             <span className="primary-font-regular" style={{ fontSize: '12px' }}>
               {inv.status}
             </span>
+          </span>
+        ),
+        validationStatus: (
+          <span className={getValidationStatusClass(inv.validationStatus)}>
+            <GetString text={inv.validationStatus || '-'} fontSize="12px" />
           </span>
         ),
         seller: (
