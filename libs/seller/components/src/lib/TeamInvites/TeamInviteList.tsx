@@ -1,5 +1,11 @@
 import React, { useContext, useState, useRef } from 'react';
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import {
   ThemeContext,
   Avatar,
@@ -36,6 +42,8 @@ import WarningModal from '../Settings/warningModal';
 import { getTag } from '../MyAccount/selectDropDown';
 import { titleTruncate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
+import './teamInviteList.scss';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -96,6 +104,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  type HoverAction = 'assign' | 'suspend' | 'edit' | 'delete' | null;
+
+  const [hoveredAction, setHoveredAction] = useState<HoverAction>(null);
 
   const [teamMemberDetails, setTeamMemberDetails] = useState({
     teamMemberId: '',
@@ -227,14 +239,15 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         <View
           style={[
             {
-              marginRight: 20,
+              // marginRight: 20,
               borderRadius: 4,
               height: 32,
               width: 32,
+              cursor: 'pointer',
             },
             openOptionsId === item?.id && {
               ...theme.filterButton.selected,
-              borderWidth: 1,
+              // borderWidth: 1,
             },
           ]}
         >
@@ -268,14 +281,14 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
               height:
                 userType === 'distributor' || item?.userType === UserType.MEMBER
-                  ? 114
-                  : 144,
+                  ? 120
+                  : 170,
             },
           ]}
         >
           {userType === 'distributor' ||
           item?.userType === UserType.MEMBER ? null : (
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 setSelectedMember(
                   teamInvitesList?.filter(
@@ -286,8 +299,19 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 setOpenOptionsId('');
                 setModal(true);
               }}
+              onHoverIn={() => setHoveredAction('assign')}
+              onHoverOut={() => setHoveredAction(null)}
             >
-              <View style={[styles.subContainer, { paddingVertical: 8 }]}>
+              <View
+                style={[
+                  styles.subContainer,
+                  {
+                    paddingVertical: 8,
+                    backgroundColor:
+                      hoveredAction === 'assign' ? '#ebf6fd' : 'transparent',
+                  },
+                ]}
+              >
                 <Text
                   style={{
                     color: theme.enableEdit ? theme.input.label : '#1D1D22',
@@ -297,7 +321,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   {isCFA ? 'Assign CFA' : 'Assign Divisions'}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </Pressable>
           )}
 
           <View
@@ -307,7 +331,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               backgroundColor: theme.filter.divider,
             }}
           />
-          <TouchableOpacity
+          <Pressable
             style={[
               styles.subContainer,
               {
@@ -317,6 +341,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       ? theme.input.label
                       : '#4481B41A'
                     : 'transparent',
+              },
+              {
+                backgroundColor:
+                  hoveredAction === 'suspend' ? '#ebf6fd' : 'transparent',
               },
             ]}
             onPress={() => {
@@ -330,6 +358,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               setOpenOptionsId('');
               setOpenWarningModal(true);
             }}
+            onHoverIn={() => setHoveredAction('suspend')}
+            onHoverOut={() => setHoveredAction(null)}
           >
             <Text
               style={{
@@ -346,8 +376,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             >
               {item?.isActive === false ? 'Re-Active' : 'Suspend Access'}
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Pressable>
+          <Pressable
             style={[
               styles.subContainer,
               {
@@ -358,6 +388,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       : '#4481B41A'
                     : 'transparent',
               },
+              {
+                backgroundColor:
+                  hoveredAction === 'edit' ? '#ebf6fd' : 'transparent',
+              },
             ]}
             onPress={() => {
               setActionType(ActionType.EDIT_DETAILS);
@@ -365,6 +399,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               setOpenOptionsId('');
               setModal(true);
             }}
+            onHoverIn={() => setHoveredAction('edit')}
+            onHoverOut={() => setHoveredAction(null)}
           >
             <Text
               style={{
@@ -381,8 +417,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             >
               Edit Details
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Pressable>
+          <Pressable
             style={[
               styles.subContainer,
               {
@@ -392,6 +428,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       ? theme.input.label
                       : '#4481B41A'
                     : 'transparent',
+              },
+              {
+                backgroundColor:
+                  hoveredAction === 'delete' ? '#ebf6fd' : 'transparent',
               },
             ]}
             onPress={() => {
@@ -403,6 +443,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               setOpenOptionsId('');
               setOpenWarningModal(true);
             }}
+            onHoverIn={() => setHoveredAction('delete')}
+            onHoverOut={() => setHoveredAction(null)}
           >
             <Text
               style={{
@@ -419,7 +461,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             >
               Delete User
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       }
     />
@@ -581,16 +623,21 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     return teamInvitesList.map((item: TeamMember) => {
       return {
         user: (
-          <View style={styles.profileContainer}>
-            <Avatar
+          <div className="profileContainer">
+            {/* <Avatar
               title={item?.name}
               cfa={true}
               profileUrl={item?.profilePic}
               size={32}
+            /> */}
+            <ZoAvatar
+              title={item?.name}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
             />
-            <View style={[styles.flexColumn, { marginLeft: 4 }]}>
+            <View style={[styles.flexColumn, { marginLeft: 12 }]}>
               <View style={styles.flexRow}>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   onPress={() => {
                     // setSelectedMember(item);
                     // setModal(true);
@@ -603,15 +650,29 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     style={[
                       styles.title,
                       {
-                        color: theme.table.underline,
+                        // color: theme.table.underline,
                         fontFamily: theme.fontConfig.regular.fontFamily,
-                        textDecorationLine: 'underline',
                       },
                     ]}
                   >
                     {titleTruncate(item?.name, 16) ?? 'NA'}
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
+                <span
+                  className="team-member-name"
+                  onClick={() =>
+                    navigate(
+                      `${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.id}`
+                    )
+                  }
+                  style={{
+                    fontSize: 16,
+                    marginRight: 4,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  {titleTruncate(item?.name, 16) ?? 'NA'}
+                </span>
                 <CustomPopUp
                   icon={renderStatus(item?.inviteStatus)}
                   position={['bottom left']}
@@ -648,7 +709,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 </Text>
               </View>
             </View>
-          </View>
+          </div>
         ),
         role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:
@@ -745,7 +806,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           borderTop: '1px solid #EEEFF2',
           borderBottom: '1px solid #EEEFF2',
         }}
-        wrapperClassName={'fixActionColumn'}
+        wrapperClassName={'fixActionColumn teamList-data-table'}
       />
       <TeamMemberDetailsDrawer
         open={modal}
@@ -823,10 +884,10 @@ const styles = StyleSheet.create({
 
   subContainer: {
     flexDirection: 'row',
-    height: 35,
+    height: 40,
     width: '100%',
     alignItems: 'center',
-    paddingLeft: 10,
+    paddingLeft: 15,
   },
   tagContainer: {
     borderWidth: 0.5,
