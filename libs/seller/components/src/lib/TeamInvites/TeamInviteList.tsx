@@ -44,6 +44,7 @@ import { titleTruncate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
 import './teamInviteList.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
+import { RenderCustomPopup } from './team-options';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -104,10 +105,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-
-  type HoverAction = 'assign' | 'suspend' | 'edit' | 'delete' | null;
-
-  const [hoveredAction, setHoveredAction] = useState<HoverAction>(null);
 
   const [teamMemberDetails, setTeamMemberDetails] = useState({
     teamMemberId: '',
@@ -231,241 +228,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         break;
     }
   };
-
-  const renderCustomPopup = (item, isCFA: boolean) => (
-    <CustomPopUp
-      popupRef={optionsRef}
-      icon={
-        <View
-          style={[
-            {
-              // marginRight: 20,
-              borderRadius: 4,
-              height: 32,
-              width: 32,
-              cursor: 'pointer',
-            },
-            openOptionsId === item?.id && {
-              ...theme.filterButton.selected,
-              // borderWidth: 1,
-            },
-          ]}
-        >
-          <View style={{ padding: 8 }}>
-            <Icon
-              type={'entypo'}
-              name={'dots-three-vertical'}
-              size={16}
-              color={
-                openOptionsId === item?.id
-                  ? theme.filterButton.selected.borderColor
-                  : theme.filter.text
-              }
-            />
-          </View>
-        </View>
-      }
-      event="click"
-      open={openOptionsId === item?.id}
-      onOpen={() => setOpenOptionsId(item?.id)}
-      onClose={() => setOpenOptionsId('')}
-      arrow={false}
-      color={theme.primary}
-      position={['bottom right']}
-      content={
-        <View
-          style={[
-            styles.modalContainer,
-            {
-              backgroundColor: theme?.menu?.background,
-              borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height:
-                userType === 'distributor' || item?.userType === UserType.MEMBER
-                  ? 120
-                  : 170,
-            },
-          ]}
-        >
-          {userType === 'distributor' ||
-          item?.userType === UserType.MEMBER ? null : (
-            <Pressable
-              onPress={() => {
-                setSelectedMember(
-                  teamInvitesList?.filter(
-                    (x: TeamMember) => x?.id === item?.id
-                  )[0]
-                );
-                setSelectedTab(1);
-                setOpenOptionsId('');
-                setModal(true);
-              }}
-              onHoverIn={() => setHoveredAction('assign')}
-              onHoverOut={() => setHoveredAction(null)}
-            >
-              <View
-                style={[
-                  styles.subContainer,
-                  {
-                    paddingVertical: 8,
-                    backgroundColor:
-                      hoveredAction === 'assign' ? '#ebf6fd' : 'transparent',
-                  },
-                ]}
-              >
-                <Text
-                  style={{
-                    color: theme.enableEdit ? theme.input.label : '#1D1D22',
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                >
-                  {isCFA ? 'Assign CFA' : 'Assign Divisions'}
-                </Text>
-              </View>
-            </Pressable>
-          )}
-
-          <View
-            style={{
-              width: '100%',
-              height: 1,
-              backgroundColor: theme.filter.divider,
-            }}
-          />
-          <Pressable
-            style={[
-              styles.subContainer,
-              {
-                backgroundColor:
-                  actionType === ActionType.SUSPEND_ACCESS
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41A'
-                    : 'transparent',
-              },
-              {
-                backgroundColor:
-                  hoveredAction === 'suspend' ? '#ebf6fd' : 'transparent',
-              },
-            ]}
-            onPress={() => {
-              setSelectedMember(item);
-              setActionType(ActionType.SUSPEND_ACCESS);
-              setWarningMessage(
-                item?.isActive
-                  ? `Are you sure, you want to suspend ${item?.name}`
-                  : `Are you sure, you want to Re-Active ${item?.name}`
-              );
-              setOpenOptionsId('');
-              setOpenWarningModal(true);
-            }}
-            onHoverIn={() => setHoveredAction('suspend')}
-            onHoverOut={() => setHoveredAction(null)}
-          >
-            <Text
-              style={{
-                color:
-                  actionType === ActionType.SUSPEND_ACCESS
-                    ? theme.enableEdit
-                      ? '#fff'
-                      : '#4481B4'
-                    : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {item?.isActive === false ? 'Re-Active' : 'Suspend Access'}
-            </Text>
-          </Pressable>
-          <Pressable
-            style={[
-              styles.subContainer,
-              {
-                backgroundColor:
-                  actionType === ActionType.EDIT_DETAILS
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41A'
-                    : 'transparent',
-              },
-              {
-                backgroundColor:
-                  hoveredAction === 'edit' ? '#ebf6fd' : 'transparent',
-              },
-            ]}
-            onPress={() => {
-              setActionType(ActionType.EDIT_DETAILS);
-              setSelectedMember(item);
-              setOpenOptionsId('');
-              setModal(true);
-            }}
-            onHoverIn={() => setHoveredAction('edit')}
-            onHoverOut={() => setHoveredAction(null)}
-          >
-            <Text
-              style={{
-                color:
-                  actionType === ActionType.EDIT_DETAILS
-                    ? theme.enableEdit
-                      ? '#fff'
-                      : '#4481B4'
-                    : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              Edit Details
-            </Text>
-          </Pressable>
-          <Pressable
-            style={[
-              styles.subContainer,
-              {
-                backgroundColor:
-                  actionType === ActionType.DELETE_USER
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41A'
-                    : 'transparent',
-              },
-              {
-                backgroundColor:
-                  hoveredAction === 'delete' ? '#ebf6fd' : 'transparent',
-              },
-            ]}
-            onPress={() => {
-              setSelectedMember(item);
-              setActionType(ActionType.DELETE_USER);
-              setWarningMessage(
-                `Are you sure, you want to delete ${item?.name}`
-              );
-              setOpenOptionsId('');
-              setOpenWarningModal(true);
-            }}
-            onHoverIn={() => setHoveredAction('delete')}
-            onHoverOut={() => setHoveredAction(null)}
-          >
-            <Text
-              style={{
-                color:
-                  actionType === ActionType.DELETE_USER
-                    ? theme.enableEdit
-                      ? '#fff'
-                      : '#4481B4'
-                    : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              Delete User
-            </Text>
-          </Pressable>
-        </View>
-      }
-    />
-  );
 
   const renderItems = (itemsList, item, key, truncate, maxLimit) => {
     if (item?.id === selectedDivisionId) {
@@ -623,7 +385,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     return teamInvitesList.map((item: TeamMember) => {
       return {
         user: (
-          <div className="profileContainer">
+          <View style={styles.profileContainer}>
             {/* <Avatar
               title={item?.name}
               cfa={true}
@@ -709,7 +471,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 </Text>
               </View>
             </View>
-          </div>
+          </View>
         ),
         role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:
@@ -759,11 +521,30 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           item?.inviteType !== 'teamowner'
             ? renderMemberStatus(item?.inviteStatus)
             : '',
-        actions:
-          isUserAllowedToUpdateTeamMember &&
+        actions: isUserAllowedToUpdateTeamMember &&
           item?.inviteType !== 'teamowner' &&
-          userId !== item?.userId &&
-          renderCustomPopup(item, item?.userType === 'CFA'),
+          userId !== item?.userId && (
+            <RenderCustomPopup
+              item={item}
+              isCFA={item?.userType === 'CFA'}
+              optionsRef={optionsRef}
+              openOptionsId={openOptionsId}
+              setOpenOptionsId={setOpenOptionsId}
+              theme={theme}
+              styles={styles}
+              userType={userType}
+              UserType={UserType}
+              setSelectedMember={setSelectedMember}
+              setSelectedTab={setSelectedTab}
+              setModal={setModal}
+              teamInvitesList={teamInvitesList}
+              actionType={actionType}
+              ActionType={ActionType}
+              setActionType={setActionType}
+              setWarningMessage={setWarningMessage}
+              setOpenWarningModal={setOpenWarningModal}
+            />
+          ),
       };
     });
   };
@@ -884,10 +665,10 @@ const styles = StyleSheet.create({
 
   subContainer: {
     flexDirection: 'row',
-    height: 40,
+    height: 35,
     width: '100%',
     alignItems: 'center',
-    paddingLeft: 15,
+    paddingLeft: 10,
   },
   tagContainer: {
     borderWidth: 0.5,
