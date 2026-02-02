@@ -28,6 +28,7 @@ export interface Preferences {
       isRemoved?: boolean;
       isDisconnected?: boolean;
       isCurrent?: boolean;
+      hasSyncedOnce?: boolean;
       companyCode?: string;
       workSpaceId?: string;
       spaceName?: string;

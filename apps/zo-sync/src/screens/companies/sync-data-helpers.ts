@@ -227,6 +227,7 @@ export const updatePreviousCompanyPreferences = async (
       return {
         ...company,
         isCurrent: true,
+        hasSyncedOnce: true,
         // Reset batch counts after sync completes
         totalBatches: 0,
         uploadedBatches: 0,

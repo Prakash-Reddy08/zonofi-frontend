@@ -9,6 +9,7 @@ export interface Company {
   isRemoved?: boolean;
   isDisconnected?: boolean;
   isCurrent?: boolean;
+  hasSyncedOnce?: boolean;
   totalBatches?: number;
   uploadedBatches?: number;
   companyCode?: string;
@@ -113,14 +114,23 @@ export const processCompanies = async (
       const companyIdentifier = `${company.name}-${company.guid}`;
       const isInTally = tallyCompanies.has(companyIdentifier);
       const isRemoved = removedCompaniesSet.has(companyIdentifier);
+      const hasSyncedOnce = company?.hasSyncedOnce === true;
+
+      let status: 'Active' | 'Connected' | 'Inactive' | 'Disconnected';
+      if (isRemoved) {
+        status = 'Disconnected';
+      } else if (!isInTally) {
+        status = 'Disconnected';
+      } else if (hasSyncedOnce) {
+        status = 'Connected';
+      } else {
+        status = company.status || 'Inactive';
+      }
 
       return {
         ...company,
         isDisconnected: !isRemoved && !isInTally,
-        status:
-          !isRemoved && !isInTally
-            ? ('Disconnected' as const)
-            : company.status || 'Inactive',
+        status,
       };
     }
   );
@@ -149,19 +159,22 @@ export const processCompanies = async (
   // Create a map of companies using composite key to ensure uniqueness while preserving all companies
   const companiesMap = new Map<string, Company>();
 
-  // Get current company from existing companies to determine status
-  const currentCompany = allCompanies.find(
-    (company: any) => company?.isCurrent === true
-  );
-  const currentCompanyName = currentCompany?.name || '';
+  // Get existing company data to preserve hasSyncedOnce flag
+  const getExistingCompany = (name: string, guid: string) => {
+    return allCompanies.find((c: any) => c?.name === name && c?.guid === guid);
+  };
 
   // Add active companies
   fetchedActiveCompanies.forEach((company) => {
     if (company.guid) {
       const companyIdentifier = `${company.name}-${company.guid}`;
+      const existingCompany = getExistingCompany(company.name, company.guid);
+      const hasSyncedOnce = existingCompany?.hasSyncedOnce === true;
+
       companiesMap.set(companyIdentifier, {
         ...company,
-        status: company.name === currentCompanyName ? 'Connected' : 'Active',
+        ...existingCompany,
+        status: hasSyncedOnce ? 'Connected' : 'Active',
         isDisconnected: false,
       });
     }
@@ -172,10 +185,13 @@ export const processCompanies = async (
     if (company.guid) {
       const companyIdentifier = `${company.name}-${company.guid}`;
       if (!companiesMap.has(companyIdentifier)) {
+        const existingCompany = getExistingCompany(company.name, company.guid);
+        const hasSyncedOnce = existingCompany?.hasSyncedOnce === true;
+
         companiesMap.set(companyIdentifier, {
           ...company,
-          status:
-            company.name === currentCompanyName ? 'Connected' : 'Inactive',
+          ...existingCompany, // Preserve existing properties like hasSyncedOnce
+          status: hasSyncedOnce ? 'Connected' : 'Inactive',
           isDisconnected: false,
         });
       }
