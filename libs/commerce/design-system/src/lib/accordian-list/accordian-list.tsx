@@ -3,7 +3,7 @@ import React, { useContext } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import { List } from 'react-native-paper';
 import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 interface AccordionListProps {
   list: {
@@ -83,7 +83,7 @@ export const AccordionList: React.FC<AccordionListProps> = ({ list }) => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     paddingRight: 12,
     paddingTop: 12,

@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect, useMemo } from 'react';
 import { Text, TouchableOpacity, View, ScrollView } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import {
   CategoryFilterItem,
   getPrincipalWorkspaceDetails,
@@ -275,7 +275,7 @@ const CategoriesModal: React.FC<CategoriesModalProps> = ({
 };
 
 // You'll need to add these styles to your stylesheet
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   subContainer: {
     flexDirection: 'row',
     alignItems: 'center',

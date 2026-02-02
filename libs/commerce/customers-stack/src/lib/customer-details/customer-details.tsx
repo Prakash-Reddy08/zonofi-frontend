@@ -22,7 +22,7 @@ import {
   useDeleteTeamMemberOrCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { DetailsSection } from '@zonofi/shared';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { FormControl, Button } from '@mui/material';
 import './customer-details.scss';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -1254,7 +1254,7 @@ export const CustomerDetailsEmptySection = <T,>({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     height: '85vh',
     paddingHorizontal: 10,

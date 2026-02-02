@@ -11,7 +11,7 @@ import {
   TextStyle,
 } from 'react-native';
 import Popup from 'reactjs-popup';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
 import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
@@ -308,7 +308,7 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     marginBottom: '25rem',
     marginTop: '-10rem',

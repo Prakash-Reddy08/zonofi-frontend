@@ -13,7 +13,6 @@ import {
   Location,
   UpdateProps,
   dispatch,
-  getNavigateFunctions,
   getAppliedFilters,
   getConfigByTableKey,
   getPaginationKey,
@@ -47,6 +46,7 @@ import Icon from 'react-native-easy-icon';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
 import { ZoButton } from '@zonofi/zo-components';
+import { useNavigationService } from '@zonofi/seller-utilities';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -91,7 +91,7 @@ export const CfaScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const goToUploadCfa = () => {
     return navigateFunctions.navigateToUploadCfa();

@@ -46,19 +46,18 @@ if (appName === 'seller-hub-app' && env === 'qa') {
 }
 
 // Define AWS CLI commands
+
+// Upload all files excluding index.html with caching
 let command1 = `aws s3 cp dist/apps/${appName}/ ${s3Bucket} \
-  --cache-control max-age=0 \
+  --exclude "index.html" \
+  --cache-control "public,max-age=31536000,immutable" \
   --recursive \
-  --exclude '*.js' \
   --region ${region}`;
 
-let command2 = `aws s3 cp dist/apps/${appName}/ ${s3Bucket} \
-  --cache-control max-age=0 \
-  --recursive \
-  --exclude '*' \
-  --include '*.js' \
-  --region ${region} \
-  --content-encoding gzip`;
+// Upload only index.html without caching
+let command2 = `aws s3 cp dist/apps/${appName}/index.html ${s3Bucket}/index.html \
+  --cache-control "no-cache,no-store,must-revalidate" \
+  --region ${region}`;
 
 const command3 = `aws cloudfront create-invalidation \
   --distribution-id ${invalidationId} \

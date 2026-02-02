@@ -9,7 +9,6 @@
   "typescript.validate.enable": true,
   "typescript.disableAutomaticTypeAcquisition": false,
   "typescript.maxTsServerMemory": 8192,
-
   "editor.quickSuggestions": {
     "other": true,
     "comments": false,
@@ -18,5 +17,6 @@
   "editor.suggestOnTriggerCharacters": true,
   "editor.acceptSuggestionOnEnter": "on",
   "editor.snippetSuggestions": "inline",
-  "nxConsole.generateAiAgentRules": true
+  "nxConsole.generateAiAgentRules": true,
+  "eslint.validate": ["json"]
 }

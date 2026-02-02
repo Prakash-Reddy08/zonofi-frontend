@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Image,
+  StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -36,7 +37,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
 import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import OrderDownloadButton from '../orders-list/order-download-button';
 
@@ -734,7 +735,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     borderRadius: 4,
     marginTop: 10,

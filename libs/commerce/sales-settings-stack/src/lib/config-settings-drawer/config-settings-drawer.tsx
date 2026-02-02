@@ -22,7 +22,7 @@ import {
 } from '@mui/material';
 import { ActivityIndicator } from 'react-native';
 import { ConfigSettingsToggle } from '../config-settings-toggle/config-settings-toggle';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import moment from 'moment';
 import { toast } from 'react-toastify';
 import {
@@ -722,7 +722,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     paddingLeft: '3%',
     paddingRight: '3%',

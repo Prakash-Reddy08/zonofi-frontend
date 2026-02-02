@@ -194,9 +194,9 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   headerContainer: {
     margin: 10,
     paddingHorizontal: '1%',

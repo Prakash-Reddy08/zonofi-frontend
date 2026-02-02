@@ -1,5 +1,10 @@
 import React, { useEffect } from 'react';
-import { Location, NavigateFunction } from 'react-router-dom';
+import {
+  Location,
+  NavigateFunction,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import {
   dispatch,
   getAppliedFiltersByScreen,
@@ -9,10 +14,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { routeSiftMap } from '@zonofi/seller-utilities';
 
-export const useApplySiftFromReduxStore = (
-  location: Location,
-  navigate: NavigateFunction
-) => {
+export const useApplySiftFromReduxStore = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const toDynamicRoute = (pathname: string) => {
     const uuidRegex =
       /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;

@@ -12,7 +12,7 @@ import Drawer from '@mui/material/Drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';
 import InvoiceDetails from '../invoice-details/invoice-details';
 import _ from 'lodash';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 interface Loaders {
   pdf: boolean;
@@ -140,7 +140,7 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   text: {
     fontSize: 13,
     color: colors.manatee.color,

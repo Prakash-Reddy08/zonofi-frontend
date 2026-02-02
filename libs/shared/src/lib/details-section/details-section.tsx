@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native';
 import React, { useContext } from 'react';
 import { Divider } from 'react-native-paper';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { I18nNamespace } from '@zonofi/i18n';
 import { InfoTooltip } from '../info-tooltip/info-tooltip';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -80,7 +80,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   heading: {
     fontSize: 14,
     paddingLeft: 0,

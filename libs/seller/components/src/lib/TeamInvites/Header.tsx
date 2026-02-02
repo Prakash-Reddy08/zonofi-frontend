@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { View, StatusBar, Pressable, Text } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
@@ -93,7 +93,7 @@ export default (props) => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   chatBox: {
     width: 106,
     height: 32,
