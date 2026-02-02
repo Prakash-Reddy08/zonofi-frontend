@@ -59,7 +59,6 @@ import {
 } from '@mui/material';
 import { CountryCodeSelector } from '@zonofi/zo-components';
 import { appendCountryCode, getPhoneMaxLength } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -289,10 +288,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           type: '',
           error: false,
         });
-        const dialCodeDigits = i18nService
-          .getCurrentDialCode()
-          .replace(/\D/g, '').length;
-        const maxDigits = getPhoneMaxLength() + dialCodeDigits;
+        const maxDigits = getPhoneMaxLength();
         if (val.length <= maxDigits)
           setTeamDetails({ ...teamDetails, mobileNumber: val });
       },
@@ -358,9 +354,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   useEffect(() => {
     if (
       teamDetails?.fullName?.length > 2 &&
-      teamDetails.mobileNumber?.length ===
-        getPhoneMaxLength() +
-          i18nService.getCurrentDialCode().replace(/\D/g, '').length &&
+      teamDetails.mobileNumber?.length === getPhoneMaxLength() &&
       handleEmailValidation() &&
       teamDetails?.employeeCode?.length > 3 &&
       !isEmpty(teamDetails?.roles) &&
