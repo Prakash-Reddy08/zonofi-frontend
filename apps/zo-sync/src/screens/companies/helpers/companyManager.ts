@@ -8,6 +8,9 @@ export interface Company {
   isSelected?: boolean;
   isRemoved?: boolean;
   isDisconnected?: boolean;
+  isCurrent?: boolean;
+  totalBatches?: number;
+  uploadedBatches?: number;
   companyCode?: string;
   workSpaceId?: string;
   spaceName?: string;

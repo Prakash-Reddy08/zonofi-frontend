@@ -60,6 +60,8 @@ export interface Preferences {
       salesOrderDate?: number;
       latestAuditLogDate?: number;
       invoicedFolderPath?: string;
+      totalBatches?: number;
+      uploadedBatches?: number;
       alterIds?: {
         mapping?: {
           temp_customer_alterid?: string | number | null;

@@ -49,10 +49,9 @@ export const Companies: React.FC = () => {
     handleCompanyGuidDialogCancel,
   } = useSyncData();
 
-  const [uploadedBatches, setUploadedBatches] = useState(0);
-  const [totalBatches, setTotalBatches] = useState(0);
-  const [companyName, setCompanyName] = useState<string>('');
-  const [companyGuid, setCompanyGuid] = useState<string>('');
+  const [companyBatchCounts, setCompanyBatchCounts] = useState<
+    Record<string, { uploadedBatches: number; totalBatches: number }>
+  >({});
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [showCloseConfirmation, setShowCloseConfirmation] = useState(false);
   const [companyToClose, setCompanyToClose] = useState<{
@@ -311,11 +310,28 @@ export const Companies: React.FC = () => {
       try {
         // @ts-ignore
         const preferences = await window.electron?.getPreferences();
-        if (preferences?.settings) {
-          setUploadedBatches(Number(preferences.settings.uploadedBatches) || 0);
-          setTotalBatches(Number(preferences.settings.totalBatches) || 0);
-          setCompanyName(preferences.settings.companyName || '');
-          setCompanyGuid(preferences.settings.companyGuid || '');
+        if (preferences?.settings?.companies) {
+          const companies = Array.isArray(preferences.settings.companies)
+            ? preferences.settings.companies
+            : [];
+
+          // Create a map of batch counts per company
+          const batchCountsMap: Record<
+            string,
+            { uploadedBatches: number; totalBatches: number }
+          > = {};
+
+          companies.forEach((company: any) => {
+            if (company?.name && company?.guid) {
+              const companyKey = `${company.name}-${company.guid}`;
+              batchCountsMap[companyKey] = {
+                uploadedBatches: Number(company.uploadedBatches) || 0,
+                totalBatches: Number(company.totalBatches) || 0,
+              };
+            }
+          });
+
+          setCompanyBatchCounts(batchCountsMap);
         }
       } catch (error) {
         console.error('Error fetching preferences:', error);
@@ -625,7 +641,7 @@ export const Companies: React.FC = () => {
                         <div className="title-with-status">
                           <h2
                             className={
-                              company.name === companyName
+                              (company as any).isCurrent
                                 ? 'last-synced-company'
                                 : ''
                             }
@@ -661,7 +677,7 @@ export const Companies: React.FC = () => {
                             </span>
                           </div>
                         </div>
-                        {company.name === companyName && (
+                        {(company as any).isCurrent && (
                           <div className="sync-warning">
                             <h3 className="infoCompany">
                               {Syncing ? 'Syncing...' : 'Last Synced.'}
@@ -765,23 +781,36 @@ export const Companies: React.FC = () => {
                       </button>
                     </div>
 
-                    {isActive && uploadedBatches < totalBatches && (
-                      <div className="progress-container">
-                        Importing
-                        <LinearProgressWithLabel
-                          value={
-                            totalBatches
-                              ? Math.round(
-                                  (uploadedBatches / totalBatches) * 100
-                                )
-                              : 0
-                          }
-                        />
-                        <div className="batch-count">
-                          Batch {uploadedBatches} / {totalBatches} Completed
+                    {(() => {
+                      const companyKey = `${company.name}-${company.guid}`;
+                      const batchCounts = companyBatchCounts[companyKey] || {
+                        uploadedBatches: 0,
+                        totalBatches: 0,
+                      };
+                      const { uploadedBatches, totalBatches } = batchCounts;
+                      const isSyncing =
+                        isActive &&
+                        uploadedBatches < totalBatches &&
+                        totalBatches > 0;
+
+                      return isSyncing ? (
+                        <div className="progress-container">
+                          Importing
+                          <LinearProgressWithLabel
+                            value={
+                              totalBatches
+                                ? Math.round(
+                                    (uploadedBatches / totalBatches) * 100
+                                  )
+                                : 0
+                            }
+                          />
+                          <div className="batch-count">
+                            Batch {uploadedBatches} / {totalBatches} Completed
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      ) : null;
+                    })()}
 
                     {/* <div className="status-arrows">
                       <ToolTip

@@ -218,12 +218,19 @@ export const updatePreviousCompanyPreferences = async (
     : [];
 
   // Mark all companies as not current, then mark the syncing company as current
+  // Also reset batch counts for the synced company (sync completed)
   const updatedCompanies = companies.map((company: any) => {
     if (
       company?.name === finalSelectedCompany?.name &&
       company?.guid === finalSelectedCompany?.guid
     ) {
-      return { ...company, isCurrent: true };
+      return {
+        ...company,
+        isCurrent: true,
+        // Reset batch counts after sync completes
+        totalBatches: 0,
+        uploadedBatches: 0,
+      };
     }
     return { ...company, isCurrent: false };
   });

@@ -443,13 +443,34 @@ export const TallyVoucherAPI = async ({
               if (!(ranges.start === ranges.end && ranges.length === 1)) {
                 // @ts-ignore
                 const currentPref = await window.electron?.getPreferences();
+
+                // Update batch counts for the specific company in companies array
+                const companies = Array.isArray(
+                  currentPref?.settings?.companies
+                )
+                  ? currentPref.settings.companies
+                  : [];
+
+                const updatedCompanies = companies.map((company: any) => {
+                  if (
+                    company?.name === companyName &&
+                    company?.guid === companyGuid
+                  ) {
+                    return {
+                      ...company,
+                      totalBatches: ranges.length,
+                      uploadedBatches: uploadedBatches,
+                    };
+                  }
+                  return company;
+                });
+
                 // @ts-ignore
                 await window.electron?.setPreferences({
                   ...currentPref,
                   settings: {
                     ...currentPref?.settings,
-                    totalBatches: ranges.length,
-                    uploadedBatches: uploadedBatches,
+                    companies: updatedCompanies,
                   },
                 });
               }
