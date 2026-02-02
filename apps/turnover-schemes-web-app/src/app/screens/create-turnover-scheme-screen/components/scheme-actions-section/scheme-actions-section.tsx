@@ -194,13 +194,12 @@ export const SchemeActionsSection = forwardRef<
                   inputFieldProps={{
                     name: `purchaseQuantity-${action.id}`,
                     value: action.purchaseQuantity,
-                    onChange: (e) =>
-                      updateAction(
-                        action.id,
-                        'purchaseQuantity',
-                        e.target.value
-                      ),
+                    onChange: (e) => {
+                      const value = e.target.value.replace(/[^0-9]/g, '');
+                      updateAction(action.id, 'purchaseQuantity', value);
+                    },
                     type: 'text',
+                    inputMode: 'numeric',
                     placeholder: 'Ex: 10',
                     style: {
                       padding: '8px',
@@ -258,9 +257,12 @@ export const SchemeActionsSection = forwardRef<
                       inputFieldProps={{
                         name: `points-${action.id}`,
                         value: action.points || '',
-                        onChange: (e) =>
-                          updateAction(action.id, 'points', e.target.value),
+                        onChange: (e) => {
+                          const value = e.target.value.replace(/[^0-9]/g, '');
+                          updateAction(action.id, 'points', value);
+                        },
                         type: 'text',
+                        inputMode: 'numeric',
                         placeholder: '1',
                         style: {
                           padding: '8px',

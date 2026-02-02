@@ -1005,6 +1005,10 @@ export interface CampaignDataProps {
   productsData?: Product[];
   adSource?: AdSource;
   botEnable?: boolean;
+  openCampaignReccurence?: {
+    open: boolean;
+    id: string;
+  };
   botLibraryId?: string;
   isBotEdit?: boolean;
   headerDetails?: {

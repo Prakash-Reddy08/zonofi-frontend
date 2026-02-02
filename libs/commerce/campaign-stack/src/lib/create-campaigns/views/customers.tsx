@@ -7,6 +7,8 @@ import {
 import {
   AllInclusiveTable,
   Avatar,
+  Chips,
+  ChipsListItem,
   CustomFooter,
   CustomSvg,
   HoverToolTip,
@@ -48,9 +50,10 @@ import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
 import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
 import _ from 'lodash';
-import { Chips, ChipsListItem } from '../components/chips';
+
 import { SVGS } from '@zonofi/commerce-design-system';
 import { DetailsDrawerData } from '../../campaign-detail/hooks/useCampaignDetail';
+import { titleTruncate } from '@zonofi/common';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -144,8 +147,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     popup,
     scheduleNow,
     setScheduleNow,
-    openCampaignReccurence,
-    setOpenCampaignReccurence,
   } = useCustomersList({
     campaignData,
     onChange,
@@ -203,13 +204,21 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               <div
                 style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
               >
-                <GetString
-                  text={item.firmName || 'NA'}
-                  fontColor="#32A7E8"
-                  style={{ cursor: 'pointer' }}
+                <HoverToolTip
+                  icon={
+                    <GetString
+                      text={titleTruncate(item.firmName, 20) || 'NA'}
+                      fontColor="#32A7E8"
+                      style={{ cursor: 'pointer' }}
+                    />
+                  }
+                  bgColor={'#595959'}
+                  color={'#fff'}
+                  content={item.firmName}
                 />
+
                 <GetString
-                  text={`${item.firstName} | ${
+                  text={`${titleTruncate(item.firstName, 16)} | ${
                     item.phoneNumber ? `+${item.phoneNumber}` : ''
                   }`}
                   fontColor="#595959"
@@ -257,15 +266,25 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           ),
         },
         segments:
-          segmentsChips.length > 0 ? <Chips tags={segmentsChips} /> : '-',
+          segmentsChips.length > 0 ? (
+            <Chips tags={segmentsChips} limit={1} fontSize="12px" />
+          ) : (
+            '-'
+          ),
 
-        routes: routesChips.length > 0 ? <Chips tags={routesChips} /> : '-',
+        routes:
+          routesChips.length > 0 ? (
+            <Chips tags={routesChips} limit={1} fontSize="12px" />
+          ) : (
+            '-'
+          ),
         sendAt: (
           <div
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
               gap: '4px',
+              maxWidth: 260,
             }}
           >
             <ZoDateTimePicker
@@ -297,8 +316,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               inputFieldProps={{ padding: '8px 10px' }}
               dateFeildStyleProps={{ padding: '8px 10px' }}
             />
-            <div style={{ width: 1, height: 12, background: '#D9D9D9' }} />
-            <HoverToolTip
+            {/* <div style={{ width: 1, height: 12, background: '#D9D9D9' }} /> */}
+            {/* <HoverToolTip
               icon={
                 <Hoverable>
                   {(hovered) => (
@@ -314,7 +333,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               bgColor={'#595959'}
               color={'#fff'}
               content={'Schedule Recurrence'}
-            />
+            /> */}
           </div>
         ),
         action: (
@@ -363,16 +382,19 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         //   color: '#132C45',
         // }}
         keepTooltipInside={false}
-        open={openCampaignReccurence?.id === id && openCampaignReccurence?.open}
+        open={
+          campaignData.openCampaignReccurence?.id === id &&
+          campaignData.openCampaignReccurence?.open
+        }
         offsetY={8}
         onOpen={() => {
-          setOpenCampaignReccurence({
+          onChange('openCampaignReccurence', {
             open: true,
             id,
           });
         }}
         onClose={() => {
-          setOpenCampaignReccurence({
+          onChange('openCampaignReccurence', {
             open: false,
             id: '',
           });
@@ -1137,6 +1159,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                   text={'Ok, Got it'}
                   fontStyle="semibold"
                   style={{ margin: '6px 12px', cursor: 'pointer' }}
+                  onClick={() => {
+                    setPopup(false);
+                  }}
                 />
                 <ZoButton
                   variant="primary"
