@@ -43,6 +43,7 @@ import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import moment from 'moment';
 import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
 import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
+import { mapValidationStatus } from '../constants/turnover-validation-status';
 
 // Helper to format currency with Rupee symbol and decimals
 const formatCurrency = (
@@ -506,6 +507,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
           </div>
           <InvoiceStatusChip status={invoiceObj?.status} />
+          <div className="invoice-details">
+            <span className="primary-font-regular validation-status-text">{`(${mapValidationStatus(invoiceObj?.validationStatus)})`}</span>
+          </div>
         </div>
         <div className="turnover-invoice-details-header-right">
           {invoiceObj?.status === 'APPROVED' ? (
