@@ -1,6 +1,4 @@
 import React, { lazy, Suspense } from 'react';
-import { LoadingSpinner } from '@zonofi/shared';
-import { loadRemote } from '@module-federation/enhanced/runtime';
 import { Skeleton } from '@mui/material';
 
 const RemoteApp = lazy(() =>

@@ -1,6 +1,5 @@
 import React, { lazy, Suspense } from 'react';
 import { LoadingSpinner } from '@zonofi/shared';
-import { loadRemote } from '@module-federation/enhanced/runtime';
 
 const RemoteApp = lazy(() =>
   import('super_admin/Module')
