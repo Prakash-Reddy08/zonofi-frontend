@@ -142,7 +142,6 @@ export const processCompanies = async (
     settings: {
       ...pref?.settings,
       isTallyConnected: true,
-      companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
     },
   });
@@ -151,7 +150,6 @@ export const processCompanies = async (
     updatePreferences({
       ...pref?.settings,
       isTallyConnected: true,
-      companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
     })
   );
