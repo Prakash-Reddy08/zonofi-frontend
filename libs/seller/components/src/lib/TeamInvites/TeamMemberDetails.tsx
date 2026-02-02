@@ -35,7 +35,12 @@ import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { getPhoneMaxLength, mobileNumberValidate } from '@zonofi/common';
+import {
+  appendCountryCode,
+  getPhoneMaxLength,
+  mobileNumberValidate,
+  splitPhoneNumber,
+} from '@zonofi/common';
 import { i18nService } from '@zonofi/i18n';
 interface TeamMembersDetails {
   teamMember: TeamMember;
@@ -91,7 +96,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: teamMember?.name,
-    mobileNumber: teamMember?.mobile,
+    mobileNumber: splitPhoneNumber(teamMember?.mobile ?? '').phone ?? '',
     emailAdress: teamMember?.email,
     roles:
       teamMember?.teamMemberRole?.length > 0
@@ -184,7 +189,11 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       });
     } else if (updateMobileResponse?.isError) {
       if (
-        teamMember?.mobile !== teamDetails?.mobileNumber &&
+        (teamMember?.mobile ?? '').replace(/\D/g, '') !==
+          appendCountryCode(teamDetails?.mobileNumber ?? '').replace(
+            /\D/g,
+            ''
+          ) &&
         //@ts-ignore
         updateMobileResponse?.error?.data?.message?.includes('mobile')
       ) {
@@ -322,7 +331,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       updateMobile({
         workspaceId,
         inviteId: teamMember?.id,
-        newMobile: teamDetails?.mobileNumber,
+        newMobile: appendCountryCode(teamDetails?.mobileNumber ?? ''),
       });
     } else {
       setPhoneStatus({
@@ -346,7 +355,11 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       if (teamDetails?.emailAdress !== teamMember?.email) {
         updateEmailId();
       }
-      if (teamDetails?.mobileNumber !== teamMember?.mobile) {
+      if (
+        (teamDetails?.mobileNumber ?? '') &&
+        (teamMember?.mobile ?? '').replace(/\D/g, '') !==
+          appendCountryCode(teamDetails?.mobileNumber ?? '').replace(/\D/g, '')
+      ) {
         updateMobileNumber();
       }
     }
@@ -465,15 +478,43 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               disabled={!isMobileEdit}
               editable={true}
               keyboardType="numeric"
-              value={teamDetails?.mobileNumber ?? ''}
+              maxLength={getPhoneMaxLength()}
+              otherTextInputProps={{
+                maxLength: getPhoneMaxLength(),
+              }}
+              value={
+                teamDetails?.mobileNumber
+                  ? appendCountryCode(teamDetails.mobileNumber)
+                  : ''
+              }
               onChangeText={(v) => {
                 setPhoneStatus({ message: '', isError: false });
-                const dialCodeDigits = i18nService
-                  .getCurrentDialCode()
-                  .replace(/\D/g, '').length;
-                const maxDigits = getPhoneMaxLength() + dialCodeDigits;
-                if (v.length <= maxDigits)
-                  setTeamDetails({ ...teamDetails, mobileNumber: v });
+                const digitsOnly = (v ?? '').replace(/\D/g, '');
+                const dialCodeDigits = (
+                  i18nService.getCurrentDialCode() ?? ''
+                ).replace(/\D/g, '');
+                if (
+                  digitsOnly === dialCodeDigits ||
+                  digitsOnly.length < dialCodeDigits.length
+                ) {
+                  setTeamDetails({
+                    ...teamDetails,
+                    mobileNumber: '',
+                  });
+                  return;
+                }
+                const parsed = splitPhoneNumber(
+                  digitsOnly ? `+${digitsOnly}` : ''
+                );
+                const national = (parsed.phone ?? '')
+                  .replace(/\D/g, '')
+                  .slice(0, getPhoneMaxLength());
+                if (/^\d*$/.test(national)) {
+                  setTeamDetails({
+                    ...teamDetails,
+                    mobileNumber: national,
+                  });
+                }
               }}
               titleActiveSize={14}
               titleInActiveSize={18}
