@@ -22,6 +22,7 @@ import {
   getOrderPricelist,
   showToast,
   ErrorVariants,
+  updateOrderDetailsData,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -99,6 +100,27 @@ export const useOrderDetailsApi = ({
 
         dispatch(updateProductLineItems(lineItems));
       }
+      dispatch(
+        updateOrderDetailsData({
+          data: {
+            poNumber: pODetailsApiResponse?.data?.poNumber || '',
+            termsAndConditions: pODetailsApiResponse?.data?.deliveryTerms || '',
+            address:
+              pODetailsApiResponse?.data?.shippingAddress?.streetLine1 || '',
+            location:
+              pODetailsApiResponse?.data?.shippingAddress?.latitude ||
+              pODetailsApiResponse?.data?.shippingAddress?.longitude
+                ? `${pODetailsApiResponse?.data?.shippingAddress?.latitude || '-'}, ${
+                    pODetailsApiResponse?.data?.shippingAddress?.longitude ||
+                    '-'
+                  }`
+                : '',
+            ...(pODetailsApiResponse?.data?.notes ?? {}),
+          },
+          includePaymentLink:
+            pODetailsApiResponse?.data?.includePaymentLink || false,
+        })
+      );
     }
   }, [pODetailsApiResponse]);
 

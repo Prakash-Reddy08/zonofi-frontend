@@ -304,6 +304,7 @@ export interface PoOrderDetailsResponse {
   includePaymentLink?: boolean;
   priceListId?: string;
   priceListName?: string;
+  deliveryTerms?: string;
 }
 
 export interface AllStatus {
