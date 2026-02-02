@@ -385,10 +385,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   ✅ Approved by:
                 </span>
                 <span className="approved-by-name primary-font-regular">
-                  {invoiceObj?.submittedBy ?? '-'}
+                  {invoiceObj?.approvedBy ?? '-'}
                   {' on '}
-                  {invoiceObj?.submittedDate
-                    ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+                  {invoiceObj?.approvedDate
+                    ? moment(invoiceObj?.approvedDate).format('DD/MM/YY')
                     : '-'}
                 </span>
               </div>
@@ -402,7 +402,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     ❌ Rejected by:
                   </span>
                   <span className="rejected-by-name primary-font-regular">
-                    {invoiceObj?.submittedBy ?? '-'}
+                    {invoiceObj?.rejectedBy ?? '-'}
                     {' on '}
                     {invoiceObj?.rejectedDate
                       ? moment(invoiceObj?.rejectedDate).format('DD/MM/YY')
