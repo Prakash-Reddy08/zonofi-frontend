@@ -330,6 +330,7 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
           location={selectedLocation}
           onSaveDetails={onSaveDetails}
           isLoading={savingDetailsLoader}
+          isEditable={true}
         />
       )}
 
@@ -438,17 +439,16 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
           onUomChange: onChangeUom,
           currentLine: uomModalState.line,
         }}
-      />
-      <LocationModal
-        open={showLocationModal}
-        onClose={() => setShowLocationModal(false)}
-        posCords={{
-          latitude: selectedLocation.latitude || 0,
-          longitude: selectedLocation.longitude || 0,
+        location={{
+          open: showLocationModal,
+          onClose: () => setShowLocationModal(false),
+          posCords: {
+            latitude: selectedLocation.latitude || 0,
+            longitude: selectedLocation.longitude || 0,
+          },
+          onLocationSelected: (location) =>
+            setSelectedLocation((prev) => ({ ...prev, streetLine1: location })),
         }}
-        onLocationSelected={(location) =>
-          setSelectedLocation((prev) => ({ ...prev, streetLine1: location }))
-        }
       />
     </>
   );
