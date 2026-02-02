@@ -213,6 +213,7 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
           }}
           onAccept={handleAccept}
           onChange={(val) => setTempValue(val)}
+          closeOnSelect={false}
           value={tempValue}
           slots={{ actionBar: CustomActionBar }}
           slotProps={{
