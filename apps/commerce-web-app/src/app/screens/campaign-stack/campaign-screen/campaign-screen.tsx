@@ -149,6 +149,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
+                console.log(
+                  item?.template,
+                  _.isNull(item?.template),
+                  'item template'
+                );
                 if (_.isNull(item?.template)) {
                   navigate(
                     `/admin/campaign/details/${item.id}?journeyId=${item.id}`
