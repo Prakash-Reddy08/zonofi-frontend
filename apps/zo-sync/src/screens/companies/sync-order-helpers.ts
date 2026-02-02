@@ -9,7 +9,11 @@ import { ToastPosition, SyncType, SyncMode } from './enums';
 import { getToastPosition, getSyncType, getSyncMode } from './utils';
 import { Company, Preferences, SalesOrder } from './types';
 import { getMappedWorkspaceId } from '../helper/utils';
-import { buildHostname, shouldShowConfirmation } from './sync-data-helpers';
+import {
+  buildHostname,
+  shouldShowConfirmation,
+  getCurrentCompanyFromArray,
+} from './sync-data-helpers';
 
 export const getOrderResultFromResponse = (
   orderResponse: string
@@ -127,24 +131,6 @@ export const handleOrderCompanyConfirmation = async (
   }
   return false; // Should continue execution
 };
-
-export const updateOrderPreferences = async (
-  preferences: Preferences,
-  isManual: boolean
-): Promise<void> => {
-  if (preferences?.settings?.companyName && isManual) {
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...preferences,
-      settings: {
-        ...preferences?.settings,
-        companyNamePrev: preferences?.settings?.companyName,
-        companyGuidPrev: preferences?.settings?.companyGuid,
-      },
-    });
-  }
-};
-
 export const fetchSalesOrders = async (
   configOrder: Preferences,
   prefs: Preferences,
@@ -153,10 +139,8 @@ export const fetchSalesOrders = async (
   sellerWorkspaceId: string
 ): Promise<SalesOrder[]> => {
   // Get mapped workspaceId for the company
-  const companyName =
-    configOrder?.settings?.companyNamePrev ||
-    configOrder?.settings?.companyName ||
-    '';
+  const currentCompany = getCurrentCompanyFromArray(configOrder);
+  const companyName = currentCompany?.name || '';
   const mappedWorkspaceId = await getMappedWorkspaceId(
     companyName,
     configOrder?.userData?.workspaceId || sellerWorkspaceId
@@ -267,11 +251,8 @@ export const processOrders = async (
 ): Promise<void> => {
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
-  const companyName =
-    selectedCompany?.name ||
-    pref?.settings?.companyNamePrev ||
-    pref?.settings?.companyName ||
-    '';
+  const currentCompany = getCurrentCompanyFromArray(pref);
+  const companyName = selectedCompany?.name || currentCompany?.name || '';
   const companySettings = getCompanySettings(pref, companyName);
   const taxMapping = companySettings?.taxMapping || pref?.settings?.taxMapping;
 

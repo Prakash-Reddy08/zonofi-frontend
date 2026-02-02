@@ -63,9 +63,6 @@ export const processCompanies = async (
   fetchedCompanies: Company[],
   fetchedActiveCompanies: Company[],
   existingCompanies: Company[],
-  previousCompanyName: string,
-  activeCompanyName: string,
-  activeCompanyGUID: string,
   pref: any
 ) => {
   const removedCompanies = Array.isArray(pref?.settings?.companies)
@@ -132,8 +129,6 @@ export const processCompanies = async (
     settings: {
       ...pref?.settings,
       isTallyConnected: true,
-      companyName: activeCompanyName,
-      companyGuid: activeCompanyGUID,
       companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
     },
@@ -143,8 +138,6 @@ export const processCompanies = async (
     updatePreferences({
       ...pref?.settings,
       isTallyConnected: true,
-      companyName: activeCompanyName,
-      companyGuid: activeCompanyGUID,
       companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
     })
@@ -153,13 +146,19 @@ export const processCompanies = async (
   // Create a map of companies using composite key to ensure uniqueness while preserving all companies
   const companiesMap = new Map<string, Company>();
 
+  // Get current company from existing companies to determine status
+  const currentCompany = allCompanies.find(
+    (company: any) => company?.isCurrent === true
+  );
+  const currentCompanyName = currentCompany?.name || '';
+
   // Add active companies
   fetchedActiveCompanies.forEach((company) => {
     if (company.guid) {
       const companyIdentifier = `${company.name}-${company.guid}`;
       companiesMap.set(companyIdentifier, {
         ...company,
-        status: company.name === previousCompanyName ? 'Connected' : 'Active',
+        status: company.name === currentCompanyName ? 'Connected' : 'Active',
         isDisconnected: false,
       });
     }
@@ -173,7 +172,7 @@ export const processCompanies = async (
         companiesMap.set(companyIdentifier, {
           ...company,
           status:
-            company.name === previousCompanyName ? 'Connected' : 'Inactive',
+            company.name === currentCompanyName ? 'Connected' : 'Inactive',
           isDisconnected: false,
         });
       }

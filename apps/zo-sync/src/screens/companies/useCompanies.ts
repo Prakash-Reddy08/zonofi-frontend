@@ -138,14 +138,6 @@ export const useCompanies = () => {
 
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
-        const previousCompanyName = pref?.settings?.companyNamePrev || '';
-        const activeCompanyGUID =
-          activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
-            ?.textContent || '';
-
-        const activeCompanyName =
-          activeCompaniesXml.querySelector('COLLECTION > COMPANY > NAME')
-            ?.textContent || '';
 
         // Get existing companies from preferences
         const existingCompanies = Array.isArray(pref?.settings?.companies)
@@ -156,9 +148,6 @@ export const useCompanies = () => {
           fetchedCompanies,
           fetchedActiveCompanies,
           existingCompanies,
-          previousCompanyName,
-          activeCompanyName,
-          activeCompanyGUID,
           pref
         );
 

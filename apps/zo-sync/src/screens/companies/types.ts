@@ -10,10 +10,6 @@ export interface SyncConfirmation {
 
 export interface Preferences {
   settings?: {
-    companyName?: string;
-    companyGuid?: string;
-    companyNamePrev?: string;
-    companyGuidPrev?: string;
     ipAddress?: string;
     port?: string;
     syncType?: string;
@@ -31,6 +27,7 @@ export interface Preferences {
       isSelected?: boolean;
       isRemoved?: boolean;
       isDisconnected?: boolean;
+      isCurrent?: boolean;
       companyCode?: string;
       workSpaceId?: string;
       spaceName?: string;

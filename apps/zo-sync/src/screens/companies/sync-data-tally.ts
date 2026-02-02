@@ -36,11 +36,11 @@ import {
   handleManualSyncCompletion,
   handleNavigationAfterSync,
   isCompanyDifferent,
+  getCurrentCompanyFromArray,
 } from './sync-data-helpers';
 import {
   validateSalesOrderSettings,
   handleOrderCompanyConfirmation,
-  updateOrderPreferences,
   fetchSalesOrders,
   updateLatestAuditLogDate,
   filterCancelledOrders,
@@ -205,14 +205,15 @@ export const useSyncData = () => {
       }
 
       if (!batchMode) {
-        if (!pref?.settings?.companyNamePrev && !isManual) {
+        const currentCompany = getCurrentCompanyFromArray(pref);
+        if (!currentCompany && !isManual) {
           console.log('No connected company to auto sync');
           setIsSyncing(false);
           return;
         }
 
-        if (!pref?.settings?.companyNamePrev && fromButton) {
-          const companyName = pref?.settings?.companyName;
+        if (!currentCompany && fromButton) {
+          const companyName = currentCompany?.name || '';
           setCompanyNameFromPref(companyName);
           setShowCompanyGuidDialog(true);
           setIsSyncing(false);
@@ -249,7 +250,10 @@ export const useSyncData = () => {
 
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      const isDifferentCompany = isCompanyDifferent(prefs);
+      const isDifferentCompany = isCompanyDifferent(
+        prefs,
+        finalSelectedCompany
+      );
 
       if (!batchMode) {
         const shouldStop = await handleCompanyConfirmation(
@@ -375,15 +379,16 @@ export const useSyncData = () => {
         return;
       }
 
-      if (!batchMode && !configOrder?.settings?.companyNamePrev && !isManual) {
+      const currentCompany = getCurrentCompanyFromArray(configOrder);
+      if (!batchMode && !currentCompany && !isManual) {
         console.log('No connected company to auto sync orders');
         setIsSyncing(false);
         return;
       }
 
-      // For manual sync, show dialog if no previous company GUID
-      if (!batchMode && !configOrder?.settings?.companyNamePrev && fromButton) {
-        const companyName = configOrder?.settings?.companyName;
+      // For manual sync, show dialog if no company name
+      if (!batchMode && !currentCompany && fromButton) {
+        const companyName = currentCompany?.name || '';
         setCompanyNameFromPref(companyName);
         setShowCompanyGuidDialog(true);
         setIsSyncing(false);
@@ -394,10 +399,7 @@ export const useSyncData = () => {
         await handleCompanySelection(selectedCompany);
 
       const companyNameForOrdersValidation =
-        finalSelectedCompany?.name ||
-        configOrder?.settings?.companyNamePrev ||
-        configOrder?.settings?.companyName ||
-        '';
+        finalSelectedCompany?.name || currentCompany?.name || '';
       validateSalesOrderSettings(configOrder, companyNameForOrdersValidation);
 
       // Check if the selected company is disconnected
@@ -434,7 +436,10 @@ export const useSyncData = () => {
 
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      const isDifferentCompany = isCompanyDifferent(prefs);
+      const isDifferentCompany = isCompanyDifferent(
+        prefs,
+        finalSelectedCompany
+      );
 
       if (!batchMode) {
         const shouldStop = await handleOrderCompanyConfirmation(
@@ -457,7 +462,6 @@ export const useSyncData = () => {
 
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
-      await updateOrderPreferences(preferences, isManual);
 
       if (!config?.port) return;
       setOrderLoading(true);
@@ -471,11 +475,9 @@ export const useSyncData = () => {
       const orderCompaniesPref = Array.isArray(prefs?.settings?.companies)
         ? prefs.settings.companies
         : [];
+      const currentCompanyForOrders = getCurrentCompanyFromArray(prefs);
       const companyNameForOrders =
-        finalSelectedCompany?.name ||
-        prefs?.settings?.companyNamePrev ||
-        prefs?.settings?.companyName ||
-        '';
+        finalSelectedCompany?.name || currentCompanyForOrders?.name || '';
       const companyOrderPrefs =
         orderCompaniesPref.find(
           (company: any) => company?.name === companyNameForOrders

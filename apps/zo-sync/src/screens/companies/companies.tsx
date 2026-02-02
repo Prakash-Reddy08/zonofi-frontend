@@ -52,9 +52,7 @@ export const Companies: React.FC = () => {
   const [uploadedBatches, setUploadedBatches] = useState(0);
   const [totalBatches, setTotalBatches] = useState(0);
   const [companyName, setCompanyName] = useState<string>('');
-  const [companyNamePrev, setcompanyNamePrev] = useState<string>('');
   const [companyGuid, setCompanyGuid] = useState<string>('');
-  const [companyGuidPrev, setCompanyGuidPrev] = useState<string>('');
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [showCloseConfirmation, setShowCloseConfirmation] = useState(false);
   const [companyToClose, setCompanyToClose] = useState<{
@@ -317,9 +315,7 @@ export const Companies: React.FC = () => {
           setUploadedBatches(Number(preferences.settings.uploadedBatches) || 0);
           setTotalBatches(Number(preferences.settings.totalBatches) || 0);
           setCompanyName(preferences.settings.companyName || '');
-          setcompanyNamePrev(preferences.settings.companyNamePrev || '');
           setCompanyGuid(preferences.settings.companyGuid || '');
-          setCompanyGuidPrev(preferences.settings.companyGuidPrev || '');
         }
       } catch (error) {
         console.error('Error fetching preferences:', error);
@@ -629,7 +625,7 @@ export const Companies: React.FC = () => {
                         <div className="title-with-status">
                           <h2
                             className={
-                              company.name === companyNamePrev
+                              company.name === companyName
                                 ? 'last-synced-company'
                                 : ''
                             }
@@ -665,12 +661,10 @@ export const Companies: React.FC = () => {
                             </span>
                           </div>
                         </div>
-                        {company.name === companyNamePrev && (
+                        {company.name === companyName && (
                           <div className="sync-warning">
                             <h3 className="infoCompany">
-                              {Syncing && company.name === companyName
-                                ? 'Syncing...'
-                                : 'Last Synced.'}
+                              {Syncing ? 'Syncing...' : 'Last Synced.'}
                             </h3>
                           </div>
                         )}

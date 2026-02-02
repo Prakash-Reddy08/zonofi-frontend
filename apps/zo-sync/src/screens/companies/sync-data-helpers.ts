@@ -37,6 +37,27 @@ const getCompanySettings = (pref: Preferences, companyName: string) => {
   return companies.find((company: any) => company?.name === companyName) || {};
 };
 
+// Get the current company from the companies array
+export const getCurrentCompanyFromArray = (
+  pref: Preferences
+): Company | null => {
+  const companies = Array.isArray(pref?.settings?.companies)
+    ? pref.settings.companies
+    : [];
+
+  const currentCompany = companies.find(
+    (company: any) => company?.isCurrent === true
+  );
+  if (currentCompany && currentCompany.name && currentCompany.guid) {
+    return {
+      name: currentCompany.name,
+      guid: currentCompany.guid,
+    };
+  }
+
+  return null;
+};
+
 // Utility functions
 export const getCurrentTimestamp = (): string => {
   return moment
@@ -60,44 +81,22 @@ export const hasVoucherInCombinedData = (data: string): boolean => {
   return data && /<VOUCHER\b[^>]*>/.test(data);
 };
 
-export const updateAlterIds = async (
-  workspaceId: string,
-  companyNamePrev: string,
-  companyGuidPrev: string
-): Promise<void> => {
-  const alterIdParams = {
-    workspaceId,
-    companyNamePrev,
-    companyGuidPrev,
-  };
-
+export const updateAlterIds = async (workspaceId: string): Promise<void> => {
   // @ts-ignore
-  await window.electron.setAlterId1(alterIdParams);
+  await window.electron.setAlterId1({ workspaceId });
   // @ts-ignore
-  await window.electron.setAlterId2(alterIdParams);
+  await window.electron.setAlterId2({ workspaceId });
   // @ts-ignore
-  await window.electron.setAlterId3(alterIdParams);
+  await window.electron.setAlterId3({ workspaceId });
 };
 
 export const updateAlterIdsForVouchers = async (
-  workspaceId: string,
-  companyNamePrev: string,
-  companyGuidPrev: string
+  workspaceId: string
 ): Promise<void> => {
-  const alterIdParams = {
-    workspaceId,
-    companyNamePrev,
-    companyGuidPrev,
-  };
-
   // @ts-ignore
-  await window.electron.setAlterId4(alterIdParams);
+  await window.electron.setAlterId4({ workspaceId });
   // @ts-ignore
-  await window.electron.setAlterId5(alterIdParams);
-  // // @ts-ignore
-  // await window.electron.setDate();
-  // // @ts-ignore
-  // await window.electron.setDateVoucherProduct();
+  await window.electron.setAlterId5({ workspaceId });
 };
 
 export const parseActiveCompanies = (
@@ -118,13 +117,19 @@ export const parseActiveCompanies = (
   };
 };
 
-export const isCompanyDifferent = (prefs: Preferences): boolean => {
-  const { companyName, companyNamePrev } = prefs.settings || {};
-  return (
-    !isEmpty(companyNamePrev) &&
-    !isUndefined(companyNamePrev) &&
-    companyName !== companyNamePrev
-  );
+export const isCompanyDifferent = (
+  prefs: Preferences,
+  currentCompany: Company | null
+): boolean => {
+  // Compare current company with the one marked as current in companies array
+  if (!currentCompany) {
+    return false;
+  }
+  const currentCompanyFromArray = getCurrentCompanyFromArray(prefs);
+  if (!currentCompanyFromArray) {
+    return false;
+  }
+  return currentCompany.name !== currentCompanyFromArray.name;
 };
 
 export const shouldShowConfirmation = (
@@ -145,13 +150,8 @@ export const getSelectedCompanyFromPreferences =
     // @ts-ignore
     const pref = await window.electron?.getPreferences();
 
-    if (pref?.settings?.companyNamePrev) {
-      return {
-        name: pref.settings.companyNamePrev,
-        guid: pref.settings.companyGuidPrev || '',
-      };
-    }
-    return null;
+    // Get current company from companies array
+    return getCurrentCompanyFromArray(pref);
   };
 
 export const getActiveCompanyInfo = async (
@@ -174,38 +174,66 @@ export const updateCompanyPreferences = async (
   // @ts-ignore
   const preference = await window.electron?.getPreferences();
 
+  const companies = Array.isArray(preference?.settings?.companies)
+    ? preference.settings.companies
+    : [];
+
+  // If selectedCompany is a Company object, mark it as current in the array
+  let updatedCompanies = companies;
+  if (
+    typeof selectedCompany !== 'string' &&
+    selectedCompany?.name &&
+    selectedCompany?.guid
+  ) {
+    updatedCompanies = companies.map((company: any) => {
+      if (
+        company?.name === selectedCompany.name &&
+        company?.guid === selectedCompany.guid
+      ) {
+        return { ...company, isCurrent: true };
+      }
+      return { ...company, isCurrent: false };
+    });
+  }
+
   // @ts-ignore
   await window.electron?.setPreferences({
     ...preference,
     settings: {
       ...preference?.settings,
-      companyName:
-        typeof selectedCompany === 'string'
-          ? selectedCompany
-          : selectedCompany?.name || preference?.settings?.companyName,
-      companyGuid:
-        typeof selectedCompany === 'string'
-          ? undefined
-          : selectedCompany?.guid || preference?.settings?.companyGuid,
+      companies: updatedCompanies,
     },
   });
 };
 
 export const updatePreviousCompanyPreferences = async (
-  finalSelectedCompany
+  finalSelectedCompany: Company
 ): Promise<void> => {
+  // Update the companies array to mark the current company
   // @ts-ignore
   const preferences = await window.electron?.getPreferences();
+
+  const companies = Array.isArray(preferences?.settings?.companies)
+    ? preferences.settings.companies
+    : [];
+
+  // Mark all companies as not current, then mark the syncing company as current
+  const updatedCompanies = companies.map((company: any) => {
+    if (
+      company?.name === finalSelectedCompany?.name &&
+      company?.guid === finalSelectedCompany?.guid
+    ) {
+      return { ...company, isCurrent: true };
+    }
+    return { ...company, isCurrent: false };
+  });
 
   // @ts-ignore
   await window.electron?.setPreferences({
     ...preferences,
     settings: {
       ...preferences?.settings,
-      companyNamePrev:
-        preferences?.settings?.companyName || finalSelectedCompany?.name,
-      companyGuidPrev:
-        preferences?.settings?.companyGuid || finalSelectedCompany?.guid,
+      companies: updatedCompanies,
     },
   });
 };
@@ -222,21 +250,26 @@ export const uploadErpFile = async (
 ): Promise<void> => {
   const formData = createFormData(xmlData);
 
-  // Use the currently syncing company from selectedCompanies, not companyNamePrev
+  // Use the currently syncing company from selectedCompanies
+  const currentCompanyFromArray = getCurrentCompanyFromArray(pref);
   const companyName =
-    selectedCompany?.name || pref?.settings?.companyName || '';
+    selectedCompany?.name || currentCompanyFromArray?.name || '';
   const companyGuid =
-    selectedCompany?.guid || pref?.settings?.companyGuid || '';
+    selectedCompany?.guid || currentCompanyFromArray?.guid || '';
   const companyLabel = companyName || 'Company';
+
+  // Get workspaceId from the companies array for the currently syncing company
+  const companySettings = getCompanySettings(pref, companyName);
+  const companyWorkspaceId = companySettings?.workSpaceId;
 
   // Get mapped workspaceId for the company
   const mappedWorkspaceId = await getMappedWorkspaceId(
     companyName,
-    pref?.userData?.workspaceId || sellerWorkspaceId
+    companyWorkspaceId || pref?.userData?.workspaceId || sellerWorkspaceId
   );
   const mappedCompanyCode = await getMappedCompanyCode(
     companyName,
-    pref?.userData?.code || companyCode
+    companySettings?.companyCode || pref?.userData?.code || companyCode
   );
 
   await erpFileUploadAPI({
@@ -253,8 +286,8 @@ export const uploadErpFile = async (
       console.log('ERP file upload response:', res);
       toast.success(`${successMessage} (${companyLabel})`);
 
-      // Use the currently syncing company, not companyNamePrev from preferences
-      await updateAlterIds(mappedWorkspaceId, companyName, companyGuid);
+      // Use the currently syncing company
+      await updateAlterIds(mappedWorkspaceId);
     });
 };
 
@@ -274,21 +307,26 @@ export const uploadTrialBalance = async (
 
   const formData = createFormData(xmlData);
 
-  // Use the currently syncing company from selectedCompanies, not companyNamePrev
+  // Use the currently syncing company from selectedCompanies
+  const currentCompanyFromArray = getCurrentCompanyFromArray(pref);
   const companyName =
-    selectedCompany?.name || pref?.settings?.companyName || '';
+    selectedCompany?.name || currentCompanyFromArray?.name || '';
   const companyGuid =
-    selectedCompany?.guid || pref?.settings?.companyGuid || '';
+    selectedCompany?.guid || currentCompanyFromArray?.guid || '';
   const companyLabel = companyName || 'Company';
+
+  // Get workspaceId from the companies array for the currently syncing company
+  const companySettings = getCompanySettings(pref, companyName);
+  const companyWorkspaceId = companySettings?.workSpaceId;
 
   // Get mapped workspaceId for the company
   const mappedWorkspaceId = await getMappedWorkspaceId(
     companyName,
-    pref?.userData?.workspaceId || sellerWorkspaceId
+    companyWorkspaceId || pref?.userData?.workspaceId || sellerWorkspaceId
   );
   const mappedCompanyCode = await getMappedCompanyCode(
     companyName,
-    pref?.userData?.code || companyCode
+    companySettings?.companyCode || pref?.userData?.code || companyCode
   );
 
   await erpFileUploadAPI({
@@ -305,8 +343,8 @@ export const uploadTrialBalance = async (
       console.log('Trial balance upload response:', res);
       toast.success(`Successfully synced Trial Balance (${companyLabel})`);
 
-      // Use the currently syncing company, not companyNamePrev from preferences
-      await updateAlterIds(mappedWorkspaceId, companyName, companyGuid);
+      // Use the currently syncing company
+      await updateAlterIds(mappedWorkspaceId);
     });
 };
 
@@ -321,11 +359,12 @@ export const createVoucherUploadCallback = (
   return async (data: string): Promise<void> => {
     const formData = createFormData(data);
 
-    // Use the currently syncing company from selectedCompanies, not companyNamePrev
+    // Use the currently syncing company
+    const currentCompanyFromArray = getCurrentCompanyFromArray(pref);
     const companyName =
-      selectedCompany?.name || pref?.settings?.companyName || '';
+      selectedCompany?.name || currentCompanyFromArray?.name || '';
     const companyGuid =
-      selectedCompany?.guid || pref?.settings?.companyGuid || '';
+      selectedCompany?.guid || currentCompanyFromArray?.guid || '';
     const companyLabel = companyName || 'Company';
 
     // Only show toast for voucher data, not trial balance data
@@ -333,14 +372,18 @@ export const createVoucherUploadCallback = (
       toast.info('Initiated uploading Vouchers');
     }
 
+    // Get workspaceId from the companies array for the currently syncing company
+    const companySettings = getCompanySettings(pref, companyName);
+    const companyWorkspaceId = companySettings?.workSpaceId;
+
     // Get mapped workspaceId for the company
     const mappedWorkspaceId = await getMappedWorkspaceId(
       companyName,
-      pref?.userData?.workspaceId || sellerWorkspaceId
+      companyWorkspaceId || pref?.userData?.workspaceId || sellerWorkspaceId
     );
     const mappedCompanyCode = await getMappedCompanyCode(
       companyName,
-      pref?.userData?.code || companyCode
+      companySettings?.companyCode || pref?.userData?.code || companyCode
     );
 
     await erpFileUploadAPI({
@@ -359,8 +402,8 @@ export const createVoucherUploadCallback = (
           toast.success(`Successfully synced Invoices (${companyLabel})`);
         }
 
-        // Use the currently syncing company, not companyNamePrev from preferences
-        await updateAlterIds(mappedWorkspaceId, companyName, companyGuid);
+        // Use the currently syncing company
+        await updateAlterIds(mappedWorkspaceId);
       });
   };
 };
@@ -420,12 +463,14 @@ export const handleProductsAndCustomers = async (
   sellerWorkspaceId: string
 ): Promise<void> => {
   // Get mapped workspaceId for the company
+  const currentCompanyFromArray = getCurrentCompanyFromArray(pref);
   const companyName =
-    selectedCompany?.name || pref?.settings?.companyName || '';
+    selectedCompany?.name || currentCompanyFromArray?.name || '';
   const companySettings = getCompanySettings(pref, companyName);
+  const companyWorkspaceId = companySettings?.workSpaceId;
   const mappedWorkspaceId = await getMappedWorkspaceId(
     companyName,
-    pref?.userData?.workspaceId || sellerWorkspaceId
+    companyWorkspaceId || pref?.userData?.workspaceId || sellerWorkspaceId
   );
 
   const {
@@ -444,7 +489,8 @@ export const handleProductsAndCustomers = async (
         pref?.settings?.isVoucherCustomerMaster,
     },
     selectedCompany: selectedCompany?.name,
-    selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+    selectedCompanyGuid:
+      selectedCompany?.guid || currentCompanyFromArray?.guid || '',
   });
 
   if (
@@ -497,16 +543,18 @@ export const handleVouchersWithProductsCustomers = async (
   sellerWorkspaceId: string
 ): Promise<void> => {
   // Get mapped workspaceId for the company
+  const currentCompanyFromArray = getCurrentCompanyFromArray(pref);
   const companyName =
-    selectedCompany?.name || pref?.settings?.companyName || '';
+    selectedCompany?.name || currentCompanyFromArray?.name || '';
   const companySettings = getCompanySettings(pref, companyName);
+  const companyWorkspaceId = companySettings?.workSpaceId;
   const mappedWorkspaceId = await getMappedWorkspaceId(
     companyName,
-    pref?.userData?.workspaceId || sellerWorkspaceId
+    companyWorkspaceId || pref?.userData?.workspaceId || sellerWorkspaceId
   );
   const mappedCompanyCode = await getMappedCompanyCode(
     companyName,
-    pref?.userData?.code || companyCode
+    companySettings?.companyCode || pref?.userData?.code || companyCode
   );
 
   const {
@@ -517,7 +565,8 @@ export const handleVouchersWithProductsCustomers = async (
     workspaceId: mappedWorkspaceId,
     config,
     selectedCompany: selectedCompany?.name,
-    selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+    selectedCompanyGuid:
+      selectedCompany?.guid || currentCompanyFromArray?.guid || '',
   });
 
   if (
@@ -532,11 +581,9 @@ export const handleVouchersWithProductsCustomers = async (
         validDataMaps?.voucherProduct))
   ) {
     let successMessage = '';
+    const currentCompanyFromArray = getCurrentCompanyFromArray(pref);
     const companyLabel =
-      pref?.settings?.companyNamePrev ||
-      pref?.settings?.companyName ||
-      selectedCompany?.name ||
-      'Company';
+      selectedCompany?.name || currentCompanyFromArray?.name || 'Company';
     if (validDataMaps?.voucherCustomer && validDataMaps?.voucherProduct) {
       successMessage = `Successfully synced Vouchers Customers and products (${companyLabel})`;
     } else if (validDataMaps?.voucherProduct) {
@@ -560,12 +607,8 @@ export const handleVouchersWithProductsCustomers = async (
         console.log('Vouchers products-customers upload response:', res);
         toast.success(successMessage);
 
-        // Use the currently syncing company, not companyNamePrev from preferences
-        await updateAlterIdsForVouchers(
-          mappedWorkspaceId,
-          companyName,
-          selectedCompany?.guid || pref?.settings?.companyGuid || ''
-        );
+        // Use the currently syncing company
+        await updateAlterIdsForVouchers(mappedWorkspaceId);
       });
   }
 };
@@ -580,11 +623,14 @@ export const handleVouchers = async (
   sellerWorkspaceId: string
 ): Promise<void> => {
   // Get mapped workspaceId for the company
+  const currentCompanyFromArray = getCurrentCompanyFromArray(pref);
   const companyName =
-    selectedCompany?.name || pref?.settings?.companyName || '';
+    selectedCompany?.name || currentCompanyFromArray?.name || '';
+  const companySettings = getCompanySettings(pref, companyName);
+  const companyWorkspaceId = companySettings?.workSpaceId;
   const mappedWorkspaceId = await getMappedWorkspaceId(
     companyName,
-    pref?.userData?.workspaceId || sellerWorkspaceId
+    companyWorkspaceId || pref?.userData?.workspaceId || sellerWorkspaceId
   );
 
   const uploadVoucherDataCallback = createVoucherUploadCallback(
@@ -599,7 +645,8 @@ export const handleVouchers = async (
     workspaceId: mappedWorkspaceId,
     config,
     selectedCompany: selectedCompany?.name,
-    selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+    selectedCompanyGuid:
+      selectedCompany?.guid || currentCompanyFromArray?.guid || '',
     uploadVoucherDataCallback,
   });
 };
@@ -607,19 +654,8 @@ export const handleVouchers = async (
 export const handleManualSyncCompletion = async (
   isManual: boolean
 ): Promise<void> => {
-  if (isManual) {
-    // @ts-ignore
-    const latestPref = await window.electron?.getPreferences();
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...latestPref,
-      settings: {
-        ...latestPref?.settings,
-        companyNamePrev: latestPref?.settings?.companyName || '',
-        companyGuidPrev: latestPref?.settings?.companyGuid || '',
-      },
-    });
-  }
+  // No longer needed - companyName is already set during sync
+  return;
 };
 
 export const handleNavigationAfterSync = (

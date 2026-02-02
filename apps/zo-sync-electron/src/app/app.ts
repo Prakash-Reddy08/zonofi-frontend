@@ -515,7 +515,7 @@ export default class App {
             },
           });
           const savedPreferences = loadPreferences();
-          const currentCompanyName = savedPreferences?.settings?.companyName;
+          const currentCompanyName = getCurrentCompanyName(savedPreferences);
 
           console.log('hostname: ', hostname);
           if (response?.data) {
@@ -557,9 +557,7 @@ export default class App {
                   app.getPath('userData')
                 );
 
-                const targetCompanyName =
-                  savedPreferences?.settings?.companyNamePrev ||
-                  currentCompanyName;
+                const targetCompanyName = currentCompanyName;
                 const companies = Array.isArray(
                   savedPreferences?.settings?.companies
                 )
@@ -675,8 +673,7 @@ export default class App {
     const getLatestAlterIdAndUpdateCustomer = (
       type: string,
       data: any,
-      workspaceId: string,
-      companyNamePrev?: string
+      workspaceId: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -700,8 +697,7 @@ export default class App {
           console.log('customerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompanyName = savedPreferences?.settings?.companyName;
-          const targetCompanyName = companyNamePrev || currentCompanyName;
+          const targetCompanyName = getCurrentCompanyName(savedPreferences);
           const companies = Array.isArray(savedPreferences?.settings?.companies)
             ? savedPreferences.settings.companies
             : [];
@@ -758,8 +754,7 @@ export default class App {
     const getLatestAlterIdAndUpdateProduct = (
       type: string,
       data: any,
-      workspaceId: string,
-      companyNamePrev?: string
+      workspaceId: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -783,8 +778,7 @@ export default class App {
           console.log('productAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompanyName = savedPreferences?.settings?.companyName;
-          const targetCompanyName = companyNamePrev || currentCompanyName;
+          const targetCompanyName = getCurrentCompanyName(savedPreferences);
           const companies = Array.isArray(savedPreferences?.settings?.companies)
             ? savedPreferences.settings.companies
             : [];
@@ -840,8 +834,7 @@ export default class App {
     const getLatestAlterIdAndUpdateVoucherProduct = (
       type: string,
       data: any,
-      workspaceId: string,
-      companyNamePrev?: string
+      workspaceId: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -865,8 +858,7 @@ export default class App {
           console.log('voucherProductAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompanyName = savedPreferences?.settings?.companyName;
-          const targetCompanyName = companyNamePrev || currentCompanyName;
+          const targetCompanyName = getCurrentCompanyName(savedPreferences);
           const companies = Array.isArray(savedPreferences?.settings?.companies)
             ? savedPreferences.settings.companies
             : [];
@@ -937,8 +929,7 @@ export default class App {
             getLatestAlterIdAndUpdateCustomer(
               'LEDGER',
               response?.data,
-              workspaceId,
-              savedPreferences?.settings?.companyNamePrev
+              workspaceId
             );
             return response?.data;
           }
@@ -997,8 +988,7 @@ export default class App {
             getLatestAlterIdAndUpdateProduct(
               'STOCKITEM',
               response?.data,
-              workspaceId,
-              savedPreferences?.settings?.companyNamePrev
+              workspaceId
             );
             return response?.data;
           }
@@ -1023,8 +1013,7 @@ export default class App {
           getLatestAlterIdAndUpdateVoucherProduct(
             'STOCKITEM',
             response?.data,
-            workspaceId,
-            savedPreferences?.settings?.companyNamePrev
+            workspaceId
           );
           return response.data;
         } catch (error) {
@@ -1037,8 +1026,7 @@ export default class App {
     const getLatestAlterIdAndUpdateVoucherCustomers = (
       type: string,
       data: any,
-      workspaceId: string,
-      companyNamePrev?: string
+      workspaceId: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -1068,7 +1056,7 @@ export default class App {
           // Only proceed if we have a current company name
           if (currentCompanyName) {
             // Update workspace-based alter ID with nested company structure
-            const targetCompanyName = companyNamePrev || currentCompanyName;
+            const targetCompanyName = currentCompanyName;
             const companies = Array.isArray(
               savedPreferences?.settings?.companies
             )
@@ -1144,8 +1132,7 @@ export default class App {
             getLatestAlterIdAndUpdateVoucherCustomers(
               'LEDGER',
               response?.data,
-              workspaceId,
-              savedPreferences?.settings?.companyNamePrev
+              workspaceId
             );
             return response?.data;
           }
@@ -1397,7 +1384,7 @@ export default class App {
 
     ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
       const savedPreferences = loadPreferences();
-      const companyNamePrev = savedPreferences?.settings?.companyNamePrev;
+      const companyName = savedPreferences?.settings?.companyName;
 
       const processFilesInFolder = async (finalFolderPath) => {
         console.log('Checking the folder path');
@@ -1484,7 +1471,7 @@ export default class App {
       };
 
       if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
-        if (!companyNamePrev) {
+        if (!companyName) {
           return {
             success: false,
             message: 'No files found',
@@ -1492,18 +1479,18 @@ export default class App {
           };
         }
 
-        const substituteCompanyName = companyNamePrev.replace(
+        const substituteCompanyName = companyName.replace(
           /[\/\\:*?"<>|]/g,
           '-'
         );
-        const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+        const companyGuid = savedPreferences?.settings?.companyGuid;
 
         let finalFolderPath = folderPath;
         const companyNameFolderPath = path.join(
           folderPath,
           substituteCompanyName
         );
-        const companyGuidFolderPath = path.join(folderPath, companyGuidPrev);
+        const companyGuidFolderPath = path.join(folderPath, companyGuid);
 
         if (existsSync(companyNameFolderPath)) {
           finalFolderPath = companyNameFolderPath;
@@ -1786,30 +1773,30 @@ export default class App {
     ipcMain.handle('moveLocalInvoicesFiles', async (event, { folderPath }) => {
       try {
         const savedPreferences = loadPreferences();
-        const companyNamePrev = savedPreferences?.settings?.companyNamePrev;
+        const companyName = savedPreferences?.settings?.companyName;
         const erpSystemCode = savedPreferences?.userData?.selectedErpType;
 
         let finalFolderPath = folderPath;
 
         if (erpSystemCode === 'TALLY') {
-          if (!companyNamePrev) {
+          if (!companyName) {
             return {
               success: false,
               message: 'No company name found in preferences',
             };
           }
 
-          const substituteCompanyName = companyNamePrev.replace(
+          const substituteCompanyName = companyName.replace(
             /[\/\\:*?"<>|]/g,
             '-'
           );
-          const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+          const companyGuid = savedPreferences?.settings?.companyGuid;
 
           const companyNameFolderPath = path.join(
             folderPath,
             substituteCompanyName
           );
-          const companyGuidFolderPath = path.join(folderPath, companyGuidPrev);
+          const companyGuidFolderPath = path.join(folderPath, companyGuid);
 
           if (existsSync(companyNameFolderPath)) {
             finalFolderPath = companyNameFolderPath;
@@ -1893,6 +1880,16 @@ export default class App {
       }
     }
 
+    function getCurrentCompanyName(preferences: any): string | undefined {
+      const companies = Array.isArray(preferences?.settings?.companies)
+        ? preferences.settings.companies
+        : [];
+      const currentCompany = companies.find(
+        (company: any) => company?.isCurrent === true
+      );
+      return currentCompany?.name;
+    }
+
     function getCustomSettings(preferences) {
       const companies = Array.isArray(preferences?.settings?.companies)
         ? preferences.settings.companies
@@ -1972,22 +1969,17 @@ export default class App {
       }
     });
 
-    ipcMain.handle('setAlterId1', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId1', (event, { workspaceId }) => {
       console.log('called setAlterId1 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
+      console.log('Current company:', targetCompanyName);
       const companies = Array.isArray(savedPreferences?.settings?.companies)
         ? savedPreferences.settings.companies
         : [];
-      const targetCompanyName =
-        companyNamePrev || savedPreferences?.settings?.companyName;
       const targetCompany = companies.find(
         (company) => company?.name === targetCompanyName
       );
@@ -2032,24 +2024,17 @@ export default class App {
         );
       }
     });
-    ipcMain.handle('setAlterId2', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId2', (event, { workspaceId }) => {
       console.log('called setAlterId2 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
-      console.log('Current company GUID:', currentCompanyGuid);
-      console.log('Previous company name:', companyNamePrev);
+      console.log('Current company:', targetCompanyName);
       const companies = Array.isArray(savedPreferences?.settings?.companies)
         ? savedPreferences.settings.companies
         : [];
-      const targetCompanyName =
-        companyNamePrev || savedPreferences?.settings?.companyName;
       const targetCompany = companies.find(
         (company) => company?.name === targetCompanyName
       );
@@ -2095,24 +2080,17 @@ export default class App {
       }
     });
 
-    ipcMain.handle('setAlterId3', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId3', (event, { workspaceId }) => {
       console.log('called setAlterId3 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
-      console.log('Current company GUID:', currentCompanyGuid);
-      console.log('Previous company name:', companyNamePrev);
+      console.log('Current company:', targetCompanyName);
       const companies = Array.isArray(savedPreferences?.settings?.companies)
         ? savedPreferences.settings.companies
         : [];
-      const targetCompanyName =
-        companyNamePrev || savedPreferences?.settings?.companyName;
       const targetCompany = companies.find(
         (company) => company?.name === targetCompanyName
       );
@@ -2158,22 +2136,17 @@ export default class App {
       }
     });
 
-    ipcMain.handle('setAlterId4', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId4', (event, { workspaceId }) => {
       console.log('called setAlterId4 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
+      console.log('Current company:', targetCompanyName);
       const companies = Array.isArray(savedPreferences?.settings?.companies)
         ? savedPreferences.settings.companies
         : [];
-      const targetCompanyName =
-        companyNamePrev || savedPreferences?.settings?.companyName;
       const targetCompany = companies.find(
         (company) => company?.name === targetCompanyName
       );
@@ -2217,22 +2190,17 @@ export default class App {
       }
     });
 
-    ipcMain.handle('setAlterId5', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId5', (event, { workspaceId }) => {
       console.log('called setAlterId5 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
+      console.log('Current company:', targetCompanyName);
       const companies = Array.isArray(savedPreferences?.settings?.companies)
         ? savedPreferences.settings.companies
         : [];
-      const targetCompanyName =
-        companyNamePrev || savedPreferences?.settings?.companyName;
       const targetCompany = companies.find(
         (company) => company?.name === targetCompanyName
       );
