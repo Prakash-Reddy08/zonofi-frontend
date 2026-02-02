@@ -36,6 +36,7 @@ import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { getPhoneMaxLength, mobileNumberValidate } from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
@@ -467,7 +468,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               value={teamDetails?.mobileNumber ?? ''}
               onChangeText={(v) => {
                 setPhoneStatus({ message: '', isError: false });
-                const maxDigits = getPhoneMaxLength();
+                const dialCodeDigits = i18nService
+                  .getCurrentDialCode()
+                  .replace(/\D/g, '').length;
+                const maxDigits = getPhoneMaxLength() + dialCodeDigits;
                 if (v.length <= maxDigits)
                   setTeamDetails({ ...teamDetails, mobileNumber: v });
               }}
