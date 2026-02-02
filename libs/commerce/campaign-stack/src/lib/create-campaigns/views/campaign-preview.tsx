@@ -147,7 +147,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                     {campaignData?.customerLevelCampaignFrequency ? (
                       <div
                         className="scheduler-tool-tip-info"
-                        style={{ backgroundColor: '#FFEBC2' }}
+                        style={{
+                          backgroundColor: '#FFEBC2',
+                          ...globalStyles.mT8,
+                        }}
                       >
                         <img
                           src={SHARED_SVGS.InfoIcon}
@@ -291,7 +294,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                     {campaignData?.customerLevelCampaignFrequency ? (
                       <div
                         className="scheduler-tool-tip-info"
-                        style={{ backgroundColor: '#FFEBC2' }}
+                        style={{
+                          backgroundColor: '#FFEBC2',
+                          ...globalStyles.mT8,
+                        }}
                       >
                         <img
                           src={SHARED_SVGS.InfoIcon}
