@@ -6,6 +6,7 @@ import {
   GetString,
   ZoDatePicker,
   ZoInputText,
+  ZoInputTextArea,
 } from '@zonofi/zo-components';
 import { SchemeRulesSection } from './components/scheme-rules-section';
 import { SchemeActionsSection } from './components/scheme-actions-section';
@@ -33,6 +34,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { MultiToast } from '@zonofi/seller-design-system';
 
+const ALPHANUMERIC_REGEX = /^[a-zA-Z0-9]*$/;
 export const CreateTurnoverSchemeScreen = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -54,6 +56,7 @@ export const CreateTurnoverSchemeScreen = () => {
     toDate: '',
   });
   const [showJsonView, setShowJsonView] = useState(false);
+  const [schemeCodeError, setSchemeCodeError] = useState(false);
   const [jsonPayload, setJsonPayload] = useState<any>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
@@ -1161,6 +1164,18 @@ export const CreateTurnoverSchemeScreen = () => {
     setSchemeData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const handleSchemeCodeChange = (value: string) => {
+    if (value.length > 12) return;
+
+    if (!ALPHANUMERIC_REGEX.test(value)) {
+      setSchemeCodeError(true);
+      return;
+    }
+
+    setSchemeCodeError(false);
+    handleChange('schemeCode', value);
+  };
+
   return (
     <div className="create-turnover-scheme-screen">
       {/* Header */}
@@ -1373,15 +1388,20 @@ export const CreateTurnoverSchemeScreen = () => {
                     name="Scheme Code"
                     title="Scheme Code"
                     value={schemeData.schemeCode}
+                    placeholder="Enter"
+                    required
+                    error={schemeCodeError}
+                    endAdornment={
+                      <span className="primary-font-regular scheme-code-helper-text">
+                        {schemeData.schemeCode.length}/12
+                      </span>
+                    }
                     inputFieldProps={{
                       name: 'Scheme Code',
                       value: schemeData.schemeCode,
-                      onChange: (e) =>
-                        handleChange('schemeCode', e.target.value),
-                      type: 'text',
+                      maxLength: 12,
+                      onChange: (e) => handleSchemeCodeChange(e.target.value),
                     }}
-                    placeholder="Enter"
-                    required={true}
                     onFocus={() => {}}
                     onBlur={() => {}}
                   />
@@ -1391,18 +1411,20 @@ export const CreateTurnoverSchemeScreen = () => {
               {/* Row 2: Description */}
               <div className="scheme-details-card-row">
                 <div className="form-field form-field-full-width">
-                  <div className="description-field">
-                    <label className="description-label">Description</label>
-                    <textarea
-                      className="description-textarea"
-                      value={schemeData.description}
-                      onChange={(e) =>
-                        handleChange('description', e.target.value)
-                      }
-                      placeholder="Enter"
-                      rows={3}
-                    />
-                  </div>
+                  <ZoInputTextArea
+                    title="Description"
+                    onChange={(
+                      e: React.ChangeEvent<HTMLTextAreaElement>
+                    ): void => {
+                      handleChange('description', e.target.value);
+                    }}
+                    value={schemeData.description}
+                    placeholder="Enter description for scheme"
+                    minRows={3}
+                    inputTextAreaStyle={{
+                      resize: 'none',
+                    }}
+                  />
                 </div>
               </div>
 
@@ -1424,7 +1446,7 @@ export const CreateTurnoverSchemeScreen = () => {
                         }}
                         isRequired={false}
                         value={schemeData.fromDate ?? ''}
-                        placeholder="DD/MM/YYYY"
+                        // placeholder="DD/MM/YYYY"
                         endAdornment={getImageIcon(
                           SHARED_SVGS.CalendarIcon,
                           '0px',
@@ -1433,7 +1455,8 @@ export const CreateTurnoverSchemeScreen = () => {
                         height={38}
                         inputFieldProps={{ padding: '8px 10px' }}
                         dateFeildStyleProps={{ padding: '8px 10px' }}
-                        hideLabelWhenValueOrOpen={true}
+                        hideLabelWhenValueOrOpen
+                        hideFloatingLabel
                       />
                     </div>
                     <div className="form-field">
@@ -1452,7 +1475,7 @@ export const CreateTurnoverSchemeScreen = () => {
                         height={38}
                         isRequired={false}
                         value={schemeData.toDate ?? ''}
-                        placeholder="DD/MM/YYYY"
+                        // placeholder="DD/MM/YYYY"
                         endAdornment={getImageIcon(
                           SHARED_SVGS.CalendarIcon,
                           '0px',
@@ -1460,7 +1483,8 @@ export const CreateTurnoverSchemeScreen = () => {
                         )}
                         inputFieldProps={{ padding: '8px 10px' }}
                         dateFeildStyleProps={{ padding: '8px 10px' }}
-                        hideLabelWhenValueOrOpen={true}
+                        hideLabelWhenValueOrOpen
+                        hideFloatingLabel
                       />
                     </div>
                   </div>
