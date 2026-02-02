@@ -1,0 +1,54 @@
+.fixActionColumn.teamList-data-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.fixActionColumn.teamList-data-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
+  background-color: #ebf6fd !important;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr {
+  position: static !important;
+}
+
+.fixActionColumn.teamList-data-table {
+  .profileContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    .team-member-name {
+      color: #000;
+      cursor: pointer;
+      text-decoration: none;
+      transition:
+        color 0.15s ease,
+        text-decoration 0.15s ease;
+    }
+    &:hover .team-member-name {
+      color: rgb(51, 167, 232);
+      text-decoration: underline;
+    }
+  }
+}
