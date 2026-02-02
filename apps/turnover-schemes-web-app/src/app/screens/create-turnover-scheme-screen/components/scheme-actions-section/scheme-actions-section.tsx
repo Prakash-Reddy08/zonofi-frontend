@@ -12,7 +12,7 @@ import {
   ZoSwitch,
   ZoSelect,
 } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import './scheme-actions-section.scss';
 
 export interface Action {
@@ -135,7 +135,7 @@ export const SchemeActionsSection = forwardRef<
         <GetString
           text={
             isPointBased
-              ? 'Add actions for this scheme'
+              ? 'Define how many points a buyer earns for specific purchase quantities.'
               : 'Define reward rules based on purchase quantity and invoice value.'
           }
           fontSize="14px"
@@ -162,13 +162,18 @@ export const SchemeActionsSection = forwardRef<
                     />
                     <span className="required-asterisk">*</span>
                     <div className="info-icon">
-                      <img
-                        src={SHARED_SVGS.InfoIcon as string}
-                        alt="info"
-                        width={16}
-                        height={16}
-                        style={{ display: 'block' }}
-                      />
+                      <Tooltip
+                        title="The minimum quantity a buyer must purchase for this rule to apply."
+                        arrow
+                      >
+                        <img
+                          src={SHARED_SVGS.InfoIcon as string}
+                          alt="info"
+                          width={16}
+                          height={16}
+                          style={{ display: 'block' }}
+                        />
+                      </Tooltip>
                     </div>
                   </div>
                 )}
@@ -221,13 +226,18 @@ export const SchemeActionsSection = forwardRef<
                         />
                         <span className="required-asterisk">*</span>
                         <div className="info-icon">
-                          <img
-                            src={SHARED_SVGS.InfoIcon as string}
-                            alt="info"
-                            width={16}
-                            height={16}
-                            style={{ display: 'block' }}
-                          />
+                          <Tooltip
+                            title="Points awarded when the purchase quantity condition is met."
+                            arrow
+                          >
+                            <img
+                              src={SHARED_SVGS.InfoIcon as string}
+                              alt="info"
+                              width={16}
+                              height={16}
+                              style={{ display: 'block' }}
+                            />
+                          </Tooltip>
                         </div>
                       </div>
                     )}
@@ -273,13 +283,18 @@ export const SchemeActionsSection = forwardRef<
                           style={{ lineHeight: '16px' }}
                         />
                         <div className="info-icon">
-                          <img
-                            src={SHARED_SVGS.InfoIcon as string}
-                            alt="info"
-                            width={16}
-                            height={16}
-                            style={{ display: 'block' }}
-                          />
+                          <Tooltip
+                            title="When enabled, points are awarded for every multiple of the purchase quantity, not just once."
+                            arrow
+                          >
+                            <img
+                              src={SHARED_SVGS.InfoIcon as string}
+                              alt="info"
+                              width={16}
+                              height={16}
+                              style={{ display: 'block' }}
+                            />
+                          </Tooltip>
                         </div>
                       </div>
                     )}
@@ -311,13 +326,18 @@ export const SchemeActionsSection = forwardRef<
                         />
                         <span className="required-asterisk">*</span>
                         <div className="info-icon">
-                          <img
-                            src={SHARED_SVGS.InfoIcon as string}
-                            alt="info"
-                            width={16}
-                            height={16}
-                            style={{ display: 'block' }}
-                          />
+                          <Tooltip
+                            title="Determines which value is evaluated when applying this rule."
+                            arrow
+                          >
+                            <img
+                              src={SHARED_SVGS.InfoIcon as string}
+                              alt="info"
+                              width={16}
+                              height={16}
+                              style={{ display: 'block' }}
+                            />
+                          </Tooltip>
                         </div>
                       </div>
                     )}
@@ -352,13 +372,18 @@ export const SchemeActionsSection = forwardRef<
                           style={{ lineHeight: '16px' }}
                         />
                         <div className="info-icon">
-                          <img
-                            src={SHARED_SVGS.InfoIcon as string}
-                            alt="info"
-                            width={16}
-                            height={16}
-                            style={{ display: 'block' }}
-                          />
+                          <Tooltip
+                            title="The value used to evaluate or apply this rule, based on the selected evaluation rule."
+                            arrow
+                          >
+                            <img
+                              src={SHARED_SVGS.InfoIcon as string}
+                              alt="info"
+                              width={16}
+                              height={16}
+                              style={{ display: 'block' }}
+                            />
+                          </Tooltip>
                         </div>
                       </div>
                     )}
@@ -453,12 +478,27 @@ export const SchemeActionsSection = forwardRef<
                   className="scheme-action-delete-icon"
                   onClick={() => deleteAction(action.id)}
                 >
-                  <img
-                    src={SHARED_SVGS.CloseIconSmall as string}
+                  {/* <img
+                    src={SHARED_SVGS.CloseIconNew as string}
                     alt="delete"
-                    width={12}
-                    height={12}
-                    style={{ display: 'block', cursor: 'pointer' }}
+                    width={16}
+                    height={16}
+                    style={{
+                      display: 'block',
+                      cursor: 'pointer',
+                    }}
+                  /> */}
+                  <CustomSvg
+                    svg={SHARED_SVGS.CloseIconNewComp}
+                    height={16}
+                    width={16}
+                    colors={{
+                      fill: '#8C8C8C',
+                    }}
+                    style={{
+                      display: 'block',
+                      cursor: 'pointer',
+                    }}
                   />
                 </div>
               </div>
@@ -472,8 +512,8 @@ export const SchemeActionsSection = forwardRef<
         startIcon={
           <img
             src={SHARED_SVGS.AddCircleBlueOutlined}
-            width={16}
-            height={16}
+            width={20}
+            height={20}
             alt=""
           />
         }
@@ -481,14 +521,19 @@ export const SchemeActionsSection = forwardRef<
         sx={{
           color: '#32A7E8',
           textTransform: 'none',
-          backgroundColor: '#EBF6FD',
+          backgroundColor: 'transparent',
           border: 'none',
           fontSize: '14px',
           marginTop: '0px',
-          padding: '6px 12px',
+          padding: '4px',
+          lineHeight: '20px',
+          maxWidth: '116px',
           borderRadius: '4px',
+          '& .MuiButton-startIcon': {
+            marginRight: '4px',
+          },
           '&:hover': {
-            backgroundColor: '#D4EDFA',
+            backgroundColor: '#EBF6FD',
             border: 'none',
           },
         }}

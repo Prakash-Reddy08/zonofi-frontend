@@ -332,7 +332,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
 
   const iframeUrl = `https://botbuilder${
     getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-  }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&isGuest=true`;
+  }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&attemptId=${attemptId ?? ''}&isGuest=true`;
 
   return (
     <div className="customer-products-list">

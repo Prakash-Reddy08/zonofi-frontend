@@ -135,6 +135,10 @@ export const useOrderDetailsScreen = () => {
     return false;
   }, [getConfigAPIResponse]);
 
+  const isGettingConfig = useMemo(() => {
+    return getConfigAPIResponse?.isLoading;
+  }, [getConfigAPIResponse]);
+
   const showPrice = useMemo(() => {
     if (hidePrice === 'true') {
       return false;
@@ -782,5 +786,6 @@ export const useOrderDetailsScreen = () => {
     onCancelOrder,
     showFooter,
     openDrawer,
+    isGettingConfig,
   };
 };

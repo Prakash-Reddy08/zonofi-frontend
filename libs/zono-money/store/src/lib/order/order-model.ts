@@ -694,12 +694,12 @@ export interface ErrorsRes {
 
 export interface EditOrderRequest {
   workspaceId: string;
-  orderId?: string;
+  orderId?: string | number;
   customerId?: string;
   poFileId?: string;
   lines?: any;
   body?: {
-    orderId?: string;
+    orderId?: string | number;
     customerId: string;
     lines?: UpdatedLine[];
     poFileId?: string;
@@ -785,6 +785,11 @@ export interface PoListOrderRequest {
 }
 
 export interface PoListOrderResponse {
+  poNumber?: string;
+  deliveryTerms?: string;
+  shippingAddress?: any;
+  includePaymentLink?: boolean;
+  notes?: {};
   files: PoFile[];
   summary: PoSummary;
   status: string;

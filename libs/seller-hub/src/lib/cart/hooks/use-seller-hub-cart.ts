@@ -15,15 +15,34 @@ import {
   useAppSelector,
   dispatch,
   updateOrderPricelist,
+  showToast,
+  ErrorVariants,
+  updateOrderDetailsData,
 } from '@zonofi/zono-money-store';
 import { mapPOLineDataToPOLine } from '../../helper';
 import { OrderDiscountLevel, OrderProductUpdateType } from '../../constants';
 import { toMinorCurrency } from '@zonofi/common';
+import { useOrderNote } from '../../order';
 
 interface SellerHubCartProps {
   sellerWorkspaceId: string;
   customerId: string;
 }
+
+const buildNotesPayload = (
+  orderNote: {
+    properties?: Record<string, unknown>;
+  },
+  values: Record<string, string>
+) => {
+  if (!orderNote?.properties) return undefined;
+  const notes: Record<string, string> = {};
+  Object.keys(orderNote.properties).forEach((key) => {
+    notes[key] = values[key] ?? '';
+  });
+
+  return notes;
+};
 
 export const useSellerHubCart = ({
   sellerWorkspaceId,
@@ -37,6 +56,7 @@ export const useSellerHubCart = ({
     useAddItemToActiveOrderMutation();
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
   const [notifyBuyerApi, notifyBuyerApiResponse] = useNotifyToBuyerMutation();
+  const { orderNoteFromEditor: orderNote } = useOrderNote();
 
   const [productsInCart, setProductsInCart] = useState<POLine[]>([]);
   const [poFileId, setPoFileId] = useState('');
@@ -177,6 +197,20 @@ export const useSellerHubCart = ({
         const cartLines = lines.map(mapPOLineDataToPOLine);
         return cartLines.sort((a, b) => a.sequence - b.sequence);
       });
+
+      const notes = cartAPIResponse?.data?.notes ?? {};
+      dispatch(
+        updateOrderDetailsData({
+          data: {
+            poNumber: cartAPIResponse?.data?.poNumber || '',
+            termsAndConditions: cartAPIResponse?.data?.deliveryTerms || '',
+            location: cartAPIResponse?.data?.shippingAddress?.streetLine1 || '',
+            ...notes,
+          },
+          includePaymentLink:
+            cartAPIResponse?.data?.includePaymentLink || false,
+        })
+      );
     }
   }, [cartAPIResponse]);
 
@@ -257,6 +291,53 @@ export const useSellerHubCart = ({
     });
   };
 
+  const onSaveDetails = (
+    values: Record<string, string>,
+    includePaymentLink: boolean
+  ) => {
+    const orderFile = cartAPIResponse.data?.files?.[0];
+
+    const lines = orderFile?.lines?.map((line) => ({
+      orderId: line?.orderId,
+      productVariantId: line?.productVariantId,
+      quantity: line?.MOQ || 1,
+      unitPrice: line?.unitPrice,
+      customerId,
+    }));
+
+    const notes = buildNotesPayload(orderNote, values);
+    const payload = {
+      workspaceId: sellerWorkspaceId!,
+      body: {
+        customerId: customerId ?? '',
+        lines: lines,
+        orderId: orderFile?.lines?.[0]?.orderId,
+        deliveryTerms: values?.termsAndConditions || '',
+        includePaymentLink,
+        poNumber: values?.poNumber || '',
+        shippingAddress: {
+          latitude: null,
+          longitude: null,
+          streetLine1: values?.location || '',
+        },
+        ...(orderNote?.properties ? notes : {}),
+      },
+    };
+
+    editOrder(payload)
+      .unwrap()
+      .then(() => {
+        dispatch(
+          showToast({
+            message: 'Order Details Updated Successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'success',
+          })
+        );
+      });
+  };
+
   return {
     callCartAPI,
     productsInCart,
@@ -279,5 +360,7 @@ export const useSellerHubCart = ({
     confirmationLoading: notifyBuyerApiResponse?.isLoading,
     selectedPricelist,
     onSelectPricelist,
+    onSaveDetails,
+    savingDetailsLoader: editOrderResponse?.isLoading,
   };
 };
