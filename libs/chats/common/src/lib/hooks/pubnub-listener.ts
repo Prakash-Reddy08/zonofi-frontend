@@ -105,14 +105,15 @@ export const usePubnubListener = () => {
       try {
         const { message, channel, timetoken } = envelope;
         const {
-          chnType = '',
           media = [],
           _id: msgId,
           text = '',
           type,
-          cId = '',
           data,
+          sellerDetails,
         } = message || {};
+
+        if (sellerDetails?.id !== workspaceId) return;
 
         // Process media if present
         if (media.length > 0) {

@@ -39,6 +39,49 @@
       }
     }
   }
+  &-tabs {
+    display: flex;
+    padding: 0 16px;
+    border-bottom: 1px solid #d9d9d9;
+    background-color: #ffffff;
+    gap: 0;
+
+    .sequence-sort-order-modal-tab {
+      padding: 8px 16px;
+      font-size: 14px;
+      color: #454545;
+      cursor: pointer;
+      font-family: 'Segoe-UI-VF', sans-serif;
+      font-weight: 400;
+      position: relative;
+      transition: color 0.2s ease;
+      height: 36px;
+      display: flex;
+      align-items: center;
+
+      &:hover {
+        color: #32a7e8;
+        background-color: #ebf6fd;
+      }
+
+      &.active {
+        color: #32a7e8;
+        font-weight: 600;
+        font-family: 'Segoe-UI-VF-semiBold', sans-serif;
+
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: 3px;
+          background: #32a7e8;
+        }
+      }
+    }
+  }
+
   &-body {
     flex: 1;
     padding: 12px;
@@ -62,10 +105,84 @@
   &-footer {
     display: flex;
     align-items: center;
-    background-color: #132c45;
-    padding: 16px;
-    gap: 16px;
-    justify-content: space-between;
+    background-color: #1a283b;
+    padding: 16px 24px;
+    gap: 12px;
+    justify-content: stretch;
+    border-top: none;
+
+    // Buttons take full width (equal share)
+    .zo-button {
+      flex: 1;
+      width: 100% !important;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .slab-settings-tab-footer {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+
+      .slab-settings-tab-footer-cancel,
+      .slab-settings-tab-footer-save {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    // Figma design: Cancel (outline orange) and Save (solid blue) with rounded corners
+    .sequence-sort-order-modal-footer-cancel {
+      background-color: transparent !important;
+      border: 1px solid #e8653f !important;
+      color: #e8653f !important;
+      border-radius: 8px;
+
+      &:hover:not(:disabled) {
+        background-color: rgba(232, 101, 63, 0.1) !important;
+        border-color: #e8653f !important;
+        color: #e8653f !important;
+      }
+    }
+
+    .sequence-sort-order-modal-footer-save {
+      background-color: #3498db !important;
+      border: none !important;
+      color: #ffffff !important;
+      border-radius: 8px;
+
+      &:hover:not(:disabled) {
+        background-color: #2980b9 !important;
+        color: #ffffff !important;
+      }
+    }
+
+    // Slab tab footer buttons (same Figma design when inside this footer)
+    .slab-settings-tab-footer-cancel {
+      background-color: transparent !important;
+      border: 1px solid #e8653f !important;
+      color: #e8653f !important;
+      border-radius: 8px;
+
+      &:hover:not(:disabled) {
+        background-color: rgba(232, 101, 63, 0.1) !important;
+        border-color: #e8653f !important;
+        color: #e8653f !important;
+      }
+    }
+
+    .slab-settings-tab-footer-save {
+      background-color: #3498db !important;
+      border: none !important;
+      color: #ffffff !important;
+      border-radius: 8px;
+
+      &:hover:not(:disabled) {
+        background-color: #2980b9 !important;
+        color: #ffffff !important;
+      }
+    }
   }
 }
 

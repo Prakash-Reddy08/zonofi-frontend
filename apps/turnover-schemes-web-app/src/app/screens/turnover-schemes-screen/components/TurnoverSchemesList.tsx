@@ -28,6 +28,7 @@ import {
   SequenceSortOrderModal,
   TurnoverChipFilters,
 } from '@zonofi/commerce-schemes-stack';
+import { ConfigSettingsDrawer } from '@zonofi/commerce-sales-settings-stack';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { KebabMenu } from '@zonofi/zo-components';
@@ -52,6 +53,7 @@ import {
   getActionToastData,
   MultiToastType,
   clearSearch,
+  Hierarchy,
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -266,6 +268,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     null
   );
   const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
+  const [configDrawerOpen, setConfigDrawerOpen] = useState(false);
   const navigate = useNavigate();
 
   const [isHovered, setIsHovered] = useState(false);
@@ -435,11 +438,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             created_at: true,
             updated_at: true,
             is_disabled: true,
-            turnover_scheme_slabs: {
-              id: true,
-              value: true,
-              reward: true,
-            },
+
             customer_scheme_contributions_aggregate: {
               aggregate: {
                 count: true,
@@ -518,11 +517,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           sort_order: true,
           created_at: true,
           updated_at: true,
-          turnover_scheme_slabs: {
-            id: true,
-            value: true,
-            reward: true,
-          },
         },
       },
     });
@@ -1165,7 +1159,29 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             fetchSchemesData(true);
             // Also refetch the schemes for the modal to show updated sort order
             fetchAllSchemesForSortOrder();
+
+            dispatch(
+              updateActionToastData({
+                visibility: true,
+                type: 'success' as MultiToastType,
+                title: 'Success',
+                description: 'Scheme updated successfully',
+              })
+            );
           }}
+          onOpenConfigSettings={() => {
+            setOpenSortOrderModal(false);
+            setConfigDrawerOpen(true);
+          }}
+        />
+      )}
+      {configDrawerOpen && (
+        <ConfigSettingsDrawer
+          open={configDrawerOpen}
+          onClose={() => setConfigDrawerOpen(false)}
+          selectedId="turnover"
+          details={{ id: 'turnover', title: 'Turnover' }}
+          hierarchy={Hierarchy.WORKSPACE}
         />
       )}
     </div>

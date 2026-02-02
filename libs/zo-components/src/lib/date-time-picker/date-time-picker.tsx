@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import dayjs from 'dayjs';
 import './zo-date-picker.scss';
+import { InputAdornment, Box, Divider } from '@mui/material';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface DateTimePickerProps {
   title?: string;
@@ -20,6 +22,7 @@ interface DateTimePickerProps {
   endAdornment?: React.JSX.Element;
   dateFeildStyleProps?: React.CSSProperties;
   inputFieldProps?: React.CSSProperties;
+  containerFieldProps?: React.CSSProperties;
 }
 
 export const ZoDateTimePicker = (props: DateTimePickerProps) => {
@@ -38,10 +41,19 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
     endAdornment,
     dateFeildStyleProps,
     inputFieldProps,
+    containerFieldProps,
   } = props;
   const [open, setOpen] = useState(false);
 
   const [isFocused, setIsFocused] = useState(false);
+
+  const [tempValue, setTempValue] = useState<dayjs.Dayjs | null>(
+    value ? dayjs(value) : null
+  );
+
+  useEffect(() => {
+    setTempValue(value ? dayjs(value) : null);
+  }, [value]);
 
   const inputFeildStyleContainer = {
     fontSize: '14px',
@@ -52,8 +64,44 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
   };
 
   const handleClearDate = () => {
+    setTempValue(null);
     onChange(null);
     setOpen(false);
+  };
+
+  const handleAccept = () => {
+    onChange(tempValue);
+    setOpen(false);
+  };
+
+  const handleCancel = () => {
+    setTempValue(value ? dayjs(value) : null);
+    setOpen(false);
+  };
+
+  const DateTimeAdornment = ({ value }: { value: dayjs.Dayjs | null }) => {
+    const date = value ? value.format('DD/MM/YYYY') : 'DD/MM/YYYY';
+    const time = value ? value.format('hh:mm A') : 'HH:MM';
+
+    return (
+      <InputAdornment position="start">
+        <Box sx={{ display: 'flex', alignItems: 'center', width: 156 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <img src={SHARED_SVGS.CalendarIcon} alt="" />
+            <span className="primary-font-regular">{date}</span>
+          </Box>
+
+          <Divider orientation="vertical" flexItem sx={{ mx: 2, height: 24 }} />
+
+          <Box
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, width: 119 }}
+          >
+            <img src={SHARED_SVGS.TimeIcon} alt="" />
+            <span className="primary-font-regular">{time}</span>
+          </Box>
+        </Box>
+      </InputAdornment>
+    );
   };
 
   const CustomActionBar = ({ onAccept, onCancel }: any) => (
@@ -143,11 +191,16 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
           disablePast={disablePast}
           minDate={minDate}
           open={!disabled && open}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            setOpen(false);
+            handleCancel();
+          }}
           sx={{
             '& .MuiOutlinedInput-root': {
+              ...(containerFieldProps ? containerFieldProps : {}),
+              borderRadius: '6px',
               '& fieldset': {
-                borderColor: isFocused ? '#32a7e8' : '#dcdcdc',
+                borderColor: isFocused ? '#32a7e8' : '#D9D9D9',
                 borderWidth: '1px',
                 borderRadius: '6px',
               },
@@ -158,9 +211,17 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
               },
             },
           }}
-          onChange={(value) => onChange(value)}
-          value={value ? dayjs(value) : null}
+          onAccept={handleAccept}
+          onChange={(val) => setTempValue(val)}
+          closeOnSelect={false}
+          value={tempValue}
+          slots={{ actionBar: CustomActionBar }}
           slotProps={{
+            popper: {
+              sx: {
+                zIndex: 1600300,
+              },
+            },
             textField: {
               onClick: () => setOpen(true),
               placeholder,
@@ -173,25 +234,34 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
                   ...(value || open ? {} : { marginTop: -10 }),
                 },
               },
-              inputProps: {
-                className: 'primary-font-regular',
-                sx: {
-                  '&::placeholder': {
-                    color: `${open ? '#091E42' : '#BFC0C2'}`,
-                    opacity: 1,
-                    fontSize: '14px',
-                    fontFamily: 'Segoe-UI-VF',
-                  },
-                },
-                style: inputFeildStyleContainer,
-              },
+              // inputProps: {
+              //   className: 'primary-font-regular',
+              //   sx: {
+              //     '&::placeholder': {
+              //       color: `${open ? '#091E42' : '#BFC0C2'}`,
+              //       opacity: 1,
+              //       fontSize: '14px',
+              //       fontFamily: 'Segoe-UI-VF',
+              //     },
+              //   },
+              //   style: inputFeildStyleContainer,
+              // },
+
               InputProps: {
-                startAdornment,
-                endAdornment,
+                startAdornment: (
+                  <DateTimeAdornment value={value ? dayjs(value) : null} />
+                ),
+                endAdornment: null,
                 error,
+                style: {
+                  color: 'transparent',
+                  caretColor: 'transparent',
+                  pointerEvents: 'none',
+                  cursor: 'pointer',
+                },
                 sx: {
                   height: '38px',
-                  ...dateFeildStyleProps,
+                  // ...dateFeildStyleProps,
                 },
               },
             },
