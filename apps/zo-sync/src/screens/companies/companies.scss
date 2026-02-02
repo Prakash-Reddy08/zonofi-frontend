@@ -11,10 +11,10 @@
     margin: 0;
     border-bottom: 1px solid #d9d9d9;
     display: flex;
-    // justify-content: space-between;
+    justify-content: space-between;
     align-items: center;
     .tallyconnect_online {
-      padding: 25px;
+      padding: 25px 0 25px 25px;
       margin: 0;
       display: flex;
       justify-content: space-between;
@@ -25,7 +25,7 @@
         margin: 0;
         display: flex;
         gap: 16px;
-        margin-left: 467px;
+        justify-content: end;
         li {
           list-style: none;
           line-height: 20px;
@@ -92,6 +92,9 @@
             background: #000;
           }
         }
+      }
+      .head_right{
+        width: 100%;
       }
     }
   }

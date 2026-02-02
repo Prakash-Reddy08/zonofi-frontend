@@ -414,8 +414,6 @@ export const Companies: React.FC = () => {
     return true;
   }, [selectedCompanies, companyDropdownSelection, companiesList]);
 
-  console.log('companies list', companiesList);
-
   return (
     <div className="companies">
       {/* {showSyncConfirmation.open && ( 
