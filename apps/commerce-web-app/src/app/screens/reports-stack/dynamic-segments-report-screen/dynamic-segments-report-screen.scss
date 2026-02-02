@@ -73,3 +73,30 @@
     }
   }
 }
+
+.dynamic-segments-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.dynamic-segments-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.dynamic-segments-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.dynamic-segments-table .generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+}
+
+.dynamic-segments-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.dynamic-segments-table .generic-table.table tr:hover td:first-child {
+  background-color: #ebf6fd !important;
+}
