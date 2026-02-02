@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   useLazyGetTurnoverSchemeByIdQuery,
   TurnoverSchemeData,
+  useLazyGetTurnoverSchemeActionsBySchemeIdQuery,
+  TurnoverSchemeAction,
 } from '@zonofi/graph-ql-store';
 import {
   useAppSelector,
@@ -9,8 +11,10 @@ import {
   useGetCategoriesMutation,
   useLazyGetAllGroupsQuery,
   useGetProductsListMutation,
+  useLazyGetTurnoverConfigQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 
 export type TurnoverSchemeDetailsDrawerStatus =
   | 'Active'
@@ -52,11 +56,18 @@ export type TurnoverSchemeDetailsDrawerRules = {
   groups: TurnoverSchemeDetailsDrawerRuleGroup[];
 };
 
-export type TurnoverSchemeDetailsDrawerSlab = {
-  slabId: 'slab-1' | 'slab-2' | 'slab-3';
-  slabName: string;
-  reachAmount: number;
-  rewardTitle: string;
+export type TurnoverSchemeDetailsDrawerSchemeType = 'POINTS' | 'VALUE';
+
+export type TurnoverSchemeDetailsDrawerAction = {
+  id: string;
+  purchaseQuantity: number;
+  type: TurnoverSchemeDetailsDrawerSchemeType;
+  // VALUE based
+  evaluationRuleLabel?: string;
+  amountLabel?: string;
+  // POINTS based
+  pointsLabel?: string;
+  quantityMultiplierLabel?: string;
 };
 
 export type TurnoverSchemeDetailsDrawerSummary = {
@@ -70,7 +81,8 @@ export type TurnoverSchemeDetailsDrawerSummary = {
 export type TurnoverSchemeDetailsDrawerData = {
   summary: TurnoverSchemeDetailsDrawerSummary;
   rules: TurnoverSchemeDetailsDrawerRules;
-  slabs: TurnoverSchemeDetailsDrawerSlab[];
+  schemeType: TurnoverSchemeDetailsDrawerSchemeType;
+  actions: TurnoverSchemeDetailsDrawerAction[];
   fileNames?: string[];
   isLoading?: boolean;
 };
@@ -431,7 +443,9 @@ const transformToDrawerData = (
     id?: number;
     name?: string;
     sku?: string;
-  }> = []
+  }> = [],
+  actions: TurnoverSchemeAction[] = [],
+  schemeTypeFromConfig?: TurnoverSchemeDetailsDrawerSchemeType | null
 ): TurnoverSchemeDetailsDrawerData => {
   if (!scheme) {
     return {
@@ -443,17 +457,50 @@ const transformToDrawerData = (
         validityLabel: '-',
       },
       rules: { headerLogic: 'ALL', groups: [] },
-      slabs: [],
+      schemeType: schemeTypeFromConfig || 'VALUE',
+      actions: [],
     };
   }
 
-  const slabs: TurnoverSchemeDetailsDrawerSlab[] =
-    scheme.turnover_scheme_slabs?.map((slab, index) => ({
-      slabId: `slab-${index + 1}` as 'slab-1' | 'slab-2' | 'slab-3',
-      slabName: `Slab ${index + 1}`,
-      reachAmount: slab.value || 0,
-      rewardTitle: `Reward: ${slab.reward || ''}`,
-    })) || [];
+  const schemeType: TurnoverSchemeDetailsDrawerSchemeType =
+    schemeTypeFromConfig || 'VALUE';
+
+  const formattedActions: TurnoverSchemeDetailsDrawerAction[] = (actions || [])
+    // Note: GraphQL scalar mapping can return numbers as strings depending on backend;
+    // coerce defensively so we don't drop rows.
+    .filter((a) => a && a.quantity !== null && a.quantity !== undefined)
+    .map((a) => {
+      const purchaseQuantity = Number((a as any).quantity ?? 0);
+      if ((a.type as TurnoverSchemeDetailsDrawerSchemeType) === 'POINTS') {
+        return {
+          id: a.id,
+          purchaseQuantity,
+          type: 'POINTS',
+          pointsLabel: String(Number((a as any).points ?? 0)),
+          quantityMultiplierLabel: a.quantity_multiplier ? 'Yes' : '-',
+        };
+      }
+
+      // Match create/edit screen mapping:
+      // - contribution present => CUSTOM_CONSIDERATION
+      // - otherwise => INVOICE_LINE_ITEM_TOTAL
+      const hasContribution =
+        (a as any).contribution !== null &&
+        (a as any).contribution !== undefined &&
+        String((a as any).contribution) !== '';
+      const evaluationRuleLabel = hasContribution
+        ? 'Consider custom consideration'
+        : 'Consider invoice line item total value';
+
+      const amountValue = Number((a as any).points ?? 0);
+      return {
+        id: a.id,
+        purchaseQuantity,
+        type: 'VALUE',
+        evaluationRuleLabel,
+        amountLabel: getFormattedAmount(amountValue * 100),
+      };
+    });
 
   // Parse fileName - it can be a comma-separated string of file names
   const fileNames: string[] = scheme.fileName
@@ -478,7 +525,8 @@ const transformToDrawerData = (
       segmentGroups,
       products
     ),
-    slabs,
+    schemeType,
+    actions: formattedActions,
     fileNames,
   };
 };
@@ -496,6 +544,16 @@ export const useTurnoverSchemeDetailsDrawer = (
   // GraphQL API hook
   const [fetchSchemeDetails, { data: schemeData, isLoading }] =
     useLazyGetTurnoverSchemeByIdQuery();
+  const [fetchSchemeActions, schemeActionsResponse] =
+    useLazyGetTurnoverSchemeActionsBySchemeIdQuery();
+
+  // Workspace config (scheme type) - match create-turnover-scheme-screen logic
+  const [
+    fetchTurnoverConfig,
+    { data: turnoverConfigData, isLoading: isLoadingConfig },
+  ] = useLazyGetTurnoverConfigQuery();
+  const [schemeTypeFromConfig, setSchemeTypeFromConfig] =
+    useState<TurnoverSchemeDetailsDrawerSchemeType | null>(null);
 
   // Category fetching
   const [listCategoriesAPI, listCategoriesAPIResponse] =
@@ -658,6 +716,42 @@ export const useTurnoverSchemeDetailsDrawer = (
       });
     }
   }, [schemeId, workspaceId, fetchSchemeDetails]);
+
+  // Fetch turnover config to determine scheme type
+  useEffect(() => {
+    if (!workspaceId) return;
+    fetchTurnoverConfig({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+    });
+  }, [workspaceId, fetchTurnoverConfig]);
+
+  // Derive scheme type from config.schema_type
+  useEffect(() => {
+    const schemaType = (turnoverConfigData?.config as any)?.schema_type;
+    if (!schemaType) {
+      setSchemeTypeFromConfig('VALUE');
+      return;
+    }
+    const normalizedType = String(schemaType).toLowerCase().trim();
+    if (normalizedType.includes('point')) {
+      setSchemeTypeFromConfig('POINTS');
+    } else if (normalizedType.includes('value')) {
+      setSchemeTypeFromConfig('VALUE');
+    } else {
+      setSchemeTypeFromConfig('VALUE');
+    }
+  }, [turnoverConfigData]);
+
+  // Fetch scheme actions when schemeId changes
+  useEffect(() => {
+    if (schemeId && workspaceId) {
+      fetchSchemeActions({
+        sellerWorkspaceId: workspaceId,
+        schemeId: String(schemeId),
+      });
+    }
+  }, [schemeId, workspaceId, fetchSchemeActions]);
 
   // Fetch categories when scheme data is available and has category IDs
   useEffect(() => {
@@ -858,15 +952,27 @@ export const useTurnoverSchemeDetailsDrawer = (
       categories,
       segmentFolders,
       segmentGroups,
-      products
+      products,
+      (schemeActionsResponse?.data ?? []) as TurnoverSchemeAction[],
+      schemeTypeFromConfig
     );
-  }, [schemeData, categories, segmentFolders, segmentGroups, products]);
+  }, [
+    schemeData,
+    categories,
+    segmentFolders,
+    segmentGroups,
+    products,
+    schemeActionsResponse?.data,
+    schemeTypeFromConfig,
+  ]);
 
   return {
     ...drawerData,
     isLoading:
       isLoading ||
       listCategoriesAPIResponse.isLoading ||
-      getProductsListResponse.isLoading,
+      getProductsListResponse.isLoading ||
+      schemeActionsResponse.isLoading ||
+      isLoadingConfig,
   };
 };
