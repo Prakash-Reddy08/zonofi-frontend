@@ -132,7 +132,7 @@ export const useAttempts = (props: AttemptsProps) => {
       const currentPath = location.pathname;
       navigate({
         pathname: currentPath,
-        search: '',
+        search: location.search,
       });
       dispatch(
         clearAppliedFiltersByScreen({
