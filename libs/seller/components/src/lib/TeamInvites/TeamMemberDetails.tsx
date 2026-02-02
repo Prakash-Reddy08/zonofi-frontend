@@ -36,9 +36,8 @@ import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import {
-  appendCountryCode,
   getPhoneMaxLength,
-  mobileNumberValidate,
+  isValidFullPhoneNumber,
   splitPhoneNumber,
 } from '@zonofi/common';
 import { i18nService } from '@zonofi/i18n';
@@ -108,6 +107,12 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   });
   const [isEmailEdit, setIsEmailEdit] = useState(false);
   const [isMobileEdit, setIsMobileEdit] = useState(false);
+  const [selectedPhoneDialCode, setSelectedPhoneDialCode] = useState<string>(
+    () =>
+      splitPhoneNumber(teamMember?.mobile ?? '').dialCode ??
+      i18nService.getCurrentDialCode() ??
+      '+91'
+  );
   const userId = useAppSelector(getUserId);
 
   const userTypeOptions = ['CFA', 'Member'];
@@ -190,7 +195,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     } else if (updateMobileResponse?.isError) {
       if (
         (teamMember?.mobile ?? '').replace(/\D/g, '') !==
-          appendCountryCode(teamDetails?.mobileNumber ?? '').replace(
+          `${selectedPhoneDialCode}${teamDetails?.mobileNumber ?? ''}`.replace(
             /\D/g,
             ''
           ) &&
@@ -326,12 +331,12 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   };
 
   const updateMobileNumber = () => {
-    const valid = mobileNumberValidate(teamDetails?.mobileNumber);
-    if (valid.success) {
+    const fullNumber = `${selectedPhoneDialCode}${teamDetails?.mobileNumber ?? ''}`;
+    if (isValidFullPhoneNumber(fullNumber)) {
       updateMobile({
         workspaceId,
         inviteId: teamMember?.id,
-        newMobile: appendCountryCode(teamDetails?.mobileNumber ?? ''),
+        newMobile: fullNumber,
       });
     } else {
       setPhoneStatus({
@@ -358,7 +363,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       if (
         (teamDetails?.mobileNumber ?? '') &&
         (teamMember?.mobile ?? '').replace(/\D/g, '') !==
-          appendCountryCode(teamDetails?.mobileNumber ?? '').replace(/\D/g, '')
+          `${selectedPhoneDialCode}${teamDetails?.mobileNumber ?? ''}`.replace(
+            /\D/g,
+            ''
+          )
       ) {
         updateMobileNumber();
       }
@@ -477,34 +485,16 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               isCopy
               disabled={!isMobileEdit}
               editable={true}
-              keyboardType="numeric"
-              maxLength={getPhoneMaxLength()}
-              otherTextInputProps={{
-                maxLength: getPhoneMaxLength(),
-              }}
               value={
                 teamDetails?.mobileNumber
-                  ? appendCountryCode(teamDetails.mobileNumber)
+                  ? `${selectedPhoneDialCode}${teamDetails.mobileNumber}`
                   : ''
               }
+              onCountryCodeChange={setSelectedPhoneDialCode}
               onChangeText={(v) => {
                 setPhoneStatus({ message: '', isError: false });
-                const digitsOnly = (v ?? '').replace(/\D/g, '');
-                const dialCodeDigits = (
-                  i18nService.getCurrentDialCode() ?? ''
-                ).replace(/\D/g, '');
-                if (
-                  digitsOnly === dialCodeDigits ||
-                  digitsOnly.length < dialCodeDigits.length
-                ) {
-                  setTeamDetails({
-                    ...teamDetails,
-                    mobileNumber: '',
-                  });
-                  return;
-                }
                 const parsed = splitPhoneNumber(
-                  digitsOnly ? `+${digitsOnly}` : ''
+                  v ? `+${(v ?? '').replace(/\D/g, '')}` : ''
                 );
                 const national = (parsed.phone ?? '')
                   .replace(/\D/g, '')

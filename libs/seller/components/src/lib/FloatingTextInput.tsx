@@ -19,7 +19,12 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
-import { isWeb, splitPhoneNumber, textInputValidate } from '@zonofi/common';
+import {
+  getPhoneMaxLength,
+  isWeb,
+  splitPhoneNumber,
+  textInputValidate,
+} from '@zonofi/common';
 import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -58,6 +63,7 @@ interface FloatingTextInputProps {
   countryCodeStyles?: StyleProp<ViewStyle>;
   isCopy?: boolean;
   overflow?: boolean;
+  onCountryCodeChange?: (dialCode: string) => void;
 }
 
 export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
@@ -90,7 +96,19 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   countryCodeStyles,
   isCopy,
   overflow,
+  onCountryCodeChange,
 }) => {
+  const resolvedKeyboardType = isMobileNumber
+    ? (keyboardType ?? 'numeric')
+    : keyboardType;
+  const resolvedMaxLength = isMobileNumber
+    ? (maxLength ?? getPhoneMaxLength())
+    : maxLength;
+  const resolvedOtherProps =
+    isMobileNumber && resolvedMaxLength != null
+      ? { ...otherTextInputProps, maxLength: resolvedMaxLength }
+      : otherTextInputProps;
+
   const position = useRef(
     new Animated.Value(value || isMobileNumber ? 1 : 0)
   ).current;
@@ -192,6 +210,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
 
   const handleCountryCodeChange = (code: string) => {
     setCurrentCountryCode(code);
+    onCountryCodeChange?.(code);
     onChangeText(`${code}${String(val)}`);
     isInternalChange.current = false;
   };
@@ -322,9 +341,10 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                   onBlur={handleBlur}
                   onChangeText={_onChangeText}
                   //@ts-ignore
-                  keyboardType={keyboardType}
+                  keyboardType={resolvedKeyboardType}
+                  maxLength={resolvedMaxLength}
                   editable={editable}
-                  {...otherTextInputProps}
+                  {...resolvedOtherProps}
                 />
               )}
             </View>

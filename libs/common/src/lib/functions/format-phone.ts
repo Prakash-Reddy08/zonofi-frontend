@@ -29,6 +29,19 @@ export const splitPhoneNumber = (mobile: string): PhoneNumberMetadata => {
   return { phone: phone.slice(1) };
 };
 
+/**
+ * Validates a full phone number (with country code) using libphonenumber.
+ * Uses isPossible() so length and structure are country-aware (e.g. +223 8 digits,
+ * +91 10 digits) without rejecting numbers that fail strict national rules.
+ */
+export const isValidFullPhoneNumber = (fullNumber: string): boolean => {
+  if (!fullNumber || fullNumber.trim().length === 0) return false;
+  const cleaned = fullNumber.trim().replace(/^0+/, '');
+  const withPlus = cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
+  const parsed = parsePhoneNumberFromString(withPlus);
+  return parsed != null && parsed.isPossible();
+};
+
 export const isPhoneNumberValid = (
   mobileNumber: string,
   countryCode: string
