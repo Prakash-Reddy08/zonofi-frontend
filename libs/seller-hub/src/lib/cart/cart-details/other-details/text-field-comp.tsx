@@ -15,10 +15,11 @@ export const TextFieldComp: React.FC<{
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onLocationClick?: () => void;
-}> = ({ item, value, onChange, onLocationClick }) => {
+  disabled?: boolean;
+}> = ({ item, value, onChange, onLocationClick, disabled = false }) => {
   return (
     <div>
-      <div className="other-details-sub-view-lable">
+      <div className="other-details-sub-view-label">
         <span className="other-details-sub-view-lable-text font-semibold">
           {item.label}
         </span>
@@ -27,7 +28,10 @@ export const TextFieldComp: React.FC<{
         )}
       </div>
 
-      <div className="other-details-input-wrapper">
+      <div
+        className="other-details-input-wrapper"
+        style={{ opacity: disabled ? 0.6 : 1 }}
+      >
         {item.icon && (
           <>
             <img src={item.icon} className="input-icon-view" />
@@ -40,6 +44,7 @@ export const TextFieldComp: React.FC<{
           value={value}
           onChange={onChange}
           className="other-details-input-wrapper--text-input font-regular"
+          disabled={disabled}
         />
       </div>
       {item?.key === 'location' && (

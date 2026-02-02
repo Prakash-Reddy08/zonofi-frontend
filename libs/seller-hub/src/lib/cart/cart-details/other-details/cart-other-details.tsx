@@ -15,6 +15,7 @@ interface CartOtherDetailsProps {
     includePaymentLink: boolean
   ) => void;
   isLoading?: boolean;
+  isEditable?: boolean;
 }
 
 export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
@@ -22,6 +23,7 @@ export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
   location,
   onSaveDetails,
   isLoading,
+  isEditable = true,
 }) => {
   const {
     otherDetailsCard,
@@ -49,6 +51,7 @@ export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
                     value={inputValues[subItem.key] ?? ''}
                     onChange={handleChange(subItem.key)}
                     onLocationClick={onLocationClick}
+                    disabled={!isEditable}
                   />
                 ))}
               </div>
@@ -64,6 +67,7 @@ export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
             <TouchableOpacity
               className="other-details-addition-card"
               onPress={onSendPaymentLink}
+              disabled={!isEditable}
             >
               <img
                 src={
@@ -89,26 +93,32 @@ export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
               item={{ key: 'terms', label: 'Terms & Conditions' }}
               value={inputValues.termsAndConditions ?? ''}
               onChange={handleChange('termsAndConditions')}
+              disabled={!isEditable}
             />
           </div>
         </div>
 
-        <TouchableOpacity
-          className="other-details-save-view"
-          onPress={() => onSaveDetails?.(inputValues, includePaymentLink)}
-        >
-          {isLoading ? (
-            <SpinnerLoader
-              className={`other-details-save-view-loader`}
-              color={'white'}
-              size={18}
-            />
-          ) : (
-            <span className="other-details-save-view-text font-semibold">
-              {'Save Details'}
-            </span>
-          )}
-        </TouchableOpacity>
+        {isEditable && (
+          <TouchableOpacity
+            className="other-details-save-view"
+            onPress={() => {
+              console.log('Saving details...');
+              onSaveDetails?.(inputValues, includePaymentLink);
+            }}
+          >
+            {isLoading ? (
+              <SpinnerLoader
+                className={`other-details-save-view-loader`}
+                color={'white'}
+                size={18}
+              />
+            ) : (
+              <span className="other-details-save-view-text font-semibold">
+                {'Save Details'}
+              </span>
+            )}
+          </TouchableOpacity>
+        )}
       </div>
     </div>
   );
