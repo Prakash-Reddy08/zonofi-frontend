@@ -13,6 +13,8 @@ import {
   updateSearchKey,
   UOM,
   removeOrderPricelist,
+  PoOrderShipping,
+  getOrderDetailsData,
 } from '@zonofi/zono-money-store';
 import { TouchableOpacity } from '../../common';
 import { isEmpty } from 'lodash';
@@ -96,18 +98,12 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
   });
   const [openPricelistDrawer, setOpenPriceListDrawer] =
     useState<boolean>(false);
-  const [selectedLocation, setselectedLocation] = useState('');
+
   const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
-  const [posCords, setPosCords] = useState<{
-    latitude: number;
-    longitude: number;
-  }>({
-    latitude: 0,
-    longitude: 0,
-  });
 
   const {
     callCartAPI,
+    cartAPIResponse,
     productsInCart,
     handleUpdate,
     cartSummaryAPIResponse: cartSummaryRes,
@@ -128,6 +124,10 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
   } = useSellerHubCart({
     sellerWorkspaceId: workspaceId,
     customerId: customerId,
+  });
+
+  const [selectedLocation, setSelectedLocation] = useState<PoOrderShipping>({
+    ...(cartAPIResponse?.data?.shippingAddress as PoOrderShipping),
   });
 
   /* ---------- existing effects ---------- */
@@ -237,7 +237,7 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
-        setPosCords({ latitude, longitude });
+        setSelectedLocation((prev) => ({ ...prev, latitude, longitude }));
       },
       (err) => {
         console.log('Location Error: ', err);
@@ -442,8 +442,13 @@ export const CartDetailsContent: React.FC<CartDetailsContentProps> = ({
       <LocationModal
         open={showLocationModal}
         onClose={() => setShowLocationModal(false)}
-        posCords={posCords}
-        onLocationSelected={(location) => setselectedLocation(location)}
+        posCords={{
+          latitude: selectedLocation.latitude || 0,
+          longitude: selectedLocation.longitude || 0,
+        }}
+        onLocationSelected={(location) =>
+          setSelectedLocation((prev) => ({ ...prev, streetLine1: location }))
+        }
       />
     </>
   );

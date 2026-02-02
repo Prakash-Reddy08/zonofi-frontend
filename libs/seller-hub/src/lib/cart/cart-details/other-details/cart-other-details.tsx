@@ -5,10 +5,11 @@ import { Divider, SpinnerLoader } from '../../../components';
 import { TouchableOpacity } from '../../../common';
 import { TextFieldComp } from './text-field-comp';
 import { useCartOtherDetails } from '../../hooks/use-cart-other-details';
+import { PoOrderShipping } from '@zonofi/zono-money-store';
 
 interface CartOtherDetailsProps {
   onLocationClick: () => void;
-  location?: string;
+  location?: PoOrderShipping;
   onSaveDetails?: (
     inputValues: Record<string, string>,
     includePaymentLink: boolean
@@ -18,7 +19,7 @@ interface CartOtherDetailsProps {
 
 export const CartOtherDetails: React.FC<CartOtherDetailsProps> = ({
   onLocationClick,
-  location = '',
+  location,
   onSaveDetails,
   isLoading,
 }) => {

@@ -787,7 +787,7 @@ export interface PoListOrderRequest {
 export interface PoListOrderResponse {
   poNumber?: string;
   deliveryTerms?: string;
-  shippingAddress?: any;
+  shippingAddress?: PoOrderShipping;
   includePaymentLink?: boolean;
   notes?: {};
   files: PoFile[];
@@ -798,6 +798,12 @@ export interface PoListOrderResponse {
   totalRecords: number;
   startRecord: number;
   endRecord: number;
+}
+
+export interface PoOrderShipping {
+  latitude: number | null;
+  longitude: number | null;
+  streetLine1: string;
 }
 
 export interface PoSummary {
