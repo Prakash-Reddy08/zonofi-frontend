@@ -11,6 +11,7 @@ import { COMMS_SVGS } from '../../../../assets';
 
 interface MessageInsightDetailsProps {
   onBack: () => void;
+  selectedStatus: string;
 }
 
 interface MemberStatus {
@@ -24,28 +25,37 @@ interface Member {
   customerName: string;
   companyName: string;
   statuses: MemberStatus[];
+  isContact: boolean;
 }
+
+const iconMap: Record<string, string> = {
+  MESSAGE_SENT: COMMS_SVGS.MessageInfoSent,
+  MESSAGE_DELIVERED: COMMS_SVGS.MessageInfoDelivered,
+  MESSAGE_SEEN: COMMS_SVGS.MessageInfoSeen,
+  MESSAGE_ENGAGED: COMMS_SVGS.MessageInfoSeen,
+};
+
+const titleMap: Record<string, string> = {
+  MESSAGE_SENT: 'Sent',
+  MESSAGE_DELIVERED: 'Delivered',
+  MESSAGE_SEEN: 'Seen',
+  MESSAGE_ENGAGED: 'Engaged',
+};
+
+const STATUS_ORDER: Record<string, number> = {
+  MESSAGE_SENT: 1,
+  MESSAGE_DELIVERED: 2,
+  MESSAGE_SEEN: 3,
+  MESSAGE_ENGAGED: 4,
+};
 
 export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
   onBack,
+  selectedStatus,
 }) => {
   const { theme } = useContext(ThemeContext);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const channel = useAppSelector(getCurrentChannel);
-
-  const iconMap: Record<string, string> = {
-    sent: COMMS_SVGS.MessageInfoSent,
-    delivered: COMMS_SVGS.MessageInfoDelivered,
-    seen: COMMS_SVGS.MessageInfoSeen,
-    engaged: COMMS_SVGS.MessageInfoSeen,
-  };
-
-  const titleMap: Record<string, string> = {
-    MESSAGE_SENT: 'Sent',
-    MESSAGE_DELIVERED: 'Delivered',
-    MESSAGE_SEEN: 'Seen',
-    MESSAGE_ENGAGED: 'Engaged',
-  };
 
   const rawStatuses = actionDrawer?.msgEnvolope?.actions?.['status'] || {};
 
@@ -65,7 +75,7 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
       const customerName = name || channel?.channelName || '';
 
       const status: MemberStatus = {
-        id: titleMap[statusKey].toLowerCase(),
+        id: statusKey,
         name: titleMap[statusKey],
         time: obj?.actionTimetoken,
       };
@@ -76,13 +86,23 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
           customerName,
           companyName: channel?.companyName || '',
           statuses: [status],
+          isContact: customerId !== channel?.customerId,
         });
       } else {
         memberMap.get(customerId)!.statuses.push(status);
       }
     });
 
-    return Array.from(memberMap.values());
+    return Array.from(memberMap.values())
+      .map((member) => ({
+        ...member,
+        statuses: [...member.statuses].sort(
+          (a, b) => STATUS_ORDER[a.id] - STATUS_ORDER[b.id]
+        ),
+      }))
+      .filter((member) =>
+        member.statuses.some((status) => status.id === selectedStatus)
+      );
   }, [rawStatuses, channel]);
 
   return (
@@ -118,11 +138,27 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
             <div className="chat-action-message-info-insight-details-item">
               {/* Member identity */}
               <div className="insight-details-row-1">
-                <Avatar
-                  id={member.customerId}
-                  size="small"
-                  title={member.customerName}
-                />
+                <div className="avatar-with-badge">
+                  <Avatar
+                    id={member.customerId}
+                    size="small"
+                    title={member.customerName}
+                  />
+                  {member.isContact && (
+                    <div className="avatar-badge">
+                      <Avatar
+                        id={channel?.id ?? ''}
+                        size="x_mini"
+                        title={channel?.channelName ?? '#'}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {member.isContact && (
+                  <span className="comms-font-size-small">Contact</span>
+                )}
+
                 <div className="insight-details-row-1-col-2">
                   <span className="comms-font-size-regular">
                     {member.customerName}

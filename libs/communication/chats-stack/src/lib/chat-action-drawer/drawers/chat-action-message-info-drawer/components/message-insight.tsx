@@ -42,9 +42,9 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
   // define base states once
   const baseStates = [
     {
-      id: 'MESSAGE_SEEN',
-      icon: COMMS_SVGS.MessageInfoSeen,
-      title: 'Seen',
+      id: 'MESSAGE_SENT',
+      icon: COMMS_SVGS.MessageInfoSent,
+      title: 'Sent',
     },
     {
       id: 'MESSAGE_DELIVERED',
@@ -52,9 +52,9 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
       title: 'Delivered',
     },
     {
-      id: 'MESSAGE_SENT',
-      icon: COMMS_SVGS.MessageInfoSent,
-      title: 'Sent',
+      id: 'MESSAGE_SEEN',
+      icon: COMMS_SVGS.MessageInfoSeen,
+      title: 'Seen',
     },
     {
       id: 'SubmittedByCustomer',
@@ -78,8 +78,6 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
     }
     return failedToSend;
   }, [failedToSend]);
-
-  console.log('selectedMsgId', selectedMsgId);
 
   return (
     <div className="chat-action-message-info-insight">
