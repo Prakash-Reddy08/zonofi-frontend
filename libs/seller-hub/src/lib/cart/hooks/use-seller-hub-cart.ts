@@ -202,9 +202,16 @@ export const useSellerHubCart = ({
       dispatch(
         updateOrderDetailsData({
           data: {
-            poNumber: cartAPIResponse?.data?.poNumber || '',
+            poNumber: cartAPIResponse?.data?.files[0]?.number || '',
             termsAndConditions: cartAPIResponse?.data?.deliveryTerms || '',
-            location: cartAPIResponse?.data?.shippingAddress?.streetLine1 || '',
+            address: cartAPIResponse?.data?.shippingAddress?.streetLine1 || '',
+            location:
+              cartAPIResponse?.data?.shippingAddress?.latitude ||
+              cartAPIResponse?.data?.shippingAddress?.longitude
+                ? `${cartAPIResponse?.data?.shippingAddress?.latitude || '-'}, ${
+                    cartAPIResponse?.data?.shippingAddress?.longitude || '-'
+                  }`
+                : '',
             ...notes,
           },
           includePaymentLink:
@@ -306,6 +313,7 @@ export const useSellerHubCart = ({
     }));
 
     const notes = buildNotesPayload(orderNote, values);
+    const [lat, lng] = values?.location.split(',');
     const payload = {
       workspaceId: sellerWorkspaceId!,
       body: {
@@ -316,11 +324,11 @@ export const useSellerHubCart = ({
         includePaymentLink,
         poNumber: values?.poNumber || '',
         shippingAddress: {
-          latitude: null,
-          longitude: null,
-          streetLine1: values?.location || '',
+          latitude: lat ? Number(lat?.trim()) : null,
+          longitude: lng ? Number(lng?.trim()) : null,
+          streetLine1: values?.address || '',
         },
-        ...(orderNote?.properties ? notes : {}),
+        ...(orderNote?.properties ? { notes } : {}),
       },
     };
 
