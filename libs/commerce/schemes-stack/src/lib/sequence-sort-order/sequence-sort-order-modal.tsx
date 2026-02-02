@@ -442,15 +442,18 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
       {activeTab === 0 && isEditMode && (
         <div className="sequence-sort-order-modal-footer">
           <ZoButton
-            variant={'secondaryDanger'}
+            variant="secondaryDanger"
             onClick={handleCancel}
-            label={'Cancel'}
+            label="Cancel"
             disabled={isUpdating}
+            className="sequence-sort-order-modal-footer-cancel"
           />
           <ZoButton
+            variant="primary"
             onClick={handleSave}
             label={isUpdating ? 'Saving...' : 'Save'}
             disabled={isUpdating}
+            className="sequence-sort-order-modal-footer-save"
           />
         </div>
       )}
