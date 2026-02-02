@@ -20,6 +20,7 @@ interface MemberStatus {
 }
 
 interface Member {
+  customerId: string;
   customerName: string;
   companyName: string;
   statuses: MemberStatus[];
@@ -49,39 +50,35 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
   const rawStatuses = actionDrawer?.msgEnvolope?.actions?.['status'] || {};
 
   /**
-   * Build members grouped by uuid (or channel fallback)
-   * and append statuses if the same member repeats.
+   * Build members grouped by customerId
    */
   const members: Member[] = useMemo(() => {
     const memberMap = new Map<string, Member>();
 
     Object.entries(rawStatuses).forEach(([rawKey, arr]) => {
-      // "MESSAGE_DELIVERED|uuid" -> ["MESSAGE_DELIVERED", "uuid"]
-      // "MESSAGE_DELIVERED"      -> ["MESSAGE_DELIVERED"]
-      const [key, uuid] = rawKey.split('|');
+      const [statusKey, uuid, name] = rawKey.split('|');
 
       const obj = arr?.[0];
+      if (!titleMap[statusKey]) return;
 
-      // build status using titleMap as requested
+      const customerId = uuid || channel?.customerId || '';
+      const customerName = name || channel?.channelName || '';
+
       const status: MemberStatus = {
-        id: titleMap[key]?.toLowerCase(),
-        name: titleMap[key],
+        id: titleMap[statusKey].toLowerCase(),
+        name: titleMap[statusKey],
         time: obj?.actionTimetoken,
       };
 
-      // member identity key (grouping key)
-      const memberKey = uuid || '__channel__';
-
-      // if member not yet created, create it
-      if (!memberMap.has(memberKey)) {
-        memberMap.set(memberKey, {
-          customerName: (uuid ? uuid : channel?.channelName) || '',
+      if (!memberMap.has(customerId)) {
+        memberMap.set(customerId, {
+          customerId,
+          customerName,
           companyName: channel?.companyName || '',
           statuses: [status],
         });
       } else {
-        // member already exists → append status
-        memberMap.get(memberKey)!.statuses.push(status);
+        memberMap.get(customerId)!.statuses.push(status);
       }
     });
 
@@ -117,11 +114,15 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
         style={theme.fontConfig.regular}
       >
         {members.map((member, index) => (
-          <React.Fragment key={`${member.customerName}-${index}`}>
+          <React.Fragment key={member.customerId || index}>
             <div className="chat-action-message-info-insight-details-item">
               {/* Member identity */}
               <div className="insight-details-row-1">
-                <Avatar id="" size="small" title={member.customerName} />
+                <Avatar
+                  id={member.customerId}
+                  size="small"
+                  title={member.customerName}
+                />
                 <div className="insight-details-row-1-col-2">
                   <span className="comms-font-size-regular">
                     {member.customerName}
@@ -137,7 +138,7 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
                 </div>
               </div>
 
-              {/* Status list for this member */}
+              {/* Status list */}
               <div className="insight-details-row-2">
                 {member.statuses.map((status, i) => (
                   <div
