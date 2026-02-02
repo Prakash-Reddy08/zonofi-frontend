@@ -52,3 +52,49 @@
     }
   }
 }
+
+.popup-container {
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.popup-small {
+  height: 130px;
+}
+
+.popup-large {
+  height: 160px;
+}
+
+.popup-item {
+  all: unset;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-family: inherit;
+  color: #595959;
+
+  &:hover {
+    background-color: #ebf6fd;
+    color: #595959;
+  }
+
+  &.active {
+    background-color: #ebf6fd;
+    color: #595959;
+  }
+
+  &.danger:hover {
+    background-color: rgba(255, 0, 0, 0.08);
+    color: #d32f2f;
+  }
+}
+
+.popup-divider {
+  height: 1px;
+  width: 100%;
+  background-color: #e0e0e0;
+  margin: 4px 0;
+}
