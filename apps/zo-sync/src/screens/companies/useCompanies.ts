@@ -193,22 +193,29 @@ export const useCompanies = () => {
           })
         );
 
-        const disconnectedCompanies =
-          pref?.settings?.disconnectedCompanies ?? [];
-        const removedCompanies = Array.isArray(pref?.settings?.companies)
-          ? pref.settings.companies.filter((company: any) => company?.isRemoved)
+        const allCompanies = Array.isArray(pref?.settings?.companies)
+          ? pref.settings.companies
           : [];
+        const removedCompanies = allCompanies.filter(
+          (company: any) => company?.isRemoved
+        );
         const removedCompaniesSet = new Set(
           removedCompanies.map(
             (removed: { guid: string; name: string }) =>
               `${removed.name}-${removed.guid}`
           )
         );
-        // Filter out removed companies from disconnected companies list
-        const filteredDisconnectedCompanies = disconnectedCompanies.filter(
-          (company: Company) =>
-            !removedCompaniesSet.has(`${company.name}-${company.guid}`)
-        );
+        // Filter out removed companies and get disconnected companies
+        const filteredDisconnectedCompanies = allCompanies
+          .filter(
+            (company: Company) =>
+              company?.isDisconnected &&
+              !removedCompaniesSet.has(`${company.name}-${company.guid}`)
+          )
+          .map((company) => ({
+            ...company,
+            status: 'Disconnected' as const,
+          }));
         setCompaniesList(filteredDisconnectedCompanies);
         setSelectedCompany(null);
 

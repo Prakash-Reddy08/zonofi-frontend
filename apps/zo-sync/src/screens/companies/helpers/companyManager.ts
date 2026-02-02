@@ -7,6 +7,7 @@ export interface Company {
   status: 'Active' | 'Connected' | 'Inactive' | 'Disconnected';
   isSelected?: boolean;
   isRemoved?: boolean;
+  isDisconnected?: boolean;
   companyCode?: string;
   workSpaceId?: string;
   spaceName?: string;
@@ -85,20 +86,6 @@ export const processCompanies = async (
     ),
   ]);
 
-  // Find companies that exist in preferences but not in Tally API
-  // Also filter out removed companies
-  const disconnectedCompanies = existingCompanies
-    .filter(
-      (company) =>
-        !tallyCompanies.has(`${company.name}-${company.guid}`) &&
-        !removedCompaniesSet.has(`${company.name}-${company.guid}`)
-    )
-    .map((company) => ({
-      ...company,
-      id: company.guid || `disconnected-${company.name}`,
-      status: 'Disconnected' as const,
-    }));
-
   // Combine new companies from Tally API
   const newCompanies = [...fetchedCompanies, ...fetchedActiveCompanies];
 
@@ -118,7 +105,25 @@ export const processCompanies = async (
     }
   });
 
-  const allCompanies = Array.from(existingCompaniesMap.values());
+  // Update all companies with isDisconnected flag
+  // If company exists in Tally API, set isDisconnected to false
+  // If company doesn't exist in Tally API (and is not removed), set isDisconnected to true
+  const allCompanies = Array.from(existingCompaniesMap.values()).map(
+    (company) => {
+      const companyIdentifier = `${company.name}-${company.guid}`;
+      const isInTally = tallyCompanies.has(companyIdentifier);
+      const isRemoved = removedCompaniesSet.has(companyIdentifier);
+
+      return {
+        ...company,
+        isDisconnected: !isRemoved && !isInTally,
+        status:
+          !isRemoved && !isInTally
+            ? ('Disconnected' as const)
+            : company.status || 'Inactive',
+      };
+    }
+  );
 
   // Update preferences with combined companies data
   // @ts-ignore
@@ -131,7 +136,6 @@ export const processCompanies = async (
       companyGuid: activeCompanyGUID,
       companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
-      disconnectedCompanies: disconnectedCompanies,
     },
   });
 
@@ -143,7 +147,6 @@ export const processCompanies = async (
       companyGuid: activeCompanyGUID,
       companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
-      disconnectedCompanies: disconnectedCompanies,
     })
   );
 
@@ -157,6 +160,7 @@ export const processCompanies = async (
       companiesMap.set(companyIdentifier, {
         ...company,
         status: company.name === previousCompanyName ? 'Connected' : 'Active',
+        isDisconnected: false,
       });
     }
   });
@@ -170,14 +174,15 @@ export const processCompanies = async (
           ...company,
           status:
             company.name === previousCompanyName ? 'Connected' : 'Inactive',
+          isDisconnected: false,
         });
       }
     }
   });
 
-  // Add disconnected companies (already filtered to exclude removed ones)
-  disconnectedCompanies.forEach((company) => {
-    if (company.guid) {
+  // Add disconnected companies from allCompanies (already have isDisconnected flag set)
+  allCompanies.forEach((company) => {
+    if (company.guid && company.isDisconnected) {
       const companyIdentifier = `${company.name}-${company.guid}`;
       // Double check it's not in closed companies
       if (

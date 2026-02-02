@@ -225,14 +225,16 @@ export const useSyncData = () => {
         await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
-      const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
+      const allCompanies = Array.isArray(pref?.settings?.companies)
+        ? pref.settings.companies
+        : [];
+      const selectedCompanyData = allCompanies.find(
+        (company) =>
+          company.guid === finalSelectedCompany?.guid &&
+          company.name === finalSelectedCompany?.name
+      );
       const isDisconnectedCompany =
-        finalSelectedCompany &&
-        disconnectedCompanies.some(
-          (company) =>
-            company.guid === finalSelectedCompany.guid &&
-            company.name === finalSelectedCompany.name
-        );
+        finalSelectedCompany && selectedCompanyData?.isDisconnected === true;
 
       if (!batchMode && isDisconnectedCompany) {
         console.log('Selected company is disconnected, skipping sync');
@@ -429,15 +431,16 @@ export const useSyncData = () => {
       validateSalesOrderSettings(configOrder, companyNameForOrdersValidation);
 
       // Check if the selected company is disconnected
-      const disconnectedCompanies =
-        configOrder?.settings?.disconnectedCompanies || [];
+      const companies = Array.isArray(configOrder?.settings?.companies)
+        ? configOrder.settings.companies
+        : [];
+      const selectedCompanyData = companies.find(
+        (company) =>
+          company.guid === finalSelectedCompany?.guid &&
+          company.name === finalSelectedCompany?.name
+      );
       const isDisconnectedCompany =
-        finalSelectedCompany &&
-        disconnectedCompanies.some(
-          (company) =>
-            company.guid === finalSelectedCompany.guid &&
-            company.name === finalSelectedCompany.name
-        );
+        finalSelectedCompany && selectedCompanyData?.isDisconnected === true;
 
       if (!batchMode && isDisconnectedCompany) {
         console.log('Selected company is disconnected, skipping sync');

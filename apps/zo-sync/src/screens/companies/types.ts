@@ -30,6 +30,7 @@ export interface Preferences {
       guid?: string;
       isSelected?: boolean;
       isRemoved?: boolean;
+      isDisconnected?: boolean;
       companyCode?: string;
       workSpaceId?: string;
       spaceName?: string;
@@ -77,7 +78,6 @@ export interface Preferences {
         };
       };
     }>;
-    disconnectedCompanies?: Company[];
   };
   userData?: {
     workspaceId?: string;
