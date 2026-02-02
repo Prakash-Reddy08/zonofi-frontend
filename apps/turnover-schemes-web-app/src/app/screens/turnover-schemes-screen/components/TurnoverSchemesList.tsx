@@ -1159,6 +1159,15 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             fetchSchemesData(true);
             // Also refetch the schemes for the modal to show updated sort order
             fetchAllSchemesForSortOrder();
+
+            dispatch(
+              updateActionToastData({
+                visibility: true,
+                type: 'success' as MultiToastType,
+                title: 'Success',
+                description: 'Scheme updated successfully',
+              })
+            );
           }}
           onOpenConfigSettings={() => {
             setOpenSortOrderModal(false);
