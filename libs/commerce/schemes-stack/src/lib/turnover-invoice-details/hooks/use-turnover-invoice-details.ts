@@ -1013,24 +1013,29 @@ export const useTurnoverInvoiceDetails = () => {
       if (field === 'qty') updatePayload.quantity = newNormalized;
       if (field === 'discount') updatePayload.discount = newNormalized;
       if (field === 'totalAmount') updatePayload.total_amount = newNormalized;
-
-      // Recalculate total_amount ONLY when needed
-      if (field === 'price' || field === 'qty' || field === 'discount') {
-        const price =
-          field === 'price'
-            ? newNormalized
-            : normalizeValue('price', originalItem.price);
-
-        const qty =
-          field === 'qty'
-            ? newNormalized
-            : normalizeValue('qty', originalItem.qty);
-
-        const discount =
-          field === 'discount'
-            ? newNormalized
-            : normalizeValue('discount', originalItem.discount);
-      }
+      if (field === 'cgst') updatePayload.cgst = newNormalized;
+      if (field === 'sgst') updatePayload.sgst = newNormalized;
+      if (field === 'igst') updatePayload.igst = newNormalized;
+      if (field === 'uom') updatePayload.uom = newNormalized;
+      if (field === 'unit_price_with_tax')
+        updatePayload.unit_price_with_tax = newNormalized;
+      if (field === 'secondary_discount')
+        updatePayload.secondary_discount = newNormalized;
+      if (field === 'cumulative_discount')
+        updatePayload.cumulative_discount = newNormalized;
+      if (field === 'discount_amount')
+        updatePayload.discount_amount = newNormalized;
+      if (field === 'gst_percentage')
+        updatePayload.gst_percentage = newNormalized;
+      if (field === 'gst_amount') updatePayload.gst_amount = newNormalized;
+      if (field === 'total_amount_with_tax')
+        updatePayload.total_amount_with_tax = newNormalized;
+      if (field === 'taxable_value')
+        updatePayload.taxable_value = newNormalized;
+      if (field === 'header_discount_percentage')
+        updatePayload.header_discount_percentage = newNormalized;
+      if (field === 'header_discount_amount')
+        updatePayload.header_discount_amount = newNormalized;
 
       if (userData) {
         updatePayload.lastUpdatedBy =

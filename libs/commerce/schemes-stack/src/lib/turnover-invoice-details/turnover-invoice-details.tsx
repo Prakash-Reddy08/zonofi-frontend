@@ -288,65 +288,195 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ),
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
-        cgst:
-          item?.cgst !== null && item?.cgst !== undefined
-            ? getFormattedAmount(item.cgst)
-            : '-',
-        sgst:
-          item?.sgst !== null && item?.sgst !== undefined
-            ? getFormattedAmount(item.sgst)
-            : '-',
-        igst:
-          item?.igst !== null && item?.igst !== undefined
-            ? getFormattedAmount(item.igst)
-            : '-',
-        uom: item?.uom || '-',
-        unit_price_with_tax:
-          item?.unit_price_with_tax !== null &&
-          item?.unit_price_with_tax !== undefined
-            ? getFormattedAmount(item.unit_price_with_tax)
-            : '-',
-        secondary_discount:
-          item?.secondary_discount !== null &&
-          item?.secondary_discount !== undefined
-            ? getFormattedAmount(item.secondary_discount)
-            : '-',
-        cumulative_discount:
-          item?.cumulative_discount !== null &&
-          item?.cumulative_discount !== undefined
-            ? getFormattedAmount(item.cumulative_discount)
-            : '-',
-        discount_amount:
-          item?.discount_amount !== null && item?.discount_amount !== undefined
-            ? getFormattedAmount(item.discount_amount)
-            : '-',
-        gst_percentage:
-          item?.gst_percentage !== null && item?.gst_percentage !== undefined
-            ? `${item.gst_percentage}%`
-            : '-',
-        gst_amount:
-          item?.gst_amount !== null && item?.gst_amount !== undefined
-            ? getFormattedAmount(item.gst_amount)
-            : '-',
-        total_amount_with_tax:
-          item?.total_amount_with_tax !== null &&
-          item?.total_amount_with_tax !== undefined
-            ? getFormattedAmount(item.total_amount_with_tax)
-            : '-',
-        taxable_value:
-          item?.taxable_value !== null && item?.taxable_value !== undefined
-            ? getFormattedAmount(item.taxable_value)
-            : '-',
-        header_discount_percentage:
-          item?.header_discount_percentage !== null &&
-          item?.header_discount_percentage !== undefined
-            ? `${item.header_discount_percentage}%`
-            : '-',
-        header_discount_amount:
-          item?.header_discount_amount !== null &&
-          item?.header_discount_amount !== undefined
-            ? getFormattedAmount(item.header_discount_amount)
-            : '-',
+        cgst: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'cgst'}
+            value={item?.cgst}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.cgst !== null && item?.cgst !== undefined ? (
+          getFormattedAmount(item.cgst)
+        ) : (
+          '-'
+        ),
+        sgst: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'sgst'}
+            value={item?.sgst}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.sgst !== null && item?.sgst !== undefined ? (
+          getFormattedAmount(item.sgst)
+        ) : (
+          '-'
+        ),
+        igst: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'igst'}
+            value={item?.igst}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.igst !== null && item?.igst !== undefined ? (
+          getFormattedAmount(item.igst)
+        ) : (
+          '-'
+        ),
+        uom: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'uom'}
+            value={item?.uom}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : (
+          item?.uom || '-'
+        ),
+        unit_price_with_tax: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'unit_price_with_tax'}
+            value={item?.unit_price_with_tax}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.unit_price_with_tax !== null &&
+          item?.unit_price_with_tax !== undefined ? (
+          getFormattedAmount(item.unit_price_with_tax)
+        ) : (
+          '-'
+        ),
+        secondary_discount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'secondary_discount'}
+            value={item?.secondary_discount}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.secondary_discount !== null &&
+          item?.secondary_discount !== undefined ? (
+          getFormattedAmount(item.secondary_discount)
+        ) : (
+          '-'
+        ),
+        cumulative_discount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'cumulative_discount'}
+            value={item?.cumulative_discount}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.cumulative_discount !== null &&
+          item?.cumulative_discount !== undefined ? (
+          getFormattedAmount(item.cumulative_discount)
+        ) : (
+          '-'
+        ),
+        discount_amount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'discount_amount'}
+            value={item?.discount_amount}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.discount_amount !== null &&
+          item?.discount_amount !== undefined ? (
+          getFormattedAmount(item.discount_amount)
+        ) : (
+          '-'
+        ),
+        gst_percentage: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'gst_percentage'}
+            value={item?.gst_percentage}
+            updateItem={updateItem}
+            endAdornment={<span className="primary-font-regular">%</span>}
+          />
+        ) : item?.gst_percentage !== null &&
+          item?.gst_percentage !== undefined ? (
+          `${item.gst_percentage}%`
+        ) : (
+          '-'
+        ),
+        gst_amount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'gst_amount'}
+            value={item?.gst_amount}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.gst_amount !== null && item?.gst_amount !== undefined ? (
+          getFormattedAmount(item.gst_amount)
+        ) : (
+          '-'
+        ),
+        total_amount_with_tax: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'total_amount_with_tax'}
+            value={item?.total_amount_with_tax}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.total_amount_with_tax !== null &&
+          item?.total_amount_with_tax !== undefined ? (
+          getFormattedAmount(item.total_amount_with_tax)
+        ) : (
+          '-'
+        ),
+        taxable_value: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'taxable_value'}
+            value={item?.taxable_value}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.taxable_value !== null &&
+          item?.taxable_value !== undefined ? (
+          getFormattedAmount(item.taxable_value)
+        ) : (
+          '-'
+        ),
+        header_discount_percentage: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'header_discount_percentage'}
+            value={item?.header_discount_percentage}
+            updateItem={updateItem}
+            endAdornment={<span className="primary-font-regular">%</span>}
+          />
+        ) : item?.header_discount_percentage !== null &&
+          item?.header_discount_percentage !== undefined ? (
+          `${item.header_discount_percentage}%`
+        ) : (
+          '-'
+        ),
+        header_discount_amount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'header_discount_amount'}
+            value={item?.header_discount_amount}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.header_discount_amount !== null &&
+          item?.header_discount_amount !== undefined ? (
+          getFormattedAmount(item.header_discount_amount)
+        ) : (
+          '-'
+        ),
       };
     });
   }, [currentInvoicedItems, isEditable, updateItem]);
