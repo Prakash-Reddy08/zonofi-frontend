@@ -154,11 +154,6 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
                     </div>
                   )}
                 </div>
-
-                {member.isContact && (
-                  <span className="comms-font-size-small">Contact</span>
-                )}
-
                 <div className="insight-details-row-1-col-2">
                   <span className="comms-font-size-regular">
                     {member.customerName}
