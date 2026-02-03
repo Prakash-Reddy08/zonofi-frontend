@@ -30,6 +30,7 @@ import PhotoIcon from './svgs/photo.svg';
 import PhotoIconNew from './svgs/Photo_Icon_New.svg';
 import PlusIconBlack from './svgs/plusIconBlack.svg';
 import CaretDownIcon from './svgs/carretDownIcon.svg';
+import CaretRightIcon from './svgs/caretRight.svg';
 import DocIcon from './svgs/doc-icon.svg';
 import DocIconComp from './svgs/doc-icon.svg?component';
 import UploadIcon from './svgs/upload-icon.svg';
@@ -1582,6 +1583,7 @@ export const SHARED_SVGS = {
   View,
   PlusIconBlack,
   CaretDownIcon,
+  CaretRightIcon,
   CloseRed,
   ArrowDownDark,
   ArrowDownBlue,
