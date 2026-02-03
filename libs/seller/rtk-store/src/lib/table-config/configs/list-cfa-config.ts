@@ -4,10 +4,11 @@ export const listCfaConfig: Record<CFAListColumnKey, ColumnConfig> = {
   cfaName: {
     name: 'CFA Name',
     field: 'avatarNameStatus',
+    size: 180,
   },
-  status: {
-    name: 'Status',
-    field: 'customerListStatusTag',
+  gst: {
+    name: 'GST',
+    minSize: 200,
   },
   mobile: {
     name: 'Mobile Number',
