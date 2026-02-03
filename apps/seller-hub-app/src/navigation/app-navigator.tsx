@@ -238,6 +238,13 @@ const DispatchNoteDetailsScreen = lazy(() =>
     default: m.DispatchNoteDetailsScreen,
   }))
 );
+const ViewSelectedDispatchNoteScreen = lazy(() =>
+  import(
+    '../screens/dispatch-notes/selected-dispatch/view-selected-dispatch-screen'
+  ).then((m) => ({
+    default: m.ViewSelectedDispatchNoteScreen,
+  }))
+);
 
 const CustomerProductsListScreen = lazy(() =>
   import(
@@ -522,6 +529,10 @@ export const AppNavigator: React.FC = () => {
               />
             </Route>
 
+            <Route
+              path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_DISPATCH_NOTES}
+              element={<ViewSelectedDispatchNoteScreen />}
+            />
             <Route
               path={SELLER_WEBAPP_ROUTES.CREATE_ORDER}
               element={

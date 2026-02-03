@@ -21,7 +21,6 @@ import {
   dispatch,
   FilterRoute,
   getIsSelectedAll,
-  getSelectedItemIds,
   getSendType,
   Payment,
   updateIsSelectedAll,
@@ -71,6 +70,7 @@ export const AcceptPaymentsScreen: React.FC = () => {
                     dispatch(updateSendType(''));
                     dispatch(clearSelectedItemIds());
                     dispatch(clearSelectedItemsMap());
+                    dispatch(updateIsSelectedAll(false));
                   }
                 : undefined,
           },

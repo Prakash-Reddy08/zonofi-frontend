@@ -67,6 +67,7 @@ export const DispatchNotesScreen: React.FC = () => {
                   dispatch(updateSendType(''));
                   dispatch(clearSelectedItemIds());
                   dispatch(clearSelectedItemsMap());
+                  dispatch(updateIsSelectedAll(false));
                 }
               : undefined,
         },

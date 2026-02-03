@@ -87,6 +87,7 @@ export const InvoiceListScreen: React.FC = () => {
                     dispatch(updateSendType(''));
                     dispatch(clearSelectedItemIds());
                     dispatch(clearSelectedItemsMap());
+                    dispatch(updateIsSelectedAll(false));
                   }
                 : undefined,
           },
