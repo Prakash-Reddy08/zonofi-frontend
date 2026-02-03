@@ -277,6 +277,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       reqPayload = {
         ...reqPayload,
         customerIds: newCustomerIds?.filter((x) => !_.isUndefined(x)),
+        scheduleScope: campaignData?.scheduleCustomerLevel
+          ? 'CUSTOMER'
+          : 'CAMPAIGN',
       };
     }
     reqPayload = {
