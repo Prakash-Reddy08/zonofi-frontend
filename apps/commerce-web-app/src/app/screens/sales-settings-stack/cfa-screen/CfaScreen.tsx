@@ -443,7 +443,8 @@ export const CfaScreen: React.FC = () => {
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
             searchData: SearchResponse?.data?.cfas,
-            placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
+            placeholderText:
+              'Search by CFA Name, Mobile Number, CFA Code, GST Number',
             showSearchCard: showSearchCard,
             isLoading: SearchResponse?.isLoading,
           }}
