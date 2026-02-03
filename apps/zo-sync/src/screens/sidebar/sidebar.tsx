@@ -91,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
             </li>
           </ul>
         </div>
-        <div className="sidebar_userDetails">
+        {/* <div className="sidebar_userDetails">
           <div className="icon">
             <div className="avatar">
               {userData?.firstName || userData?.lastName
@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
           <h3 className="name">{spaceName || userData.firstName}</h3>
           <p className="email">{userData.email}</p>
           <p className="mobile">{userData.mobile?.replace(/^0/, '+')}</p>
-        </div>
+        </div> */}
         <div className="sidebar_mid_sec">
           <ul>
             {erpSystemCode === 'TALLY' && (

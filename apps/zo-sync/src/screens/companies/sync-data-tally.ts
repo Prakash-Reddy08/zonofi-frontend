@@ -118,29 +118,29 @@ export const useSyncData = () => {
           return;
         }
 
-        if (syncResponse?.syncDate) {
-          const { formattedDate } = formatSyncDateForPreferences(
-            syncResponse.syncDate
-          );
+        // if (syncResponse?.syncDate) {
+        //   const { formattedDate } = formatSyncDateForPreferences(
+        //     syncResponse.syncDate
+        //   );
 
-          const updatedPreferences = {
-            ...pref,
-            settings: {
-              ...(pref?.settings || {}),
-              startDate: formattedDate,
-            },
-          };
+        //   const updatedPreferences = {
+        //     ...pref,
+        //     settings: {
+        //       ...(pref?.settings || {}),
+        //       startDate: formattedDate,
+        //     },
+        //   };
 
-          // @ts-ignore
-          await window.electron
-            .setPreferences(updatedPreferences)
-            .then(() =>
-              console.log('startDate saved in preferences:', formattedDate)
-            )
-            .catch((err) =>
-              console.error('Failed to update startDate in preferences:', err)
-            );
-        }
+        //   // @ts-ignore
+        //   await window.electron
+        //     .setPreferences(updatedPreferences)
+        //     .then(() =>
+        //       console.log('startDate saved in preferences:', formattedDate)
+        //     )
+        //     .catch((err) =>
+        //       console.error('Failed to update startDate in preferences:', err)
+        //     );
+        // }
       }
     } catch (error) {
       console.error('Error checking deletion status:', error);
@@ -477,16 +477,13 @@ export const useSyncData = () => {
         : [];
       const currentCompanyForOrders = getCurrentCompanyFromArray(prefs);
       const companyNameForOrders =
-        finalSelectedCompany?.name || currentCompanyForOrders?.name || '';
+        currentCompanyForOrders?.name || finalSelectedCompany?.name || '';
       const companyOrderPrefs =
         orderCompaniesPref.find(
           (company: any) => company?.name === companyNameForOrders
         ) || {};
-      const latestAuditLogDate =
-        companyOrderPrefs?.latestAuditLogDate ||
-        prefs?.settings?.latestAuditLogDate;
-      const salesOrderDate =
-        companyOrderPrefs?.salesOrderDate || prefs?.settings?.salesOrderDate;
+      const latestAuditLogDate = companyOrderPrefs?.latestAuditLogDate;
+      const salesOrderDate = companyOrderPrefs?.salesOrderDate;
       const epochTime = latestAuditLogDate || salesOrderDate;
 
       const ordersArray = await fetchSalesOrders(
@@ -500,13 +497,13 @@ export const useSyncData = () => {
 
       const updatedJson = await filterCancelledOrders(
         ordersArray,
-        finalSelectedCompany,
+        currentCompanyForOrders,
         hostname,
         isManual
       );
       await processOrders(
         updatedJson,
-        finalSelectedCompany,
+        currentCompanyForOrders,
         hostname,
         isManual
       );

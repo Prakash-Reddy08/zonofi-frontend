@@ -45,12 +45,12 @@ export const TallyAPIProductsCustomers = async ({
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
   console.log('inside the tally root', preferences);
-  const { fromDate: productStartDate, toDate: productToDate } =
-    await getTallyFinancialYearRange(config, 'PRODUCT');
-  const { fromDate: customerStartDate, toDate: customerToDate } =
-    await getTallyFinancialYearRange(config, 'CUSTOMER');
   const companyNamePrev = preferences?.settings?.companyNamePrev;
   const selectedCompanyName = selectedCompany || companyNamePrev || '';
+  const { fromDate: productStartDate, toDate: productToDate } =
+    await getTallyFinancialYearRange(config, 'PRODUCT', selectedCompanyName);
+  const { fromDate: customerStartDate, toDate: customerToDate } =
+    await getTallyFinancialYearRange(config, 'CUSTOMER', selectedCompanyName);
   const companies = Array.isArray(preferences?.settings?.companies)
     ? preferences.settings.companies
     : [];
@@ -248,17 +248,17 @@ export const TallyAPIVouchers = async ({
   selectedCompanyGuid,
   uploadVoucherDataCallback,
 }: TallyAPIVouchersProps) => {
-  const { fromDate, toDate } = await getTallyFinancialYearRange(
-    config,
-    'VOUCHER'
-  );
-
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
   console.log('preferences: ', preferences);
 
   const companyNamePrev = preferences?.settings?.companyNamePrev;
   const selectedCompanyName = selectedCompany || companyNamePrev || '';
+  const { fromDate, toDate } = await getTallyFinancialYearRange(
+    config,
+    'VOUCHER',
+    selectedCompanyName
+  );
   const companies = Array.isArray(preferences?.settings?.companies)
     ? preferences.settings.companies
     : [];
@@ -294,7 +294,7 @@ export const TallyAPIVouchers = async ({
       companyGuid: companyNamePrev,
       uploadVoucherDataCallback,
       voucherInterval: Number(preferences?.settings?.batchSize),
-      startDate: preferences?.settings?.startDate,
+      startDate: companySettings?.startDate || preferences?.settings?.startDate,
     });
   }
 
@@ -351,9 +351,17 @@ export const TallyVouchersProductsCustomersAPI = async ({
     companySettings?.alterIds?.mapping?.temp_voucher_products_alterid;
 
   const { fromDate: voucherCustomerStartDate, toDate: voucherCustomerToDate } =
-    await getTallyFinancialYearRange(config, 'VOUCHERCUSTOMERS');
+    await getTallyFinancialYearRange(
+      config,
+      'VOUCHERCUSTOMERS',
+      selectedCompanyName
+    );
   const { fromDate: voucherProductStartDate, toDate: voucherProductToDate } =
-    await getTallyFinancialYearRange(config, 'VOUCHERPRODUCTS');
+    await getTallyFinancialYearRange(
+      config,
+      'VOUCHERPRODUCTS',
+      selectedCompanyName
+    );
 
   let voucherCustomerTrialBalanceResponse: string | null = null;
 
@@ -528,7 +536,7 @@ export const TallyTrialBalanceAPIWrapper = async ({
     companySettings?.alterIds?.mapping?.temp_customer_alterid;
 
   const { fromDate: customerStartDate, toDate: customerToDate } =
-    await getTallyFinancialYearRange(config, 'CUSTOMER');
+    await getTallyFinancialYearRange(config, 'CUSTOMER', selectedCompanyName);
 
   let trialBalanceXmlResponse: any;
 
@@ -612,7 +620,8 @@ const getTallyFinancialYearRange = async (
     | 'PRODUCT'
     | 'CUSTOMER'
     | 'VOUCHERCUSTOMERS'
-    | 'VOUCHERPRODUCTS'
+    | 'VOUCHERPRODUCTS',
+  companyName?: string
 ) => {
   const today = new Date();
   const currentYear = today.getFullYear();
@@ -627,11 +636,24 @@ const getTallyFinancialYearRange = async (
 
   let startDate;
 
-  startDate = preferences?.settings?.startDate
-    ? parseDate(preferences?.settings?.startDate)
-    : today.getMonth() < 3
-      ? new Date(currentYear - 1, 3, 1)
-      : new Date(currentYear, 3, 1);
+  // Get startDate from companies array if companyName is provided
+  let companyStartDate: string | undefined;
+  if (companyName) {
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const company = companies.find((comp: any) => comp?.name === companyName);
+    companyStartDate = company?.startDate;
+  }
+
+  // Use company's startDate if available, otherwise fall back to settings startDate
+  startDate = companyStartDate
+    ? parseDate(companyStartDate)
+    : preferences?.settings?.startDate
+      ? parseDate(preferences?.settings?.startDate)
+      : today.getMonth() < 3
+        ? new Date(currentYear - 1, 3, 1)
+        : new Date(currentYear, 3, 1);
 
   const formatDate = (d: Date) =>
     `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(

@@ -668,7 +668,7 @@ export const Companies: React.FC = () => {
                               {company.status === 'Connected'
                                 ? 'Connected'
                                 : company.status === 'Active'
-                                  ? 'Active in Tally'
+                                  ? 'Active'
                                   : company.status === 'Inactive'
                                     ? 'Inactive'
                                     : 'Disconnected'}
@@ -690,9 +690,19 @@ export const Companies: React.FC = () => {
                             Zotok Workspace:
                           </label>
                           {companyDropdownSelection[companyKey]?.spaceName ? (
-                            <div className="company-mapped-workspace">
-                              {companyDropdownSelection[companyKey]?.spaceName}
-                            </div>
+                            <ToolTip
+                              title={
+                                companyDropdownSelection[companyKey]
+                                  ?.spaceName || ''
+                              }
+                            >
+                              <div className="company-mapped-workspace">
+                                {
+                                  companyDropdownSelection[companyKey]
+                                    ?.spaceName
+                                }
+                              </div>
+                            </ToolTip>
                           ) : (
                             <div className="company-dropdown-actions">
                               <select
@@ -720,17 +730,46 @@ export const Companies: React.FC = () => {
                                   </option>
                                 )}
                                 {!isFetchingWorkspaces &&
-                                  workspaceOptions.map((workspace) => (
-                                    <option
-                                      key={workspace.id}
-                                      value={workspace.spaceName || ''}
-                                    >
-                                      {workspace.spaceName ||
-                                        `Unnamed ${spaceName}`}
-                                    </option>
-                                  ))}
+                                  workspaceOptions
+                                    .filter((workspace) => {
+                                      // Filter out workspaces that are already selected for other companies
+                                      const workspaceSpaceName =
+                                        workspace.spaceName || '';
+                                      const isSelectedForOtherCompany =
+                                        Object.entries(
+                                          companyDropdownSelection
+                                        ).some(
+                                          ([key, selection]) =>
+                                            key !== companyKey &&
+                                            selection.spaceName ===
+                                              workspaceSpaceName
+                                        );
+                                      return !isSelectedForOtherCompany;
+                                    })
+                                    .map((workspace) => (
+                                      <option
+                                        key={workspace.id}
+                                        value={workspace.spaceName || ''}
+                                      >
+                                        {workspace.spaceName ||
+                                          `Unnamed ${spaceName}`}
+                                      </option>
+                                    ))}
                                 {!isFetchingWorkspaces &&
-                                  workspaceOptions.length === 0 && (
+                                  workspaceOptions.filter((workspace) => {
+                                    const workspaceSpaceName =
+                                      workspace.spaceName || '';
+                                    const isSelectedForOtherCompany =
+                                      Object.entries(
+                                        companyDropdownSelection
+                                      ).some(
+                                        ([key, selection]) =>
+                                          key !== companyKey &&
+                                          selection.spaceName ===
+                                            workspaceSpaceName
+                                      );
+                                    return !isSelectedForOtherCompany;
+                                  }).length === 0 && (
                                     <option value="" disabled>
                                       No {spaceName}s available
                                     </option>

@@ -308,6 +308,7 @@ export default class App {
       try {
         console.log('Initializing cron jobs on app startup...');
         const savedPreferences = loadPreferences();
+        migratePreferencesToNewStructure();
         if (
           savedPreferences?.settings?.syncType === 'Automatic Sync' &&
           savedPreferences?.settings?.frequency > 0
@@ -351,7 +352,17 @@ export default class App {
 
           if (response?.data) {
             const preferences = loadPreferences();
-            const startDate = preferences?.settings?.startDate;
+
+            // Get startDate from companies array
+            const currentCompanyName = getCurrentCompanyName(preferences);
+            const companies = Array.isArray(preferences?.settings?.companies)
+              ? preferences.settings.companies
+              : [];
+            const currentCompany = companies.find(
+              (company: any) => company?.name === currentCompanyName
+            );
+            const startDate =
+              currentCompany?.startDate || preferences?.settings?.startDate;
 
             parser.parseString(response.data, (err, result) => {
               if (err) {
@@ -541,10 +552,6 @@ export default class App {
                 // Find the maximum ALTERID
                 const maxAlterId = Math.max(...alterIds);
                 console.log('Highest ALTERID:', maxAlterId);
-
-                const currentCompany = savedPreferences?.settings?.companyName;
-                const currentCompanyName =
-                  savedPreferences?.settings?.companyName;
 
                 const voucherNumbers = vouchers.map((voucher) => {
                   return voucher?.VOUCHERNUMBER?.[0] || voucher?.VOUCHERNUMBER;
@@ -1870,6 +1877,651 @@ export default class App {
         : 'preferences.json';
     const preferencesFile = path.join(userDataPath, fileName);
 
+    function migratePreferencesToNewStructure() {
+      try {
+        // Check if preferences file exists
+        if (!existsSync(preferencesFile)) {
+          console.log('Preferences file does not exist, skipping migration');
+          return;
+        }
+
+        // Create backup of the old preferences file before migration
+        const timestamp = new Date()
+          .toISOString()
+          .replace(/[:.]/g, '-')
+          .slice(0, -5);
+        const backupFileName = `${path.basename(preferencesFile, path.extname(preferencesFile))}_backup_${timestamp}${path.extname(preferencesFile)}`;
+        const backupFilePath = path.join(
+          path.dirname(preferencesFile),
+          backupFileName
+        );
+
+        try {
+          const preferencesContent = readFileSync(preferencesFile, 'utf8');
+          writeFileSync(backupFilePath, preferencesContent, 'utf8');
+          console.log(`Backup created successfully: ${backupFilePath}`);
+        } catch (backupError) {
+          console.error('Error creating backup file:', backupError);
+          // Continue with migration even if backup fails, but log the error
+        }
+
+        const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
+
+        // Check if migration is already done by checking for new structure
+        // New structure indicators:
+        // 1. Companies array exists in settings
+        // 2. Companies have alterIds.mapping OR companies have companyType === 'CUSTOM'
+        // 3. Old structure indicators are missing (no root-level ALTERID keys, no companyName at root)
+        const hasCompaniesArray =
+          Array.isArray(preferences?.settings?.companies) &&
+          preferences.settings.companies.length > 0;
+        const hasAlterIdsInCompanies = preferences?.settings?.companies?.some(
+          (company: any) => company?.alterIds?.mapping
+        );
+        const hasCustomCompanies = preferences?.settings?.companies?.some(
+          (company: any) => company?.companyType === 'CUSTOM'
+        );
+
+        // Check if old structure indicators are missing (migration already done)
+        const hasOldStructureIndicators =
+          preferences?.CUSTOMER_ALTERID ||
+          preferences?.TEMP_CUSTOMER_ALTERID ||
+          preferences?.VOUCHERS_PRODUCTS_ALTERID ||
+          preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID ||
+          preferences?.settings?.companyName ||
+          preferences?.companyName;
+
+        // Migration is complete if:
+        // - Companies array exists AND (has alterIds OR has CUSTOM companies) AND no old structure indicators
+        const migrationAlreadyDone =
+          hasCompaniesArray &&
+          (hasAlterIdsInCompanies || hasCustomCompanies) &&
+          !hasOldStructureIndicators;
+
+        if (migrationAlreadyDone) {
+          console.log(
+            'Preferences already migrated to new structure, skipping migration'
+          );
+          return;
+        }
+
+        // Check if old structure exists (has ALTERID keys at root level or CUSTOM-only setup)
+        const oldSettingsForDetection = preferences.settings || preferences;
+        const existingUserDataForDetection = preferences.userData;
+        const erpTypeForDetection =
+          existingUserDataForDetection?.selectedErpType ||
+          oldSettingsForDetection?.selectedErpType;
+        const hasCustomOnlySetup =
+          erpTypeForDetection === 'CUSTOM' ||
+          ((!oldSettingsForDetection?.companies ||
+            oldSettingsForDetection.companies.length === 0) &&
+            (oldSettingsForDetection?.folderPath ||
+              oldSettingsForDetection?.invoicedFolderPathCustom ||
+              oldSettingsForDetection?.isInvoicedDocumentCustom !== undefined ||
+              oldSettingsForDetection?.isSyncCustomer !== undefined ||
+              oldSettingsForDetection?.isSyncProducts !== undefined ||
+              oldSettingsForDetection?.companyType === 'CUSTOM'));
+
+        const hasOldStructure =
+          preferences?.CUSTOMER_ALTERID ||
+          preferences?.TEMP_CUSTOMER_ALTERID ||
+          preferences?.VOUCHERS_PRODUCTS_ALTERID ||
+          preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID ||
+          preferences?.settings?.companyName ||
+          preferences?.companyName ||
+          hasCustomOnlySetup;
+
+        if (!hasOldStructure) {
+          console.log('Preferences not in old structure, skipping migration');
+          return;
+        }
+
+        console.log(
+          'Starting preferences migration from old to new structure...'
+        );
+
+        // Handle both cases: settings wrapper or flat structure
+        const oldSettings = preferences.settings || preferences;
+        const oldCompanies = oldSettings.companies || [];
+        const oldDisconnectedCompanies =
+          oldSettings.disconnectedCompanies || [];
+        // Preserve userData if it exists, but don't create it if it doesn't
+        const existingUserData = preferences.userData;
+
+        // Determine ERP type from userData or settings
+        const erpType =
+          existingUserData?.selectedErpType || oldSettings.selectedErpType;
+
+        // Get current company info from old settings
+        const currentCompanyGuid =
+          oldSettings.companyGuid || oldSettings.companyGuidPrev;
+        const currentCompanyName =
+          oldSettings.companyName || oldSettings.companyNamePrev;
+
+        // Helper function to get alterId value for a company across all workspaces
+        const getAlterIdValue = (
+          alterIdObj: any,
+          companyName: string
+        ): number | undefined => {
+          if (!alterIdObj || !companyName) return undefined;
+          // Check all workspaceIds to find the alterId for this company
+          for (const workspaceId in alterIdObj) {
+            const workspaceData = alterIdObj[workspaceId];
+            if (workspaceData && workspaceData[companyName] !== undefined) {
+              return workspaceData[companyName];
+            }
+          }
+          return undefined;
+        };
+
+        // Helper function to check if a company exists in any ALTERID structure
+        const isCompanyInAlterIdStructure = (companyName: string): boolean => {
+          if (!companyName) return false;
+
+          const alterIdKeys = [
+            'CUSTOMER_ALTERID',
+            'TEMP_CUSTOMER_ALTERID',
+            'VOUCHERS_ALTERID',
+            'TEMP_VOUCHERS_ALTERID',
+            'PRODUCT_ALTERID',
+            'TEMP_PRODUCT_ALTERID',
+            'VOUCHERS_PRODUCTS_ALTERID',
+            'TEMP_VOUCHERS_PRODUCTS_ALTERID',
+            'VOUCHERS_CUSTOMERS_ALTERID',
+            'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
+          ];
+
+          // Check if company name exists in any ALTERID structure
+          for (const key of alterIdKeys) {
+            const alterIdObj = preferences[key];
+            if (alterIdObj) {
+              // Check all workspaceIds
+              for (const workspaceId in alterIdObj) {
+                const workspaceData = alterIdObj[workspaceId];
+                if (workspaceData && workspaceData[companyName] !== undefined) {
+                  return true;
+                }
+              }
+            }
+          }
+          return false;
+        };
+
+        // Build new companies array
+        const newCompanies: any[] = [];
+
+        // Process regular companies
+        oldCompanies.forEach((oldCompany: any) => {
+          const companyId = oldCompany.id || oldCompany.guid;
+          const companyName = oldCompany.name;
+
+          // Check if this company is disconnected
+          const isDisconnected = oldDisconnectedCompanies.some(
+            (dc: any) => (dc.id || dc.guid) === companyId
+          );
+
+          // Determine if this is the current company
+          const isCurrent = currentCompanyGuid === companyId;
+          const isSelected = currentCompanyName === companyName || isCurrent;
+
+          // Get alterIds for this company from root-level ALTERID objects
+          const alterIdsMapping: any = {};
+
+          // Map CUSTOMER_ALTERID to customer_alterid
+          const customerAlterId = getAlterIdValue(
+            preferences.CUSTOMER_ALTERID,
+            companyName
+          );
+          if (customerAlterId !== undefined) {
+            alterIdsMapping.customer_alterid = customerAlterId;
+          }
+
+          // Map TEMP_CUSTOMER_ALTERID to temp_customer_alterid
+          const tempCustomerAlterId = getAlterIdValue(
+            preferences.TEMP_CUSTOMER_ALTERID,
+            companyName
+          );
+          if (tempCustomerAlterId !== undefined) {
+            alterIdsMapping.temp_customer_alterid = tempCustomerAlterId;
+          }
+
+          // Map VOUCHERS_PRODUCTS_ALTERID to voucher_product_alterid
+          const voucherProductAlterId = getAlterIdValue(
+            preferences.VOUCHERS_PRODUCTS_ALTERID,
+            companyName
+          );
+          if (voucherProductAlterId !== undefined) {
+            alterIdsMapping.voucher_product_alterid = voucherProductAlterId;
+          }
+
+          // Map TEMP_VOUCHERS_PRODUCTS_ALTERID to temp_voucher_products_alterid
+          const tempVoucherProductAlterId = getAlterIdValue(
+            preferences.TEMP_VOUCHERS_PRODUCTS_ALTERID,
+            companyName
+          );
+          if (tempVoucherProductAlterId !== undefined) {
+            alterIdsMapping.temp_voucher_products_alterid =
+              tempVoucherProductAlterId;
+          }
+
+          // Apply root-level settings only to the current company
+          // For other companies, use defaults or values from oldCompany if available
+          const isCurrentCompany = isCurrent;
+
+          // Build new company object
+          const newCompany: any = {
+            id: companyId,
+            name: companyName,
+            guid: companyId,
+            status: isDisconnected ? 'Disconnected' : 'Connected',
+            isDisconnected: isDisconnected,
+            logRotation: isCurrentCompany
+              ? (oldSettings.logRotation ?? 15)
+              : (oldCompany.logRotation ?? 15),
+            startDate: isCurrentCompany
+              ? oldSettings.startDate || '20250401'
+              : oldCompany.startDate || '20250401',
+            isCustomerMaster: isCurrentCompany
+              ? (oldSettings.isCustomerMaster ?? false)
+              : (oldCompany.isCustomerMaster ?? false),
+            isSyncVoucher: isCurrentCompany
+              ? (oldSettings.isSyncVoucher ?? false)
+              : (oldCompany.isSyncVoucher ?? false),
+            salesOrderDate: isCurrentCompany
+              ? oldSettings.salesOrderDate || null
+              : oldCompany.salesOrderDate || null,
+            isSelected: isSelected,
+            isRemoved: false,
+            isCurrent: isCurrent,
+            isVoucherProductMaster: isCurrentCompany
+              ? (oldSettings.isVoucherProductMaster ?? false)
+              : (oldCompany.isVoucherProductMaster ?? false),
+            isInvoicedDocuments: isCurrentCompany
+              ? (oldSettings.isInvoicedDocuments ?? false)
+              : (oldCompany.isInvoicedDocuments ?? false),
+            isSalesOrder: isCurrentCompany
+              ? (oldSettings.isSalesOrder ?? false)
+              : (oldCompany.isSalesOrder ?? false),
+            invoicedFolderPath: isCurrentCompany
+              ? oldSettings.invoicedFolderPath || ''
+              : oldCompany.invoicedFolderPath || '',
+            latestAuditLogDate: isCurrentCompany
+              ? oldSettings.latestAuditLogDate || null
+              : oldCompany.latestAuditLogDate || null,
+            alterIds: {
+              mapping: alterIdsMapping,
+            },
+          };
+
+          // Add optional fields if they exist
+          if (oldCompany.companyCode) {
+            newCompany.companyCode = oldCompany.companyCode;
+          }
+          if (oldCompany.workSpaceId) {
+            newCompany.workSpaceId = oldCompany.workSpaceId;
+          }
+          if (oldCompany.spaceName) {
+            newCompany.spaceName = oldCompany.spaceName;
+          }
+          if (oldCompany.hasSyncedOnce !== undefined) {
+            newCompany.hasSyncedOnce = oldCompany.hasSyncedOnce;
+          }
+          if (oldCompany.totalBatches !== undefined) {
+            newCompany.totalBatches = oldCompany.totalBatches;
+          }
+          if (oldCompany.uploadedBatches !== undefined) {
+            newCompany.uploadedBatches = oldCompany.uploadedBatches;
+          }
+
+          newCompanies.push(newCompany);
+        });
+
+        // Handle CUSTOM company type ONLY if ERP type is CUSTOM
+        // For TALLY setups, we should NOT create CUSTOM company objects
+        if (erpType === 'CUSTOM') {
+          // Check if there's a disconnected company that's not in the regular companies list
+          const customCompany = oldDisconnectedCompanies.find(
+            (dc: any) =>
+              !oldCompanies.some(
+                (c: any) => (c.id || c.guid) === (dc.id || dc.guid)
+              )
+          );
+
+          // Check if oldSettings indicates a CUSTOM company type
+          const hasCustomCompanyType = oldSettings.companyType === 'CUSTOM';
+
+          // Check if this is a CUSTOM-only setup
+          // It's CUSTOM if: erpType is 'CUSTOM' OR has CUSTOM-related settings (no companies array)
+          const isCustomOnlySetup =
+            erpType === 'CUSTOM' ||
+            (oldCompanies.length === 0 &&
+              (oldSettings.folderPath ||
+                oldSettings.invoicedFolderPathCustom ||
+                oldSettings.isInvoicedDocumentCustom !== undefined ||
+                oldSettings.isSyncCustomer !== undefined ||
+                oldSettings.isSyncProducts !== undefined ||
+                oldSettings.isSyncPriceList !== undefined ||
+                oldSettings.isSyncInvoices !== undefined ||
+                oldSettings.isSyncLedger !== undefined ||
+                oldSettings.isSyncCfa !== undefined ||
+                oldSettings.isSyncDivisions !== undefined ||
+                oldSettings.isSyncTrialBalance !== undefined ||
+                oldSettings.isSyncOrderInbound !== undefined ||
+                oldSettings.isSyncDispatchInbound !== undefined ||
+                hasCustomCompanyType));
+
+          if (customCompany || hasCustomCompanyType || isCustomOnlySetup) {
+            // Get alterIds for CUSTOM company if it has a name
+            const customCompanyName = customCompany?.name;
+            const customAlterIdsMapping: any = {};
+
+            if (customCompanyName) {
+              const customerAlterId = getAlterIdValue(
+                preferences.CUSTOMER_ALTERID,
+                customCompanyName
+              );
+              if (customerAlterId !== undefined) {
+                customAlterIdsMapping.customer_alterid = customerAlterId;
+              }
+
+              const tempCustomerAlterId = getAlterIdValue(
+                preferences.TEMP_CUSTOMER_ALTERID,
+                customCompanyName
+              );
+              if (tempCustomerAlterId !== undefined) {
+                customAlterIdsMapping.temp_customer_alterid =
+                  tempCustomerAlterId;
+              }
+
+              const voucherProductAlterId = getAlterIdValue(
+                preferences.VOUCHERS_PRODUCTS_ALTERID,
+                customCompanyName
+              );
+              if (voucherProductAlterId !== undefined) {
+                customAlterIdsMapping.voucher_product_alterid =
+                  voucherProductAlterId;
+              }
+
+              const tempVoucherProductAlterId = getAlterIdValue(
+                preferences.TEMP_VOUCHERS_PRODUCTS_ALTERID,
+                customCompanyName
+              );
+              if (tempVoucherProductAlterId !== undefined) {
+                customAlterIdsMapping.temp_voucher_products_alterid =
+                  tempVoucherProductAlterId;
+              }
+            }
+
+            // Define keys that should NOT be moved to company (only structural/metadata keys)
+            const keysToExcludeFromCompany = [
+              'companies',
+              'disconnectedCompanies',
+              'companyName',
+              'companyGuid',
+              'companyNamePrev',
+              'companyGuidPrev',
+              'companyNames',
+              'companyType',
+              'masterFlagsInitialized',
+              'isTrialBalanceSynced',
+              'syncComplete',
+            ];
+
+            // If it's a CUSTOM-only setup, move ALL settings keys to the company
+            const customCompanyObj: any = {
+              companyType: 'CUSTOM',
+            };
+
+            // If CUSTOM-only setup, copy ALL settings keys to company (except structural/metadata keys)
+            if (isCustomOnlySetup) {
+              Object.keys(oldSettings).forEach((key) => {
+                if (
+                  !keysToExcludeFromCompany.includes(key) &&
+                  oldSettings[key] !== undefined
+                ) {
+                  customCompanyObj[key] = oldSettings[key];
+                }
+              });
+              // Only add alterIds if there are actual values
+              if (Object.keys(customAlterIdsMapping).length > 0) {
+                customCompanyObj.alterIds = {
+                  mapping: customAlterIdsMapping,
+                };
+              }
+            } else {
+              // For non-CUSTOM-only setups, use the standard structure
+              customCompanyObj.salesOrderDate =
+                oldSettings.salesOrderDate || null;
+              customCompanyObj.logRotation = oldSettings.logRotation ?? 15;
+              customCompanyObj.isDisconnected = true;
+              customCompanyObj.status = 'Disconnected';
+              customCompanyObj.startDate = oldSettings.startDate || '20250401';
+              customCompanyObj.isCustomerMaster =
+                oldSettings.isCustomerMaster ?? false;
+              customCompanyObj.isSyncVoucher =
+                oldSettings.isSyncVoucher ?? false;
+              customCompanyObj.isSelected = false;
+              customCompanyObj.isCurrent = false;
+              customCompanyObj.isVoucherProductMaster =
+                oldSettings.isVoucherProductMaster ?? false;
+              customCompanyObj.isInvoicedDocuments =
+                oldSettings.isInvoicedDocuments ?? false;
+              customCompanyObj.isSalesOrder = oldSettings.isSalesOrder ?? false;
+              customCompanyObj.invoicedFolderPath =
+                oldSettings.invoicedFolderPath || '';
+              customCompanyObj.latestAuditLogDate =
+                oldSettings.latestAuditLogDate || null;
+              // Only add alterIds if there are actual values
+              if (Object.keys(customAlterIdsMapping).length > 0) {
+                customCompanyObj.alterIds = {
+                  mapping: customAlterIdsMapping,
+                };
+              }
+            }
+
+            newCompanies.push(customCompanyObj);
+          }
+        }
+
+        // For existing users: auto-select connected companies and add workSpaceId/spaceName from userData
+        if (existingUserData) {
+          const workSpaceId =
+            existingUserData.workSpaceId || existingUserData.workspaceId;
+          const spaceName = existingUserData.spaceName;
+          const companyCode = existingUserData.code;
+
+          newCompanies.forEach((company: any) => {
+            // Auto-select connected companies: check if company exists in ALTERID structure
+            // A company is considered connected if it exists in any ALTERID structure
+            const isConnected = isCompanyInAlterIdStructure(company.name);
+
+            if (isConnected && !company.isDisconnected) {
+              company.isSelected = true;
+            }
+
+            // Add workSpaceId and spaceName from userData to connected companies if they don't exist
+            if (isConnected && !company.isDisconnected) {
+              if (workSpaceId && !company.workSpaceId) {
+                company.workSpaceId = workSpaceId;
+              }
+              if (spaceName && !company.spaceName) {
+                company.spaceName = spaceName;
+              }
+              if (companyCode && !company.companyCode) {
+                company.companyCode = companyCode;
+              }
+            }
+          });
+        }
+
+        // Check if this was a CUSTOM-only setup (all keys should be in company, not settings)
+        const wasCustomOnlySetup =
+          erpType === 'CUSTOM' ||
+          (oldCompanies.length === 0 &&
+            (oldSettings.folderPath ||
+              oldSettings.invoicedFolderPathCustom ||
+              oldSettings.isInvoicedDocumentCustom !== undefined ||
+              oldSettings.isSyncCustomer !== undefined ||
+              oldSettings.isSyncProducts !== undefined ||
+              oldSettings.isSyncPriceList !== undefined ||
+              oldSettings.isSyncInvoices !== undefined ||
+              oldSettings.companyType === 'CUSTOM'));
+
+        // Build new settings object
+        // If CUSTOM-only setup, only include companies array (all other keys are in the company)
+        // Otherwise, include global settings
+        const newSettings: any = {
+          companies: newCompanies,
+        };
+
+        if (!wasCustomOnlySetup) {
+          // For non-CUSTOM-only setups, include global settings
+          newSettings.ipAddress = oldSettings.ipAddress || '192.168.0.158';
+          newSettings.port = oldSettings.port || '9000';
+          newSettings.syncType = oldSettings.syncType || 'Manual Sync';
+          newSettings.frequency = oldSettings.frequency || '5';
+          newSettings.batchSize = oldSettings.batchSize || 2000;
+          newSettings.isTallyConnected = oldSettings.isTallyConnected ?? true;
+        }
+
+        // Preserve custom settings that should remain at settings level
+        // These are keys that are not company-specific and should be preserved
+        // BUT: If it was a CUSTOM-only setup, these should already be in the company, so skip them
+        if (!wasCustomOnlySetup) {
+          const customSettingsKeys = [
+            'taxMapping',
+            'excludedProductCategories',
+            // Add any other custom settings keys that should be preserved here
+          ];
+
+          customSettingsKeys.forEach((key) => {
+            if (oldSettings[key] !== undefined) {
+              newSettings[key] = oldSettings[key];
+            }
+          });
+        }
+
+        // Preserve any other custom keys that might exist (excluding known keys to remove)
+        // BUT: If it was a CUSTOM-only setup, don't preserve any keys at settings level (they're all in the company)
+        if (!wasCustomOnlySetup) {
+          const keysToExclude = [
+            'companies',
+            'disconnectedCompanies',
+            'companyName',
+            'companyGuid',
+            'companyNamePrev',
+            'companyGuidPrev',
+            'companyNames',
+            'companyType',
+            'isCustomerMaster',
+            'isVoucherCustomerMaster',
+            'isProductMaster',
+            'isVoucherProductMaster',
+            'masterFlagsInitialized',
+            'isInvoicedDocuments',
+            'startDate',
+            'latestAuditLogDate',
+            'salesOrderDate',
+            'isSalesOrder',
+            'isSyncVoucher',
+            'isTrialBalanceSynced',
+            'syncComplete',
+            'logRotation',
+            'invoicedFolderPath',
+            'folderPath',
+            'invoicedFolderPathCustom',
+            'isInvoicedDocumentCustom',
+            'isSyncCustomer',
+            'isSyncProducts',
+            'isSyncPriceList',
+            'isSyncInvoices',
+            'isSyncLedger',
+            'isSyncCfa',
+            'isSyncDivisions',
+            'isSyncTrialBalance',
+            'isSyncOrderInbound',
+            'isSyncDispatchInbound',
+            'isAll',
+            'ipAddress',
+            'port',
+            'syncType',
+            'frequency',
+            'batchSize',
+            'isTallyConnected',
+            'taxMapping', // Already handled above
+            'excludedProductCategories', // Already handled above
+          ];
+
+          // Preserve any other custom keys that aren't in the exclusion list
+          Object.keys(oldSettings).forEach((key) => {
+            if (
+              !keysToExclude.includes(key) &&
+              oldSettings[key] !== undefined &&
+              !key.startsWith('_') // Exclude internal/private keys
+            ) {
+              // Only preserve if it's not already set
+              if (newSettings[key] === undefined) {
+                newSettings[key] = oldSettings[key];
+              }
+            }
+          });
+        }
+
+        // Build new preferences object
+        // Only include userData if it existed in the original preferences
+        const newPreferences: any = {
+          settings: newSettings,
+        };
+
+        // Preserve userData if it existed in the old structure
+        if (existingUserData) {
+          newPreferences.userData = existingUserData;
+        }
+
+        // Preserve any root-level custom keys (outside of settings and userData)
+        // Exclude known ALTERID keys and internal keys
+        const rootLevelKeysToExclude = [
+          'settings',
+          'userData',
+          'CUSTOMER_ALTERID',
+          'TEMP_CUSTOMER_ALTERID',
+          'VOUCHERS_PRODUCTS_ALTERID',
+          'TEMP_VOUCHERS_PRODUCTS_ALTERID',
+          'VOUCHERS_ALTERID',
+          'TEMP_VOUCHERS_ALTERID',
+          'PRODUCT_ALTERID',
+          'TEMP_PRODUCT_ALTERID',
+          'VOUCHERS_CUSTOMERS_ALTERID',
+          'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
+        ];
+
+        Object.keys(preferences).forEach((key) => {
+          if (
+            !rootLevelKeysToExclude.includes(key) &&
+            preferences[key] !== undefined &&
+            !key.startsWith('_') // Exclude internal/private keys
+          ) {
+            // Only preserve if it's not already set
+            if (newPreferences[key] === undefined) {
+              newPreferences[key] = preferences[key];
+            }
+          }
+        });
+
+        // Save migrated preferences
+        writeFileSync(preferencesFile, JSON.stringify(newPreferences, null, 2));
+
+        console.log(
+          'Preferences migration completed successfully. Migrated',
+          newCompanies.length,
+          'companies'
+        );
+      } catch (error) {
+        console.error('Error during preferences migration:', error);
+        // Don't throw - allow app to continue even if migration fails
+      }
+    }
+
     // Load preferences
     function loadPreferences() {
       try {
@@ -2625,12 +3277,26 @@ export default class App {
       async (_event, { syncType, orders }) => {
         try {
           const savedPreferencesconfig = loadPreferences();
-          const latestDateTimeStamp = savedPreferencesconfig?.settings
-            ?.latestAuditLogDate
+
+          // Get latestAuditLogDate from current company in companies array
+          const currentCompanyName = getCurrentCompanyName(
+            savedPreferencesconfig
+          );
+          const companies = Array.isArray(
+            savedPreferencesconfig?.settings?.companies
+          )
+            ? savedPreferencesconfig.settings.companies
+            : [];
+          const currentCompany = companies.find(
+            (company: any) => company?.name === currentCompanyName
+          );
+          const latestAuditLogDate = currentCompany?.latestAuditLogDate;
+
+          const latestDateTimeStamp = latestAuditLogDate
             ? new Date(
-                savedPreferencesconfig?.settings?.latestAuditLogDate > 1e12
-                  ? savedPreferencesconfig?.settings?.latestAuditLogDate
-                  : savedPreferencesconfig?.settings?.latestAuditLogDate * 1000
+                latestAuditLogDate > 1e12
+                  ? latestAuditLogDate
+                  : latestAuditLogDate * 1000
               )
                 .toISOString()
                 .replace('T', '_')
@@ -2693,10 +3359,21 @@ export default class App {
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
+
+      // Get latestAuditLogDate from current company in companies array
+      const currentCompanyName = getCurrentCompanyName(savedPreferencesconfig);
+      const companies = Array.isArray(
+        savedPreferencesconfig?.settings?.companies
+      )
+        ? savedPreferencesconfig.settings.companies
+        : [];
+      const currentCompany = companies.find(
+        (company: any) => company?.name === currentCompanyName
+      );
+      const latestAuditLogDate = currentCompany?.latestAuditLogDate;
+
       const selectedFolderPath =
         savedPreferencesconfig?.settings?.salesFolderPath;
-      const latestAuditLogDate =
-        savedPreferencesconfig?.settings?.latestAuditLogDate;
       console.log('SalesselectedFolderPath', selectedFolderPath);
 
       if (!selectedFolderPath) {

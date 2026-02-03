@@ -31,8 +31,17 @@ export const callSyncWorkspace = async (
   try {
     // @ts-ignore
     const pref = await window.electron?.getPreferences();
-    const workspaceId = pref?.userData?.workspaceId;
-    const startDate = pref?.settings?.startDate;
+
+    // Get current company from companies array
+    const companies = Array.isArray(pref?.settings?.companies)
+      ? pref.settings.companies
+      : [];
+    const currentCompany = companies.find(
+      (company: any) => company?.isCurrent === true
+    );
+
+    const workspaceId = currentCompany?.workSpaceId;
+    const startDate = currentCompany?.startDate;
 
     if (workspaceId && startDate) {
       const syncDate = formatSyncDate(startDate);
