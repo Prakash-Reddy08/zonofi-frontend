@@ -7,10 +7,13 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { SiftScreenEnum, ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 import {
@@ -549,7 +552,13 @@ export const TurnoverCustomerDetails: React.FC = () => {
             }}
             SiftScreenType={SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS}
             filter={{
-              listInputItemOptions: [],
+              listInputItemOptions:
+                selectedTab === 'schemes'
+                  ? [ListInputItemOptions.schemeActiveStatus]
+                  : [
+                      ListInputItemOptions.turnoverInvoiceStatus,
+                      ListInputItemOptions.turnoverInvoiceValidationStatus,
+                    ],
             }}
             calendar={{
               dateSelectionRange: {
@@ -575,6 +584,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
               paddingRight: 0,
             }}
           />
+          <AppliedSmartFilterView />
         </div>
 
         <div className="turnover-customer-details-table-wrapper">

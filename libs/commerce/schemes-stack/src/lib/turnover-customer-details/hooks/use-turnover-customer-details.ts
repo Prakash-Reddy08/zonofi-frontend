@@ -4,6 +4,9 @@ import {
   useAppSelector,
   getWorkspaceId,
   getSearchKey,
+  getAppliedFilters,
+  getSelectedFilterIds,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   useLazyGetTurnoverCustomerDetailsQuery,
@@ -14,7 +17,10 @@ import {
 } from '@zonofi/graph-ql-store';
 import moment from 'moment';
 import { TurnOverInvoiceValidationStatus } from '../../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
-import { mapValidationStatus } from '../../constants/turnover-validation-status';
+import {
+  mapValidationStatus,
+  VALIDATION_STATUS_REVERSE_MAP,
+} from '../../constants/turnover-validation-status';
 
 export type TurnOverCustomerDetailsSummary = {
   customerName: string;
@@ -148,10 +154,18 @@ const getCustomerSlab = (
   };
 };
 
+// Map display names to DB enum for invoice status filter
+const INVOICE_STATUS_REVERSE_MAP: Record<string, string> = {
+  Pending: 'PENDING',
+  Approved: 'APPROVED',
+  Rejected: 'REJECTED',
+};
+
 export const useTurnoverCustomerDetails = () => {
   const { id: customerId } = useParams<{ id: string }>();
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey) || '';
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [appliedSearch, setAppliedSearch] = useState('');
 
   const [selectedTab, setSelectedTab] =
@@ -316,6 +330,50 @@ export const useTurnoverCustomerDetails = () => {
       }
     }
 
+    // Add status filter (Active / Expired / Upcoming) - same as scheme list
+    const selectedStatus = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.schemeActiveStatus
+    );
+    if (selectedStatus.length > 0) {
+      const now = moment().format('YYYY-MM-DD');
+      const statusConditions: any[] = [];
+      selectedStatus.forEach((status) => {
+        if (status === 'ACTIVE') {
+          statusConditions.push({
+            _and: [
+              { start_date: { _lte: now } },
+              {
+                _or: [
+                  { end_date: { _gte: now } },
+                  { end_date: { _is_null: true } },
+                ],
+              },
+            ],
+          });
+        } else if (status === 'EXPIRED') {
+          statusConditions.push({
+            end_date: { _lt: now },
+          });
+        } else if (status === 'COMING_SOON' || status === 'UPCOMING') {
+          statusConditions.push({
+            start_date: { _gt: now },
+          });
+        }
+      });
+      if (statusConditions.length > 0) {
+        const statusCondition = { _or: statusConditions };
+        if (where._and) {
+          where._and.push(statusCondition);
+        } else if (where.id) {
+          where._and = [{ id: { ...where.id } }, statusCondition];
+          delete where.id;
+        } else {
+          where._and = [statusCondition];
+        }
+      }
+    }
+
     // Add date filter
     if (dateRange.startDate && dateRange.endDate) {
       const startDate = moment(dateRange.startDate).format('YYYY-MM-DD');
@@ -343,7 +401,7 @@ export const useTurnoverCustomerDetails = () => {
     }
 
     return Object.keys(where).length > 0 ? where : undefined;
-  }, [workspaceId, schemeIds, appliedSearch, dateRange]);
+  }, [workspaceId, schemeIds, appliedSearch, dateRange, appliedFilters]);
 
   // Build where clause for invoices query
   const buildInvoicesWhereClause = useCallback(() => {
@@ -352,14 +410,45 @@ export const useTurnoverCustomerDetails = () => {
       workspaceId: { _eq: workspaceId },
     };
 
-    // Add status filter
-    if (invoiceFilter !== 'all') {
+    // Status: from filter dropdown (Status) or from chip (All / Pending / Approved / Rejected)
+    const selectedStatusIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverInvoiceStatus
+    );
+    let statusDbValues: string[] | undefined;
+    if (selectedStatusIds.length > 0) {
+      statusDbValues = selectedStatusIds
+        .map((s) => INVOICE_STATUS_REVERSE_MAP[s])
+        .filter((val) => val !== undefined);
+    } else if (invoiceFilter !== 'all') {
       const statusMap: Record<string, string[]> = {
         pending: ['PENDING', 'Duplicate'],
         approved: ['APPROVED'],
         rejected: ['REJECTED'],
       };
-      where.status = { _in: statusMap[invoiceFilter] };
+      statusDbValues = statusMap[invoiceFilter];
+    }
+    if (statusDbValues && statusDbValues.length > 0) {
+      where.status = { _in: statusDbValues };
+    }
+
+    // Add validation status filter from dropdown (same as invoice list)
+    const selectedValidationStatus = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverInvoiceValidationStatus
+    );
+    if (selectedValidationStatus.length > 0) {
+      const enumValues = selectedValidationStatus
+        .map(
+          (status) =>
+            VALIDATION_STATUS_REVERSE_MAP[
+              status as TurnOverInvoiceValidationStatus
+            ]
+        )
+        .filter((val) => val !== '');
+      if (enumValues.length > 0) {
+        where.validationStatus = { _in: enumValues };
+      }
     }
 
     // Add search filter
@@ -385,6 +474,7 @@ export const useTurnoverCustomerDetails = () => {
     invoiceFilter,
     appliedSearch,
     dateRange,
+    appliedFilters,
   ]);
 
   // Fetch all contributions for aggregation
@@ -470,6 +560,7 @@ export const useTurnoverCustomerDetails = () => {
     appliedSearch,
     dateRange.startDate?.getTime(),
     dateRange.endDate?.getTime(),
+    appliedFilters,
     // buildSchemesWhereClause removed - call it inside effect instead
     // fetchSchemeDetails removed - lazy query functions are stable
   ]);
@@ -578,6 +669,7 @@ export const useTurnoverCustomerDetails = () => {
     appliedSearch,
     dateRange.startDate?.getTime(),
     dateRange.endDate?.getTime(),
+    appliedFilters,
     // buildInvoicesWhereClause removed - call it inside effect instead
     // getCustomerInvoices removed - lazy query functions are stable
   ]);
