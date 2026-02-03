@@ -27,7 +27,7 @@ module.exports = (options, context) => ({
 
   plugins: [
     new webpack.DefinePlugin({
-      __DEV__: false,
+      __DEV__: context.configurationName === 'qa' ? true : false,
       ...Object.keys(envObject).reduce((acc, key) => {
         acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
         return acc;
