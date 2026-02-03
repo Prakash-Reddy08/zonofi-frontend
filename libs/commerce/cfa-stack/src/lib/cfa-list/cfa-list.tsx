@@ -17,11 +17,13 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
+import { ZoAvatar } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 import Popup from 'reactjs-popup';
+import './cfa-list.scss';
 
 export interface CfaListProps {
   onOpenDrawer: (obj: UpdateProps) => void;
@@ -198,7 +200,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     <AllInclusiveTable
       columns={columnss}
       data={getRowCellDataMap(data)}
-      wrapperClassName={'fixActionColumn'}
+      wrapperClassName={'fixActionColumn cfaList-data-table'}
     />
   );
 };
