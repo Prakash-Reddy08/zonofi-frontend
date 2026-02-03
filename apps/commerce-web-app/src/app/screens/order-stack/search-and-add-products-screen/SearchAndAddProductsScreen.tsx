@@ -598,9 +598,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   buttonText: {
     color: colors.white.color,
     fontSize: 16,

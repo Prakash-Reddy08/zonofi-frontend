@@ -154,22 +154,27 @@ export const useAudienceList = (props: AudienceListProps) => {
   const audienceType:
     | 'Customers'
     | 'Segments'
-    | 'Dynamic Segments'
+    | 'Dynamic Algo'
+    | 'Dynamic Rule'
     | 'Routes'
     | 'Life Cycles' =
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
       : !_.isUndefined(
             campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
-          )
-        ? 'Dynamic Segments'
-        : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-            'SEGMENT'
-          ? 'Segments'
+          ) && campaignDetails?.audienceType === 'dynamic_algo'
+        ? 'Dynamic Algo'
+        : !_.isUndefined(
+              campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
+            ) && campaignDetails?.audienceType === 'dynamic_rule'
+          ? 'Dynamic Rule'
           : campaignAudienceResponse?.data?.data?.data?.[0]
-                ?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
-            ? 'Life Cycles'
-            : 'Routes';
+                ?.customerGroupType === 'SEGMENT'
+            ? 'Segments'
+            : campaignAudienceResponse?.data?.data?.data?.[0]
+                  ?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+              ? 'Life Cycles'
+              : 'Routes';
 
   const checkboxData = {
     checkboxIcon: allCustomerSelection
@@ -226,7 +231,8 @@ export const useAudienceList = (props: AudienceListProps) => {
     switch (audienceType) {
       case 'Customers':
         return customersList;
-      case 'Dynamic Segments':
+      case 'Dynamic Algo':
+      case 'Dynamic Rule':
         return dynamicSegmentsList;
       case 'Segments':
         return segmentsList;
@@ -260,7 +266,7 @@ export const useAudienceList = (props: AudienceListProps) => {
   const onSearchAddAudience = () => {
     const formData = new FormData();
 
-    if (audienceType === 'Dynamic Segments') {
+    if (audienceType === 'Dynamic Algo' || audienceType === 'Dynamic Rule') {
       audienceIds?.map((id) => {
         formData.append('dynamicSegmentIds[]', id);
       });
@@ -307,9 +313,14 @@ export const useAudienceList = (props: AudienceListProps) => {
       campaignId,
       workspaceId: workspace.id,
       body: {
-        audienceType: audienceType === 'Customers' ? 'static' : 'dynamic',
+        audienceType:
+          audienceType === 'Customers'
+            ? 'static'
+            : audienceType === 'Dynamic Algo'
+              ? 'dynamic_algo'
+              : 'dynamic_rule',
         ...(audienceType === 'Customers' ? { customerIds: ids } : {}),
-        ...(audienceType === 'Dynamic Segments'
+        ...(audienceType === 'Dynamic Algo' || audienceType === 'Dynamic Rule'
           ? { dynamicSegmentIds: ids }
           : {}),
         ...(audienceType === 'Segments' ||

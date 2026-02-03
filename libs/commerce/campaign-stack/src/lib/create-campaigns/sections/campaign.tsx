@@ -96,10 +96,12 @@ export const Campaign: React.FC<CampaignProps> = ({
   onCloseDrawer,
   isJourneyFlow,
 }) => {
+  console.log('check47', campaignData?.audienceType, campaignData?.selectedTab);
   const renderCustomerList = () => (
     <CustomersList
       campaignData={campaignData}
       onChange={onChange}
+      getCampaignFrequencyText={getCampaignFrequencyText}
       setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
       openCustomerUploadDrawer={openCustomerUploadDrawer}
       setOpenCustomersDrawer={setOpenCustomersDrawer}
@@ -151,7 +153,8 @@ export const Campaign: React.FC<CampaignProps> = ({
               : currentStep === 'Audience'
                 ? campaignData?.audienceType === 'static'
                   ? 'Choose your audiences'
-                  : campaignData?.audienceType === 'dynamic'
+                  : campaignData?.audienceType === 'dynamic_algo' ||
+                      campaignData?.audienceType === 'dynamic_rule'
                     ? campaignData?.selectedTab === 0
                       ? 'Choose your audiences by dynamic segments'
                       : campaignData?.selectedTab === 1
@@ -242,18 +245,19 @@ export const Campaign: React.FC<CampaignProps> = ({
         <div className="create-campaign-campaign-page-product">
           {campaignData?.audienceType === 'static' && renderCustomerList()}
           {(campaignData?.audienceType === 'dynamic_algo' ||
-            campaignData?.audienceType === 'dynamic_rule' ||
-            campaignData?.audienceType === 'dynamic') &&
+            campaignData?.audienceType === 'dynamic_rule') &&
             (campaignData?.selectedTab === 0 ||
               campaignData?.selectedTab === 1) && (
               <DynamicSegmentsScreen
                 dynamicSegmentIds={campaignData?.dynamicSegmentIds}
                 onChange={onChange}
                 selectedTab={campaignData?.selectedTab}
+                showFooter={true}
               />
             )}
 
-          {campaignData?.audienceType === 'dynamic' &&
+          {(campaignData?.audienceType === 'dynamic_rule' ||
+            campaignData?.audienceType === 'dynamic_algo') &&
             (campaignData?.selectedTab === 2 ||
               campaignData?.selectedTab === 3 ||
               campaignData?.selectedTab === 4) && (

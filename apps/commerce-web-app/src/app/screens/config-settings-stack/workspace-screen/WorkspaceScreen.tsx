@@ -26,7 +26,7 @@ import moment from 'moment';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 interface workspaceData {
   id: string;
@@ -189,7 +189,7 @@ export const WorkspaceScreen: React.FC = () => {
 
 export default WorkspaceScreen;
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginTop: 10,

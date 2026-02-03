@@ -14,6 +14,7 @@ import {
   RefreshTemplateRequest,
   RefreshTemplateResponse,
   TemplateListResponse,
+  ConfigModule,
 } from './model';
 
 export const configApi = Api.injectEndpoints({
@@ -181,6 +182,36 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
+    getTurnoverConfig: builder.query<
+      ConfigDetailsResponse,
+      { workspaceId: string; sellerWorkspaceId?: string }
+    >({
+      query(arg) {
+        return {
+          url: `configsettings/config`,
+          params: {
+            workspaceId: arg.workspaceId,
+            module: ConfigModule.TURNOVER,
+            rollback: false,
+            ...(arg.sellerWorkspaceId && {
+              sellerWorkspaceId: arg.sellerWorkspaceId,
+            }),
+          },
+          method: 'GET',
+          cache: 'no-cache',
+        };
+      },
+      transformResponse: (response: ConfigDetailsResponse) => {
+        const config = response.config;
+        const transformedConfig = Object.fromEntries(
+          Object.entries(config).map(([key, value]) => [
+            key,
+            value === 'true' ? true : value === 'false' ? false : value,
+          ])
+        );
+        return { ...response, config: transformedConfig };
+      },
+    }),
   }),
 });
 
@@ -197,4 +228,5 @@ export const {
   useLazyGetTemplateWithIdQuery,
   useLazyGetConsumptionReportQuery,
   useTemplatListRefreshMutation,
+  useLazyGetTurnoverConfigQuery,
 } = configApi;

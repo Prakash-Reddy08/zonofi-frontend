@@ -11,7 +11,7 @@ import {
 import { ThemeContext } from '@zonofi/shared';
 import { View, Text } from 'react-native';
 import { Profile } from './Profile';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { ErrorMessage } from './ErrroMessage';
 import { AddressErrorMsg } from './FirmAddress';
 import _ from 'lodash';
@@ -494,7 +494,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 
 export default UserProfile;
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   modalContent: {
     marginRight: 'auto',
     marginTop: 8,

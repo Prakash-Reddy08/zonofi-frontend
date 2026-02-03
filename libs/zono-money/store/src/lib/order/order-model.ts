@@ -184,7 +184,7 @@ export interface POLineData {
   proratedLinePriceWithTax: number;
   status: string;
   orderLineId?: number;
-  productVariantId?: number;
+  productVariantId: number;
   linePrice: number;
   linePriceWithTax: number;
   discountedLinePrice: number;
@@ -304,6 +304,7 @@ export interface PoOrderDetailsResponse {
   includePaymentLink?: boolean;
   priceListId?: string;
   priceListName?: string;
+  deliveryTerms?: string;
 }
 
 export interface AllStatus {
@@ -694,12 +695,12 @@ export interface ErrorsRes {
 
 export interface EditOrderRequest {
   workspaceId: string;
-  orderId?: string;
+  orderId?: string | number;
   customerId?: string;
   poFileId?: string;
   lines?: any;
   body?: {
-    orderId?: string;
+    orderId?: string | number;
     customerId: string;
     lines?: UpdatedLine[];
     poFileId?: string;
@@ -785,6 +786,11 @@ export interface PoListOrderRequest {
 }
 
 export interface PoListOrderResponse {
+  poNumber?: string;
+  deliveryTerms?: string;
+  shippingAddress?: PoOrderShipping;
+  includePaymentLink?: boolean;
+  notes?: {};
   files: PoFile[];
   summary: PoSummary;
   status: string;
@@ -793,6 +799,12 @@ export interface PoListOrderResponse {
   totalRecords: number;
   startRecord: number;
   endRecord: number;
+}
+
+export interface PoOrderShipping {
+  latitude: number | null;
+  longitude: number | null;
+  streetLine1: string;
 }
 
 export interface PoSummary {
@@ -1084,6 +1096,10 @@ export interface OrderDataLine {
   packSize?: string | number;
   productVariantId: number;
   orderId?: number;
+  lineDiscount?: {
+    discount: string;
+    discountType: DiscountType;
+  };
 }
 
 export interface OrderDataSummary {

@@ -1,0 +1,100 @@
+.fixActionColumn.teamList-data-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.fixActionColumn.teamList-data-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
+  background-color: #ebf6fd !important;
+}
+
+.fixActionColumn.teamList-data-table .generic-table.table tr {
+  position: static !important;
+}
+
+.fixActionColumn.teamList-data-table {
+  .profileContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    .team-member-name {
+      color: #000;
+      cursor: pointer;
+      text-decoration: none;
+      transition:
+        color 0.15s ease,
+        text-decoration 0.15s ease;
+    }
+    &:hover .team-member-name {
+      color: rgb(51, 167, 232);
+      text-decoration: underline;
+    }
+  }
+}
+
+.popup-container {
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.popup-small {
+  height: 130px;
+}
+
+.popup-large {
+  height: 160px;
+}
+
+.popup-item {
+  all: unset;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-family: inherit;
+  color: #595959;
+
+  &:hover {
+    background-color: #ebf6fd;
+    color: #595959;
+  }
+
+  &.active {
+    background-color: #ebf6fd;
+    color: #595959;
+  }
+
+  &.danger:hover {
+    background-color: rgba(255, 0, 0, 0.08);
+    color: #d32f2f;
+  }
+}
+
+.popup-divider {
+  height: 1px;
+  width: 100%;
+  background-color: #e0e0e0;
+  margin: 4px 0;
+}

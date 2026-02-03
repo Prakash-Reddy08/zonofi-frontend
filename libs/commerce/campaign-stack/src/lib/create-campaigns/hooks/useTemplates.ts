@@ -26,7 +26,10 @@ export interface BotLibraryList {
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 import _ from 'lodash';
-export const useTemplates = (actionType: CampaignActionType) => {
+export const useTemplates = (
+  actionType: CampaignActionType,
+  currentStep: string
+) => {
   const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
     useGetCampaignCustomTemplatesMutation();
   const [listBotsAPI, listBotsAPIResponse] = useLazyListMessageBotsQuery();
@@ -52,10 +55,14 @@ export const useTemplates = (actionType: CampaignActionType) => {
     getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
   };
   React.useEffect(() => {
-    if (actionType === CampaignActionType.TEMPLATE_VIEW) {
+    if (
+      actionType === CampaignActionType.TEMPLATE_VIEW ||
+      currentStep === 'Templates'
+    ) {
       getTemplates();
     }
-  }, []);
+  }, [actionType, currentStep]);
+
   const templates = [
     SelectedTemplate.ALL,
     SelectedTemplate.ONE_FRAME,

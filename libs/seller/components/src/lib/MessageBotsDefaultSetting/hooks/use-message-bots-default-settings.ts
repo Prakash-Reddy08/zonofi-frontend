@@ -45,7 +45,10 @@ interface RecurringData {
 
 interface InactivityNudgeData {
   enableBotInactivityNudge: boolean;
-  botInactivityNudgeBody: string;
+  /** Body when Enable AI is OFF (manual input) */
+  botInactivityNudgeBodyManual: string;
+  /** Body when Enable AI is ON (AI input) */
+  botInactivityNudgeBodyAI: string;
   enableAIForNudge: boolean;
   sendDelayMinutes: number;
 }
@@ -133,7 +136,8 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [inactivityNudgeData, setInactivityNudgeData] =
     useState<InactivityNudgeData>({
       enableBotInactivityNudge: false,
-      botInactivityNudgeBody: '',
+      botInactivityNudgeBodyManual: '',
+      botInactivityNudgeBodyAI: '',
       enableAIForNudge: false,
       sendDelayMinutes: 10,
     });
@@ -146,11 +150,15 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     []
   );
 
-  // Memoized handler for textarea onChange to prevent unnecessary re-renders
+  // Memoized handler for body text: isAI true = AI-on input, false = manual input (persistent per toggle state)
   const handleBotInactivityNudgeBodyChange = useCallback(
-    (value: string) => {
+    (value: string, isAI: boolean) => {
       if (value.length <= 1024) {
-        updateInactivityNudgeData({ botInactivityNudgeBody: value });
+        updateInactivityNudgeData(
+          isAI
+            ? { botInactivityNudgeBodyAI: value }
+            : { botInactivityNudgeBodyManual: value }
+        );
       }
     },
     [updateInactivityNudgeData]
@@ -392,11 +400,15 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
               }
             : {}),
           ...(inactivityNudgeData.enableBotInactivityNudge &&
-          inactivityNudgeData.botInactivityNudgeBody
+          (inactivityNudgeData.enableAIForNudge
+            ? inactivityNudgeData.botInactivityNudgeBodyAI
+            : inactivityNudgeData.botInactivityNudgeBodyManual)
             ? {
                 inactiveMessage: {
                   isEnabled: inactivityNudgeData.enableBotInactivityNudge,
-                  message: inactivityNudgeData.botInactivityNudgeBody,
+                  message: inactivityNudgeData.enableAIForNudge
+                    ? inactivityNudgeData.botInactivityNudgeBodyAI
+                    : inactivityNudgeData.botInactivityNudgeBodyManual,
                   sendDelayMinutes: inactivityNudgeData.sendDelayMinutes,
                   enablePersonalizedMessage:
                     inactivityNudgeData.enableAIForNudge,
@@ -768,17 +780,20 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp as any
       )?.inactiveMessage;
       if (inactiveMessageData) {
+        const isAI = inactiveMessageData?.enablePersonalizedMessage || false;
+        const message = inactiveMessageData?.message || '';
         setInactivityNudgeData({
           enableBotInactivityNudge: inactiveMessageData?.isEnabled || false,
-          botInactivityNudgeBody: inactiveMessageData?.message || '',
-          enableAIForNudge:
-            inactiveMessageData?.enablePersonalizedMessage || false,
+          botInactivityNudgeBodyManual: isAI ? '' : message,
+          botInactivityNudgeBodyAI: isAI ? message : '',
+          enableAIForNudge: isAI,
           sendDelayMinutes: inactiveMessageData?.sendDelayMinutes || 10,
         });
       } else {
         setInactivityNudgeData({
           enableBotInactivityNudge: false,
-          botInactivityNudgeBody: '',
+          botInactivityNudgeBodyManual: '',
+          botInactivityNudgeBodyAI: '',
           enableAIForNudge: false,
           sendDelayMinutes: 10,
         });

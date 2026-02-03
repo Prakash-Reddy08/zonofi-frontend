@@ -210,7 +210,7 @@
   &.dragging {
     background-color: #ebf6fd;
     box-shadow: 0 4px 12px rgba(50, 167, 232, 0.25);
-    border-color: #32A7E8;
+    border-color: #32a7e8;
     z-index: 100;
   }
 }
@@ -253,8 +253,8 @@
   overflow: visible;
 
   // Rule type selector (first dropdown) - fixed width
-  >.zo-select-container:first-child,
-  >div:first-child {
+  > .zo-select-container:first-child,
+  > div:first-child {
     flex: 0 0 169px;
     min-width: 169px;
     max-width: 169px;
@@ -277,7 +277,7 @@
     position: relative;
 
     // Hide the label span in scheme rules context
-    >span:first-child {
+    > span:first-child {
       display: none !important;
     }
 
@@ -391,7 +391,6 @@
   cursor: pointer;
 }
 
-
 .scheme-rule-group-divider-container {
   position: relative;
   display: flex;
@@ -433,7 +432,9 @@
   font-weight: 500;
   line-height: 20px;
   color: #32a7e8;
-  transition: background-color 0.2s, opacity 0.2s;
+  transition:
+    background-color 0.2s,
+    opacity 0.2s;
 
   &:hover:not(:disabled) {
     background-color: rgba(50, 167, 232, 0.05);
@@ -462,6 +463,8 @@
 
   &.scheme-add-group-button {
     margin-top: 0;
+    justify-content: start;
+    max-width: 110px;
   }
 }
 
@@ -486,7 +489,6 @@
   width: 100%;
   box-sizing: border-box;
 }
-
 
 // Sub-group divider
 .scheme-rule-sub-group-divider-container {
@@ -521,7 +523,7 @@
   position: relative;
 
   // Only hide the direct child span (the label), not nested spans like placeholder
-  >span {
+  > span {
     font-size: 14px;
     line-height: 20px;
     color: #454545;
@@ -862,14 +864,16 @@
   .frequency-number-input {
     width: 100%;
     box-sizing: border-box;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
 
     &:hover {
       border-color: #b0b0b0;
     }
 
     &:focus {
-      border-color: #32A7E8;
+      border-color: #32a7e8;
       box-shadow: 0 0 0 3px rgba(50, 167, 232, 0.1);
     }
 

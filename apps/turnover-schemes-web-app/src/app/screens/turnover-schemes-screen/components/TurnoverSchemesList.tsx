@@ -28,6 +28,7 @@ import {
   SequenceSortOrderModal,
   TurnoverChipFilters,
 } from '@zonofi/commerce-schemes-stack';
+import { ConfigSettingsDrawer } from '@zonofi/commerce-sales-settings-stack';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { KebabMenu } from '@zonofi/zo-components';
@@ -36,6 +37,7 @@ import {
   useLazyGetTurnoverSchemesQuery,
   TurnoverSchemeData,
   useDeleteTurnoverSchemeMutation,
+  useUpdateTurnoverSchemeMutation,
 } from '@zonofi/graph-ql-store';
 import {
   useAppSelector,
@@ -50,6 +52,8 @@ import {
   updateActionToastDataVisibility,
   getActionToastData,
   MultiToastType,
+  clearSearch,
+  Hierarchy,
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -76,6 +80,7 @@ interface TurnoverScheme {
   invoicesAmount: number;
   contributionSKUs: number;
   contributionAmount: number;
+  is_disabled?: boolean;
 }
 
 // Helper to determine scheme status based on dates
@@ -151,6 +156,7 @@ const transformSchemeData = (
       invoicesAmount: invoicesAmount,
       contributionSKUs: contributionSKUs,
       contributionAmount: contributionAmount,
+      is_disabled: scheme.is_disabled,
     };
   });
 };
@@ -201,6 +207,7 @@ const transformSchemeForSortOrder = (
       endDate: scheme.end_date || undefined,
       sortOrder: scheme.sort_order ?? null,
       createdAt: scheme.created_at ?? null,
+      is_disabled: scheme.is_disabled,
     };
   });
 };
@@ -261,6 +268,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     null
   );
   const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
+  const [configDrawerOpen, setConfigDrawerOpen] = useState(false);
   const navigate = useNavigate();
 
   const [isHovered, setIsHovered] = useState(false);
@@ -270,6 +278,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   // GraphQL API hooks
   const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
     useLazyGetTurnoverSchemesQuery();
+  const [updateTurnoverScheme] = useUpdateTurnoverSchemeMutation();
   const [
     fetchAllSchemesForSort,
     { data: allSchemesResponse, isLoading: isLoadingAllSchemes },
@@ -428,11 +437,8 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             sort_order: true,
             created_at: true,
             updated_at: true,
-            turnover_scheme_slabs: {
-              id: true,
-              value: true,
-              reward: true,
-            },
+            is_disabled: true,
+
             customer_scheme_contributions_aggregate: {
               aggregate: {
                 count: true,
@@ -511,11 +517,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           sort_order: true,
           created_at: true,
           updated_at: true,
-          turnover_scheme_slabs: {
-            id: true,
-            value: true,
-            reward: true,
-          },
         },
       },
     });
@@ -638,19 +639,36 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     );
   };
 
+  const handleDisableToggle = async (scheme: TurnoverScheme) => {
+    try {
+      await updateTurnoverScheme({
+        sellerWorkspaceId: workspaceId,
+        input: {
+          id: scheme.id,
+          is_disabled: !scheme.is_disabled,
+        },
+      }).unwrap();
+
+      fetchSchemesData();
+    } catch (error) {
+      // TODO: Implement something on update failing
+    }
+  };
+
   const getRowCellDataMap = (data: TurnoverScheme[]) => {
     return data.map((item) => {
       return {
         schemes: (
           <div
             style={{ cursor: 'pointer' }}
-            onClick={() =>
+            onClick={() => {
               navigate(
                 PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(
                   item.id
                 )
-              )
-            }
+              );
+              dispatch(clearSearch());
+            }}
           >
             <div
               style={{
@@ -698,8 +716,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         status: (
           <div
             style={{
-              backgroundColor:
-                item.status === 'Active'
+              backgroundColor: item?.is_disabled
+                ? '#f0f0f0'
+                : item.status === 'Active'
                   ? '#CCEFE0'
                   : item.status === 'Upcoming'
                     ? '#FFF3E0'
@@ -717,8 +736,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             <span
               style={{
                 fontSize: 12,
-                color:
-                  item.status === 'Active'
+                color: item?.is_disabled
+                  ? '#8c8c8c'
+                  : item.status === 'Active'
                     ? '#135439'
                     : item.status === 'Upcoming'
                       ? '#F57C00'
@@ -727,7 +747,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 fontWeight: 500,
               }}
             >
-              {item.status}
+              {item?.is_disabled ? 'Disabled' : item.status}
             </span>
           </div>
         ),
@@ -800,7 +820,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                       )
                     ),
                 },
-                { isDivider: true },
                 {
                   text: 'Edit Scheme',
                   icon: SHARED_SVGS.EditIconNew,
@@ -813,6 +832,16 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                   text: 'Clone Scheme',
                   icon: SHARED_SVGS.CloneIcon,
                   onClick: () => handleCloneClick(item),
+                },
+                {
+                  text: item?.is_disabled ? 'Enable Scheme' : 'Disable Scheme',
+                  icon: item?.is_disabled
+                    ? SHARED_SVGS.ToggleOnActive
+                    : SHARED_SVGS.ToggleOffDeActive,
+                  onClick: () => {
+                    handleDisableToggle(item);
+                  },
+                  fontColor: item?.is_disabled ? '#000000' : '#DD360C',
                 },
                 { isDivider: true },
                 {
@@ -917,6 +946,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 onClick={() => setOpenSortOrderModal(true)}
                 style={{
                   display: 'inline-flex',
+                  justifyContent: 'center',
                   alignItems: 'center',
                   cursor: 'pointer',
                   height: 32,
@@ -935,7 +965,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 }}
               >
                 <CustomSvg
-                  svg={SHARED_SVGS.SequenceChangeIconComponent}
+                  svg={SHARED_SVGS.SequenceChangeIconNewComponent}
+                  width={21}
+                  height={21}
                   // onClick={() => {
                   //   setOpenSortOrderModal(true);
                   // }}
@@ -1111,21 +1143,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           </div>
         </div>
       </Dialog>
-      {/* Toast Notification */}
-      {actionToastData.visibility && (
-        <MultiToast
-          toastsInfoList={[
-            {
-              open: actionToastData.visibility,
-              onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: actionToastData.type,
-              title: actionToastData.title,
-              description: actionToastData.description,
-              showButton: false,
-            },
-          ]}
-        />
-      )}
       {openSortOrderModal && (
         <SequenceSortOrderModal
           onCloseDrawer={() => setOpenSortOrderModal(false)}
@@ -1142,7 +1159,29 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             fetchSchemesData(true);
             // Also refetch the schemes for the modal to show updated sort order
             fetchAllSchemesForSortOrder();
+
+            dispatch(
+              updateActionToastData({
+                visibility: true,
+                type: 'success' as MultiToastType,
+                title: 'Success',
+                description: 'Scheme updated successfully',
+              })
+            );
           }}
+          onOpenConfigSettings={() => {
+            setOpenSortOrderModal(false);
+            setConfigDrawerOpen(true);
+          }}
+        />
+      )}
+      {configDrawerOpen && (
+        <ConfigSettingsDrawer
+          open={configDrawerOpen}
+          onClose={() => setConfigDrawerOpen(false)}
+          selectedId="turnover"
+          details={{ id: 'turnover', title: 'Turnover' }}
+          hierarchy={Hierarchy.WORKSPACE}
         />
       )}
     </div>

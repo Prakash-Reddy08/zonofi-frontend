@@ -219,7 +219,7 @@ import Rename from './svgs/rename.svg';
 import CloseBlueIcon from './svgs/close_blue.svg';
 import CloseWhiteIcon from './svgs/close_white.svg';
 import CloseCross from './svgs/close.svg?component';
-import ChecklistCloseComp from './svgs/Close.svg?component';
+import ChecklistCloseComp from './svgs/checklist-close.svg?component';
 import AddIconComponent from './svgs/addIconComponent.svg?component';
 import CloseGrey from './svgs/closeGrey.svg?component';
 import searchIcon from './svgs/search-icon.svg';
@@ -806,7 +806,7 @@ import EditIconWhite from './svgs/edit-icon-white.svg';
 import Chat from './svgs/Chat.svg?component';
 import Esacalate from './svgs/Escalate.svg?component';
 import Ledger from './svgs/Ledger.svg?component';
-import Order_ from './svgs/Order.svg?component';
+import Order_ from './svgs/order-black.svg?component';
 import Parse from './svgs/Parse.svg?component';
 import Payment_ from './svgs/Payment.svg?component';
 import Product from './svgs/Product.svg?component';
@@ -951,9 +951,12 @@ import LibraryImagePreview from './pngs/library-image.png';
 import CampaignLogoBlackIcon from './svgs/campaign-logo-black.svg';
 import ReplaceBlueIcon from './svgs/replace-blue-icon.svg';
 import SequenceChangeIconComponent from './svgs/sequence-change.svg?component';
+import SequenceChangeIconNewComponent from './svgs/sequence-change-new.svg?component';
 import UnavailableIcon from './svgs/unavailable-icon.svg';
 import Unavailable from './pngs/unavailable.png';
 import SaveIconWhite from './svgs/save-icon-white.svg';
+import CalenderScheduleIcon from './svgs/calendar-schedule.svg?component';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1133,6 +1136,7 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   DragHandle: DragHandleComp,
+  CalenderScheduleIcon,
   Bysegments,
   Standard,
   NotificationIcon,
@@ -1896,6 +1900,7 @@ export const SHARED_SVGS = {
   CampaignLogoBlackIcon,
   ReplaceBlueIcon,
   SequenceChangeIconComponent,
+  SequenceChangeIconNewComponent,
   UnavailableIcon,
   SaveIconWhite,
 };

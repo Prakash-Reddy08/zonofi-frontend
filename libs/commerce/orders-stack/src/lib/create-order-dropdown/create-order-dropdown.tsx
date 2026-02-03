@@ -1,6 +1,5 @@
 import {
   dispatch,
-  getNavigateFunctions,
   getPrincipalWorkspaceDetails,
   updateHeaderVisible,
   useAppSelector,
@@ -18,6 +17,7 @@ import {
 } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { useNavigationService } from '@zonofi/seller-utilities';
 
 export interface CreateOrderDropdownProps {
   isCfa?: boolean;
@@ -33,7 +33,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
   const navigate = useNavigate();
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
   const selectedPrincipalName = useAppSelector(
     getPrincipalWorkspaceDetails
   ).spaceName;

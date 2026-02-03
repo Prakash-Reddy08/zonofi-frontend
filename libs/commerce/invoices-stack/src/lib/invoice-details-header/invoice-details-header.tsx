@@ -5,7 +5,7 @@ import Icon from 'react-native-easy-icon';
 import InvoiceDownloadAction from '../invoice-download-action/invoice-download-action';
 import { useSearchParams } from 'react-router-dom';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface InvoiceDetailsHeaderProps {
@@ -81,7 +81,7 @@ export const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     borderRadius: 4,
     marginTop: 10,

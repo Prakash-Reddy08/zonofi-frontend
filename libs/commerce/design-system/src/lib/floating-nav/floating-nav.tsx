@@ -18,9 +18,9 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({ onPress }) => {
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'flex-end',

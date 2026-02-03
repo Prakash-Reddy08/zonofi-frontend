@@ -35,7 +35,6 @@ import {
   useLazyGetCustomerListSearchQuery,
   dispatch,
   updateCreateReturnFromHome,
-  getNavigateFunctions,
   updateHeaderVisible,
   updateSearchKey,
   updateSearchActive,
@@ -92,7 +91,10 @@ import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import { CfaSelectionModal, getSelectedPaths } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
-import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
+import {
+  useNavigationService,
+  useUserViewPreferenceUtils,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
@@ -159,7 +161,7 @@ const Customers: React.FC = () => {
   const cfaView = ['cfa', 'sales'].includes(loggedInUser);
 
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =

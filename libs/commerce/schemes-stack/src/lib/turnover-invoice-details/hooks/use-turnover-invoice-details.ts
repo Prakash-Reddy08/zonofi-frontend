@@ -16,6 +16,7 @@ import {
   getSelectedFilterIds,
   addListInputItems,
   useEvaluateTurnoverInvoiceMutation,
+  clearSearch,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
@@ -478,9 +479,14 @@ export const useTurnoverInvoiceDetails = () => {
 
       // Get current contribution amount before refetch
       const currentContributionAmount =
-        getContributionAmountRes?.data?.turnoverinvoice?.[0]
+        (getContributionAmountRes?.data?.turnoverinvoice?.[0]
           ?.turnoverinvoice_detail?.turnoverinvoice
-          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ?? 0;
+          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ||
+          getContributionAmountRes?.data?.turnoverinvoice?.[0]
+            ?.turnoverinvoice_detail?.turnoverinvoice
+            ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
+            ?.total_amount_with_tax) ??
+        0;
 
       // Get invoice number using helper
       const { invoiceNumber } = getInvoiceDetails();
@@ -490,26 +496,25 @@ export const useTurnoverInvoiceDetails = () => {
         updateTurnoverInvoiceSuccessModal({
           isOpen: true,
           invoiceNumber,
-          contributionValue: getFormattedAmount(
-            toMajorCurrency(currentContributionAmount)
-          ),
+          contributionValue: getFormattedAmount(currentContributionAmount),
           status: 'APPROVED',
         })
       );
 
       // Navigate back to TurnoverSchemesScreen
       navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
-
-      // Refetch invoice details to get updated data
-      refetchInvoiceDetails();
     } catch (error) {
       setApproveConfirmDialogOpen(false);
       console.error('Error approving invoice:', error);
       setToastObj({
         displayToast: true,
-        toastMessage: 'Something went wrong while approving the invoice',
+        toastMessage:
+          (error as any)?.data?.message ??
+          'Something went wrong while approving the invoice',
         type: 'error',
       });
+    } finally {
+      refetchInvoiceDetails();
     }
   }, [
     invoiceId,
@@ -572,17 +577,18 @@ export const useTurnoverInvoiceDetails = () => {
 
       // Navigate back to TurnoverSchemesScreen
       navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
-
-      // Refetch invoice details to get updated data
-      refetchInvoiceDetails();
     } catch (error) {
       setRejectConfirmDialogOpen(false);
       console.error('Error rejecting invoice:', error);
       setToastObj({
         displayToast: true,
-        toastMessage: 'Something went wrong while rejecting the invoice',
+        toastMessage:
+          (error as any)?.data?.message ??
+          'Something went wrong while rejecting the invoice',
         type: 'error',
       });
+    } finally {
+      refetchInvoiceDetails();
     }
   }, [
     invoiceId,
@@ -792,18 +798,19 @@ export const useTurnoverInvoiceDetails = () => {
 
   const isEditable = useMemo(() => {
     return (
-      apiInvoice?.status === 'PENDING' ||
-      apiInvoice?.validationStatus === 'DUPLICATE_INVOICE'
+      apiInvoice?.status === 'PENDING' &&
+      apiInvoice?.validationStatus !== 'DUPLICATE_INVOICE'
     );
   }, [apiInvoice]);
 
   const navigateBack = () => {
     let routeUrl =
-      type === 'invoices'
+      type !== 'customer_invoices'
         ? CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES
         : CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(fromSchemeId);
     const url = `${routeUrl}${type === 'invoices' || type === 'customer_invoices' ? '?type=' + type : ''}`;
     navigate(url);
+    dispatch(clearSearch());
   };
 
   const distributorDetails: UiPartyDetails = useMemo(() => {
@@ -902,9 +909,95 @@ export const useTurnoverInvoiceDetails = () => {
     return items;
   }, [invoicedItems, localItems]);
 
+  const updateTotalInvoiceAmount = useCallback(
+    async (value: string) => {
+      try {
+        const query = {
+          update_turnoverinvoice_by_pk: {
+            __args: {
+              pk_columns: {
+                id: invoiceId,
+              },
+              _set: {
+                invoice_amount: toMinorCurrency(Number(value)),
+                lastUpdatedBy:
+                  userData.email ||
+                  (userData.firstName
+                    ? userData.lastName
+                      ? `${userData.firstName} ${userData.lastName}`
+                      : userData.firstName
+                    : null),
+              },
+            },
+            invoice_amount: true,
+            lastUpdatedBy: true,
+          },
+        };
+
+        await updateTurnoverInvoice({
+          sellerWorkspaceId: workspaceId,
+          query: query,
+        }).unwrap();
+
+        refetchInvoiceDetails();
+      } catch (error) {
+        // TODO: Do something on error
+      }
+    },
+    [invoiceId, refetchInvoiceDetails]
+  );
+
+  const normalizeValue = (
+    field: keyof InvoiceItem,
+    value: any
+  ): number | string | null => {
+    switch (field) {
+      case 'hsn':
+        return value || null;
+
+      case 'price': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'qty': {
+        const v = typeof value === 'string' ? parseInt(value, 10) : value;
+        return Number.isFinite(v) ? v : null;
+      }
+
+      case 'discount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? v : null;
+      }
+
+      case 'totalAmount': {
+        const cleaned =
+          typeof value === 'string' ? value.replace(/,/g, '') : value;
+        const v = parseFloat(cleaned);
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      default:
+        return value;
+    }
+  };
+
   const updateItem = useCallback(
     async (id: string, field: keyof InvoiceItem, value: any) => {
-      // Update local state immediately for responsive UI
+      if (!workspaceId || !isEditable) return;
+
+      const originalItem = invoicedItems.find((i) => i.rowId === id);
+      if (!originalItem) return;
+
+      const originalNormalized = normalizeValue(
+        field,
+        (originalItem as any)[field]
+      );
+
+      const newNormalized = normalizeValue(field, value);
+
+      if (originalNormalized === newNormalized) return;
+
       setLocalItems((prev) => ({
         ...prev,
         [id]: {
@@ -913,149 +1006,74 @@ export const useTurnoverInvoiceDetails = () => {
         },
       }));
 
-      // Find the original item to get current values
-      const originalItem = invoicedItems.find((item) => item.rowId === id);
-      if (!originalItem || !workspaceId || !isEditable) {
-        return;
-      }
-
-      // Get the merged item (original + local changes)
-      const currentLocalItem = localItems[id] || {};
-      const mergedItem = {
-        ...originalItem,
-        ...currentLocalItem,
-        [field]: value,
-      };
-
-      // Map UI field names to database column names and prepare update payload
       const updatePayload: Record<string, any> = {};
-      let needsUpdate = false;
 
-      // Handle each editable field
-      if (field === 'hsn') {
-        updatePayload.hsn_code = value || null;
-        needsUpdate = true;
-      } else if (field === 'price') {
-        // Convert price from major currency to minor currency
-        const priceValue =
-          typeof value === 'string' ? parseFloat(value) : value;
-        if (!isNaN(priceValue) && priceValue >= 0) {
-          updatePayload.unit_price = toMinorCurrency(priceValue);
-          needsUpdate = true;
-        }
-      } else if (field === 'qty') {
-        const qtyValue =
-          typeof value === 'string' ? parseInt(value, 10) : value;
-        if (!isNaN(qtyValue) && qtyValue >= 0) {
-          updatePayload.quantity = qtyValue;
-          needsUpdate = true;
-        }
-      } else if (field === 'discount') {
-        const discountValue =
-          typeof value === 'string' ? parseFloat(value) : value;
-        if (!isNaN(discountValue) && discountValue >= 0) {
-          updatePayload.discount = discountValue;
-          needsUpdate = true;
-        }
-      } else if (field === 'totalAmount') {
-        // Parse value, handling formatted strings with commas
-        const cleanedValue =
-          typeof value === 'string' ? value.replace(/,/g, '') : String(value);
-        const totalAmountValue = parseFloat(cleanedValue);
-        if (!isNaN(totalAmountValue) && totalAmountValue >= 0) {
-          updatePayload.total_amount = toMinorCurrency(totalAmountValue);
-          needsUpdate = true;
-        }
-      }
+      if (field === 'hsn') updatePayload.hsn_code = newNormalized;
+      if (field === 'price') updatePayload.unit_price = newNormalized;
+      if (field === 'qty') updatePayload.quantity = newNormalized;
+      if (field === 'discount') updatePayload.discount = newNormalized;
+      if (field === 'totalAmount') updatePayload.total_amount = newNormalized;
+      if (field === 'cgst') updatePayload.cgst = newNormalized;
+      if (field === 'sgst') updatePayload.sgst = newNormalized;
+      if (field === 'igst') updatePayload.igst = newNormalized;
+      if (field === 'uom') updatePayload.uom = newNormalized;
+      if (field === 'unit_price_with_tax')
+        updatePayload.unit_price_with_tax = newNormalized;
+      if (field === 'secondary_discount')
+        updatePayload.secondary_discount = newNormalized;
+      if (field === 'cumulative_discount')
+        updatePayload.cumulative_discount = newNormalized;
+      if (field === 'discount_amount')
+        updatePayload.discount_amount = newNormalized;
+      if (field === 'gst_percentage')
+        updatePayload.gst_percentage = newNormalized;
+      if (field === 'gst_amount') updatePayload.gst_amount = newNormalized;
+      if (field === 'total_amount_with_tax')
+        updatePayload.total_amount_with_tax = newNormalized;
+      if (field === 'taxable_value')
+        updatePayload.taxable_value = newNormalized;
+      if (field === 'header_discount_percentage')
+        updatePayload.header_discount_percentage = newNormalized;
+      if (field === 'header_discount_amount')
+        updatePayload.header_discount_amount = newNormalized;
 
-      // Calculate total_amount if price, qty, or discount changed
-      if (field === 'price' || field === 'qty' || field === 'discount') {
-        const price =
-          field === 'price'
-            ? typeof value === 'string'
-              ? parseFloat(value)
-              : value
-            : typeof mergedItem.price === 'string'
-              ? parseFloat(mergedItem.price)
-              : mergedItem.price;
-        const qty =
-          field === 'qty'
-            ? typeof value === 'string'
-              ? parseInt(value, 10)
-              : value
-            : mergedItem.qty;
-        const discount =
-          field === 'discount'
-            ? typeof value === 'string'
-              ? parseFloat(value)
-              : value
-            : mergedItem.discount;
-
-        if (!isNaN(price) && !isNaN(qty) && !isNaN(discount)) {
-          // Calculate: total = (price * qty) * (1 - discount/100)
-          const subtotal = price * qty;
-          const discountAmount = (subtotal * discount) / 100;
-          const total = subtotal - discountAmount;
-          updatePayload.total_amount = toMinorCurrency(total);
-        }
-      }
-
-      // Set lastUpdatedBy if user data is available
       if (userData) {
-        const userName =
+        updatePayload.lastUpdatedBy =
           userData.email ||
           (userData.firstName
             ? userData.lastName
               ? `${userData.firstName} ${userData.lastName}`
               : userData.firstName
             : null);
-        if (userName) {
-          updatePayload.lastUpdatedBy = userName;
-        }
       }
 
-      // Only make API call if there's something to update
-      if (!needsUpdate || Object.keys(updatePayload).length === 0) {
-        return;
-      }
+      if (Object.keys(updatePayload).length === 0) return;
 
       try {
-        // Build the mutation query
-        const mutationQuery = {
-          update_turnoverinvoice_line_by_pk: {
-            __args: {
-              pk_columns: {
-                id: id,
-              },
-              _set: updatePayload,
-            },
-            id: true,
-            hsn_code: true,
-            unit_price: true,
-            quantity: true,
-            discount: true,
-            total_amount: true,
-            lastUpdatedBy: true,
-          },
-        };
-
         await updateTurnoverInvoice({
           sellerWorkspaceId: workspaceId,
-          query: mutationQuery,
+          query: {
+            update_turnoverinvoice_line_by_pk: {
+              __args: {
+                pk_columns: { id },
+                _set: updatePayload,
+              },
+              id: true,
+            },
+          },
         }).unwrap();
 
-        // Refetch invoice details to get updated data
         refetchInvoiceDetails();
         getProductsAmount();
         getContributionAmount();
-      } catch (error) {
-        console.error('Error updating invoice line item:', error);
-        // Revert local state on error
+      } catch (err) {
+        // Revert optimistic update
         setLocalItems((prev) => {
-          const updated = { ...prev };
-          delete updated[id];
-          return updated;
+          const copy = { ...prev };
+          delete copy[id];
+          return copy;
         });
+
         setToastObj({
           displayToast: true,
           toastMessage: 'Failed to update invoice line item',
@@ -1065,7 +1083,6 @@ export const useTurnoverInvoiceDetails = () => {
     },
     [
       invoicedItems,
-      localItems,
       workspaceId,
       isEditable,
       userData,
@@ -1167,5 +1184,6 @@ export const useTurnoverInvoiceDetails = () => {
         apiInvoice?.validationStatus === 'DUPLICATE_INVOICE') ??
       false,
     onEvaluateClick,
+    updateTotalInvoiceAmount,
   };
 };

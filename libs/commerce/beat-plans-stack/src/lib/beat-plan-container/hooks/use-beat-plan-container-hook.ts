@@ -16,7 +16,6 @@ import {
   BeatPlanStatus,
   BeatPlanDayName,
   BeatPlanScheduleStatus,
-  getNavigateFunctions,
   useUpdateBeatPlanMutation,
   GetBeatPlanScheduleItem,
   BeatPlanScheduleCustomer,
@@ -33,6 +32,7 @@ import moment from 'moment';
 import _, { isEmpty } from 'lodash';
 import dayjs from 'dayjs';
 import { useLocation } from 'react-router-dom';
+import { useNavigationService } from '@zonofi/seller-utilities';
 export interface ListInputItem {
   id?: string;
   value?: string;
@@ -76,7 +76,7 @@ export const useBeatPlanRouteContainerHook = () => {
   const [getBeatPlanById, getBeatPlanByIdResponse] =
     useLazyGetBeatBlanByIdQuery();
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const goToBeatPlans = () => {
     navigateFunctions.navigateToBeatPlans();

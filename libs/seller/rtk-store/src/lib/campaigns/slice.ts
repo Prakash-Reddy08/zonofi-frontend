@@ -75,7 +75,7 @@ export const campaignInitialState: CampaignDataProps = {
   publishNow: false,
   whatsAddEnabled: false,
   scheduleEnable: false,
-  teamMemberEnable: true,
+  teamMemberEnable: false,
   messages: [],
   AddId: '',
   postId: '',
@@ -106,6 +106,10 @@ export const campaignInitialState: CampaignDataProps = {
   campaignFrequencyEnable: false,
   botLibraryId: '',
   isBotEdit: false,
+  openCampaignReccurence: {
+    open: false,
+    id: '',
+  },
   campaignFrequency: {
     startDate: moment().tz('Asia/Kolkata').format('YYYY-MM-DD'),
     startTime: getNextHalfHourTime(),

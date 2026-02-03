@@ -40,7 +40,9 @@ import {
   UOM,
   APP_TYPE,
   updateSearchKey,
+  PoOrderShipping,
 } from '@zonofi/zono-money-store';
+import { CartOtherDetails } from '../../cart/cart-details/other-details/cart-other-details';
 
 const BOTTOM_ACTION_STATUS: Record<string, OrderStatusEnum[]> = {
   [APP_TYPE.SELLER_HUB]: [
@@ -95,9 +97,15 @@ export const OrderDetailsScreenContent: React.FC<
     onNotifyBuyer,
     notifyBuyerApiResponse,
     triggerRefetch,
+    onSaveDetails,
+    savingDetailsLoader,
   } = useOrderDetailsApi({
     orderId: orderId,
     setOpenReplaceProductDrawer,
+  });
+  const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
+  const [selectedLocation, setSelectedLocation] = useState<PoOrderShipping>({
+    ...(poDetailsData?.shippingAddress as PoOrderShipping),
   });
 
   const canEditLine = useMemo(() => {
@@ -226,6 +234,19 @@ export const OrderDetailsScreenContent: React.FC<
     );
   }, [appType, orderStatus]);
 
+  const fetchLocation = () => {
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setSelectedLocation((prev) => ({ ...prev, latitude, longitude }));
+      },
+      (err) => {
+        console.log('Location Error: ', err);
+      },
+      { enableHighAccuracy: true }
+    );
+  };
+
   return (
     <>
       {selectedTab === 0 ? (
@@ -317,10 +338,18 @@ export const OrderDetailsScreenContent: React.FC<
           </div>
         </div>
       ) : (
-        <OrderNoteDisplay
-          orderNoteData={poDetailsData?.notes as Record<string, any>}
-          customerId={poDetailsData?.customerId}
-          shippingAddress={poDetailsData?.shippingAddress}
+        <CartOtherDetails
+          onLocationClick={() => {
+            fetchLocation();
+            setShowLocationModal(true);
+          }}
+          location={selectedLocation}
+          onSaveDetails={onSaveDetails}
+          isLoading={savingDetailsLoader}
+          isEditable={
+            orderStatus === OrderStatusEnum.ADDING_ITEMS ||
+            orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+          }
         />
       )}
       {selectedTab === 0 &&
@@ -382,6 +411,7 @@ export const OrderDetailsScreenContent: React.FC<
                   <CommonButton
                     text="Ask Confirmation"
                     onPress={onNotifyBuyer}
+                    buttonStyle="confrim-button-view"
                     spinnerColor={'white'}
                     endIcon={<ArrowRight color="#ffffff" />}
                     spinnerStyle="accept-button-view-spinner"
@@ -422,16 +452,6 @@ export const OrderDetailsScreenContent: React.FC<
             </div>
           </div>
         )}
-      <DiscountModal
-        open={showDiscountModal}
-        onClose={() => setShowDiscountModal(false)}
-        onApply={onApplyDiscount}
-        data={lineDiscountData as OrderDataLine}
-        orderDiscountType={orderDiscountType as OrderDiscountLevel}
-        orderSummary={orderLineDiscountData}
-        orderLevelDiscount={poDetailsData?.orderDiscount}
-        isOrderSummary={showOrderSummary}
-      />
       <OrderDetailsModalGroup
         discount={{
           open: showDiscountModal,
@@ -457,6 +477,16 @@ export const OrderDetailsScreenContent: React.FC<
           onClose: closeUomModal,
           onUomChange: onChangeUom,
           currentLine: uomModalState.line,
+        }}
+        location={{
+          open: showLocationModal,
+          onClose: () => setShowLocationModal(false),
+          posCords: {
+            latitude: selectedLocation.latitude || 0,
+            longitude: selectedLocation.longitude || 0,
+          },
+          onLocationSelected: (location) =>
+            setSelectedLocation((prev) => ({ ...prev, streetLine1: location })),
         }}
       />
     </>

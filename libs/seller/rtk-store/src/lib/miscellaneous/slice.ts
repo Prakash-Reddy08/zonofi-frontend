@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root/root-types';
 import {
@@ -35,35 +34,6 @@ export const initialMiscellaneousState: Miscellaneous = {
   headerVisible: true,
   selectedCartTab: OrderImportSourceEnum.MANUAL,
   isZonoMoney: false,
-  navigateFunctions: {
-    navigateToOrders: () => {},
-    navigateToManualOrderFromCreateOrderDropdown: () => {},
-    navigateToUploadOrderFromCreateOrderDropdown: () => {},
-    navigateToCustomersManualOrder: () => {},
-    navigateToCustomersUploadOrder: () => {},
-    navigateToCreateManualReturn: () => {},
-    navigateToCustomerCreateManualReturn: () => {},
-    navigateToTrackPO: () => {},
-    navigateToCreateUploadReturn: () => {},
-    navigateToCustomerCreateUploadReturn: () => {},
-    navigateToUploadCustomers: () => {},
-    navigateToBeatPlans: () => {},
-    navigateToSalesTeam: () => {},
-    navigateToSegments: () => {},
-    navigateToGroupSegments: () => {},
-    navigateToSegmentDetails: () => {},
-    navigateToCreateSegment: () => {},
-    navigateToSyncCustomers: () => {},
-    navigateToCustomers: () => {},
-    navigateToUploadProducts: () => {},
-    navigateToUploadProductsHistory: () => {},
-    navigateToUploadCustomersHistory: () => {},
-    navigateToUploadDivisions: () => {},
-    navigateToUploadHeadDivisions: () => {},
-    navigateToUploadSchemes: () => {},
-    navigateToUploadCfa: () => {},
-    navigateToUploadLedgers: () => {},
-  },
   runTour: false,
   activeKeyboardHandler: null,
   bottomTabBarHeight: 0,
@@ -175,9 +145,6 @@ export const miscellaneousSlice = createSlice({
     updateIsZonoMoneyState(state, action: PayloadAction<boolean>) {
       state.isZonoMoney = action.payload;
     },
-    updateNavigateFunctions(state, action: PayloadAction<any>) {
-      state.navigateFunctions = action.payload;
-    },
     updateRunTour(state, action: PayloadAction<boolean>) {
       state.runTour = action.payload;
     },
@@ -257,7 +224,6 @@ export const {
   updateHeaderVisible,
   updateCartTab,
   updateIsZonoMoneyState,
-  updateNavigateFunctions,
   updateRunTour,
   updateActiveKeyboardHandler,
   updateBottomTabBarHeight,
@@ -341,11 +307,6 @@ export const getSelectedCartTab = createSelector(
 export const getIsZonoMoneyState = createSelector(
   getMiscellaneousSliceState,
   (state) => state.isZonoMoney
-);
-
-export const getNavigateFunctions = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state.navigateFunctions
 );
 
 export const getTourState = createSelector(

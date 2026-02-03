@@ -73,7 +73,6 @@ export const useProductByCustomerList = (props?: {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [selectedSegment, setSelectedSegment] = useState('');
 
-  const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
     'addProduct' | 'updateOrRemove' | 'replaceProduct' | 'addToCart' | null
   >(null);
@@ -146,11 +145,7 @@ export const useProductByCustomerList = (props?: {
         onItemPress: ({ id }) => setSelectedSegment(id),
       },
     ]);
-  }, [
-    getProductsListApiResponse?.data?.segmentsSummary,
-    selectedSegment,
-    segmentFilters,
-  ]);
+  }, [getProductsListApiResponse?.data?.segmentsSummary, selectedSegment]);
 
   const fetchProducts = useCallback(
     (pageParams: { pageNo: number; pageSize: number }) => {

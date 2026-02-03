@@ -32,7 +32,7 @@ export type TurnOverSchemeSlab = {
 
 export type TurnOverSchemeSummaryDetails = {
   schemeName: string;
-  status: 'Active' | 'Expired' | 'Upcoming';
+  status: 'Active' | 'Expired' | 'Upcoming' | 'Disabled';
   schemeCode: string;
   startDate: string;
   endDate: string;
@@ -166,7 +166,9 @@ const transformToSummaryDetails = (
 
   return {
     schemeName: scheme.name,
-    status: getSchemeStatus(scheme.start_date, scheme.end_date),
+    status: scheme.is_disabled
+      ? 'Disabled'
+      : getSchemeStatus(scheme.start_date, scheme.end_date),
     schemeCode: scheme.code,
     startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
     endDate: scheme.end_date

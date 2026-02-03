@@ -124,31 +124,32 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
       {} as Record<string, any>
     );
   }, [orderNotes]);
-  return !isEmpty(orderNotes) ? (
+  return (
     <div className="other-details-wrapper">
-      <div className="other-details-wrapper-section">
-        <div className="other-details-wrapper-section-header primary-font-semibold seller-font-size-medium">
-          Notes (Custom)
-        </div>
-        <div className="other-details-wrapper-section-content">
-          {Object.entries(orderNotes)?.map(([key, value], idx) => {
-            console.log('key : value', { key, value });
-            const required =
-              convertSchemaToFields(orderNoteFromEditor)[
-                key as keyof SchemaFields
-              ]?.required || false;
-            return (
-              <div className="order-note-display-item" key={idx}>
-                <span className="order-note-display-item-key primary-font-semibold seller-font-size-medium">
-                  {key}
-                  {required && (
-                    <span className="required seller-font-size-regular primary-font-regular">
-                      *
-                    </span>
-                  )}
-                </span>{' '}
-                <div className="order-note-display-item-input primary-font-regular seller-font-size-medium">
-                  {/* <input
+      {!isEmpty(orderNotes) && (
+        <div className="other-details-wrapper-section">
+          <div className="other-details-wrapper-section-header primary-font-semibold seller-font-size-medium">
+            Notes (Custom)
+          </div>
+          <div className="other-details-wrapper-section-content">
+            {Object.entries(orderNotes)?.map(([key, value], idx) => {
+              console.log('key : value', { key, value });
+              const required =
+                convertSchemaToFields(orderNoteFromEditor)[
+                  key as keyof SchemaFields
+                ]?.required || false;
+              return (
+                <div className="order-note-display-item" key={idx}>
+                  <span className="order-note-display-item-key primary-font-semibold seller-font-size-medium">
+                    {key}
+                    {required && (
+                      <span className="required seller-font-size-regular primary-font-regular">
+                        *
+                      </span>
+                    )}
+                  </span>{' '}
+                  <div className="order-note-display-item-input primary-font-regular seller-font-size-medium">
+                    {/* <input
                     ref={(el) => {
                       if (el) {
                         inputRefs.current[key] = el;
@@ -220,96 +221,100 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                       onUpdateOrderNotes(e);
                     }}
                   /> */}
-                  {isDisabled ? (
-                    (inputValues[key] ??
-                    (typeof value === 'string' || typeof value === 'number'
-                      ? value.toString()
-                      : '-'))
-                  ) : (
-                    <ZoInputText
-                      name="-"
-                      onBlur={(e) => {}}
-                      inputFieldProps={{
-                        value:
-                          inputValues[key] ??
-                          (typeof value === 'string' ||
-                          typeof value === 'number'
-                            ? value.toString()
-                            : ''),
-                        required: required,
-                        onChange: (e) => {
-                          const inputVal = e.target.value;
+                    {isDisabled ? (
+                      (inputValues[key] ??
+                      (typeof value === 'string' || typeof value === 'number'
+                        ? value.toString()
+                        : '-'))
+                    ) : (
+                      <ZoInputText
+                        name="-"
+                        onBlur={(e) => {}}
+                        inputFieldProps={{
+                          value:
+                            inputValues[key] ??
+                            (typeof value === 'string' ||
+                            typeof value === 'number'
+                              ? value.toString()
+                              : ''),
+                          required: required,
+                          onChange: (e) => {
+                            const inputVal = e.target.value;
 
-                          e.target.style.width = 'auto';
-                          e.target.style.width = `${Math.max(
-                            160,
-                            e.target.scrollWidth
-                          )}px`;
+                            e.target.style.width = 'auto';
+                            e.target.style.width = `${Math.max(
+                              160,
+                              e.target.scrollWidth
+                            )}px`;
 
-                          // always update UI value
-                          setInputValues((prev) => ({
-                            ...prev,
-                            [key]: inputVal,
-                          }));
+                            // always update UI value
+                            setInputValues((prev) => ({
+                              ...prev,
+                              [key]: inputVal,
+                            }));
 
-                          setOrderNotesKeyValue((prev) => {
-                            let newVal: any = inputVal;
+                            setOrderNotesKeyValue((prev) => {
+                              let newVal: any = inputVal;
 
-                            if (typeof value === 'number') {
-                              newVal = Number(inputVal);
-                              setInputError((prev) => ({ ...prev, [key]: '' }));
-                            } else if (
-                              value?.type === 'string' &&
-                              value?.format === 'date-time'
-                            ) {
-                              const parsed = moment(
-                                inputVal,
-                                'DD-MM-YYYY HH:mm A',
-                                true
-                              );
-                              if (parsed.isValid()) {
-                                newVal = parsed.toDate().toISOString();
+                              if (typeof value === 'number') {
+                                newVal = Number(inputVal);
                                 setInputError((prev) => ({
                                   ...prev,
                                   [key]: '',
                                 }));
-                              } else {
-                                newVal = null; // don’t store invalid ISO
-                                setInputError((prev) => ({
-                                  ...prev,
-                                  [key]: 'Invalid Date',
-                                }));
+                              } else if (
+                                value?.type === 'string' &&
+                                value?.format === 'date-time'
+                              ) {
+                                const parsed = moment(
+                                  inputVal,
+                                  'DD-MM-YYYY HH:mm A',
+                                  true
+                                );
+                                if (parsed.isValid()) {
+                                  newVal = parsed.toDate().toISOString();
+                                  setInputError((prev) => ({
+                                    ...prev,
+                                    [key]: '',
+                                  }));
+                                } else {
+                                  newVal = null; // don’t store invalid ISO
+                                  setInputError((prev) => ({
+                                    ...prev,
+                                    [key]: 'Invalid Date',
+                                  }));
+                                }
                               }
-                            }
 
-                            return {
-                              ...prev,
-                              [key]: newVal,
-                            };
-                          });
+                              return {
+                                ...prev,
+                                [key]: newVal,
+                              };
+                            });
 
-                          onUpdateOrderNotes(e);
-                        },
-                      }}
-                    />
-                  )}
-                  {value?.type === 'string' &&
-                    value?.format &&
-                    value?.format === 'date-time' &&
-                    inputError[key]?.length > 0 && (
-                      <span className="order-note-display-item-input-info primary-font-regular seller-font-size-mini">
-                        *Please Ensure the date-time format is{' '}
-                        <span className="primary-font-semibold">
-                          DD-MM-YYYY HH:mm A
-                        </span>
-                      </span>
+                            onUpdateOrderNotes(e);
+                          },
+                        }}
+                      />
                     )}
+                    {value?.type === 'string' &&
+                      value?.format &&
+                      value?.format === 'date-time' &&
+                      inputError[key]?.length > 0 && (
+                        <span className="order-note-display-item-input-info primary-font-regular seller-font-size-mini">
+                          *Please Ensure the date-time format is{' '}
+                          <span className="primary-font-semibold">
+                            DD-MM-YYYY HH:mm A
+                          </span>
+                        </span>
+                      )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
       <div className="other-details-wrapper-section">
         <div className="other-details-wrapper-section-header primary-font-semibold seller-font-size-medium">
           Other Details
@@ -478,7 +483,5 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
         }}
       />
     </div>
-  ) : (
-    <EmptyView header={'No Order Notes found'} subHeader={''} />
   );
 };

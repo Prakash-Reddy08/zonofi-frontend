@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import { useTheme } from 'react-native-paper';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import {
   DropDownOptions,
   ThemeContext,
@@ -441,7 +441,7 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     marginBottom: '10rem',
     position: 'relative',

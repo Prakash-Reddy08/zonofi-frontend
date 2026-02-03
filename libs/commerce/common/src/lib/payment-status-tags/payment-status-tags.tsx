@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { PaymentStatusCode } from '@zonofi/seller-rtk-store';
 
 interface PaymentStatusTagsProps {
@@ -108,7 +108,7 @@ export const PaymentStatusTags: React.FC<PaymentStatusTagsProps> = ({
 
 export default PaymentStatusTags;
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   tagContainer: {
     borderRadius: 3,
     flexDirection: 'row',
