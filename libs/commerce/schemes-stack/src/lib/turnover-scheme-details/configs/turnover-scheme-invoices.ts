@@ -21,14 +21,17 @@ export const turnoverSchemeInvoicesConfig: Record<any, ColumnConfig> = {
   invoicesAmount: {
     name: 'Invoices Amount',
     alignment: 'flex-end',
+    sortField: 'invoicesAmount',
   },
   orderedSKUs: {
     name: 'Ordered SKUs',
     alignment: 'flex-end',
+    sortField: 'orderedSKUs',
   },
   contributionSKUs: {
     name: 'Contribution SKUs',
     alignment: 'flex-end',
+    sortField: 'contributionSKUs',
   },
   action: {
     name: 'Actions',
