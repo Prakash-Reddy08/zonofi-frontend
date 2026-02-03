@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -21,6 +21,7 @@ import {
   clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 import { turnoverSchemeCustomerConfig } from '../configs/turnover-scheme-customers';
 import { turnoverSchemeInvoicesConfig } from '../configs/turnover-scheme-invoices';
@@ -246,6 +247,8 @@ export const useTurnoverSchemeDetails = () => {
     startDate: new Date(),
     endDate: new Date(),
   });
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
 
   useEffect(() => {
     setSelectedTab(type);
@@ -599,6 +602,40 @@ export const useTurnoverSchemeDetails = () => {
     turnOverSchemeSummaryDetails.slabs,
   ]);
 
+  // Build GraphQL order_by for customers from sort column and direction
+  const getCustomersOrderBy = useCallback(() => {
+    const dir = sortDirection === 'ASC' ? ('asc' as const) : ('desc' as const);
+    if (selectedTab !== 'customers') return [{ customer_name: 'asc' as const }];
+    switch (sortBy) {
+      case 'totalInvoices':
+        return [{ total_invoice: dir }];
+      case 'invoicesAmount':
+        return [{ total_invoice_amount: dir }];
+      case 'contributionSKUs':
+        return [{ scheme_sku_count: dir }];
+      case 'contributionAmount':
+        return [{ contribution_amount: dir }];
+      default:
+        return [{ customer_name: 'asc' as const }];
+    }
+  }, [sortBy, sortDirection, selectedTab]);
+
+  // Build GraphQL order_by for invoices from sort column and direction
+  const getInvoicesOrderBy = useCallback(() => {
+    const dir = sortDirection === 'ASC' ? ('asc' as const) : ('desc' as const);
+    if (selectedTab !== 'invoices') return [{ created_at: 'desc' as const }];
+    switch (sortBy) {
+      case 'invoicesAmount':
+        return [{ invoice_amount: dir }];
+      case 'orderedSKUs':
+        return [{ turnoverinvoice_lines_aggregate: { count: dir } }];
+      case 'contributionSKUs':
+        return [{ turnoverinvoice_lines_aggregate: { count: dir } }];
+      default:
+        return [{ created_at: 'desc' as const }];
+    }
+  }, [sortBy, sortDirection, selectedTab]);
+
   // Fetch customers when dependencies change
   const fetchCustomersList = useCallback(
     (resetPage = false) => {
@@ -611,6 +648,7 @@ export const useTurnoverSchemeDetails = () => {
 
       const offset = (currentPage - 1) * pageSize;
       const whereClause = buildCustomersWhereClause();
+      const orderBy = getCustomersOrderBy();
 
       fetchCustomers({
         sellerWorkspaceId: workspaceId,
@@ -618,7 +656,7 @@ export const useTurnoverSchemeDetails = () => {
           turnover_customer: {
             __args: {
               ...(whereClause && { where: whereClause }),
-              order_by: [{ customer_name: 'asc' }],
+              order_by: orderBy,
               limit: pageSize,
               offset: offset,
             },
@@ -649,6 +687,7 @@ export const useTurnoverSchemeDetails = () => {
       pageNo,
       pageSize,
       buildCustomersWhereClause,
+      getCustomersOrderBy,
       fetchCustomers,
     ]
   );
@@ -820,6 +859,7 @@ export const useTurnoverSchemeDetails = () => {
 
       const offset = (currentPage - 1) * pageSize;
       const whereClause = buildInvoicesWhereClause();
+      const orderBy = getInvoicesOrderBy();
 
       fetchInvoices({
         sellerWorkspaceId: workspaceId,
@@ -827,7 +867,7 @@ export const useTurnoverSchemeDetails = () => {
           turnoverinvoice: {
             __args: {
               ...(whereClause && { where: whereClause }),
-              order_by: [{ created_at: 'desc' }],
+              order_by: orderBy,
               limit: pageSize,
               offset: offset,
             },
@@ -866,6 +906,7 @@ export const useTurnoverSchemeDetails = () => {
       pageNo,
       pageSize,
       buildInvoicesWhereClause,
+      getInvoicesOrderBy,
       fetchInvoices,
     ]
   );
@@ -1131,11 +1172,26 @@ export const useTurnoverSchemeDetails = () => {
   const startRecord = totalCount === 0 ? 0 : (safePageNo - 1) * pageSize + 1;
   const endRecord = Math.min(totalCount, safePageNo * pageSize);
 
-  // For both customers and invoices, pagination is handled by API
+  // For both customers and invoices, pagination and sorting are handled by API
   const paginatedList = useMemo(() => {
-    // API already handles pagination, return full list
     return activeList;
   }, [activeList, selectedTab]);
+
+  // Re-fetch when sort column/direction changes (reset to page 1)
+  const isSortInitialMount = useRef(true);
+  useEffect(() => {
+    if (isSortInitialMount.current) {
+      isSortInitialMount.current = false;
+      return;
+    }
+    if (schemeCustomerIds.length > 0 && selectedTab === 'customers') {
+      fetchCustomersList(true);
+    }
+    if (schemeInvoiceIds.length > 0 && selectedTab === 'invoices') {
+      fetchInvoicesList(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sortBy, sortDirection]);
 
   const onSelectPageSize = (size: number) => {
     setPageSize(size);
@@ -1148,6 +1204,8 @@ export const useTurnoverSchemeDetails = () => {
     setSelectedTab(tab);
     setPageNo(1);
     setInvoiceFilter('all');
+    setSortBy('');
+    setSortDirection('ASC');
     // Fetch invoices when switching to invoices tab
     if (tab === 'invoices' && schemeInvoiceIds.length > 0) {
       fetchInvoicesList(true);
@@ -1212,7 +1270,13 @@ export const useTurnoverSchemeDetails = () => {
     selectedTab === 'customers'
       ? (turnoverSchemeCustomerConfig as any)
       : (turnoverSchemeInvoicesConfig as any);
-  const columns = useReactTableCell(activeColumnConfig);
+  const columns = useReactTableCell(
+    activeColumnConfig,
+    setSortBy,
+    sortDirection,
+    (dir: string) => setSortDirection(dir),
+    SHARED_SVGS.SortIcon
+  );
 
   return {
     turnOverSchemeSummaryDetails,
