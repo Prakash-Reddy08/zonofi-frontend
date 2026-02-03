@@ -65,6 +65,7 @@ type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 interface TurnoverSchemesListProps {
   selectedFilter: ChipFilterType;
   onFilterChange: (filter: ChipFilterType) => void;
+  setZoToast: (val: { toastMessage: string; displayToast: boolean }) => void;
 }
 
 interface TurnoverScheme {
@@ -252,6 +253,7 @@ const columnConfig: any = {
 export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   selectedFilter,
   onFilterChange,
+  setZoToast,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -274,6 +276,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [isSortOrderActive, setIsSortOrderActive] = useState(false);
   const [isSortOrderHovered, setIsSortOrderHovered] = useState(false);
+  const isInitialMount = React.useRef(true);
 
   // GraphQL API hooks
   const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
@@ -401,6 +404,50 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     return where;
   }, [workspaceId, searchKey, getSelectedStatusFilter]);
 
+  // Build GraphQL order_by from current sort column and direction
+  const getOrderBy = useCallback(() => {
+    const dir = sortDirection === 'ASC' ? ('asc' as const) : ('desc' as const);
+    switch (sortBy) {
+      case 'schemeValidity':
+        return [{ start_date: dir }];
+      case 'status':
+        return [{ end_date: dir }];
+      case 'customers':
+        return [
+          {
+            customer_scheme_contributions_aggregate: { count: dir },
+          },
+        ];
+      case 'totalInvoices':
+        return [
+          {
+            customer_scheme_contributions_aggregate: { count: dir },
+          },
+        ];
+      case 'invoicesAmount':
+        // No direct aggregate for invoice amount sum; fallback to created_at
+        return [{ created_at: dir }];
+      case 'contributionSKUs':
+        return [
+          {
+            customer_scheme_contributions_aggregate: {
+              sum: { contribution_sku: dir },
+            },
+          },
+        ];
+      case 'contributionAmount':
+        return [
+          {
+            customer_scheme_contributions_aggregate: {
+              sum: { contribution: dir },
+            },
+          },
+        ];
+      default:
+        return [{ created_at: 'desc' as const }];
+    }
+  }, [sortBy, sortDirection]);
+
   // Fetch schemes with pagination, search, and filters
   const fetchSchemesData = useCallback(
     (resetPage = false) => {
@@ -413,6 +460,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
 
       const offset = (currentPage - 1) * pageSize;
       const whereClause = buildWhereClause();
+      const orderBy = getOrderBy();
 
       fetchSchemes({
         sellerWorkspaceId: workspaceId,
@@ -420,9 +468,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           turnover_scheme: {
             __args: {
               where: whereClause,
-              // Don't apply GraphQL ordering - let JavaScript sorting handle it
-              // to ensure consistent sorting logic (treating 0 and null the same)
-              order_by: [{ created_at: 'desc' as const }],
+              order_by: orderBy,
               limit: pageSize,
               offset: offset,
             },
@@ -475,10 +521,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         },
       });
     },
-    [workspaceId, pageNo, pageSize, buildWhereClause, fetchSchemes]
+    [workspaceId, pageNo, pageSize, buildWhereClause, fetchSchemes, getOrderBy]
   );
 
-  // Fetch schemes on mount and when dependencies change
+  // Fetch schemes on mount and when pagination/search change
   useEffect(() => {
     if (searchKey) return;
     fetchSchemesData();
@@ -488,6 +534,16 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   useEffect(() => {
     fetchSchemesData(true);
   }, [appliedFilters]);
+
+  // Re-fetch when sort column/direction changes (reset to page 1)
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    if (!workspaceId || searchKey) return;
+    fetchSchemesData(true);
+  }, [sortBy, sortDirection]);
 
   // Fetch all schemes for sort order modal (without pagination)
   const fetchAllSchemesForSortOrder = useCallback(() => {
@@ -535,7 +591,11 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     const transformed = transformSchemeData(
       schemesResponse.turnover_scheme as TurnoverSchemeData[]
     );
-    // Sort schemes: items with sort_order > 0 first (ascending), then items with 0/null at bottom (by created_at desc)
+    // When user has selected a column sort, API already returned the correct order
+    if (sortBy) {
+      return transformed;
+    }
+    // Default view: sort by sort_order (manual sequence) then created_at desc
     return transformed.sort((a, b) => {
       const schemeA = (
         schemesResponse.turnover_scheme as TurnoverSchemeData[]
@@ -558,8 +618,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       if (sortOrderA <= 0 && sortOrderB > 0) {
         return 1;
       }
+      return 0;
     });
-  }, [schemesResponse]);
+  }, [schemesResponse, sortBy]);
 
   // Calculate pagination
   const totalCount =
@@ -1159,15 +1220,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             fetchSchemesData(true);
             // Also refetch the schemes for the modal to show updated sort order
             fetchAllSchemesForSortOrder();
-
-            dispatch(
-              updateActionToastData({
-                visibility: true,
-                type: 'success' as MultiToastType,
-                title: 'Success',
-                description: 'Scheme updated successfully',
-              })
-            );
+            setZoToast({
+              toastMessage: 'Scheme updated successfully',
+              displayToast: true,
+            });
           }}
           onOpenConfigSettings={() => {
             setOpenSortOrderModal(false);

@@ -7,10 +7,13 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { SiftScreenEnum, ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 import {
@@ -91,12 +94,17 @@ export const TurnoverCustomerDetails: React.FC = () => {
     customerSummaryDetails,
     selectedTab,
     handleTabChange,
+    handleViewScheme,
     invoiceFilter,
     setInvoiceFilter,
     openCalender,
     setOpenCalender,
     dateRange,
     setDateRange,
+    sortBy,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     pageNo,
     setPageNo,
     pageSize,
@@ -113,7 +121,11 @@ export const TurnoverCustomerDetails: React.FC = () => {
   const columns = useReactTableCell(
     (selectedTab === 'schemes'
       ? (turnoverCustomerSchemesConfig as any)
-      : (turnoverCustomerInvoicesConfig as any)) as any
+      : (turnoverCustomerInvoicesConfig as any)) as any,
+    setSortBy,
+    sortDirection,
+    (dir: string) => setSortDirection(dir),
+    SHARED_SVGS.SortIcon
   );
 
   // Memoized table data functions for better performance
@@ -186,6 +198,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
             <button
               type="button"
               className="turnover-customer-details-action-link"
+              onClick={() => handleViewScheme(scheme.id)}
             >
               <GetString
                 text={scheme.actionLabel}
@@ -198,7 +211,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
         };
       });
     },
-    []
+    [handleViewScheme]
   );
 
   const getInvoicesTableData = useCallback(
@@ -549,7 +562,14 @@ export const TurnoverCustomerDetails: React.FC = () => {
             }}
             SiftScreenType={SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS}
             filter={{
-              listInputItemOptions: [],
+              listInputItemOptions:
+                selectedTab === 'schemes'
+                  ? [ListInputItemOptions.schemeActiveStatus]
+                  : [
+                      ListInputItemOptions.turnoverInvoiceStatus,
+                      ListInputItemOptions.turnoverInvoiceValidationStatus,
+                      ListInputItemOptions.turnoverCustomerAppliedScheme,
+                    ],
             }}
             calendar={{
               dateSelectionRange: {
@@ -575,6 +595,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
               paddingRight: 0,
             }}
           />
+          <AppliedSmartFilterView />
         </div>
 
         <div className="turnover-customer-details-table-wrapper">

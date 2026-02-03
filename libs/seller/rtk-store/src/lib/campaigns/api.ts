@@ -149,7 +149,7 @@ export const campaginsApi = Api.injectEndpoints({
         meta,
         arg
       ) => {
-        if (isWeb()) {
+        if (!isWeb()) {
           const startDate = arg?.body?.get('startDate');
 
           return {

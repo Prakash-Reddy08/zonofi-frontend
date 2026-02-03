@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './thread-segment-route-filter.scss';
 import Icon from 'react-native-easy-icon';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { SegmentNode } from '@zonofi/seller-rtk-store';
 
 interface ThreadSegmentRouteFilterProps {
@@ -44,12 +45,21 @@ const ThreadSegmentRouteFilter: React.FC<ThreadSegmentRouteFilterProps> = ({
             onClick={() => setExpanded(!expanded)}
           >
             <span className="thread-filter-group-container-children-each-icon">
-              <Icon
-                type="antdesign"
-                name={expanded ? 'caretdown' : 'caretright'}
-                size={12}
-                color="#000"
-              />
+              {expanded ? (
+                <img
+                  alt="caret-down"
+                  src={SHARED_SVGS.CaretDownIcon}
+                  width={'20px'}
+                  height={'20px'}
+                />
+              ) : (
+                <img
+                  alt="caret-right"
+                  src={SHARED_SVGS.CaretRightIcon}
+                  width={'13px'}
+                  height={'13px'}
+                />
+              )}
             </span>
             <span
               className="thread-filter-group-container-children-each-node primary-font-semibold"

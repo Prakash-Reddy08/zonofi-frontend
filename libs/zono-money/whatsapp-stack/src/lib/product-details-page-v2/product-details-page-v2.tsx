@@ -13,6 +13,7 @@ export const ProductDetailsPageV2: React.FC = () => {
     activeProductVariant,
     deleteVariantFromCart,
     getProductDetailsResponse,
+    hasCartChanges,
     hideImages,
     hidePrice,
     isLoading,
@@ -30,6 +31,9 @@ export const ProductDetailsPageV2: React.FC = () => {
     workspaceId,
     isEditing,
     editingVariant,
+    openDescriptionDrawer,
+    onOpenDescriptionDrawer,
+    onCloseDescriptionDrawer,
   } = useProductDetailsPageV2();
 
   return (
@@ -44,6 +48,7 @@ export const ProductDetailsPageV2: React.FC = () => {
             <ProductDetailsHeader
               productName={activeProductVariant?.name}
               totalCartItems={totalCartItems}
+              info={{ showIcon: true, onClick: onOpenDescriptionDrawer }}
             />
             <div className="product-details-pagev2-body">
               {!hideImages && (
@@ -182,6 +187,7 @@ export const ProductDetailsPageV2: React.FC = () => {
               <button
                 className="product-details-footer-add-to-cart-button font-primary-semibold font-size-medium"
                 onClick={() => onAddToCart()}
+                disabled={!hasCartChanges}
               >
                 <img src={SVGS.CartIconWhite} alt="" />
                 {isLoading ? (
@@ -192,6 +198,26 @@ export const ProductDetailsPageV2: React.FC = () => {
                   'Add To Cart'
                 )}
               </button>
+            </div>
+
+            {openDescriptionDrawer && (
+              <div
+                className="product-details-pagev2-backdrop"
+                onClick={onCloseDescriptionDrawer}
+              />
+            )}
+            <div
+              className={`product-details-pagev2-description ${
+                openDescriptionDrawer ? 'open' : ''
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <span className="product-details-pagev2-description-heading font-primary-semibold">
+                Description
+              </span>
+              <span className="product-details-pagev2-description-text font-primary-regular">
+                {activeProductVariant?.shortDescription || 'No Description'}
+              </span>
             </div>
           </>
         )}

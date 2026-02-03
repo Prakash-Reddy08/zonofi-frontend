@@ -54,6 +54,12 @@ export const useProductDetailsPageV2 = () => {
   const [editingVariant, setEditingVariant] = useState<ProductDetailsV2 | null>(
     null
   );
+  const [initialCartSnapshot, setInitialCartSnapshot] = useState<
+    Record<number, number>
+  >({});
+
+  const [openDescriptionDrawer, setOpenDescriptionDrawer] =
+    useState<boolean>(false);
 
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
     useGetOrderDetailsMutation();
@@ -69,6 +75,22 @@ export const useProductDetailsPageV2 = () => {
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
   }, [sourceOrderId]);
+
+  const hasCartChanges = useMemo(() => {
+    return productVariants.some((variant) => {
+      const id = variant.productVariantId;
+      const currentQty = variant.itemInCart?.quantity ?? 0;
+      const initialQty = initialCartSnapshot[id] ?? 0;
+
+      // newly staged
+      if (variant.itemInCart?.staging) return true;
+
+      // quantity changed
+      if (currentQty !== initialQty) return true;
+
+      return false;
+    });
+  }, [productVariants, initialCartSnapshot]);
 
   const deleteVariantFromCart = (variant: ProductDetailsV2) => {
     setEditingVariant(variant);
@@ -150,6 +172,14 @@ export const useProductDetailsPageV2 = () => {
         }),
       });
     }
+  };
+
+  const onOpenDescriptionDrawer = () => {
+    setOpenDescriptionDrawer(true);
+  };
+
+  const onCloseDescriptionDrawer = () => {
+    setOpenDescriptionDrawer(false);
   };
 
   const onStagingTheVariant = (variantId: number) => {
@@ -494,11 +524,34 @@ export const useProductDetailsPageV2 = () => {
     }
   }, [pvId]);
 
+  useEffect(() => {
+    if (openDescriptionDrawer) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [openDescriptionDrawer]);
+
+  useEffect(() => {
+    if (cartAPIResponse?.isSuccess) {
+      const snapshot: Record<number, number> = {};
+      productsInCart?.forEach((item) => {
+        snapshot[item.productVariantId] = item.quantity;
+      });
+      setInitialCartSnapshot(snapshot);
+    }
+  }, [cartAPIResponse]);
+
   return {
     activeProductVariant,
     customerId,
     deleteVariantFromCart,
     getProductDetailsResponse,
+    hasCartChanges,
     hideImages,
     hidePrice,
     isLoading,
@@ -517,5 +570,8 @@ export const useProductDetailsPageV2 = () => {
     workspaceId,
     isEditing,
     editingVariant,
+    openDescriptionDrawer,
+    onOpenDescriptionDrawer,
+    onCloseDescriptionDrawer,
   };
 };
