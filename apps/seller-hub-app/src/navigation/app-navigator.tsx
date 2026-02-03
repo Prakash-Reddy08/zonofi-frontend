@@ -211,7 +211,7 @@ const ViewSelectedProductsScreen = lazy(() =>
 
 const SelectCustomerListActionScreen = lazy(() =>
   import(
-    '../screens/customer-screens/customers-list/select-customer-action-screen'
+    '../screens/common-screen/customers-list/select-customer-action-screen'
   ).then((m) => ({
     default: m.SelectCustomerListActionScreen,
   }))
