@@ -3,14 +3,21 @@ import {
   BottomModal,
   CommonButton,
   DispatchNoteCard,
+  SELLER_WEBAPP_ROUTES,
   SendInvoiceSuccessDrawer,
+  useSendDispatchNote,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../layout';
 import { getSelectedItems, useAppSelector } from '@zonofi/zono-money-store';
 import './view-selected-dispatch-screen.scss';
+import { useNavigate } from 'react-router-dom';
 
 export const ViewSelectedDispatchNoteScreen: React.FC = () => {
   const selectedDispatchNotes = useAppSelector(getSelectedItems);
+  const navigate = useNavigate();
+
+  const { onSendDispatchNote, isLoading, showSuccessModal, onSuccessClose } =
+    useSendDispatchNote(() => navigate(SELLER_WEBAPP_ROUTES.DISPATCH_NOTES));
 
   return (
     <>
@@ -34,8 +41,8 @@ export const ViewSelectedDispatchNoteScreen: React.FC = () => {
         <div className="view-selected-dispatch-notes-footer">
           <CommonButton
             text={'Send'}
-            onPress={() => {}}
-            loading={false}
+            onPress={onSendDispatchNote}
+            loading={isLoading}
             spinnerColor="white"
             buttonStyle="view-selected-dispatch-notes-footer--button"
             spinnerSize={20}
@@ -51,8 +58,8 @@ export const ViewSelectedDispatchNoteScreen: React.FC = () => {
             } been sent successfully`}
           />
         }
-        isVisible={false}
-        onLeftAction={() => {}}
+        isVisible={showSuccessModal}
+        onLeftAction={onSuccessClose}
         showHeader={false}
         showDivider={false}
       />
