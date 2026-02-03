@@ -28,6 +28,7 @@ export interface ToastMessageProps {
    * Provide the type of the toast
    */
   type?: 'success' | 'failure';
+  zIndex?: number;
   /**
    * Give the no. of seconds to display the toast
    */
@@ -41,6 +42,7 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
   endAdornment,
   backgroundColor,
   type,
+  zIndex,
   toastTime = 2,
 }) => {
   const [showToast, setShowToast] = useState<boolean>(false);
@@ -67,6 +69,7 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
           {
             backgroundColor: backgroundColor,
             '--fade-out-delay': toastTime + 's',
+            ...(zIndex !== undefined && { zIndex }),
           } as React.CSSProperties
         }
       >

@@ -65,6 +65,7 @@ type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 interface TurnoverSchemesListProps {
   selectedFilter: ChipFilterType;
   onFilterChange: (filter: ChipFilterType) => void;
+  setZoToast: (val: { toastMessage: string; displayToast: boolean }) => void;
 }
 
 interface TurnoverScheme {
@@ -252,6 +253,7 @@ const columnConfig: any = {
 export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   selectedFilter,
   onFilterChange,
+  setZoToast,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -1159,15 +1161,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             fetchSchemesData(true);
             // Also refetch the schemes for the modal to show updated sort order
             fetchAllSchemesForSortOrder();
-
-            dispatch(
-              updateActionToastData({
-                visibility: true,
-                type: 'success' as MultiToastType,
-                title: 'Success',
-                description: 'Scheme updated successfully',
-              })
-            );
+            setZoToast({
+              toastMessage: 'Scheme updated successfully',
+              displayToast: true,
+            });
           }}
           onOpenConfigSettings={() => {
             setOpenSortOrderModal(false);
