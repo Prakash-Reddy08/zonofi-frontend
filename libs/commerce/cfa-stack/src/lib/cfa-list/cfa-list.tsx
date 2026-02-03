@@ -174,9 +174,7 @@ export const CfaList: React.FC<CfaListProps> = ({
           });
         },
       },
-      status: {
-        isActive: data?.isActive,
-      },
+      gst: data?.GSTNumber ? data.GSTNumber : '-',
       mobile: data.phone ? `+${data?.phone}` : '-',
       cfaCode: data?.fulfillmentLocationCode ?? '-',
       city: data?.cityName ?? '-',
