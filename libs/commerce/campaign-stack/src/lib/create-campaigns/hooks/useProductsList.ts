@@ -591,7 +591,9 @@ export const useProductsList = (props: ProductListHookProps) => {
       );
       reqPayload = {
         ...reqPayload,
-        productVariants: newProductIds?.filter((x) => !_.isUndefined(x)),
+        productVariants: newProductIds
+          ?.filter((x) => !_.isUndefined(x))
+          ?.map((x) => x?.toString()),
       };
     }
     reqPayload = {
