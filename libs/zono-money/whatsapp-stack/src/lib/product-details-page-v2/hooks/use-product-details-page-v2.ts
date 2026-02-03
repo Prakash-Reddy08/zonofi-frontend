@@ -54,6 +54,8 @@ export const useProductDetailsPageV2 = () => {
   const [editingVariant, setEditingVariant] = useState<ProductDetailsV2 | null>(
     null
   );
+  const [openDescriptionDrawer, setOpenDescriptionDrawer] =
+    useState<boolean>(false);
 
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
     useGetOrderDetailsMutation();
@@ -150,6 +152,14 @@ export const useProductDetailsPageV2 = () => {
         }),
       });
     }
+  };
+
+  const onOpenDescriptionDrawer = () => {
+    setOpenDescriptionDrawer(true);
+  };
+
+  const onCloseDescriptionDrawer = () => {
+    setOpenDescriptionDrawer(false);
   };
 
   const onStagingTheVariant = (variantId: number) => {
@@ -494,6 +504,18 @@ export const useProductDetailsPageV2 = () => {
     }
   }, [pvId]);
 
+  useEffect(() => {
+    if (openDescriptionDrawer) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [openDescriptionDrawer]);
+
   return {
     activeProductVariant,
     customerId,
@@ -517,5 +539,8 @@ export const useProductDetailsPageV2 = () => {
     workspaceId,
     isEditing,
     editingVariant,
+    openDescriptionDrawer,
+    onOpenDescriptionDrawer,
+    onCloseDescriptionDrawer,
   };
 };
