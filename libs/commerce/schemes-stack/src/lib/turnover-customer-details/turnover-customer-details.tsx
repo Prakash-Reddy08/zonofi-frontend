@@ -94,6 +94,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
     customerSummaryDetails,
     selectedTab,
     handleTabChange,
+    handleViewScheme,
     invoiceFilter,
     setInvoiceFilter,
     openCalender,
@@ -189,6 +190,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
             <button
               type="button"
               className="turnover-customer-details-action-link"
+              onClick={() => handleViewScheme(scheme.id)}
             >
               <GetString
                 text={scheme.actionLabel}
@@ -201,7 +203,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
         };
       });
     },
-    []
+    [handleViewScheme]
   );
 
   const getInvoicesTableData = useCallback(
@@ -558,6 +560,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
                   : [
                       ListInputItemOptions.turnoverInvoiceStatus,
                       ListInputItemOptions.turnoverInvoiceValidationStatus,
+                      ListInputItemOptions.turnoverCustomerAppliedScheme,
                     ],
             }}
             calendar={{
