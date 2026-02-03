@@ -151,7 +151,7 @@ export const DispatchNoteListContent: React.FC<
             {dispatchNoteListData?.map((dispatchNote) => (
               <DispatchNoteCard
                 key={dispatchNote?.id}
-                dispatchNoteItem={dispatchNote}
+                item={dispatchNote}
                 onDeletePress={() => {}}
                 isDisable={false}
                 showDeletion={false}

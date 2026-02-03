@@ -12,6 +12,7 @@ import {
   NotificationToast,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
+  SendSelectedType,
 } from '@zonofi/seller-hub';
 import {
   useAppSelector,
@@ -194,13 +195,6 @@ const ViewSelectedInvoicesScreen = lazy(() =>
     default: m.ViewSelectedInvoicesScreen,
   }))
 );
-const ViewPaymentSelectedScreen = lazy(() =>
-  import('../screens/payment-screens/view-selected/view-selected-payment').then(
-    (m) => ({
-      default: m.ViewPaymentSelectedScreen,
-    })
-  )
-);
 const ViewSelectedProductsScreen = lazy(() =>
   import(
     '../screens/product-screens/view-selected-products/view-selected-products-screen'
@@ -238,14 +232,6 @@ const DispatchNoteDetailsScreen = lazy(() =>
     default: m.DispatchNoteDetailsScreen,
   }))
 );
-const ViewSelectedDispatchNoteScreen = lazy(() =>
-  import(
-    '../screens/dispatch-notes/selected-dispatch/view-selected-dispatch-screen'
-  ).then((m) => ({
-    default: m.ViewSelectedDispatchNoteScreen,
-  }))
-);
-
 const CustomerProductsListScreen = lazy(() =>
   import(
     '../screens/product-screens/customer-products/customer-products-list-screen'
@@ -253,11 +239,17 @@ const CustomerProductsListScreen = lazy(() =>
     default: m.CustomerProductsListScreen,
   }))
 );
-
 const CustomerCartScreen = lazy(() =>
   import('../screens/cart-screen/customer-cart-screen').then((m) => ({
     default: m.CustomerCartScreen,
   }))
+);
+const ViewSelectedScreen = lazy(() =>
+  import('../screens/common-screen/view-selected/view-selected-screen').then(
+    (m) => ({
+      default: m.ViewSelectedScreen,
+    })
+  )
 );
 
 const ORDER_ROUTES = [
@@ -459,10 +451,6 @@ export const AppNavigator: React.FC = () => {
               element={<ViewSelectedInvoicesScreen />}
             />
             <Route
-              path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_PAYMENTS}
-              element={<ViewPaymentSelectedScreen />}
-            />
-            <Route
               path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}
               element={<SendPaymentRequestScreen />}
             />
@@ -491,6 +479,10 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT}
               element={<PaymentEditScreen />}
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_PAYMENTS}
+              element={<ViewSelectedScreen type={SendSelectedType.PAYMENT} />}
             />
 
             {/* Conversation routes */}
@@ -528,10 +520,11 @@ export const AppNavigator: React.FC = () => {
                 element={<DispatchNoteDetailsScreen />}
               />
             </Route>
-
             <Route
               path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_DISPATCH_NOTES}
-              element={<ViewSelectedDispatchNoteScreen />}
+              element={
+                <ViewSelectedScreen type={SendSelectedType.DISPACH_NOTE} />
+              }
             />
             <Route
               path={SELLER_WEBAPP_ROUTES.CREATE_ORDER}

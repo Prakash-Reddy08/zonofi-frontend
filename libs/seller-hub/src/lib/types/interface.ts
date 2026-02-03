@@ -110,3 +110,8 @@ export enum CustomerListActionType {
   CREATE_ORDER = 'create-order',
   COLLECT_PAYMENT = 'collect-payment',
 }
+
+export enum SendSelectedType {
+  DISPACH_NOTE = 'dispatchNote',
+  PAYMENT = 'payment',
+}

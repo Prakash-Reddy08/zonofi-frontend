@@ -17,7 +17,7 @@ import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 
 interface DispatchNoteCardProps {
-  dispatchNoteItem?: DispatchList;
+  item?: DispatchList;
   onDispatchNotePress?: () => void;
   isDisable?: boolean;
   showDeletion?: boolean;
@@ -26,7 +26,7 @@ interface DispatchNoteCardProps {
 }
 
 export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
-  dispatchNoteItem = {} as DispatchList,
+  item = {} as DispatchList,
   onDispatchNotePress = () => {},
   isDisable = false,
   showDeletion = false,
@@ -35,7 +35,7 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
 }) => {
   const selectedDispatchNotetems = useAppSelector(getSelectedItems);
   const isSelected = selectedDispatchNotetems.some(
-    (selected) => selected.id === dispatchNoteItem.id
+    (selected) => selected.id === item.id
   );
 
   return (
@@ -59,7 +59,7 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      dispatch(updateSelectedItemsMap(dispatchNoteItem));
+                      dispatch(updateSelectedItemsMap(item));
                     }}
                   />
                 ) : (
@@ -69,7 +69,7 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      dispatch(updateSelectedItemsMap(dispatchNoteItem));
+                      dispatch(updateSelectedItemsMap(item));
                     }}
                   />
                 ))}
@@ -81,32 +81,27 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
               />
               <div className="dispatch-note-card-content-header-top-left-info font-semibold">
                 <span className="dispatch-note-card-content-header-top-left-info-number font-semibold">
-                  {dispatchNoteItem?.dispatchDocNumber}
+                  {item?.dispatchDocNumber}
                 </span>
                 <div className="dispatch-note-card-content-header-top-left-info-boxes font-regular">
                   <span className="font-regular">
-                    {moment(dispatchNoteItem?.dispatchDate).format(
-                      'DD/MM/YYYY'
-                    )}
+                    {moment(item?.dispatchDate).format('DD/MM/YYYY')}
                   </span>
-                  •
-                  <span className="font-regular">
-                    {dispatchNoteItem?.numOfBoxes}
-                  </span>
+                  •<span className="font-regular">{item?.numOfBoxes}</span>
                 </div>
               </div>
             </div>
             <div className="dispatch-note-card-content-header-top-right">
               <StatusBadge
-                status={dispatchNoteItem?.status}
+                status={item?.status}
                 style={{
                   backgroundClass: `${
-                    dispatchNoteItem?.status === DispatchNoteStatus.Dispatched
+                    item?.status === DispatchNoteStatus.Dispatched
                       ? 'dispatched'
                       : 'delivered'
                   }`,
                   textClass: `${
-                    dispatchNoteItem?.status === DispatchNoteStatus.Dispatched
+                    item?.status === DispatchNoteStatus.Dispatched
                       ? 'dispatched'
                       : 'delivered'
                   }`,
@@ -115,7 +110,7 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
               {showDeletion && (
                 <TouchableOpacity
                   className="dispatch-note-card-content-header-top-right-img"
-                  onPress={() => onDeletePress?.(dispatchNoteItem)}
+                  onPress={() => onDeletePress?.(item)}
                 >
                   <img
                     src={SVGS.DeleteIcon}
@@ -136,20 +131,20 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
           <span className="dispatch-note-card-content-data-key font-semibold">
             Transporter:{' '}
             <span className="dispatch-note-card-content-data-key-value font-regular">
-              {dispatchNoteItem?.transporterName || 'N/A'}
+              {item?.transporterName || 'N/A'}
             </span>
           </span>
           <span className="dispatch-note-card-content-data-key font-semibold">
             Phone Number:{' '}
             <span className="dispatch-note-card-content-data-key-value font-regular">
-              {dispatchNoteItem?.driverPhone || 'N/A'}
+              {item?.driverPhone || 'N/A'}
             </span>
           </span>
           <span className="dispatch-note-card-content-data-key font-semibold">
             Delivery Date:{' '}
             <span className="dispatch-note-card-content-data-key-value font-regular">
-              {dispatchNoteItem?.deliveryDate
-                ? moment(dispatchNoteItem?.deliveryDate).format('DD/MM/YYYY')
+              {item?.deliveryDate
+                ? moment(item?.deliveryDate).format('DD/MM/YYYY')
                 : 'N/A'}
             </span>
           </span>
