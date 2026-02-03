@@ -101,6 +101,10 @@ export const TurnoverCustomerDetails: React.FC = () => {
     setOpenCalender,
     dateRange,
     setDateRange,
+    sortBy,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     pageNo,
     setPageNo,
     pageSize,
@@ -117,7 +121,11 @@ export const TurnoverCustomerDetails: React.FC = () => {
   const columns = useReactTableCell(
     (selectedTab === 'schemes'
       ? (turnoverCustomerSchemesConfig as any)
-      : (turnoverCustomerInvoicesConfig as any)) as any
+      : (turnoverCustomerInvoicesConfig as any)) as any,
+    setSortBy,
+    sortDirection,
+    (dir: string) => setSortDirection(dir),
+    SHARED_SVGS.SortIcon
   );
 
   // Memoized table data functions for better performance
