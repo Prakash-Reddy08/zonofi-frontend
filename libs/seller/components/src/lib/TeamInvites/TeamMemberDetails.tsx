@@ -473,6 +473,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
                 { color: theme.text.primary },
               ]}
               title="Mobile Number*"
+              disableFloating
               isMobileNumber
               isCopy
               disabled={!isMobileEdit}
@@ -574,9 +575,14 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               ]}
               textInputStyles={[
                 styles.textInputStyle,
-                { color: theme.text.primary },
+                {
+                  color: theme.text.primary,
+                  paddingLeft: 0,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
               ]}
               title="Email Address"
+              disableFloating
               isCopy
               value={teamDetails?.emailAdress ?? ''}
               setErrorMessage={setEmailError}
@@ -648,7 +654,8 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           containerStyle={[
             styles.inputContainerStyle,
             {
-              borderColor: isEdit ? theme.input.border : 'transparent',
+              // borderColor: isEdit ? theme.input.border : 'transparent',
+              borderColor: 'transparent',
               fontFamily: theme.fontConfig.regular.fontFamily,
             },
           ]}
@@ -661,9 +668,14 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           ]}
           textInputStyles={[
             styles.textInputStyle,
-            { color: theme.text.primary },
+            {
+              color: theme.text.primary,
+              paddingLeft: 0,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
           ]}
           title="Full Name"
+          disableFloating
           value={teamDetails?.fullName ?? ''}
           onChangeText={(v) => {
             setIsDisable(false);
@@ -681,20 +693,31 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               data={userRoleOptions}
               isEditTM={isEdit}
               title="Role*"
+              containerOverrideStyle={{
+                marginTop: 20,
+                marginBottom: 0,
+              }}
               containerStyles={[
                 styles.selectContainerStyle,
                 {
                   width: '98%',
-                  marginTop: 20,
+                  marginTop: 0,
                   marginRight: 18,
                   paddingLeft: 13,
+                  paddingTop: 0,
                   borderColor: isEdit ? theme.input.border : 'transparent',
                 },
               ]}
               multiSelectStyle={{ width: '94%' }}
+              optionItemStyle={{
+                paddingHorizontal: 16,
+                paddingVertical: 4,
+              }}
               disabled={!isEdit}
               labelStyles={{
-                marginLeft: -3,
+                marginLeft: -6,
+                top: 20,
+                left: 0,
                 color: isEdit ? theme.input.placeHolder : '#808285',
               }}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
@@ -719,13 +742,27 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             <SelectDropDown
               data={workspace?.isSeller ? userTypeOptions : userTypesOpt}
               title="Type"
+              textStyles={{
+                fontSize: 16,
+                paddingLeft: 10,
+                marginTop: 0,
+              }}
+              containerOverrideStyle={{
+                marginTop: 20,
+                marginBottom: 0,
+              }}
               containerStyles={[
                 styles.selectContainerStyle,
                 {
                   borderColor: isEdit ? theme.input.border : 'transparent',
                   width: '98%',
+                  paddingTop: 0,
                 },
               ]}
+              optionItemStyle={{
+                paddingHorizontal: 16,
+                paddingVertical: 4,
+              }}
               disabled={!isEdit}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={typeDropDownShown}
@@ -796,12 +833,14 @@ const styles = StyleSheet.create({
   },
   inputContainerStyle: {
     borderColor: '#29346280',
-    borderWidth: 1,
+    // borderWidth: 1,
     height: 50,
     borderRadius: 8,
     marginTop: 12,
     width: '100%',
+    paddingTop: 20,
     zIndex: 0,
+    marginBottom: 20,
   },
   addImageStyle: {
     position: 'absolute',
@@ -825,13 +864,13 @@ const styles = StyleSheet.create({
   selectContainerStyle: {
     height: 50,
 
-    marginTop: 20,
+    marginTop: 0,
     paddingRight: 6,
   },
   dropDownContainerStyles: {
     width: 215,
     borderColor: '#29346280',
-    zIndex: 420000000,
+    zIndex: 10,
   },
   flexRow: {
     flexDirection: 'row',
