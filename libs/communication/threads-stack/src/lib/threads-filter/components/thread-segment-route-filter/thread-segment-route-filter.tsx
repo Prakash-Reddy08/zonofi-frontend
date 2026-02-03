@@ -46,7 +46,7 @@ const ThreadSegmentRouteFilter: React.FC<ThreadSegmentRouteFilterProps> = ({
             <span className="thread-filter-group-container-children-each-icon">
               <Icon
                 type="antdesign"
-                name={expanded ? 'caretdown' : 'caretright'}
+                name={expanded ? 'caret-down' : 'caret-right'}
                 size={12}
                 color="#000"
               />
