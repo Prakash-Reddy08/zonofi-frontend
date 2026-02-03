@@ -22,6 +22,8 @@ import moment from 'moment';
 
 import { turnoverSchemeCustomerConfig } from '../configs/turnover-scheme-customers';
 import { turnoverSchemeInvoicesConfig } from '../configs/turnover-scheme-invoices';
+import { mapValidationStatus } from '../../constants/turnover-validation-status';
+import { TurnOverInvoiceValidationStatus } from '../../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
 
 export type TurnOverSchemeSlab = {
   slabId: 'slab-1' | 'slab-2' | 'slab-3';
@@ -74,6 +76,7 @@ export type TurnOverSchemeInvoice = {
   invoiceNumber: string;
   invoiceDate: string;
   status: TurnOverSchemeInvoiceStatus;
+  validationStatus: TurnOverInvoiceValidationStatus | null;
   seller: {
     name: string;
     contactName: string;
@@ -1090,6 +1093,7 @@ export const useTurnoverSchemeDetails = () => {
         invoiceNumber: invoice.invoice_number || '-',
         invoiceDate,
         status: mapInvoiceStatus(invoice.status),
+        validationStatus: mapValidationStatus(invoice.validationStatus),
         seller: {
           name: invoice.sellername || '-',
           contactName: invoice.sellername || '-', // Using sellername as contactName if available
@@ -1101,87 +1105,6 @@ export const useTurnoverSchemeDetails = () => {
       };
     });
   }, [invoicesData, schemeId]);
-
-  // Mock data - remove this after integration is complete
-  const turnOverSchemeInvoicesMock: TurnOverSchemeInvoice[] = [
-    {
-      id: 'inv-1',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'PENDING',
-      seller: { name: 'Agra Chemicals Pvt Ltd', contactName: 'Nisha Patel' },
-      buyerName: 'Vihaan Bhat',
-      invoicesAmount: 20000,
-      orderedSKUs: 25,
-      contributionSKUs: 6,
-    },
-    {
-      id: 'inv-2',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'REJECTED',
-      seller: { name: 'Haldirams Foods Ltd', contactName: 'Saanvi Sharma' },
-      buyerName: 'Aditya Iyer',
-      invoicesAmount: 70000,
-      orderedSKUs: 15,
-      contributionSKUs: 1,
-    },
-    {
-      id: 'inv-3',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'APPROVED',
-      seller: { name: 'Durables India Pvt Ltd', contactName: 'Atharv Reddy' },
-      buyerName: 'Nisha Saxena',
-      invoicesAmount: 53415,
-      orderedSKUs: 7,
-      contributionSKUs: 2,
-    },
-    {
-      id: 'inv-4',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'APPROVED',
-      seller: { name: 'Federal Mogul Goetze India Ltd', contactName: 'Phone' },
-      buyerName: 'Navya Sharma',
-      invoicesAmount: 32394,
-      orderedSKUs: 15,
-      contributionSKUs: 1,
-    },
-    {
-      id: 'inv-5',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'APPROVED',
-      seller: { name: 'Emami Agrotech Ltd', contactName: 'Diya Singh' },
-      buyerName: 'Diya Menon',
-      invoicesAmount: 50377,
-      orderedSKUs: 9,
-      contributionSKUs: 4,
-    },
-    {
-      id: 'inv-6',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'Pending (Duplicate)',
-      seller: { name: 'Kwality Limited', contactName: 'Meera Verma' },
-      buyerName: 'Tara Gupta',
-      invoicesAmount: 82562,
-      orderedSKUs: 16,
-      contributionSKUs: 4,
-    },
-    {
-      id: 'inv-7',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'APPROVED',
-      seller: { name: 'Jindal Stainless Ltd', contactName: 'Aditi Nair' },
-      buyerName: 'Pari Nair',
-      invoicesAmount: 80618,
-      orderedSKUs: 8,
-      contributionSKUs: 2,
-    },
-  ];
 
   // Filtering is now handled in GraphQL query, so no need for in-memory filtering
   const filteredInvoices = turnOverSchemeInvoices;

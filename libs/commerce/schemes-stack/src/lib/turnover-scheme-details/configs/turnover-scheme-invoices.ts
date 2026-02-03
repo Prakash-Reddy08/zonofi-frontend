@@ -10,6 +10,11 @@ export const turnoverSchemeInvoicesConfig: Record<any, ColumnConfig> = {
     field: 'component',
     isComponent: true,
   },
+  validationStatus: {
+    name: 'Validation Status',
+    field: 'component',
+    isComponent: true,
+  },
   seller: {
     name: 'Distributor/CFA',
     field: 'component',
