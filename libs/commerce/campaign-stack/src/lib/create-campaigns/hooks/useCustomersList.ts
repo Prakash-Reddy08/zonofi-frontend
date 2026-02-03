@@ -258,9 +258,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     customerIds: string[],
     campaignId: string
   ) => {
-    const formData = new FormData();
-    //@ts-ignore
-    formData.append('sendNow', false);
+    let reqPayload: any = {
+      sendNow: false,
+    };
 
     const newCustomerIds = customerIds?.filter(
       (id) => !campaignData.assignedCustomerIds?.includes(id)
@@ -268,27 +268,29 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     const appliedFilterpayload = appliedFilterFn();
 
     if (selectedAllCustomers) {
-      formData.append('isSelectAllCustomers', 'true');
-      formData.append('filters', JSON.stringify(appliedFilterpayload));
+      reqPayload = {
+        ...reqPayload,
+        isSelectAllCustomer: true,
+        filters: appliedFilterpayload,
+      };
     } else if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-      newCustomerIds.forEach((id) => {
-        !_.isUndefined(id) && formData.append('customerIds[]', id);
-      });
+      reqPayload = {
+        ...reqPayload,
+        customerIds: newCustomerIds?.filter((x) => !_.isUndefined(x)),
+      };
     }
-    console.log(selectedAllCustomers, 'return the parseddd', formData);
-
-    formData.append(
-      'id',
-      draftCampaignId ||
+    reqPayload = {
+      ...reqPayload,
+      id:
+        draftCampaignId ||
         campaignData?.selectedCampaignId ||
         journeyId ||
-        campaignId
-    );
-
+        campaignId,
+    };
     await createCampaign({
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
-      body: formData,
+      body: reqPayload,
     });
   };
 
