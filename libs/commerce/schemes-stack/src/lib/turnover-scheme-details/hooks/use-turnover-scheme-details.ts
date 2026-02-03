@@ -17,6 +17,8 @@ import {
   addListInputItems,
   updateListInputItem,
   dispatch,
+  updateAppliedFilters,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -1218,6 +1220,8 @@ export const useTurnoverSchemeDetails = () => {
   };
 
   const handleTabChange = (tab: TurnoverSchemeDetailsTab) => {
+    // Clear applied filters when switching tabs so customers-tab filters don't show on invoices tab and vice versa
+    dispatch(clearAppliedFilter());
     setSelectedTab(tab);
     setPageNo(1);
     setInvoiceFilter('all');
@@ -1273,16 +1277,12 @@ export const useTurnoverSchemeDetails = () => {
           value: updatedCustomerFilters,
         })
       );
+      // Sync filters to appliedFilters so the invoice query uses the selected customer (same as clicking Apply in filter drawer)
+      dispatch(updateAppliedFilters());
 
-      // Fetch invoices when switching to invoices tab
-      // Use a longer timeout to ensure filter options are populated first
-      if (schemeInvoiceIds.length > 0) {
-        setTimeout(() => {
-          fetchInvoicesList(true);
-        }, 300);
-      }
+      // Invoice list will refetch via the effect that depends on appliedFilters.listInputItem.customers
     },
-    [appliedFilters, schemeInvoiceIds, fetchInvoicesList, dispatch]
+    [appliedFilters, schemeInvoiceIds, dispatch]
   );
 
   const activeColumnConfig =
