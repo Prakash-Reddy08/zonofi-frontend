@@ -38,6 +38,7 @@ import {
   updateColumnToggleState,
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
+import { getValidationStatusClass } from '../constants/turnover-validation-status';
 
 type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
@@ -56,31 +57,6 @@ const getInvoiceStatusClass = (status: TurnOverInvoiceStatus) => {
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
     default:
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
-  }
-};
-
-const getValidationStatusClass = (
-  validationStatus: TurnOverInvoiceValidationStatus | null
-) => {
-  if (!validationStatus) {
-    return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
-  }
-  switch (validationStatus) {
-    case 'Successful':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success approved-chip';
-    case 'Parsing Failed':
-    case 'Distributor Not Found':
-    case 'Buyer Not Found':
-    case 'Invoice Data Incomplete':
-    case 'Products Unmapped':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
-    case 'Duplicate Invoice':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
-    case 'Partially Mapped':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
-    case 'Parsing the invoice':
-    default:
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
   }
 };
 

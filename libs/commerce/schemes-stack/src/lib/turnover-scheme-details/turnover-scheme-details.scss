@@ -1,3 +1,6 @@
+// Reuse styles from turnover-pending-invoices
+@use '../turnover-pending-invoices/turnover-pending-invoices.scss';
+
 .turnover-scheme-details {
   display: flex;
   flex-direction: column;
@@ -263,7 +266,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
+  min-width: 150px;
 }
 
 .turnover-scheme-details-slab-cell {
