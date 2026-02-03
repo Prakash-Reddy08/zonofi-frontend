@@ -432,7 +432,8 @@ export interface CampaignDetails {
   source: string;
   botId: string;
   audienceType: 'static' | 'dynamic' | 'dynamic_algo' | 'dynamic_rule';
-  schedule: CampaignScheduleDetails;
+  schedules: CampaignScheduleDetails[];
+  scheduleScope: 'CAMPAIGN' | 'CUSTOMER';
   imagePreview: string;
   isCTWAEnabled: boolean;
   productVariants: Product[];
@@ -459,10 +460,12 @@ export interface CampaignScheduleDetails {
   endDate: string;
   repeatFrequency: number;
   repeatType: string;
-  weekDays: null;
-  triggerOnDay: null;
+  weekDays: string;
+  triggerOnDay: string;
   isActive: number;
   scheduleId: string;
+  customerId: string;
+  triggerOnWeekDay: string;
 }
 
 export interface CampaignFunnelDetails {
