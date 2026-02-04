@@ -21,6 +21,7 @@ import {
   FilterRoute,
   Invoice,
   Payment,
+  DispatchList,
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
@@ -59,6 +60,7 @@ export const useDaybookScreen = () => {
   const [invoiceData, setInvoiceData] = useState<Invoice[]>([] as Invoice[]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const [paymentData, setPaymentData] = useState<Payment[]>([] as Payment[]);
+  const [dispatchNoteData, setDispatchNoteData] = useState<DispatchList[]>([]);
 
   const clearAll = () => {
     dispatch(updateSendType(''));
@@ -85,15 +87,26 @@ export const useDaybookScreen = () => {
     dispatch(updateSendType('sendDispatchNote'));
   }, []);
 
+  const getSelectAllData = () => {
+    switch (path) {
+      case FIELD_OPS_ROUTES.INVOICES_LIST:
+        return invoiceData;
+      case FIELD_OPS_ROUTES.PAYMENT:
+        return paymentData;
+      case FIELD_OPS_ROUTES.DISPATCH_NOTES:
+        return dispatchNoteData;
+      default:
+        return [];
+    }
+  };
+
   const handleToggleSelectAll = () => {
     const nextValue = !isSelectedAll;
     dispatch(updateIsSelectedAll(nextValue));
 
     if (nextValue) {
       // Selecting all
-      handleSelectAll(
-        path === FIELD_OPS_ROUTES.INVOICES_LIST ? invoiceData : paymentData
-      );
+      handleSelectAll(getSelectAllData());
     } else {
       // Unselecting all
       dispatch(clearSelectedItemIds());
@@ -148,25 +161,6 @@ export const useDaybookScreen = () => {
     ]
   );
 
-  const filterProps: FilterProps = useMemo(
-    () => ({
-      ...((path === FIELD_OPS_ROUTES.INVOICES_LIST ||
-        path === FIELD_OPS_ROUTES.PAYMENT) &&
-        sendType?.length !== 0 && {
-          selectCheckbox: (
-            <SelectAllToggleInHeader
-              handleToggleSelectAll={handleToggleSelectAll}
-              handleClearSelection={() => {
-                dispatch(clearSelectedItemIds());
-                dispatch(clearSelectedItemsMap());
-              }}
-            />
-          ),
-        }),
-    }),
-    [sendType, selectedIds, isSelectedAll]
-  );
-
   const routeTabMap = {
     [FIELD_OPS_ROUTES.ORDERS_LIST]: 'Orders',
     [FIELD_OPS_ROUTES.INVOICES_LIST]: 'Invoices',
@@ -181,6 +175,26 @@ export const useDaybookScreen = () => {
 
   const selectedTab = tabs.findIndex((t) =>
     location.pathname.includes(t.route)
+  );
+
+  const filterProps: FilterProps = useMemo(
+    () => ({
+      ...((path === FIELD_OPS_ROUTES.INVOICES_LIST ||
+        path === FIELD_OPS_ROUTES.PAYMENT ||
+        path === FIELD_OPS_ROUTES.DISPATCH_NOTES) &&
+        sendType?.length !== 0 && {
+          selectCheckbox: (
+            <SelectAllToggleInHeader
+              handleToggleSelectAll={handleToggleSelectAll}
+              handleClearSelection={() => {
+                dispatch(clearSelectedItemIds());
+                dispatch(clearSelectedItemsMap());
+              }}
+            />
+          ),
+        }),
+    }),
+    [sendType, selectedIds, isSelectedAll]
   );
 
   const renderTabs = () => (
@@ -240,6 +254,7 @@ export const useDaybookScreen = () => {
           <DispatchNoteListContent
             searchConfig={searchProps}
             setShowSearch={setShowSearch}
+            setDispatchNoteData={setDispatchNoteData}
           />
         );
       default:
