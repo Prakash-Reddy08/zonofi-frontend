@@ -7,7 +7,7 @@ import { SVGS } from '../../assets';
 import { TouchableOpacity } from '../../common';
 import './send-actions-tool-tip.scss';
 
-export type ActionType = 'INVOICE' | 'PAYMENT' | 'DISPACH_NOTE';
+export type ActionType = 'ORDER' | 'INVOICE' | 'PAYMENT' | 'DISPACH_NOTE';
 
 interface ActionItem {
   key: string;
@@ -23,6 +23,7 @@ interface SendActionTooltipProps {
   onShareInvoice?: () => void;
   onSendPayment?: () => void;
   onSendDispatchNote?: () => void;
+  onSendOrderReceipt?: () => void;
 }
 
 export const SendActionTooltip: React.FC<SendActionTooltipProps> = ({
@@ -32,11 +33,20 @@ export const SendActionTooltip: React.FC<SendActionTooltipProps> = ({
   onShareInvoice,
   onSendPayment,
   onSendDispatchNote,
+  onSendOrderReceipt,
 }) => {
   const popupRef = useRef<PopupActions>(null);
 
   const actionConfig: Record<ActionType, ActionItem[]> = useMemo(
     () => ({
+      ORDER: [
+        {
+          key: 'orderReciept',
+          icon: SVGS.OrdersBlackIcon,
+          text: 'Send OrderReciept',
+          onPress: onSendOrderReceipt,
+        },
+      ],
       INVOICE: [
         {
           key: 'paymentRequest',

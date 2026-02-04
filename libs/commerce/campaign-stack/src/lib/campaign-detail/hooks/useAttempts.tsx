@@ -1,6 +1,7 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import '../../campaign-detail/campaign-detail.scss';
 import { attemptsList } from '../configs/attempts';
+import { attemptsCustomerLevelList } from '../configs/attempts-customer-level';
 import {
   useGetIsUserPermitted,
   getPaginationKey,
@@ -253,7 +254,10 @@ export const useAttempts = (props: AttemptsProps) => {
   ]);
 
   const getFilteredCustomersList = () => {
-    const filteredList = { ...attemptsList };
+    const filteredList =
+      campaginDetails?.scheduleScope === 'CAMPAIGN'
+        ? { ...attemptsList }
+        : { ...attemptsCustomerLevelList };
     if (!isUserPermittedToEditCampaign) {
       delete filteredList.actions;
     }
@@ -287,54 +291,61 @@ export const useAttempts = (props: AttemptsProps) => {
     id: '',
     customerCode: '',
     firstName: '',
-    name: renderFooterContentItem(
+    schedule: '',
+    customerName: renderFooterContentItem(
       {
         title: 'Total Count',
-        value: campaignAttemptResponse?.data?.data?.attempts?.totalItems,
+        value:
+          campaignAttemptResponse?.data?.data?.attempts?.totalItems?.toString(),
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
     sent: renderFooterContentItem(
       {
         title: 'Total Sent',
         value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Sent']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
     impressions: renderFooterContentItem(
       {
         title: 'Total Impressions',
         value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Impressions']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
     engaged: renderFooterContentItem(
       {
         title: 'Total Engaged',
         value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Engaged']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
     ordered: renderFooterContentItem(
       {
         title: 'Total Ordered',
         value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Ordered']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
   };

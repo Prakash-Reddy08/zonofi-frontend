@@ -22,11 +22,13 @@ interface CampaignInformationProps {
     data?: CampaignDetails;
   };
   isRefreshing: boolean;
+  getCampaignFrequencyText: () => string;
 }
 
 export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   campaginDetails,
   isRefreshing,
+  getCampaignFrequencyText,
 }) => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
@@ -53,6 +55,69 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         ];
   return (
     <div className="campaign-detail-info">
+      {!campaginDetails?.data?.isCTWAEnabled &&
+        ![AdSource.CTWA, AdSource.INDIAMART].includes(
+          campaginDetails?.data?.adSource!
+        ) && (
+          <div className="campaign-detail-info-desc">
+            <GetString
+              text={
+                campaginDetails?.data?.scheduleScope === 'CAMPAIGN'
+                  ? 'Schedule From - To'
+                  : 'Scheduled'
+              }
+              fontStyle="semibold"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+            {isRefreshing ? (
+              <Skeleton width={50} />
+            ) : campaginDetails?.data?.scheduleScope === 'CAMPAIGN' ? (
+              campaginDetails?.data?.startDate ||
+              campaginDetails?.data?.schedules?.[0]?.startDate ? (
+                <GetString
+                  text={`${moment(
+                    moment
+                      .utc(
+                        campaginDetails?.data?.schedules?.[0]?.startDate ??
+                          campaginDetails?.data?.startDate
+                      )
+                      .tz('Asia/Kolkata')
+                      .toDate(),
+                    'DD-MM-YYYY HH:mm:ss'
+                  ).format('DD MMM, hh:mm A')} - ${
+                    (campaginDetails?.data?.schedules?.[0]?.endDate ??
+                    campaginDetails?.data?.endDate)
+                      ? moment(
+                          moment
+                            .utc(campaginDetails?.data?.schedules?.[0]?.endDate)
+                            .tz('Asia/Kolkata')
+                            .toDate(),
+                          'DD-MM-YYYY HH:mm:ss'
+                        ).format('DD MMM, hh:mm A')
+                      : 'NA'
+                  }`}
+                />
+              ) : (
+                <GetString text="-" />
+              )
+            ) : (
+              <GetString text="At Individual Customer" />
+            )}
+            {!_.isNull(
+              campaginDetails?.data?.schedules?.[0]?.repeatFrequency
+            ) &&
+              !_.isNull(campaginDetails?.data?.schedules?.[0]?.startDate) && (
+                <GetString
+                  text={getCampaignFrequencyText()}
+                  fontStyle="semibold"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+              )}
+          </div>
+        )}
+
       <div className="campaign-detail-info-desc">
         <GetString
           text="Audience Type"
@@ -257,45 +322,6 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           <GetString text="-" />
         )}
       </div>
-
-      {!campaginDetails?.data?.isCTWAEnabled &&
-        ![AdSource.CTWA, AdSource.INDIAMART].includes(
-          campaginDetails?.data?.adSource!
-        ) && (
-          <div className="campaign-detail-info-desc">
-            <GetString
-              text="Schedule From - To"
-              fontStyle="semibold"
-              fontSize="12px"
-              fontColor="#8C8C8C"
-            />
-            {isRefreshing ? (
-              <Skeleton width={50} />
-            ) : campaginDetails?.data?.startDate ? (
-              <GetString
-                text={`${moment(
-                  moment
-                    .utc(campaginDetails?.data?.schedules?.[0]?.startDate)
-                    .tz('Asia/Kolkata')
-                    .toDate(),
-                  'DD-MM-YYYY HH:mm:ss'
-                ).format('DD MMM, hh:mm A')} - ${
-                  campaginDetails?.data?.schedules?.[0]?.endDate
-                    ? moment(
-                        moment
-                          .utc(campaginDetails?.data?.schedules?.[0]?.endDate)
-                          .tz('Asia/Kolkata')
-                          .toDate(),
-                        'DD-MM-YYYY HH:mm:ss'
-                      ).format('DD MMM, hh:mm A')
-                    : 'NA'
-                }`}
-              />
-            ) : (
-              <GetString text="-" />
-            )}
-          </div>
-        )}
     </div>
   );
 };

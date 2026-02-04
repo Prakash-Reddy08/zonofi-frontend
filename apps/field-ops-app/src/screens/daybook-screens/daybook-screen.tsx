@@ -44,6 +44,7 @@ export const DaybookScreen: React.FC = () => {
     filterProps,
     onSendPayment,
     onSendDispatchNote,
+    onSendOrderReceipt,
   } = useDaybookScreen();
 
   return (
@@ -86,6 +87,14 @@ export const DaybookScreen: React.FC = () => {
                 />
               ),
               allowCustomStyle: true,
+            },
+            path === FIELD_OPS_ROUTES.ORDERS_LIST && {
+              icon: (
+                <SendActionTooltip
+                  type="ORDER"
+                  onSendOrderReceipt={onSendOrderReceipt}
+                />
+              ),
             },
             path === FIELD_OPS_ROUTES.INVOICES_LIST && {
               icon: (

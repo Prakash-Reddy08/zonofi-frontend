@@ -1,4 +1,4 @@
-import { Api } from '../api/root-api';
+import { Api, genqlBaseQuery } from '../api/root-api';
 import {
   GetWorkspaceSlabsRequest,
   GetWorkspaceSlabsResponse,
@@ -22,15 +22,14 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
             turnover_scheme_slabs: {
               __args: {
                 where: {
-                  workspaceId: { _eq: arg.workspaceId },
+                  workspace_id: { _eq: arg.workspaceId },
                 },
-                // Note: DB column is 'contribution', cast needed until types are regenerated
-                order_by: [{ contribution: 'asc' }] as any,
+                order_by: [{ contribution: 'asc' }],
               },
               id: true,
               contribution: true,
-              reward: true,
-              workspaceId: true,
+              rewards: true,
+              workspace_id: true,
             },
           },
         }),
@@ -38,15 +37,15 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
           turnover_scheme_slabs: Array<{
             id: string;
             contribution: number;
-            reward: string | null;
-            workspaceId: string;
+            rewards: string | null;
+            workspace_id: string;
           }>;
         }) => {
           return (response.turnover_scheme_slabs || []).map((slab) => ({
             id: slab.id,
             contribution: slab.contribution,
-            reward: slab.reward,
-            workspaceId: slab.workspaceId,
+            reward: slab.rewards,
+            workspaceId: slab.workspace_id,
           }));
         },
       }
@@ -54,49 +53,109 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
 
     /**
      * Upsert workspace slabs (delete existing and insert new ones)
+     * Note: workspaceId filter doesn't work in delete where clause, so we fetch IDs first
      */
     upsertWorkspaceSlabs: builder.mutation<
       UpsertWorkspaceSlabsResponse,
       UpsertWorkspaceSlabsRequest
     >({
-      query: (arg) => {
-        // First delete existing slabs for the workspace
-        // Then insert new ones
-        const request: any = {
-          delete_turnover_scheme_slabs: {
+      queryFn: async (arg, api, extraOptions) => {
+        // First, fetch existing slabs to get their IDs
+        // workspaceId filter doesn't work in delete where clause, so we delete by IDs
+        const fetchResult = await genqlBaseQuery(
+          {
+            url: 'turnover-schemes/graphql',
+            operation: 'query',
+            params: { sellerWorkspaceId: arg.sellerWorkspaceId },
+            request: {
+              turnover_scheme_slabs: {
+                __args: {
+                  where: {
+                    workspace_id: { _eq: arg.workspaceId },
+                  },
+                },
+                id: true,
+              },
+            },
+          },
+          api,
+          extraOptions
+        );
+
+        const existingIds: string[] = [];
+        if (
+          fetchResult.data &&
+          typeof fetchResult.data === 'object' &&
+          'turnover_scheme_slabs' in fetchResult.data
+        ) {
+          const slabs = (fetchResult.data as any).turnover_scheme_slabs || [];
+          existingIds.push(...slabs.map((slab: { id: string }) => slab.id));
+        }
+
+        // Build delete and insert mutation
+        const request: any = {};
+
+        // Delete existing slabs by IDs if any exist
+        if (existingIds.length > 0) {
+          request.delete_turnover_scheme_slabs = {
             __args: {
               where: {
-                workspaceId: { _eq: arg.workspaceId },
+                id: { _in: existingIds },
               },
             },
             affected_rows: true,
-          },
-        };
+          };
+        }
 
         // Insert new slabs if any
         if (arg.slabs.length > 0) {
           request.insert_turnover_scheme_slabs = {
             __args: {
               objects: arg.slabs.map((slab) => ({
-                contribution: slab.contribution,
-                reward: slab.reward,
-                workspaceId: arg.workspaceId,
+                contribution: slab.contribution, // Database column: contribution
+                rewards: slab.reward, // Database column: rewards (plural)
+                workspace_id: arg.workspaceId, // Database column: workspace_id (snake_case)
               })),
             },
             returning: {
               id: true,
-              contribution: true,
-              reward: true,
-              workspaceId: true,
+              contribution: true, // Use database column name 'contribution'
+              rewards: true, // Use database column name 'rewards' (plural)
+              workspace_id: true, // Use database column name 'workspace_id' (snake_case)
             },
           };
         }
 
-        return {
-          url: 'turnover-schemes/graphql',
-          operation: 'mutation',
-          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
-          request,
+        // Execute the mutation
+        const result = await genqlBaseQuery(
+          {
+            url: 'turnover-schemes/graphql',
+            operation: 'mutation',
+            params: { sellerWorkspaceId: arg.sellerWorkspaceId },
+            request,
+          },
+          api,
+          extraOptions
+        );
+
+        // Transform the response to map database column names to expected format
+        if (result.data && typeof result.data === 'object') {
+          const data = result.data as any;
+          if (data.insert_turnover_scheme_slabs?.returning) {
+            data.insert_turnover_scheme_slabs.returning =
+              data.insert_turnover_scheme_slabs.returning.map((slab: any) => ({
+                id: slab.id,
+                contribution: slab.contribution, // Already correct
+                reward: slab.rewards || slab.reward, // Map 'rewards' (plural) to 'reward' (singular)
+                workspaceId: slab.workspace_id || slab.workspaceId, // Map 'workspace_id' to 'workspaceId'
+              }));
+          }
+        }
+
+        return result as {
+          data: UpsertWorkspaceSlabsResponse;
+          error?: undefined;
+          meta?: any;
         };
       },
     }),
