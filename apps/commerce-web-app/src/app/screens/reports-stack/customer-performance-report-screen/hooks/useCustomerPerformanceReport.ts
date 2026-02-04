@@ -291,7 +291,7 @@ export const useCustomerPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     totalOrders: renderFooterContentItem(
       {
@@ -301,7 +301,7 @@ export const useCustomerPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     companyName: '',
     totalInvoices: renderFooterContentItem(
@@ -313,7 +313,7 @@ export const useCustomerPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     totalInvoicesValue: renderFooterContentItem(
       {
@@ -329,7 +329,7 @@ export const useCustomerPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     totalPendingInvoices: renderFooterContentItem(
       {
@@ -339,7 +339,7 @@ export const useCustomerPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
 
     totalPendingInvoicesValue: renderFooterContentItem(
@@ -357,7 +357,7 @@ export const useCustomerPerformanceReport = () => {
       },
       theme,
       true,
-      -60
+      0
     ),
     outstandingAmount: renderFooterContentItem(
       {
@@ -373,7 +373,7 @@ export const useCustomerPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     state: '',
     district: '',

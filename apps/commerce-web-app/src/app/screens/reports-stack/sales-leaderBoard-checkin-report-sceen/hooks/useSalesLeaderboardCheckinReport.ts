@@ -169,7 +169,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     sellerworkspacename: '',
     customers: renderFooterContentItem(
@@ -179,7 +179,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     checkins: renderFooterContentItem(
       {
@@ -188,7 +188,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     noOfOrders: renderFooterContentItem(
       {
@@ -197,7 +197,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     totalSku: renderFooterContentItem(
       {
@@ -206,7 +206,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       true,
-      -60
+      0
     ),
     totalValue: renderFooterContentItem(
       {
@@ -220,7 +220,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     totalInvoices: renderFooterContentItem(
       {
@@ -229,7 +229,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     paymentCollected: '',
     payments: renderFooterContentItem(
@@ -239,7 +239,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     paymentCollectedByUpi: renderFooterContentItem(
       {
@@ -256,7 +256,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     paymentCollectedByCash: renderFooterContentItem(
       {
@@ -273,7 +273,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     paymentCollectedByCheque: renderFooterContentItem(
       {
@@ -290,7 +290,7 @@ export const useSalesLeaderboardCheckinReport = () => {
       },
       theme,
       true,
-      -60
+      0
     ),
     position: 0,
     name: '',
