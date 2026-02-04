@@ -1145,6 +1145,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         onSuccess={() => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
+          // Automatically evaluate invoice after successful distributor remapping
+          if (invoiceObj?.name) {
+            onEvaluateClick(invoiceObj.name);
+          }
         }}
         setToastObj={setToastObj}
       />
@@ -1156,6 +1160,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         onSuccess={() => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
+          // Automatically evaluate invoice after successful buyer remapping
+          if (invoiceObj?.name) {
+            onEvaluateClick(invoiceObj.name);
+          }
         }}
         setToastObj={setToastObj}
       />
@@ -1196,6 +1204,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             type: 'success',
           });
           refetchInvoiceDetails();
+          // Automatically evaluate invoice after successful product remapping
+          if (invoiceObj?.name) {
+            onEvaluateClick(invoiceObj.name);
+          }
         }}
       />
       {isCustomerDetailsDrawerOpen && (

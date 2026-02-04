@@ -98,6 +98,7 @@ export const TurnoverSchemeActionsApi = Api.injectEndpoints({
         if (arg.input.contribution !== undefined)
           setInput.contribution = arg.input.contribution;
         if (arg.input.type !== undefined) setInput.type = arg.input.type;
+        if (arg.input.rule !== undefined) setInput.rule = arg.input.rule;
 
         return {
           url: 'turnover-schemes/graphql',

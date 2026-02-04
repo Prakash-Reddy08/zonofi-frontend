@@ -352,13 +352,27 @@ export const SchemeActionsSection = forwardRef<
                       placeholder="Select"
                       customZoContainerStyle={{
                         width: '100%',
+                        display: 'flex',
+                        flexDirection: 'column',
+                      }}
+                      customInputStyle={{
+                        height: '38px',
+                        minHeight: '38px',
+                        maxHeight: '38px',
+                        borderRadius: '6px',
+                        boxSizing: 'border-box',
                       }}
                       selectInputStyle={{
                         height: '38px',
-                        padding: '8px',
+                        minHeight: '38px',
+                        maxHeight: '38px',
+                        padding: '8px 10px',
                         fontSize: '14px',
                         lineHeight: '20px',
                         borderRadius: '6px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        boxSizing: 'border-box',
                       }}
                     />
                   </div>

@@ -18,6 +18,7 @@ export interface TurnoverSchemeActionInput {
   points: number;
   quantity_multiplier?: number | null;
   contribution?: number | null;
+  rule?: string | null; // 'INVOICE' | 'CUSTOM' for value-based schemes
 }
 
 /**
@@ -55,6 +56,7 @@ export interface UpdateTurnoverSchemeActionRequest {
     quantity_multiplier?: number | null;
     contribution?: number | null;
     type?: 'POINTS' | 'VALUE';
+    rule?: string | null;
   };
 }
 
@@ -88,6 +90,7 @@ export interface TurnoverSchemeAction {
   points: number;
   quantity_multiplier?: number | null;
   contribution?: number | null;
+  rule?: string | null; // 'INVOICE' | 'CUSTOM' for value-based schemes
   created_at?: string | null;
   updated_at?: string | null;
 }
@@ -139,6 +142,7 @@ export const TURNOVER_SCHEME_ACTION_FIELDS = {
   points: true,
   quantity_multiplier: true,
   contribution: true,
+  rule: true,
   created_at: true,
   updated_at: true,
 } as const;
