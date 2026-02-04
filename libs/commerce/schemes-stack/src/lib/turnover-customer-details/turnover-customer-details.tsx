@@ -27,8 +27,7 @@ import { TurnOverInvoiceValidationStatus } from '../turnover-pending-invoices/ho
 import { turnoverCustomerSchemesConfig } from './configs/turnover-customer-schemes';
 import { turnoverCustomerInvoicesConfig } from './configs/turnover-customer-invoices';
 import { isEmpty } from 'lodash';
-import { Typography } from '@mui/material';
-import SlabProgress from '../../../../common/src/lib/slab-progress/slab-progress';
+import { SlabProgress } from '@zonofi/commerce-common';
 
 const getSchemeStatusTagClass = (status: TurnOverCustomerSchemeStatus) => {
   switch (status) {
@@ -195,39 +194,35 @@ export const TurnoverCustomerDetails: React.FC = () => {
               progress={progress}
               tooltipContent={
                 <div style={{ padding: 'px' }}>
-                  <Typography
+                  <span
                     className="primary-font-regular"
-                    variant="body2"
-                    sx={{ fontWeight: 500, mb: 0.5 }}
+                    style={{ fontWeight: 500, marginBottom: 0.5 }}
                   >
                     {currentSlabName}{' '}
                     {progress === 100 ? 'Completed' : 'In Progress'}
-                  </Typography>
+                  </span>
                   {remainingAmount > 0 ? (
-                    <Typography
-                      className="primary-font-regular"
-                      variant="body2"
-                      sx={{ mb: 0.5 }}
+                    <span
+                      className="primary-font-semibold"
+                      style={{ marginBottom: 0.5 }}
                     >
                       Achieve {getFormattedAmount(remainingAmount)} to reach{' '}
                       {nextSlabName}
-                    </Typography>
+                    </span>
                   ) : (
-                    <Typography
-                      className="primary-font-regular"
-                      variant="body2"
-                      sx={{ mb: 0.5 }}
+                    <span
+                      className="primary-font-semiboold"
+                      style={{ marginBottom: 0.5 }}
                     >
                       Target achieved! 🎉
-                    </Typography>
+                    </span>
                   )}
-                  <Typography
-                    className="primary-font-semibold"
-                    variant="body2"
-                    sx={{ fontWeight: 600 }}
+                  <span
+                    className="primary-font-bold"
+                    style={{ fontWeight: 600, marginBottom: 0.5 }}
                   >
                     Current: {getFormattedAmount(scheme.contributionAmount)}
-                  </Typography>
+                  </span>
                 </div>
               }
             />

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Typography, Tooltip } from '@mui/material';
-import './slab-progress.scss';
+import './slab-progress.style.scss';
 
 interface SlabProgressProps {
   sourceName: string;
@@ -12,7 +12,7 @@ interface SlabProgressProps {
   tooltipContent?: React.ReactNode;
 }
 
-const SlabProgress: React.FC<SlabProgressProps> = ({
+export const SlabProgress: React.FC<SlabProgressProps> = ({
   sourceName,
   destName,
   progress,

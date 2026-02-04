@@ -29,8 +29,6 @@ import {
   updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
-import { KebabMenu } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
 import { useDeleteTurnoverSchemeMutation } from '@zonofi/graph-ql-store';
 import { Dialog, Button, Typography } from '@mui/material';
@@ -43,7 +41,7 @@ import {
 } from './hooks/use-turnover-scheme-details';
 import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/turnover-scheme-details-drawer';
 import { getValidationStatusClass } from '../constants/turnover-validation-status';
-import SlabProgress from 'libs/commerce/common/src/lib/slab-progress/slab-progress';
+import { SlabProgress } from '@zonofi/commerce-common';
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
