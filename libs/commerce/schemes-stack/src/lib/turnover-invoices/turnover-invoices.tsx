@@ -127,7 +127,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
   );
 
   const toCapitalized = (text = '') =>
-    text.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+    text?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
 
   // Filter config based on column visibility (including additional columns)
   const filteredColumnConfig = useMemo(() => {

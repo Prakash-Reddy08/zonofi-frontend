@@ -1211,8 +1211,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
                 }` || '',
             }
           : {}),
-        ...(!campaignData?.scheduleCustomerLevel &&
-        campaignData?.campaignFrequency?.endDate
+        ...(campaignData?.campaignFrequency?.endDate
           ? {
               endDate:
                 `${campaignData?.campaignFrequency?.endDate?.format(

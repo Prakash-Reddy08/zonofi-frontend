@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { BaseLayout } from '../../layout';
 import {
   DateRangeFilter,
-  DispatchActions,
+  SendActionTooltip,
   DispatchNoteListContent,
   FilterModal,
   SelectAllCheckboxInHeader,
@@ -95,7 +95,12 @@ export const DispatchNotesScreen: React.FC = () => {
             allowCustomStyle: true,
           },
           {
-            icon: <DispatchActions onSendDispatch={onSendDispatch} />,
+            icon: (
+              <SendActionTooltip
+                type="DISPACH_NOTE"
+                onSendDispatchNote={onSendDispatch}
+              />
+            ),
           },
         ],
         search: {
