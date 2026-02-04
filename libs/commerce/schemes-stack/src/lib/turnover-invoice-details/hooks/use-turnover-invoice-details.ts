@@ -1129,6 +1129,8 @@ export const useTurnoverInvoiceDetails = () => {
     }
   }, [evaluateTurnoverInvoiceRes]);
 
+  const { invoiceNumber } = getInvoiceDetails();
+
   return {
     buyerDetails,
     closeRejectPopup,
@@ -1137,6 +1139,7 @@ export const useTurnoverInvoiceDetails = () => {
     invoicedItems,
     invoiceObj,
     invoiceId,
+    invoiceNumber,
     schemeId,
     openRejectPopup,
     pageNo,

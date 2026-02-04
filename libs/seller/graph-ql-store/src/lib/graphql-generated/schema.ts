@@ -181,12 +181,174 @@ export interface customer_scheme_contribution_variance_fields {
   __typename: 'customer_scheme_contribution_variance_fields';
 }
 
+/** columns and relationships of "invoice_line_validation_status" */
+export interface invoice_line_validation_status {
+  id: Scalars['uuid'];
+  is_resolved: Scalars['Boolean'] | null;
+  line_id: Scalars['uuid'] | null;
+  /** An object relationship */
+  turnover_invoice_validation_status: turnover_invoice_validation_status;
+  validation_status: turnover_invoice_validation_status_enum;
+  __typename: 'invoice_line_validation_status';
+}
+
+/** aggregated selection of "invoice_line_validation_status" */
+export interface invoice_line_validation_status_aggregate {
+  aggregate: invoice_line_validation_status_aggregate_fields | null;
+  nodes: invoice_line_validation_status[];
+  __typename: 'invoice_line_validation_status_aggregate';
+}
+
+/** aggregate fields of "invoice_line_validation_status" */
+export interface invoice_line_validation_status_aggregate_fields {
+  count: Scalars['Int'];
+  max: invoice_line_validation_status_max_fields | null;
+  min: invoice_line_validation_status_min_fields | null;
+  __typename: 'invoice_line_validation_status_aggregate_fields';
+}
+
+/** unique or primary key constraints on table "invoice_line_validation_status" */
+export type invoice_line_validation_status_constraint =
+  'invoice_line_validation_status_pkey';
+
+/** aggregate max on columns */
+export interface invoice_line_validation_status_max_fields {
+  id: Scalars['uuid'] | null;
+  line_id: Scalars['uuid'] | null;
+  __typename: 'invoice_line_validation_status_max_fields';
+}
+
+/** aggregate min on columns */
+export interface invoice_line_validation_status_min_fields {
+  id: Scalars['uuid'] | null;
+  line_id: Scalars['uuid'] | null;
+  __typename: 'invoice_line_validation_status_min_fields';
+}
+
+/** response of any mutation on the table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_mutation_response {
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int'];
+  /** data from the rows affected by the mutation */
+  returning: invoice_line_validation_status[];
+  __typename: 'invoice_line_validation_status_mutation_response';
+}
+
+/** select columns of table "invoice_line_validation_status" */
+export type invoice_line_validation_status_select_column =
+  | 'id'
+  | 'is_resolved'
+  | 'line_id'
+  | 'validation_status';
+
+/** select "invoice_line_validation_status_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_line_validation_status" */
+export type invoice_line_validation_status_select_column_invoice_line_validation_status_aggregate_bool_exp_bool_and_arguments_columns =
+  'is_resolved';
+
+/** select "invoice_line_validation_status_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_line_validation_status" */
+export type invoice_line_validation_status_select_column_invoice_line_validation_status_aggregate_bool_exp_bool_or_arguments_columns =
+  'is_resolved';
+
+/** update columns of table "invoice_line_validation_status" */
+export type invoice_line_validation_status_update_column =
+  | 'id'
+  | 'is_resolved'
+  | 'line_id'
+  | 'validation_status';
+
+/** columns and relationships of "invoice_validation_status" */
+export interface invoice_validation_status {
+  id: Scalars['uuid'];
+  id_resolved: Scalars['Boolean'] | null;
+  invoice_id: Scalars['uuid'] | null;
+  /** An object relationship */
+  turnover_invoice_validation_status: turnover_invoice_validation_status;
+  validation_status: turnover_invoice_validation_status_enum;
+  __typename: 'invoice_validation_status';
+}
+
+/** aggregated selection of "invoice_validation_status" */
+export interface invoice_validation_status_aggregate {
+  aggregate: invoice_validation_status_aggregate_fields | null;
+  nodes: invoice_validation_status[];
+  __typename: 'invoice_validation_status_aggregate';
+}
+
+/** aggregate fields of "invoice_validation_status" */
+export interface invoice_validation_status_aggregate_fields {
+  count: Scalars['Int'];
+  max: invoice_validation_status_max_fields | null;
+  min: invoice_validation_status_min_fields | null;
+  __typename: 'invoice_validation_status_aggregate_fields';
+}
+
+/** unique or primary key constraints on table "invoice_validation_status" */
+export type invoice_validation_status_constraint =
+  'invoice_validation_status_pkey';
+
+/** aggregate max on columns */
+export interface invoice_validation_status_max_fields {
+  id: Scalars['uuid'] | null;
+  invoice_id: Scalars['uuid'] | null;
+  __typename: 'invoice_validation_status_max_fields';
+}
+
+/** aggregate min on columns */
+export interface invoice_validation_status_min_fields {
+  id: Scalars['uuid'] | null;
+  invoice_id: Scalars['uuid'] | null;
+  __typename: 'invoice_validation_status_min_fields';
+}
+
+/** response of any mutation on the table "invoice_validation_status" */
+export interface invoice_validation_status_mutation_response {
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int'];
+  /** data from the rows affected by the mutation */
+  returning: invoice_validation_status[];
+  __typename: 'invoice_validation_status_mutation_response';
+}
+
+/** select columns of table "invoice_validation_status" */
+export type invoice_validation_status_select_column =
+  | 'id'
+  | 'id_resolved'
+  | 'invoice_id'
+  | 'validation_status';
+
+/** select "invoice_validation_status_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_validation_status" */
+export type invoice_validation_status_select_column_invoice_validation_status_aggregate_bool_exp_bool_and_arguments_columns =
+  'id_resolved';
+
+/** select "invoice_validation_status_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_validation_status" */
+export type invoice_validation_status_select_column_invoice_validation_status_aggregate_bool_exp_bool_or_arguments_columns =
+  'id_resolved';
+
+/** update columns of table "invoice_validation_status" */
+export type invoice_validation_status_update_column =
+  | 'id'
+  | 'id_resolved'
+  | 'invoice_id'
+  | 'validation_status';
+
 /** mutation root */
 export interface mutation_root {
   /** delete data from the table: "customer_scheme_contribution" */
   delete_customer_scheme_contribution: customer_scheme_contribution_mutation_response | null;
   /** delete single row from the table: "customer_scheme_contribution" */
   delete_customer_scheme_contribution_by_pk: customer_scheme_contribution | null;
+  /** delete data from the table: "invoice_line_validation_status" */
+  delete_invoice_line_validation_status: invoice_line_validation_status_mutation_response | null;
+  /** delete single row from the table: "invoice_line_validation_status" */
+  delete_invoice_line_validation_status_by_pk: invoice_line_validation_status | null;
+  /** delete data from the table: "invoice_validation_status" */
+  delete_invoice_validation_status: invoice_validation_status_mutation_response | null;
+  /** delete single row from the table: "invoice_validation_status" */
+  delete_invoice_validation_status_by_pk: invoice_validation_status | null;
+  /** delete data from the table: "scheme_rule_type" */
+  delete_scheme_rule_type: scheme_rule_type_mutation_response | null;
+  /** delete single row from the table: "scheme_rule_type" */
+  delete_scheme_rule_type_by_pk: scheme_rule_type | null;
   /** delete data from the table: "turnover_customer" */
   delete_turnover_customer: turnover_customer_mutation_response | null;
   /** delete single row from the table: "turnover_customer" */
@@ -235,6 +397,18 @@ export interface mutation_root {
   insert_customer_scheme_contribution: customer_scheme_contribution_mutation_response | null;
   /** insert a single row into the table: "customer_scheme_contribution" */
   insert_customer_scheme_contribution_one: customer_scheme_contribution | null;
+  /** insert data into the table: "invoice_line_validation_status" */
+  insert_invoice_line_validation_status: invoice_line_validation_status_mutation_response | null;
+  /** insert a single row into the table: "invoice_line_validation_status" */
+  insert_invoice_line_validation_status_one: invoice_line_validation_status | null;
+  /** insert data into the table: "invoice_validation_status" */
+  insert_invoice_validation_status: invoice_validation_status_mutation_response | null;
+  /** insert a single row into the table: "invoice_validation_status" */
+  insert_invoice_validation_status_one: invoice_validation_status | null;
+  /** insert data into the table: "scheme_rule_type" */
+  insert_scheme_rule_type: scheme_rule_type_mutation_response | null;
+  /** insert a single row into the table: "scheme_rule_type" */
+  insert_scheme_rule_type_one: scheme_rule_type | null;
   /** insert data into the table: "turnover_customer" */
   insert_turnover_customer: turnover_customer_mutation_response | null;
   /** insert a single row into the table: "turnover_customer" */
@@ -286,6 +460,30 @@ export interface mutation_root {
   /** update multiples rows of table: "customer_scheme_contribution" */
   update_customer_scheme_contribution_many:
     | (customer_scheme_contribution_mutation_response | null)[]
+    | null;
+  /** update data of the table: "invoice_line_validation_status" */
+  update_invoice_line_validation_status: invoice_line_validation_status_mutation_response | null;
+  /** update single row of the table: "invoice_line_validation_status" */
+  update_invoice_line_validation_status_by_pk: invoice_line_validation_status | null;
+  /** update multiples rows of table: "invoice_line_validation_status" */
+  update_invoice_line_validation_status_many:
+    | (invoice_line_validation_status_mutation_response | null)[]
+    | null;
+  /** update data of the table: "invoice_validation_status" */
+  update_invoice_validation_status: invoice_validation_status_mutation_response | null;
+  /** update single row of the table: "invoice_validation_status" */
+  update_invoice_validation_status_by_pk: invoice_validation_status | null;
+  /** update multiples rows of table: "invoice_validation_status" */
+  update_invoice_validation_status_many:
+    | (invoice_validation_status_mutation_response | null)[]
+    | null;
+  /** update data of the table: "scheme_rule_type" */
+  update_scheme_rule_type: scheme_rule_type_mutation_response | null;
+  /** update single row of the table: "scheme_rule_type" */
+  update_scheme_rule_type_by_pk: scheme_rule_type | null;
+  /** update multiples rows of table: "scheme_rule_type" */
+  update_scheme_rule_type_many:
+    | (scheme_rule_type_mutation_response | null)[]
     | null;
   /** update data of the table: "turnover_customer" */
   update_turnover_customer: turnover_customer_mutation_response | null;
@@ -394,6 +592,24 @@ export interface query_root {
   customer_scheme_contribution_aggregate: customer_scheme_contribution_aggregate;
   /** fetch data from the table: "customer_scheme_contribution" using primary key columns */
   customer_scheme_contribution_by_pk: customer_scheme_contribution | null;
+  /** An array relationship */
+  invoice_line_validation_status: invoice_line_validation_status[];
+  /** An aggregate relationship */
+  invoice_line_validation_status_aggregate: invoice_line_validation_status_aggregate;
+  /** fetch data from the table: "invoice_line_validation_status" using primary key columns */
+  invoice_line_validation_status_by_pk: invoice_line_validation_status | null;
+  /** An array relationship */
+  invoice_validation_status: invoice_validation_status[];
+  /** An aggregate relationship */
+  invoice_validation_status_aggregate: invoice_validation_status_aggregate;
+  /** fetch data from the table: "invoice_validation_status" using primary key columns */
+  invoice_validation_status_by_pk: invoice_validation_status | null;
+  /** fetch data from the table: "scheme_rule_type" */
+  scheme_rule_type: scheme_rule_type[];
+  /** fetch aggregated fields from the table: "scheme_rule_type" */
+  scheme_rule_type_aggregate: scheme_rule_type_aggregate;
+  /** fetch data from the table: "scheme_rule_type" using primary key columns */
+  scheme_rule_type_by_pk: scheme_rule_type | null;
   /** fetch data from the table: "turnover_customer" */
   turnover_customer: turnover_customer[];
   /** fetch aggregated fields from the table: "turnover_customer" */
@@ -408,9 +624,9 @@ export interface query_root {
   turnover_invoice_validation_status_by_pk: turnover_invoice_validation_status | null;
   /** fetch data from the table: "turnover_scheme" */
   turnover_scheme: turnover_scheme[];
-  /** fetch data from the table: "turnover_scheme_actions" */
+  /** An array relationship */
   turnover_scheme_actions: turnover_scheme_actions[];
-  /** fetch aggregated fields from the table: "turnover_scheme_actions" */
+  /** An aggregate relationship */
   turnover_scheme_actions_aggregate: turnover_scheme_actions_aggregate;
   /** fetch data from the table: "turnover_scheme_actions" using primary key columns */
   turnover_scheme_actions_by_pk: turnover_scheme_actions | null;
@@ -463,6 +679,64 @@ export interface query_root {
   __typename: 'query_root';
 }
 
+/** columns and relationships of "scheme_rule_type" */
+export interface scheme_rule_type {
+  comment: Scalars['String'] | null;
+  value: Scalars['String'];
+  __typename: 'scheme_rule_type';
+}
+
+/** aggregated selection of "scheme_rule_type" */
+export interface scheme_rule_type_aggregate {
+  aggregate: scheme_rule_type_aggregate_fields | null;
+  nodes: scheme_rule_type[];
+  __typename: 'scheme_rule_type_aggregate';
+}
+
+/** aggregate fields of "scheme_rule_type" */
+export interface scheme_rule_type_aggregate_fields {
+  count: Scalars['Int'];
+  max: scheme_rule_type_max_fields | null;
+  min: scheme_rule_type_min_fields | null;
+  __typename: 'scheme_rule_type_aggregate_fields';
+}
+
+/** unique or primary key constraints on table "scheme_rule_type" */
+export type scheme_rule_type_constraint =
+  | 'scheme_rule_type_pkey'
+  | 'scheme_rule_value_key';
+
+export type scheme_rule_type_enum = 'CUSTOM' | 'INVOICE';
+
+/** aggregate max on columns */
+export interface scheme_rule_type_max_fields {
+  comment: Scalars['String'] | null;
+  value: Scalars['String'] | null;
+  __typename: 'scheme_rule_type_max_fields';
+}
+
+/** aggregate min on columns */
+export interface scheme_rule_type_min_fields {
+  comment: Scalars['String'] | null;
+  value: Scalars['String'] | null;
+  __typename: 'scheme_rule_type_min_fields';
+}
+
+/** response of any mutation on the table "scheme_rule_type" */
+export interface scheme_rule_type_mutation_response {
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int'];
+  /** data from the rows affected by the mutation */
+  returning: scheme_rule_type[];
+  __typename: 'scheme_rule_type_mutation_response';
+}
+
+/** select columns of table "scheme_rule_type" */
+export type scheme_rule_type_select_column = 'comment' | 'value';
+
+/** update columns of table "scheme_rule_type" */
+export type scheme_rule_type_update_column = 'comment' | 'value';
+
 export interface subscription_root {
   /** fetch data from the table: "customer_scheme_contribution" */
   customer_scheme_contribution: customer_scheme_contribution[];
@@ -472,6 +746,30 @@ export interface subscription_root {
   customer_scheme_contribution_by_pk: customer_scheme_contribution | null;
   /** fetch data from the table in a streaming manner: "customer_scheme_contribution" */
   customer_scheme_contribution_stream: customer_scheme_contribution[];
+  /** An array relationship */
+  invoice_line_validation_status: invoice_line_validation_status[];
+  /** An aggregate relationship */
+  invoice_line_validation_status_aggregate: invoice_line_validation_status_aggregate;
+  /** fetch data from the table: "invoice_line_validation_status" using primary key columns */
+  invoice_line_validation_status_by_pk: invoice_line_validation_status | null;
+  /** fetch data from the table in a streaming manner: "invoice_line_validation_status" */
+  invoice_line_validation_status_stream: invoice_line_validation_status[];
+  /** An array relationship */
+  invoice_validation_status: invoice_validation_status[];
+  /** An aggregate relationship */
+  invoice_validation_status_aggregate: invoice_validation_status_aggregate;
+  /** fetch data from the table: "invoice_validation_status" using primary key columns */
+  invoice_validation_status_by_pk: invoice_validation_status | null;
+  /** fetch data from the table in a streaming manner: "invoice_validation_status" */
+  invoice_validation_status_stream: invoice_validation_status[];
+  /** fetch data from the table: "scheme_rule_type" */
+  scheme_rule_type: scheme_rule_type[];
+  /** fetch aggregated fields from the table: "scheme_rule_type" */
+  scheme_rule_type_aggregate: scheme_rule_type_aggregate;
+  /** fetch data from the table: "scheme_rule_type" using primary key columns */
+  scheme_rule_type_by_pk: scheme_rule_type | null;
+  /** fetch data from the table in a streaming manner: "scheme_rule_type" */
+  scheme_rule_type_stream: scheme_rule_type[];
   /** fetch data from the table: "turnover_customer" */
   turnover_customer: turnover_customer[];
   /** fetch aggregated fields from the table: "turnover_customer" */
@@ -490,9 +788,9 @@ export interface subscription_root {
   turnover_invoice_validation_status_stream: turnover_invoice_validation_status[];
   /** fetch data from the table: "turnover_scheme" */
   turnover_scheme: turnover_scheme[];
-  /** fetch data from the table: "turnover_scheme_actions" */
+  /** An array relationship */
   turnover_scheme_actions: turnover_scheme_actions[];
-  /** fetch aggregated fields from the table: "turnover_scheme_actions" */
+  /** An aggregate relationship */
   turnover_scheme_actions_aggregate: turnover_scheme_actions_aggregate;
   /** fetch data from the table: "turnover_scheme_actions" using primary key columns */
   turnover_scheme_actions_by_pk: turnover_scheme_actions | null;
@@ -795,6 +1093,7 @@ export type turnover_invoice_validation_status_enum =
   | 'INCOMPLETE_DATA'
   | 'PARSING_FAILED'
   | 'PARTIALLY_MAPPED'
+  | 'PARTIALLY_UPLOADED'
   | 'SUCCESSFUL'
   | 'UNMAPPED_PRODUCT';
 
@@ -849,6 +1148,10 @@ export interface turnover_scheme {
   sort_order: Scalars['Int'] | null;
   start_date: Scalars['date'];
   /** An array relationship */
+  turnover_scheme_actions: turnover_scheme_actions[];
+  /** An aggregate relationship */
+  turnover_scheme_actions_aggregate: turnover_scheme_actions_aggregate;
+  /** An array relationship */
   turnoverinvoice_lines: turnoverinvoice_line[];
   /** An aggregate relationship */
   turnoverinvoice_lines_aggregate: turnoverinvoice_line_aggregate;
@@ -866,9 +1169,8 @@ export interface turnover_scheme_actions {
   points: Scalars['Int'] | null;
   quantity: Scalars['Int'] | null;
   quantity_multiplier: Scalars['numeric'] | null;
+  rule: scheme_rule_type_enum | null;
   scheme_id: Scalars['uuid'];
-  /** An object relationship */
-  turnoverschemeactions: turnover_scheme | null;
   type: Scalars['String'];
   updated_at: Scalars['timestamptz'];
   workspace_id: Scalars['uuid'];
@@ -957,6 +1259,7 @@ export type turnover_scheme_actions_select_column =
   | 'points'
   | 'quantity'
   | 'quantity_multiplier'
+  | 'rule'
   | 'scheme_id'
   | 'type'
   | 'updated_at'
@@ -1006,6 +1309,7 @@ export type turnover_scheme_actions_update_column =
   | 'points'
   | 'quantity'
   | 'quantity_multiplier'
+  | 'rule'
   | 'scheme_id'
   | 'type'
   | 'updated_at'
@@ -1132,10 +1436,10 @@ export type turnover_scheme_select_column =
 
 /** columns and relationships of "turnover_scheme_slabs" */
 export interface turnover_scheme_slabs {
+  contribution: Scalars['numeric'];
   id: Scalars['uuid'];
-  reward: Scalars['String'] | null;
-  value: Scalars['numeric'];
-  workspaceId: Scalars['String'] | null;
+  rewards: Scalars['String'] | null;
+  workspace_id: Scalars['String'] | null;
   __typename: 'turnover_scheme_slabs';
 }
 
@@ -1164,7 +1468,7 @@ export interface turnover_scheme_slabs_aggregate_fields {
 
 /** aggregate avg on columns */
 export interface turnover_scheme_slabs_avg_fields {
-  value: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   __typename: 'turnover_scheme_slabs_avg_fields';
 }
 
@@ -1173,19 +1477,19 @@ export type turnover_scheme_slabs_constraint = 'turnover_scheme_slabs_pkey';
 
 /** aggregate max on columns */
 export interface turnover_scheme_slabs_max_fields {
+  contribution: Scalars['numeric'] | null;
   id: Scalars['uuid'] | null;
-  reward: Scalars['String'] | null;
-  value: Scalars['numeric'] | null;
-  workspaceId: Scalars['String'] | null;
+  rewards: Scalars['String'] | null;
+  workspace_id: Scalars['String'] | null;
   __typename: 'turnover_scheme_slabs_max_fields';
 }
 
 /** aggregate min on columns */
 export interface turnover_scheme_slabs_min_fields {
+  contribution: Scalars['numeric'] | null;
   id: Scalars['uuid'] | null;
-  reward: Scalars['String'] | null;
-  value: Scalars['numeric'] | null;
-  workspaceId: Scalars['String'] | null;
+  rewards: Scalars['String'] | null;
+  workspace_id: Scalars['String'] | null;
   __typename: 'turnover_scheme_slabs_min_fields';
 }
 
@@ -1200,57 +1504,57 @@ export interface turnover_scheme_slabs_mutation_response {
 
 /** select columns of table "turnover_scheme_slabs" */
 export type turnover_scheme_slabs_select_column =
+  | 'contribution'
   | 'id'
-  | 'reward'
-  | 'value'
-  | 'workspaceId';
+  | 'rewards'
+  | 'workspace_id';
 
 /** aggregate stddev on columns */
 export interface turnover_scheme_slabs_stddev_fields {
-  value: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   __typename: 'turnover_scheme_slabs_stddev_fields';
 }
 
 /** aggregate stddev_pop on columns */
 export interface turnover_scheme_slabs_stddev_pop_fields {
-  value: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   __typename: 'turnover_scheme_slabs_stddev_pop_fields';
 }
 
 /** aggregate stddev_samp on columns */
 export interface turnover_scheme_slabs_stddev_samp_fields {
-  value: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   __typename: 'turnover_scheme_slabs_stddev_samp_fields';
 }
 
 /** aggregate sum on columns */
 export interface turnover_scheme_slabs_sum_fields {
-  value: Scalars['numeric'] | null;
+  contribution: Scalars['numeric'] | null;
   __typename: 'turnover_scheme_slabs_sum_fields';
 }
 
 /** update columns of table "turnover_scheme_slabs" */
 export type turnover_scheme_slabs_update_column =
+  | 'contribution'
   | 'id'
-  | 'reward'
-  | 'value'
-  | 'workspaceId';
+  | 'rewards'
+  | 'workspace_id';
 
 /** aggregate var_pop on columns */
 export interface turnover_scheme_slabs_var_pop_fields {
-  value: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   __typename: 'turnover_scheme_slabs_var_pop_fields';
 }
 
 /** aggregate var_samp on columns */
 export interface turnover_scheme_slabs_var_samp_fields {
-  value: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   __typename: 'turnover_scheme_slabs_var_samp_fields';
 }
 
 /** aggregate variance on columns */
 export interface turnover_scheme_slabs_variance_fields {
-  value: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   __typename: 'turnover_scheme_slabs_variance_fields';
 }
 
@@ -1390,8 +1694,12 @@ export interface turnoverinvoice {
   igst: Scalars['numeric'] | null;
   invoice_amount: Scalars['numeric'] | null;
   invoice_date: Scalars['date'] | null;
-  invoice_file: Scalars['String'] | null;
+  invoice_file: Scalars['String'][] | null;
   invoice_number: Scalars['String'] | null;
+  /** An array relationship */
+  invoice_validation_status: invoice_validation_status[];
+  /** An aggregate relationship */
+  invoice_validation_status_aggregate: invoice_validation_status_aggregate;
   issues: Scalars['json'] | null;
   lastUpdatedBy: Scalars['String'] | null;
   remark: Scalars['String'] | null;
@@ -1402,6 +1710,8 @@ export interface turnoverinvoice {
   status: Scalars['String'];
   submittedby: Scalars['String'] | null;
   taxableValue: Scalars['numeric'] | null;
+  /** An object relationship */
+  turnover_invoice_validation_status: turnover_invoice_validation_status | null;
   /** An object relationship */
   turnoverinvoice_detail: turnoverinvoice_details | null;
   /** An array relationship */
@@ -1667,6 +1977,7 @@ export type turnoverinvoice_history_update_column =
 /** columns and relationships of "turnoverinvoice_line" */
 export interface turnoverinvoice_line {
   cgst: Scalars['numeric'] | null;
+  contribution: Scalars['numeric'] | null;
   created_at: Scalars['timestamp'] | null;
   cumulative_discount: Scalars['numeric'] | null;
   discount: Scalars['numeric'] | null;
@@ -1679,9 +1990,12 @@ export interface turnoverinvoice_line {
   id: Scalars['uuid'];
   igst: Scalars['numeric'] | null;
   invoice_id: Scalars['uuid'];
+  /** An array relationship */
+  invoice_line_validation_status: invoice_line_validation_status[];
+  /** An aggregate relationship */
+  invoice_line_validation_status_aggregate: invoice_line_validation_status_aggregate;
   issues: Scalars['json'] | null;
   lastUpdatedBy: Scalars['String'] | null;
-  points: Scalars['numeric'] | null;
   product_name: Scalars['String'];
   product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'];
@@ -1732,6 +2046,7 @@ export interface turnoverinvoice_line_aggregate_fields {
 /** aggregate avg on columns */
 export interface turnoverinvoice_line_avg_fields {
   cgst: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
   discount_amount: Scalars['Float'] | null;
@@ -1740,7 +2055,6 @@ export interface turnoverinvoice_line_avg_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
-  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1759,6 +2073,7 @@ export type turnoverinvoice_line_constraint = 'turnoverinvoice_line_pkey';
 /** aggregate max on columns */
 export interface turnoverinvoice_line_max_fields {
   cgst: Scalars['numeric'] | null;
+  contribution: Scalars['numeric'] | null;
   created_at: Scalars['timestamp'] | null;
   cumulative_discount: Scalars['numeric'] | null;
   discount: Scalars['numeric'] | null;
@@ -1772,7 +2087,6 @@ export interface turnoverinvoice_line_max_fields {
   igst: Scalars['numeric'] | null;
   invoice_id: Scalars['uuid'] | null;
   lastUpdatedBy: Scalars['String'] | null;
-  points: Scalars['numeric'] | null;
   product_name: Scalars['String'] | null;
   product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
@@ -1796,6 +2110,7 @@ export interface turnoverinvoice_line_max_fields {
 /** aggregate min on columns */
 export interface turnoverinvoice_line_min_fields {
   cgst: Scalars['numeric'] | null;
+  contribution: Scalars['numeric'] | null;
   created_at: Scalars['timestamp'] | null;
   cumulative_discount: Scalars['numeric'] | null;
   discount: Scalars['numeric'] | null;
@@ -1809,7 +2124,6 @@ export interface turnoverinvoice_line_min_fields {
   igst: Scalars['numeric'] | null;
   invoice_id: Scalars['uuid'] | null;
   lastUpdatedBy: Scalars['String'] | null;
-  points: Scalars['numeric'] | null;
   product_name: Scalars['String'] | null;
   product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
@@ -1842,6 +2156,7 @@ export interface turnoverinvoice_line_mutation_response {
 /** select columns of table "turnoverinvoice_line" */
 export type turnoverinvoice_line_select_column =
   | 'cgst'
+  | 'contribution'
   | 'created_at'
   | 'cumulative_discount'
   | 'discount'
@@ -1856,7 +2171,6 @@ export type turnoverinvoice_line_select_column =
   | 'invoice_id'
   | 'issues'
   | 'lastUpdatedBy'
-  | 'points'
   | 'product_name'
   | 'product_variant_id'
   | 'quantity'
@@ -1878,6 +2192,7 @@ export type turnoverinvoice_line_select_column =
 /** aggregate stddev on columns */
 export interface turnoverinvoice_line_stddev_fields {
   cgst: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
   discount_amount: Scalars['Float'] | null;
@@ -1886,7 +2201,6 @@ export interface turnoverinvoice_line_stddev_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
-  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1902,6 +2216,7 @@ export interface turnoverinvoice_line_stddev_fields {
 /** aggregate stddev_pop on columns */
 export interface turnoverinvoice_line_stddev_pop_fields {
   cgst: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
   discount_amount: Scalars['Float'] | null;
@@ -1910,7 +2225,6 @@ export interface turnoverinvoice_line_stddev_pop_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
-  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1926,6 +2240,7 @@ export interface turnoverinvoice_line_stddev_pop_fields {
 /** aggregate stddev_samp on columns */
 export interface turnoverinvoice_line_stddev_samp_fields {
   cgst: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
   discount_amount: Scalars['Float'] | null;
@@ -1934,7 +2249,6 @@ export interface turnoverinvoice_line_stddev_samp_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
-  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -1950,6 +2264,7 @@ export interface turnoverinvoice_line_stddev_samp_fields {
 /** aggregate sum on columns */
 export interface turnoverinvoice_line_sum_fields {
   cgst: Scalars['numeric'] | null;
+  contribution: Scalars['numeric'] | null;
   cumulative_discount: Scalars['numeric'] | null;
   discount: Scalars['numeric'] | null;
   discount_amount: Scalars['numeric'] | null;
@@ -1958,7 +2273,6 @@ export interface turnoverinvoice_line_sum_fields {
   header_discount_amount: Scalars['numeric'] | null;
   header_discount_percentage: Scalars['numeric'] | null;
   igst: Scalars['numeric'] | null;
-  points: Scalars['numeric'] | null;
   quantity: Scalars['Int'] | null;
   secondary_discount: Scalars['numeric'] | null;
   serial_no: Scalars['Int'] | null;
@@ -1974,6 +2288,7 @@ export interface turnoverinvoice_line_sum_fields {
 /** update columns of table "turnoverinvoice_line" */
 export type turnoverinvoice_line_update_column =
   | 'cgst'
+  | 'contribution'
   | 'created_at'
   | 'cumulative_discount'
   | 'discount'
@@ -1988,7 +2303,6 @@ export type turnoverinvoice_line_update_column =
   | 'invoice_id'
   | 'issues'
   | 'lastUpdatedBy'
-  | 'points'
   | 'product_name'
   | 'product_variant_id'
   | 'quantity'
@@ -2010,6 +2324,7 @@ export type turnoverinvoice_line_update_column =
 /** aggregate var_pop on columns */
 export interface turnoverinvoice_line_var_pop_fields {
   cgst: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
   discount_amount: Scalars['Float'] | null;
@@ -2018,7 +2333,6 @@ export interface turnoverinvoice_line_var_pop_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
-  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -2034,6 +2348,7 @@ export interface turnoverinvoice_line_var_pop_fields {
 /** aggregate var_samp on columns */
 export interface turnoverinvoice_line_var_samp_fields {
   cgst: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
   discount_amount: Scalars['Float'] | null;
@@ -2042,7 +2357,6 @@ export interface turnoverinvoice_line_var_samp_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
-  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -2058,6 +2372,7 @@ export interface turnoverinvoice_line_var_samp_fields {
 /** aggregate variance on columns */
 export interface turnoverinvoice_line_variance_fields {
   cgst: Scalars['Float'] | null;
+  contribution: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
   discount_amount: Scalars['Float'] | null;
@@ -2066,7 +2381,6 @@ export interface turnoverinvoice_line_variance_fields {
   header_discount_amount: Scalars['Float'] | null;
   header_discount_percentage: Scalars['Float'] | null;
   igst: Scalars['Float'] | null;
-  points: Scalars['Float'] | null;
   quantity: Scalars['Float'] | null;
   secondary_discount: Scalars['Float'] | null;
   serial_no: Scalars['Float'] | null;
@@ -2099,7 +2413,7 @@ export interface turnoverinvoice_max_fields {
   igst: Scalars['numeric'] | null;
   invoice_amount: Scalars['numeric'] | null;
   invoice_date: Scalars['date'] | null;
-  invoice_file: Scalars['String'] | null;
+  invoice_file: Scalars['String'][] | null;
   invoice_number: Scalars['String'] | null;
   lastUpdatedBy: Scalars['String'] | null;
   remark: Scalars['String'] | null;
@@ -2135,7 +2449,7 @@ export interface turnoverinvoice_min_fields {
   igst: Scalars['numeric'] | null;
   invoice_amount: Scalars['numeric'] | null;
   invoice_date: Scalars['date'] | null;
-  invoice_file: Scalars['String'] | null;
+  invoice_file: Scalars['String'][] | null;
   invoice_number: Scalars['String'] | null;
   lastUpdatedBy: Scalars['String'] | null;
   remark: Scalars['String'] | null;
@@ -2475,6 +2789,23 @@ export interface Int_comparison_exp {
   _lte?: Scalars['Int'] | null;
   _neq?: Scalars['Int'] | null;
   _nin?: Scalars['Int'][] | null;
+}
+
+/** Boolean expression to compare columns of type "String". All fields are combined with logical 'AND'. */
+export interface String_array_comparison_exp {
+  /** is the array contained in the given array value */
+  _contained_in?: Scalars['String'][] | null;
+  /** does the array contain the given value */
+  _contains?: Scalars['String'][] | null;
+  _eq?: Scalars['String'][] | null;
+  _gt?: Scalars['String'][] | null;
+  _gte?: Scalars['String'][] | null;
+  _in?: Scalars['String'][][] | null;
+  _is_null?: Scalars['Boolean'] | null;
+  _lt?: Scalars['String'][] | null;
+  _lte?: Scalars['String'][] | null;
+  _neq?: Scalars['String'][] | null;
+  _nin?: Scalars['String'][][] | null;
 }
 
 /** Boolean expression to compare columns of type "String". All fields are combined with logical 'AND'. */
@@ -2890,6 +3221,384 @@ export interface date_comparison_exp {
   _nin?: Scalars['date'][] | null;
 }
 
+/** columns and relationships of "invoice_line_validation_status" */
+export interface invoice_line_validation_statusGenqlSelection {
+  id?: boolean | number;
+  is_resolved?: boolean | number;
+  line_id?: boolean | number;
+  /** An object relationship */
+  turnover_invoice_validation_status?: turnover_invoice_validation_statusGenqlSelection;
+  validation_status?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregated selection of "invoice_line_validation_status" */
+export interface invoice_line_validation_status_aggregateGenqlSelection {
+  aggregate?: invoice_line_validation_status_aggregate_fieldsGenqlSelection;
+  nodes?: invoice_line_validation_statusGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+export interface invoice_line_validation_status_aggregate_bool_exp {
+  bool_and?: invoice_line_validation_status_aggregate_bool_exp_bool_and | null;
+  bool_or?: invoice_line_validation_status_aggregate_bool_exp_bool_or | null;
+  count?: invoice_line_validation_status_aggregate_bool_exp_count | null;
+}
+
+export interface invoice_line_validation_status_aggregate_bool_exp_bool_and {
+  arguments: invoice_line_validation_status_select_column_invoice_line_validation_status_aggregate_bool_exp_bool_and_arguments_columns;
+  distinct?: Scalars['Boolean'] | null;
+  filter?: invoice_line_validation_status_bool_exp | null;
+  predicate: Boolean_comparison_exp;
+}
+
+export interface invoice_line_validation_status_aggregate_bool_exp_bool_or {
+  arguments: invoice_line_validation_status_select_column_invoice_line_validation_status_aggregate_bool_exp_bool_or_arguments_columns;
+  distinct?: Scalars['Boolean'] | null;
+  filter?: invoice_line_validation_status_bool_exp | null;
+  predicate: Boolean_comparison_exp;
+}
+
+export interface invoice_line_validation_status_aggregate_bool_exp_count {
+  arguments?: invoice_line_validation_status_select_column[] | null;
+  distinct?: Scalars['Boolean'] | null;
+  filter?: invoice_line_validation_status_bool_exp | null;
+  predicate: Int_comparison_exp;
+}
+
+/** aggregate fields of "invoice_line_validation_status" */
+export interface invoice_line_validation_status_aggregate_fieldsGenqlSelection {
+  count?:
+    | {
+        __args: {
+          columns?: invoice_line_validation_status_select_column[] | null;
+          distinct?: Scalars['Boolean'] | null;
+        };
+      }
+    | boolean
+    | number;
+  max?: invoice_line_validation_status_max_fieldsGenqlSelection;
+  min?: invoice_line_validation_status_min_fieldsGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** order by aggregate values of table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_aggregate_order_by {
+  count?: order_by | null;
+  max?: invoice_line_validation_status_max_order_by | null;
+  min?: invoice_line_validation_status_min_order_by | null;
+}
+
+/** input type for inserting array relation for remote table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_arr_rel_insert_input {
+  data: invoice_line_validation_status_insert_input[];
+  /** upsert condition */
+  on_conflict?: invoice_line_validation_status_on_conflict | null;
+}
+
+/** Boolean expression to filter rows from the table "invoice_line_validation_status". All fields are combined with a logical 'AND'. */
+export interface invoice_line_validation_status_bool_exp {
+  _and?: invoice_line_validation_status_bool_exp[] | null;
+  _not?: invoice_line_validation_status_bool_exp | null;
+  _or?: invoice_line_validation_status_bool_exp[] | null;
+  id?: uuid_comparison_exp | null;
+  is_resolved?: Boolean_comparison_exp | null;
+  line_id?: uuid_comparison_exp | null;
+  turnover_invoice_validation_status?: turnover_invoice_validation_status_bool_exp | null;
+  validation_status?: turnover_invoice_validation_status_enum_comparison_exp | null;
+}
+
+/** input type for inserting data into table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_insert_input {
+  id?: Scalars['uuid'] | null;
+  is_resolved?: Scalars['Boolean'] | null;
+  line_id?: Scalars['uuid'] | null;
+  turnover_invoice_validation_status?: turnover_invoice_validation_status_obj_rel_insert_input | null;
+  validation_status?: turnover_invoice_validation_status_enum | null;
+}
+
+/** aggregate max on columns */
+export interface invoice_line_validation_status_max_fieldsGenqlSelection {
+  id?: boolean | number;
+  line_id?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** order by max() on columns of table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_max_order_by {
+  id?: order_by | null;
+  line_id?: order_by | null;
+}
+
+/** aggregate min on columns */
+export interface invoice_line_validation_status_min_fieldsGenqlSelection {
+  id?: boolean | number;
+  line_id?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** order by min() on columns of table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_min_order_by {
+  id?: order_by | null;
+  line_id?: order_by | null;
+}
+
+/** response of any mutation on the table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_mutation_responseGenqlSelection {
+  /** number of rows affected by the mutation */
+  affected_rows?: boolean | number;
+  /** data from the rows affected by the mutation */
+  returning?: invoice_line_validation_statusGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** on_conflict condition type for table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_on_conflict {
+  constraint: invoice_line_validation_status_constraint;
+  update_columns?: invoice_line_validation_status_update_column[];
+  where?: invoice_line_validation_status_bool_exp | null;
+}
+
+/** Ordering options when selecting data from "invoice_line_validation_status". */
+export interface invoice_line_validation_status_order_by {
+  id?: order_by | null;
+  is_resolved?: order_by | null;
+  line_id?: order_by | null;
+  turnover_invoice_validation_status?: turnover_invoice_validation_status_order_by | null;
+  validation_status?: order_by | null;
+}
+
+/** primary key columns input for table: invoice_line_validation_status */
+export interface invoice_line_validation_status_pk_columns_input {
+  id: Scalars['uuid'];
+}
+
+/** input type for updating data in table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_set_input {
+  id?: Scalars['uuid'] | null;
+  is_resolved?: Scalars['Boolean'] | null;
+  line_id?: Scalars['uuid'] | null;
+  validation_status?: turnover_invoice_validation_status_enum | null;
+}
+
+/** Streaming cursor of the table "invoice_line_validation_status" */
+export interface invoice_line_validation_status_stream_cursor_input {
+  /** Stream column input with initial value */
+  initial_value: invoice_line_validation_status_stream_cursor_value_input;
+  /** cursor ordering */
+  ordering?: cursor_ordering | null;
+}
+
+/** Initial value of the column from where the streaming should start */
+export interface invoice_line_validation_status_stream_cursor_value_input {
+  id?: Scalars['uuid'] | null;
+  is_resolved?: Scalars['Boolean'] | null;
+  line_id?: Scalars['uuid'] | null;
+  validation_status?: turnover_invoice_validation_status_enum | null;
+}
+
+export interface invoice_line_validation_status_updates {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: invoice_line_validation_status_set_input | null;
+  /** filter the rows which have to be updated */
+  where: invoice_line_validation_status_bool_exp;
+}
+
+/** columns and relationships of "invoice_validation_status" */
+export interface invoice_validation_statusGenqlSelection {
+  id?: boolean | number;
+  id_resolved?: boolean | number;
+  invoice_id?: boolean | number;
+  /** An object relationship */
+  turnover_invoice_validation_status?: turnover_invoice_validation_statusGenqlSelection;
+  validation_status?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregated selection of "invoice_validation_status" */
+export interface invoice_validation_status_aggregateGenqlSelection {
+  aggregate?: invoice_validation_status_aggregate_fieldsGenqlSelection;
+  nodes?: invoice_validation_statusGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+export interface invoice_validation_status_aggregate_bool_exp {
+  bool_and?: invoice_validation_status_aggregate_bool_exp_bool_and | null;
+  bool_or?: invoice_validation_status_aggregate_bool_exp_bool_or | null;
+  count?: invoice_validation_status_aggregate_bool_exp_count | null;
+}
+
+export interface invoice_validation_status_aggregate_bool_exp_bool_and {
+  arguments: invoice_validation_status_select_column_invoice_validation_status_aggregate_bool_exp_bool_and_arguments_columns;
+  distinct?: Scalars['Boolean'] | null;
+  filter?: invoice_validation_status_bool_exp | null;
+  predicate: Boolean_comparison_exp;
+}
+
+export interface invoice_validation_status_aggregate_bool_exp_bool_or {
+  arguments: invoice_validation_status_select_column_invoice_validation_status_aggregate_bool_exp_bool_or_arguments_columns;
+  distinct?: Scalars['Boolean'] | null;
+  filter?: invoice_validation_status_bool_exp | null;
+  predicate: Boolean_comparison_exp;
+}
+
+export interface invoice_validation_status_aggregate_bool_exp_count {
+  arguments?: invoice_validation_status_select_column[] | null;
+  distinct?: Scalars['Boolean'] | null;
+  filter?: invoice_validation_status_bool_exp | null;
+  predicate: Int_comparison_exp;
+}
+
+/** aggregate fields of "invoice_validation_status" */
+export interface invoice_validation_status_aggregate_fieldsGenqlSelection {
+  count?:
+    | {
+        __args: {
+          columns?: invoice_validation_status_select_column[] | null;
+          distinct?: Scalars['Boolean'] | null;
+        };
+      }
+    | boolean
+    | number;
+  max?: invoice_validation_status_max_fieldsGenqlSelection;
+  min?: invoice_validation_status_min_fieldsGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** order by aggregate values of table "invoice_validation_status" */
+export interface invoice_validation_status_aggregate_order_by {
+  count?: order_by | null;
+  max?: invoice_validation_status_max_order_by | null;
+  min?: invoice_validation_status_min_order_by | null;
+}
+
+/** input type for inserting array relation for remote table "invoice_validation_status" */
+export interface invoice_validation_status_arr_rel_insert_input {
+  data: invoice_validation_status_insert_input[];
+  /** upsert condition */
+  on_conflict?: invoice_validation_status_on_conflict | null;
+}
+
+/** Boolean expression to filter rows from the table "invoice_validation_status". All fields are combined with a logical 'AND'. */
+export interface invoice_validation_status_bool_exp {
+  _and?: invoice_validation_status_bool_exp[] | null;
+  _not?: invoice_validation_status_bool_exp | null;
+  _or?: invoice_validation_status_bool_exp[] | null;
+  id?: uuid_comparison_exp | null;
+  id_resolved?: Boolean_comparison_exp | null;
+  invoice_id?: uuid_comparison_exp | null;
+  turnover_invoice_validation_status?: turnover_invoice_validation_status_bool_exp | null;
+  validation_status?: turnover_invoice_validation_status_enum_comparison_exp | null;
+}
+
+/** input type for inserting data into table "invoice_validation_status" */
+export interface invoice_validation_status_insert_input {
+  id?: Scalars['uuid'] | null;
+  id_resolved?: Scalars['Boolean'] | null;
+  invoice_id?: Scalars['uuid'] | null;
+  turnover_invoice_validation_status?: turnover_invoice_validation_status_obj_rel_insert_input | null;
+  validation_status?: turnover_invoice_validation_status_enum | null;
+}
+
+/** aggregate max on columns */
+export interface invoice_validation_status_max_fieldsGenqlSelection {
+  id?: boolean | number;
+  invoice_id?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** order by max() on columns of table "invoice_validation_status" */
+export interface invoice_validation_status_max_order_by {
+  id?: order_by | null;
+  invoice_id?: order_by | null;
+}
+
+/** aggregate min on columns */
+export interface invoice_validation_status_min_fieldsGenqlSelection {
+  id?: boolean | number;
+  invoice_id?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** order by min() on columns of table "invoice_validation_status" */
+export interface invoice_validation_status_min_order_by {
+  id?: order_by | null;
+  invoice_id?: order_by | null;
+}
+
+/** response of any mutation on the table "invoice_validation_status" */
+export interface invoice_validation_status_mutation_responseGenqlSelection {
+  /** number of rows affected by the mutation */
+  affected_rows?: boolean | number;
+  /** data from the rows affected by the mutation */
+  returning?: invoice_validation_statusGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** on_conflict condition type for table "invoice_validation_status" */
+export interface invoice_validation_status_on_conflict {
+  constraint: invoice_validation_status_constraint;
+  update_columns?: invoice_validation_status_update_column[];
+  where?: invoice_validation_status_bool_exp | null;
+}
+
+/** Ordering options when selecting data from "invoice_validation_status". */
+export interface invoice_validation_status_order_by {
+  id?: order_by | null;
+  id_resolved?: order_by | null;
+  invoice_id?: order_by | null;
+  turnover_invoice_validation_status?: turnover_invoice_validation_status_order_by | null;
+  validation_status?: order_by | null;
+}
+
+/** primary key columns input for table: invoice_validation_status */
+export interface invoice_validation_status_pk_columns_input {
+  id: Scalars['uuid'];
+}
+
+/** input type for updating data in table "invoice_validation_status" */
+export interface invoice_validation_status_set_input {
+  id?: Scalars['uuid'] | null;
+  id_resolved?: Scalars['Boolean'] | null;
+  invoice_id?: Scalars['uuid'] | null;
+  validation_status?: turnover_invoice_validation_status_enum | null;
+}
+
+/** Streaming cursor of the table "invoice_validation_status" */
+export interface invoice_validation_status_stream_cursor_input {
+  /** Stream column input with initial value */
+  initial_value: invoice_validation_status_stream_cursor_value_input;
+  /** cursor ordering */
+  ordering?: cursor_ordering | null;
+}
+
+/** Initial value of the column from where the streaming should start */
+export interface invoice_validation_status_stream_cursor_value_input {
+  id?: Scalars['uuid'] | null;
+  id_resolved?: Scalars['Boolean'] | null;
+  invoice_id?: Scalars['uuid'] | null;
+  validation_status?: turnover_invoice_validation_status_enum | null;
+}
+
+export interface invoice_validation_status_updates {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: invoice_validation_status_set_input | null;
+  /** filter the rows which have to be updated */
+  where: invoice_validation_status_bool_exp;
+}
+
 /** Boolean expression to compare columns of type "json". All fields are combined with logical 'AND'. */
 export interface json_comparison_exp {
   _eq?: Scalars['json'] | null;
@@ -2943,6 +3652,39 @@ export interface mutation_rootGenqlSelection {
   /** delete single row from the table: "customer_scheme_contribution" */
   delete_customer_scheme_contribution_by_pk?: customer_scheme_contributionGenqlSelection & {
     __args: { id: Scalars['uuid'] };
+  };
+  /** delete data from the table: "invoice_line_validation_status" */
+  delete_invoice_line_validation_status?: invoice_line_validation_status_mutation_responseGenqlSelection & {
+    __args: {
+      /** filter the rows which have to be deleted */
+      where: invoice_line_validation_status_bool_exp;
+    };
+  };
+  /** delete single row from the table: "invoice_line_validation_status" */
+  delete_invoice_line_validation_status_by_pk?: invoice_line_validation_statusGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** delete data from the table: "invoice_validation_status" */
+  delete_invoice_validation_status?: invoice_validation_status_mutation_responseGenqlSelection & {
+    __args: {
+      /** filter the rows which have to be deleted */
+      where: invoice_validation_status_bool_exp;
+    };
+  };
+  /** delete single row from the table: "invoice_validation_status" */
+  delete_invoice_validation_status_by_pk?: invoice_validation_statusGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** delete data from the table: "scheme_rule_type" */
+  delete_scheme_rule_type?: scheme_rule_type_mutation_responseGenqlSelection & {
+    __args: {
+      /** filter the rows which have to be deleted */
+      where: scheme_rule_type_bool_exp;
+    };
+  };
+  /** delete single row from the table: "scheme_rule_type" */
+  delete_scheme_rule_type_by_pk?: scheme_rule_typeGenqlSelection & {
+    __args: { value: Scalars['String'] };
   };
   /** delete data from the table: "turnover_customer" */
   delete_turnover_customer?: turnover_customer_mutation_responseGenqlSelection & {
@@ -3081,6 +3823,60 @@ export interface mutation_rootGenqlSelection {
       object: customer_scheme_contribution_insert_input;
       /** upsert condition */
       on_conflict?: customer_scheme_contribution_on_conflict | null;
+    };
+  };
+  /** insert data into the table: "invoice_line_validation_status" */
+  insert_invoice_line_validation_status?: invoice_line_validation_status_mutation_responseGenqlSelection & {
+    __args: {
+      /** the rows to be inserted */
+      objects: invoice_line_validation_status_insert_input[];
+      /** upsert condition */
+      on_conflict?: invoice_line_validation_status_on_conflict | null;
+    };
+  };
+  /** insert a single row into the table: "invoice_line_validation_status" */
+  insert_invoice_line_validation_status_one?: invoice_line_validation_statusGenqlSelection & {
+    __args: {
+      /** the row to be inserted */
+      object: invoice_line_validation_status_insert_input;
+      /** upsert condition */
+      on_conflict?: invoice_line_validation_status_on_conflict | null;
+    };
+  };
+  /** insert data into the table: "invoice_validation_status" */
+  insert_invoice_validation_status?: invoice_validation_status_mutation_responseGenqlSelection & {
+    __args: {
+      /** the rows to be inserted */
+      objects: invoice_validation_status_insert_input[];
+      /** upsert condition */
+      on_conflict?: invoice_validation_status_on_conflict | null;
+    };
+  };
+  /** insert a single row into the table: "invoice_validation_status" */
+  insert_invoice_validation_status_one?: invoice_validation_statusGenqlSelection & {
+    __args: {
+      /** the row to be inserted */
+      object: invoice_validation_status_insert_input;
+      /** upsert condition */
+      on_conflict?: invoice_validation_status_on_conflict | null;
+    };
+  };
+  /** insert data into the table: "scheme_rule_type" */
+  insert_scheme_rule_type?: scheme_rule_type_mutation_responseGenqlSelection & {
+    __args: {
+      /** the rows to be inserted */
+      objects: scheme_rule_type_insert_input[];
+      /** upsert condition */
+      on_conflict?: scheme_rule_type_on_conflict | null;
+    };
+  };
+  /** insert a single row into the table: "scheme_rule_type" */
+  insert_scheme_rule_type_one?: scheme_rule_typeGenqlSelection & {
+    __args: {
+      /** the row to be inserted */
+      object: scheme_rule_type_insert_input;
+      /** upsert condition */
+      on_conflict?: scheme_rule_type_on_conflict | null;
     };
   };
   /** insert data into the table: "turnover_customer" */
@@ -3307,6 +4103,78 @@ export interface mutation_rootGenqlSelection {
     __args: {
       /** updates to execute, in order */
       updates: customer_scheme_contribution_updates[];
+    };
+  };
+  /** update data of the table: "invoice_line_validation_status" */
+  update_invoice_line_validation_status?: invoice_line_validation_status_mutation_responseGenqlSelection & {
+    __args: {
+      /** sets the columns of the filtered rows to the given values */
+      _set?: invoice_line_validation_status_set_input | null;
+      /** filter the rows which have to be updated */
+      where: invoice_line_validation_status_bool_exp;
+    };
+  };
+  /** update single row of the table: "invoice_line_validation_status" */
+  update_invoice_line_validation_status_by_pk?: invoice_line_validation_statusGenqlSelection & {
+    __args: {
+      /** sets the columns of the filtered rows to the given values */
+      _set?: invoice_line_validation_status_set_input | null;
+      pk_columns: invoice_line_validation_status_pk_columns_input;
+    };
+  };
+  /** update multiples rows of table: "invoice_line_validation_status" */
+  update_invoice_line_validation_status_many?: invoice_line_validation_status_mutation_responseGenqlSelection & {
+    __args: {
+      /** updates to execute, in order */
+      updates: invoice_line_validation_status_updates[];
+    };
+  };
+  /** update data of the table: "invoice_validation_status" */
+  update_invoice_validation_status?: invoice_validation_status_mutation_responseGenqlSelection & {
+    __args: {
+      /** sets the columns of the filtered rows to the given values */
+      _set?: invoice_validation_status_set_input | null;
+      /** filter the rows which have to be updated */
+      where: invoice_validation_status_bool_exp;
+    };
+  };
+  /** update single row of the table: "invoice_validation_status" */
+  update_invoice_validation_status_by_pk?: invoice_validation_statusGenqlSelection & {
+    __args: {
+      /** sets the columns of the filtered rows to the given values */
+      _set?: invoice_validation_status_set_input | null;
+      pk_columns: invoice_validation_status_pk_columns_input;
+    };
+  };
+  /** update multiples rows of table: "invoice_validation_status" */
+  update_invoice_validation_status_many?: invoice_validation_status_mutation_responseGenqlSelection & {
+    __args: {
+      /** updates to execute, in order */
+      updates: invoice_validation_status_updates[];
+    };
+  };
+  /** update data of the table: "scheme_rule_type" */
+  update_scheme_rule_type?: scheme_rule_type_mutation_responseGenqlSelection & {
+    __args: {
+      /** sets the columns of the filtered rows to the given values */
+      _set?: scheme_rule_type_set_input | null;
+      /** filter the rows which have to be updated */
+      where: scheme_rule_type_bool_exp;
+    };
+  };
+  /** update single row of the table: "scheme_rule_type" */
+  update_scheme_rule_type_by_pk?: scheme_rule_typeGenqlSelection & {
+    __args: {
+      /** sets the columns of the filtered rows to the given values */
+      _set?: scheme_rule_type_set_input | null;
+      pk_columns: scheme_rule_type_pk_columns_input;
+    };
+  };
+  /** update multiples rows of table: "scheme_rule_type" */
+  update_scheme_rule_type_many?: scheme_rule_type_mutation_responseGenqlSelection & {
+    __args: {
+      /** updates to execute, in order */
+      updates: scheme_rule_type_updates[];
     };
   };
   /** update data of the table: "turnover_customer" */
@@ -3709,6 +4577,108 @@ export interface query_rootGenqlSelection {
   customer_scheme_contribution_by_pk?: customer_scheme_contributionGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
+  /** An array relationship */
+  invoice_line_validation_status?: invoice_line_validation_statusGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_line_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_line_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_line_validation_status_bool_exp | null;
+    };
+  };
+  /** An aggregate relationship */
+  invoice_line_validation_status_aggregate?: invoice_line_validation_status_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_line_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_line_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_line_validation_status_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "invoice_line_validation_status" using primary key columns */
+  invoice_line_validation_status_by_pk?: invoice_line_validation_statusGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** An array relationship */
+  invoice_validation_status?: invoice_validation_statusGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_validation_status_bool_exp | null;
+    };
+  };
+  /** An aggregate relationship */
+  invoice_validation_status_aggregate?: invoice_validation_status_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_validation_status_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "invoice_validation_status" using primary key columns */
+  invoice_validation_status_by_pk?: invoice_validation_statusGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** fetch data from the table: "scheme_rule_type" */
+  scheme_rule_type?: scheme_rule_typeGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: scheme_rule_type_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: scheme_rule_type_order_by[] | null;
+      /** filter the rows returned */
+      where?: scheme_rule_type_bool_exp | null;
+    };
+  };
+  /** fetch aggregated fields from the table: "scheme_rule_type" */
+  scheme_rule_type_aggregate?: scheme_rule_type_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: scheme_rule_type_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: scheme_rule_type_order_by[] | null;
+      /** filter the rows returned */
+      where?: scheme_rule_type_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "scheme_rule_type" using primary key columns */
+  scheme_rule_type_by_pk?: scheme_rule_typeGenqlSelection & {
+    __args: { value: Scalars['String'] };
+  };
   /** fetch data from the table: "turnover_customer" */
   turnover_customer?: turnover_customerGenqlSelection & {
     __args?: {
@@ -3792,7 +4762,7 @@ export interface query_rootGenqlSelection {
       where?: turnover_scheme_bool_exp | null;
     };
   };
-  /** fetch data from the table: "turnover_scheme_actions" */
+  /** An array relationship */
   turnover_scheme_actions?: turnover_scheme_actionsGenqlSelection & {
     __args?: {
       /** distinct select on columns */
@@ -3807,7 +4777,7 @@ export interface query_rootGenqlSelection {
       where?: turnover_scheme_actions_bool_exp | null;
     };
   };
-  /** fetch aggregated fields from the table: "turnover_scheme_actions" */
+  /** An aggregate relationship */
   turnover_scheme_actions_aggregate?: turnover_scheme_actions_aggregateGenqlSelection & {
     __args?: {
       /** distinct select on columns */
@@ -4087,6 +5057,134 @@ export interface query_rootGenqlSelection {
   __scalar?: boolean | number;
 }
 
+/** columns and relationships of "scheme_rule_type" */
+export interface scheme_rule_typeGenqlSelection {
+  comment?: boolean | number;
+  value?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregated selection of "scheme_rule_type" */
+export interface scheme_rule_type_aggregateGenqlSelection {
+  aggregate?: scheme_rule_type_aggregate_fieldsGenqlSelection;
+  nodes?: scheme_rule_typeGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregate fields of "scheme_rule_type" */
+export interface scheme_rule_type_aggregate_fieldsGenqlSelection {
+  count?:
+    | {
+        __args: {
+          columns?: scheme_rule_type_select_column[] | null;
+          distinct?: Scalars['Boolean'] | null;
+        };
+      }
+    | boolean
+    | number;
+  max?: scheme_rule_type_max_fieldsGenqlSelection;
+  min?: scheme_rule_type_min_fieldsGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** Boolean expression to filter rows from the table "scheme_rule_type". All fields are combined with a logical 'AND'. */
+export interface scheme_rule_type_bool_exp {
+  _and?: scheme_rule_type_bool_exp[] | null;
+  _not?: scheme_rule_type_bool_exp | null;
+  _or?: scheme_rule_type_bool_exp[] | null;
+  comment?: String_comparison_exp | null;
+  value?: String_comparison_exp | null;
+}
+
+/** Boolean expression to compare columns of type "scheme_rule_type_enum". All fields are combined with logical 'AND'. */
+export interface scheme_rule_type_enum_comparison_exp {
+  _eq?: scheme_rule_type_enum | null;
+  _in?: scheme_rule_type_enum[] | null;
+  _is_null?: Scalars['Boolean'] | null;
+  _neq?: scheme_rule_type_enum | null;
+  _nin?: scheme_rule_type_enum[] | null;
+}
+
+/** input type for inserting data into table "scheme_rule_type" */
+export interface scheme_rule_type_insert_input {
+  comment?: Scalars['String'] | null;
+  value?: Scalars['String'] | null;
+}
+
+/** aggregate max on columns */
+export interface scheme_rule_type_max_fieldsGenqlSelection {
+  comment?: boolean | number;
+  value?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** aggregate min on columns */
+export interface scheme_rule_type_min_fieldsGenqlSelection {
+  comment?: boolean | number;
+  value?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** response of any mutation on the table "scheme_rule_type" */
+export interface scheme_rule_type_mutation_responseGenqlSelection {
+  /** number of rows affected by the mutation */
+  affected_rows?: boolean | number;
+  /** data from the rows affected by the mutation */
+  returning?: scheme_rule_typeGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** on_conflict condition type for table "scheme_rule_type" */
+export interface scheme_rule_type_on_conflict {
+  constraint: scheme_rule_type_constraint;
+  update_columns?: scheme_rule_type_update_column[];
+  where?: scheme_rule_type_bool_exp | null;
+}
+
+/** Ordering options when selecting data from "scheme_rule_type". */
+export interface scheme_rule_type_order_by {
+  comment?: order_by | null;
+  value?: order_by | null;
+}
+
+/** primary key columns input for table: scheme_rule_type */
+export interface scheme_rule_type_pk_columns_input {
+  value: Scalars['String'];
+}
+
+/** input type for updating data in table "scheme_rule_type" */
+export interface scheme_rule_type_set_input {
+  comment?: Scalars['String'] | null;
+  value?: Scalars['String'] | null;
+}
+
+/** Streaming cursor of the table "scheme_rule_type" */
+export interface scheme_rule_type_stream_cursor_input {
+  /** Stream column input with initial value */
+  initial_value: scheme_rule_type_stream_cursor_value_input;
+  /** cursor ordering */
+  ordering?: cursor_ordering | null;
+}
+
+/** Initial value of the column from where the streaming should start */
+export interface scheme_rule_type_stream_cursor_value_input {
+  comment?: Scalars['String'] | null;
+  value?: Scalars['String'] | null;
+}
+
+export interface scheme_rule_type_updates {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: scheme_rule_type_set_input | null;
+  /** filter the rows which have to be updated */
+  where: scheme_rule_type_bool_exp;
+}
+
 export interface subscription_rootGenqlSelection {
   /** fetch data from the table: "customer_scheme_contribution" */
   customer_scheme_contribution?: customer_scheme_contributionGenqlSelection & {
@@ -4131,6 +5229,141 @@ export interface subscription_rootGenqlSelection {
       cursor: (customer_scheme_contribution_stream_cursor_input | null)[];
       /** filter the rows returned */
       where?: customer_scheme_contribution_bool_exp | null;
+    };
+  };
+  /** An array relationship */
+  invoice_line_validation_status?: invoice_line_validation_statusGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_line_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_line_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_line_validation_status_bool_exp | null;
+    };
+  };
+  /** An aggregate relationship */
+  invoice_line_validation_status_aggregate?: invoice_line_validation_status_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_line_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_line_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_line_validation_status_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "invoice_line_validation_status" using primary key columns */
+  invoice_line_validation_status_by_pk?: invoice_line_validation_statusGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** fetch data from the table in a streaming manner: "invoice_line_validation_status" */
+  invoice_line_validation_status_stream?: invoice_line_validation_statusGenqlSelection & {
+    __args: {
+      /** maximum number of rows returned in a single batch */
+      batch_size: Scalars['Int'];
+      /** cursor to stream the results returned by the query */
+      cursor: (invoice_line_validation_status_stream_cursor_input | null)[];
+      /** filter the rows returned */
+      where?: invoice_line_validation_status_bool_exp | null;
+    };
+  };
+  /** An array relationship */
+  invoice_validation_status?: invoice_validation_statusGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_validation_status_bool_exp | null;
+    };
+  };
+  /** An aggregate relationship */
+  invoice_validation_status_aggregate?: invoice_validation_status_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_validation_status_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "invoice_validation_status" using primary key columns */
+  invoice_validation_status_by_pk?: invoice_validation_statusGenqlSelection & {
+    __args: { id: Scalars['uuid'] };
+  };
+  /** fetch data from the table in a streaming manner: "invoice_validation_status" */
+  invoice_validation_status_stream?: invoice_validation_statusGenqlSelection & {
+    __args: {
+      /** maximum number of rows returned in a single batch */
+      batch_size: Scalars['Int'];
+      /** cursor to stream the results returned by the query */
+      cursor: (invoice_validation_status_stream_cursor_input | null)[];
+      /** filter the rows returned */
+      where?: invoice_validation_status_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "scheme_rule_type" */
+  scheme_rule_type?: scheme_rule_typeGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: scheme_rule_type_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: scheme_rule_type_order_by[] | null;
+      /** filter the rows returned */
+      where?: scheme_rule_type_bool_exp | null;
+    };
+  };
+  /** fetch aggregated fields from the table: "scheme_rule_type" */
+  scheme_rule_type_aggregate?: scheme_rule_type_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: scheme_rule_type_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: scheme_rule_type_order_by[] | null;
+      /** filter the rows returned */
+      where?: scheme_rule_type_bool_exp | null;
+    };
+  };
+  /** fetch data from the table: "scheme_rule_type" using primary key columns */
+  scheme_rule_type_by_pk?: scheme_rule_typeGenqlSelection & {
+    __args: { value: Scalars['String'] };
+  };
+  /** fetch data from the table in a streaming manner: "scheme_rule_type" */
+  scheme_rule_type_stream?: scheme_rule_typeGenqlSelection & {
+    __args: {
+      /** maximum number of rows returned in a single batch */
+      batch_size: Scalars['Int'];
+      /** cursor to stream the results returned by the query */
+      cursor: (scheme_rule_type_stream_cursor_input | null)[];
+      /** filter the rows returned */
+      where?: scheme_rule_type_bool_exp | null;
     };
   };
   /** fetch data from the table: "turnover_customer" */
@@ -4238,7 +5471,7 @@ export interface subscription_rootGenqlSelection {
       where?: turnover_scheme_bool_exp | null;
     };
   };
-  /** fetch data from the table: "turnover_scheme_actions" */
+  /** An array relationship */
   turnover_scheme_actions?: turnover_scheme_actionsGenqlSelection & {
     __args?: {
       /** distinct select on columns */
@@ -4253,7 +5486,7 @@ export interface subscription_rootGenqlSelection {
       where?: turnover_scheme_actions_bool_exp | null;
     };
   };
-  /** fetch aggregated fields from the table: "turnover_scheme_actions" */
+  /** An aggregate relationship */
   turnover_scheme_actions_aggregate?: turnover_scheme_actions_aggregateGenqlSelection & {
     __args?: {
       /** distinct select on columns */
@@ -5048,6 +6281,13 @@ export interface turnover_invoice_validation_status_mutation_responseGenqlSelect
   __scalar?: boolean | number;
 }
 
+/** input type for inserting object relation for remote table "turnover_invoice_validation_status" */
+export interface turnover_invoice_validation_status_obj_rel_insert_input {
+  data: turnover_invoice_validation_status_insert_input;
+  /** upsert condition */
+  on_conflict?: turnover_invoice_validation_status_on_conflict | null;
+}
+
 /** on_conflict condition type for table "turnover_invoice_validation_status" */
 export interface turnover_invoice_validation_status_on_conflict {
   constraint: turnover_invoice_validation_status_constraint;
@@ -5145,6 +6385,36 @@ export interface turnover_schemeGenqlSelection {
   sort_order?: boolean | number;
   start_date?: boolean | number;
   /** An array relationship */
+  turnover_scheme_actions?: turnover_scheme_actionsGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnover_scheme_actions_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnover_scheme_actions_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnover_scheme_actions_bool_exp | null;
+    };
+  };
+  /** An aggregate relationship */
+  turnover_scheme_actions_aggregate?: turnover_scheme_actions_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: turnover_scheme_actions_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: turnover_scheme_actions_order_by[] | null;
+      /** filter the rows returned */
+      where?: turnover_scheme_actions_bool_exp | null;
+    };
+  };
+  /** An array relationship */
   turnoverinvoice_lines?: turnoverinvoice_lineGenqlSelection & {
     __args?: {
       /** distinct select on columns */
@@ -5189,9 +6459,8 @@ export interface turnover_scheme_actionsGenqlSelection {
   points?: boolean | number;
   quantity?: boolean | number;
   quantity_multiplier?: boolean | number;
+  rule?: boolean | number;
   scheme_id?: boolean | number;
-  /** An object relationship */
-  turnoverschemeactions?: turnover_schemeGenqlSelection;
   type?: boolean | number;
   updated_at?: boolean | number;
   workspace_id?: boolean | number;
@@ -5205,6 +6474,17 @@ export interface turnover_scheme_actions_aggregateGenqlSelection {
   nodes?: turnover_scheme_actionsGenqlSelection;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+export interface turnover_scheme_actions_aggregate_bool_exp {
+  count?: turnover_scheme_actions_aggregate_bool_exp_count | null;
+}
+
+export interface turnover_scheme_actions_aggregate_bool_exp_count {
+  arguments?: turnover_scheme_actions_select_column[] | null;
+  distinct?: Scalars['Boolean'] | null;
+  filter?: turnover_scheme_actions_bool_exp | null;
+  predicate: Int_comparison_exp;
 }
 
 /** aggregate fields of "turnover_scheme_actions" */
@@ -5232,6 +6512,28 @@ export interface turnover_scheme_actions_aggregate_fieldsGenqlSelection {
   __scalar?: boolean | number;
 }
 
+/** order by aggregate values of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_aggregate_order_by {
+  avg?: turnover_scheme_actions_avg_order_by | null;
+  count?: order_by | null;
+  max?: turnover_scheme_actions_max_order_by | null;
+  min?: turnover_scheme_actions_min_order_by | null;
+  stddev?: turnover_scheme_actions_stddev_order_by | null;
+  stddev_pop?: turnover_scheme_actions_stddev_pop_order_by | null;
+  stddev_samp?: turnover_scheme_actions_stddev_samp_order_by | null;
+  sum?: turnover_scheme_actions_sum_order_by | null;
+  var_pop?: turnover_scheme_actions_var_pop_order_by | null;
+  var_samp?: turnover_scheme_actions_var_samp_order_by | null;
+  variance?: turnover_scheme_actions_variance_order_by | null;
+}
+
+/** input type for inserting array relation for remote table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_arr_rel_insert_input {
+  data: turnover_scheme_actions_insert_input[];
+  /** upsert condition */
+  on_conflict?: turnover_scheme_actions_on_conflict | null;
+}
+
 /** aggregate avg on columns */
 export interface turnover_scheme_actions_avg_fieldsGenqlSelection {
   contribution?: boolean | number;
@@ -5240,6 +6542,14 @@ export interface turnover_scheme_actions_avg_fieldsGenqlSelection {
   quantity_multiplier?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** order by avg() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_avg_order_by {
+  contribution?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
 }
 
 /** Boolean expression to filter rows from the table "turnover_scheme_actions". All fields are combined with a logical 'AND'. */
@@ -5253,8 +6563,8 @@ export interface turnover_scheme_actions_bool_exp {
   points?: Int_comparison_exp | null;
   quantity?: Int_comparison_exp | null;
   quantity_multiplier?: numeric_comparison_exp | null;
+  rule?: scheme_rule_type_enum_comparison_exp | null;
   scheme_id?: uuid_comparison_exp | null;
-  turnoverschemeactions?: turnover_scheme_bool_exp | null;
   type?: String_comparison_exp | null;
   updated_at?: timestamptz_comparison_exp | null;
   workspace_id?: uuid_comparison_exp | null;
@@ -5276,8 +6586,8 @@ export interface turnover_scheme_actions_insert_input {
   points?: Scalars['Int'] | null;
   quantity?: Scalars['Int'] | null;
   quantity_multiplier?: Scalars['numeric'] | null;
+  rule?: scheme_rule_type_enum | null;
   scheme_id?: Scalars['uuid'] | null;
-  turnoverschemeactions?: turnover_scheme_obj_rel_insert_input | null;
   type?: Scalars['String'] | null;
   updated_at?: Scalars['timestamptz'] | null;
   workspace_id?: Scalars['uuid'] | null;
@@ -5299,6 +6609,20 @@ export interface turnover_scheme_actions_max_fieldsGenqlSelection {
   __scalar?: boolean | number;
 }
 
+/** order by max() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_max_order_by {
+  contribution?: order_by | null;
+  created_at?: order_by | null;
+  id?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
+  scheme_id?: order_by | null;
+  type?: order_by | null;
+  updated_at?: order_by | null;
+  workspace_id?: order_by | null;
+}
+
 /** aggregate min on columns */
 export interface turnover_scheme_actions_min_fieldsGenqlSelection {
   contribution?: boolean | number;
@@ -5313,6 +6637,20 @@ export interface turnover_scheme_actions_min_fieldsGenqlSelection {
   workspace_id?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** order by min() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_min_order_by {
+  contribution?: order_by | null;
+  created_at?: order_by | null;
+  id?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
+  scheme_id?: order_by | null;
+  type?: order_by | null;
+  updated_at?: order_by | null;
+  workspace_id?: order_by | null;
 }
 
 /** response of any mutation on the table "turnover_scheme_actions" */
@@ -5340,8 +6678,8 @@ export interface turnover_scheme_actions_order_by {
   points?: order_by | null;
   quantity?: order_by | null;
   quantity_multiplier?: order_by | null;
+  rule?: order_by | null;
   scheme_id?: order_by | null;
-  turnoverschemeactions?: turnover_scheme_order_by | null;
   type?: order_by | null;
   updated_at?: order_by | null;
   workspace_id?: order_by | null;
@@ -5360,6 +6698,7 @@ export interface turnover_scheme_actions_set_input {
   points?: Scalars['Int'] | null;
   quantity?: Scalars['Int'] | null;
   quantity_multiplier?: Scalars['numeric'] | null;
+  rule?: scheme_rule_type_enum | null;
   scheme_id?: Scalars['uuid'] | null;
   type?: Scalars['String'] | null;
   updated_at?: Scalars['timestamptz'] | null;
@@ -5376,6 +6715,14 @@ export interface turnover_scheme_actions_stddev_fieldsGenqlSelection {
   __scalar?: boolean | number;
 }
 
+/** order by stddev() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_stddev_order_by {
+  contribution?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
+}
+
 /** aggregate stddev_pop on columns */
 export interface turnover_scheme_actions_stddev_pop_fieldsGenqlSelection {
   contribution?: boolean | number;
@@ -5386,6 +6733,14 @@ export interface turnover_scheme_actions_stddev_pop_fieldsGenqlSelection {
   __scalar?: boolean | number;
 }
 
+/** order by stddev_pop() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_stddev_pop_order_by {
+  contribution?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
+}
+
 /** aggregate stddev_samp on columns */
 export interface turnover_scheme_actions_stddev_samp_fieldsGenqlSelection {
   contribution?: boolean | number;
@@ -5394,6 +6749,14 @@ export interface turnover_scheme_actions_stddev_samp_fieldsGenqlSelection {
   quantity_multiplier?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** order by stddev_samp() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_stddev_samp_order_by {
+  contribution?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
 }
 
 /** Streaming cursor of the table "turnover_scheme_actions" */
@@ -5412,6 +6775,7 @@ export interface turnover_scheme_actions_stream_cursor_value_input {
   points?: Scalars['Int'] | null;
   quantity?: Scalars['Int'] | null;
   quantity_multiplier?: Scalars['numeric'] | null;
+  rule?: scheme_rule_type_enum | null;
   scheme_id?: Scalars['uuid'] | null;
   type?: Scalars['String'] | null;
   updated_at?: Scalars['timestamptz'] | null;
@@ -5426,6 +6790,14 @@ export interface turnover_scheme_actions_sum_fieldsGenqlSelection {
   quantity_multiplier?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** order by sum() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_sum_order_by {
+  contribution?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
 }
 
 export interface turnover_scheme_actions_updates {
@@ -5447,6 +6819,14 @@ export interface turnover_scheme_actions_var_pop_fieldsGenqlSelection {
   __scalar?: boolean | number;
 }
 
+/** order by var_pop() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_var_pop_order_by {
+  contribution?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
+}
+
 /** aggregate var_samp on columns */
 export interface turnover_scheme_actions_var_samp_fieldsGenqlSelection {
   contribution?: boolean | number;
@@ -5457,6 +6837,14 @@ export interface turnover_scheme_actions_var_samp_fieldsGenqlSelection {
   __scalar?: boolean | number;
 }
 
+/** order by var_samp() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_var_samp_order_by {
+  contribution?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
+}
+
 /** aggregate variance on columns */
 export interface turnover_scheme_actions_variance_fieldsGenqlSelection {
   contribution?: boolean | number;
@@ -5465,6 +6853,14 @@ export interface turnover_scheme_actions_variance_fieldsGenqlSelection {
   quantity_multiplier?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** order by variance() on columns of table "turnover_scheme_actions" */
+export interface turnover_scheme_actions_variance_order_by {
+  contribution?: order_by | null;
+  points?: order_by | null;
+  quantity?: order_by | null;
+  quantity_multiplier?: order_by | null;
 }
 
 /** aggregated selection of "turnover_scheme" */
@@ -5530,6 +6926,8 @@ export interface turnover_scheme_bool_exp {
   scheme_rule?: jsonb_comparison_exp | null;
   sort_order?: Int_comparison_exp | null;
   start_date?: date_comparison_exp | null;
+  turnover_scheme_actions?: turnover_scheme_actions_bool_exp | null;
+  turnover_scheme_actions_aggregate?: turnover_scheme_actions_aggregate_bool_exp | null;
   turnoverinvoice_lines?: turnoverinvoice_line_bool_exp | null;
   turnoverinvoice_lines_aggregate?: turnoverinvoice_line_aggregate_bool_exp | null;
   type?: turnover_scheme_type_enum_comparison_exp | null;
@@ -5571,6 +6969,7 @@ export interface turnover_scheme_insert_input {
   scheme_rule?: Scalars['jsonb'] | null;
   sort_order?: Scalars['Int'] | null;
   start_date?: Scalars['date'] | null;
+  turnover_scheme_actions?: turnover_scheme_actions_arr_rel_insert_input | null;
   turnoverinvoice_lines?: turnoverinvoice_line_arr_rel_insert_input | null;
   type?: turnover_scheme_type_enum | null;
   updated_at?: Scalars['timestamp'] | null;
@@ -5649,6 +7048,7 @@ export interface turnover_scheme_order_by {
   scheme_rule?: order_by | null;
   sort_order?: order_by | null;
   start_date?: order_by | null;
+  turnover_scheme_actions_aggregate?: turnover_scheme_actions_aggregate_order_by | null;
   turnoverinvoice_lines_aggregate?: turnoverinvoice_line_aggregate_order_by | null;
   type?: order_by | null;
   updated_at?: order_by | null;
@@ -5685,10 +7085,10 @@ export interface turnover_scheme_set_input {
 
 /** columns and relationships of "turnover_scheme_slabs" */
 export interface turnover_scheme_slabsGenqlSelection {
+  contribution?: boolean | number;
   id?: boolean | number;
-  reward?: boolean | number;
-  value?: boolean | number;
-  workspaceId?: boolean | number;
+  rewards?: boolean | number;
+  workspace_id?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
@@ -5728,7 +7128,7 @@ export interface turnover_scheme_slabs_aggregate_fieldsGenqlSelection {
 
 /** aggregate avg on columns */
 export interface turnover_scheme_slabs_avg_fieldsGenqlSelection {
-  value?: boolean | number;
+  contribution?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
@@ -5738,41 +7138,41 @@ export interface turnover_scheme_slabs_bool_exp {
   _and?: turnover_scheme_slabs_bool_exp[] | null;
   _not?: turnover_scheme_slabs_bool_exp | null;
   _or?: turnover_scheme_slabs_bool_exp[] | null;
+  contribution?: numeric_comparison_exp | null;
   id?: uuid_comparison_exp | null;
-  reward?: String_comparison_exp | null;
-  value?: numeric_comparison_exp | null;
-  workspaceId?: String_comparison_exp | null;
+  rewards?: String_comparison_exp | null;
+  workspace_id?: String_comparison_exp | null;
 }
 
 /** input type for incrementing numeric columns in table "turnover_scheme_slabs" */
 export interface turnover_scheme_slabs_inc_input {
-  value?: Scalars['numeric'] | null;
+  contribution?: Scalars['numeric'] | null;
 }
 
 /** input type for inserting data into table "turnover_scheme_slabs" */
 export interface turnover_scheme_slabs_insert_input {
+  contribution?: Scalars['numeric'] | null;
   id?: Scalars['uuid'] | null;
-  reward?: Scalars['String'] | null;
-  value?: Scalars['numeric'] | null;
-  workspaceId?: Scalars['String'] | null;
+  rewards?: Scalars['String'] | null;
+  workspace_id?: Scalars['String'] | null;
 }
 
 /** aggregate max on columns */
 export interface turnover_scheme_slabs_max_fieldsGenqlSelection {
+  contribution?: boolean | number;
   id?: boolean | number;
-  reward?: boolean | number;
-  value?: boolean | number;
-  workspaceId?: boolean | number;
+  rewards?: boolean | number;
+  workspace_id?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
 /** aggregate min on columns */
 export interface turnover_scheme_slabs_min_fieldsGenqlSelection {
+  contribution?: boolean | number;
   id?: boolean | number;
-  reward?: boolean | number;
-  value?: boolean | number;
-  workspaceId?: boolean | number;
+  rewards?: boolean | number;
+  workspace_id?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
@@ -5796,10 +7196,10 @@ export interface turnover_scheme_slabs_on_conflict {
 
 /** Ordering options when selecting data from "turnover_scheme_slabs". */
 export interface turnover_scheme_slabs_order_by {
+  contribution?: order_by | null;
   id?: order_by | null;
-  reward?: order_by | null;
-  value?: order_by | null;
-  workspaceId?: order_by | null;
+  rewards?: order_by | null;
+  workspace_id?: order_by | null;
 }
 
 /** primary key columns input for table: turnover_scheme_slabs */
@@ -5809,29 +7209,29 @@ export interface turnover_scheme_slabs_pk_columns_input {
 
 /** input type for updating data in table "turnover_scheme_slabs" */
 export interface turnover_scheme_slabs_set_input {
+  contribution?: Scalars['numeric'] | null;
   id?: Scalars['uuid'] | null;
-  reward?: Scalars['String'] | null;
-  value?: Scalars['numeric'] | null;
-  workspaceId?: Scalars['String'] | null;
+  rewards?: Scalars['String'] | null;
+  workspace_id?: Scalars['String'] | null;
 }
 
 /** aggregate stddev on columns */
 export interface turnover_scheme_slabs_stddev_fieldsGenqlSelection {
-  value?: boolean | number;
+  contribution?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
 /** aggregate stddev_pop on columns */
 export interface turnover_scheme_slabs_stddev_pop_fieldsGenqlSelection {
-  value?: boolean | number;
+  contribution?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
 /** aggregate stddev_samp on columns */
 export interface turnover_scheme_slabs_stddev_samp_fieldsGenqlSelection {
-  value?: boolean | number;
+  contribution?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
@@ -5846,15 +7246,15 @@ export interface turnover_scheme_slabs_stream_cursor_input {
 
 /** Initial value of the column from where the streaming should start */
 export interface turnover_scheme_slabs_stream_cursor_value_input {
+  contribution?: Scalars['numeric'] | null;
   id?: Scalars['uuid'] | null;
-  reward?: Scalars['String'] | null;
-  value?: Scalars['numeric'] | null;
-  workspaceId?: Scalars['String'] | null;
+  rewards?: Scalars['String'] | null;
+  workspace_id?: Scalars['String'] | null;
 }
 
 /** aggregate sum on columns */
 export interface turnover_scheme_slabs_sum_fieldsGenqlSelection {
-  value?: boolean | number;
+  contribution?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
@@ -5870,21 +7270,21 @@ export interface turnover_scheme_slabs_updates {
 
 /** aggregate var_pop on columns */
 export interface turnover_scheme_slabs_var_pop_fieldsGenqlSelection {
-  value?: boolean | number;
+  contribution?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
 /** aggregate var_samp on columns */
 export interface turnover_scheme_slabs_var_samp_fieldsGenqlSelection {
-  value?: boolean | number;
+  contribution?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
 /** aggregate variance on columns */
 export interface turnover_scheme_slabs_variance_fieldsGenqlSelection {
-  value?: boolean | number;
+  contribution?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
@@ -6134,6 +7534,36 @@ export interface turnoverinvoiceGenqlSelection {
   invoice_date?: boolean | number;
   invoice_file?: boolean | number;
   invoice_number?: boolean | number;
+  /** An array relationship */
+  invoice_validation_status?: invoice_validation_statusGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_validation_status_bool_exp | null;
+    };
+  };
+  /** An aggregate relationship */
+  invoice_validation_status_aggregate?: invoice_validation_status_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_validation_status_bool_exp | null;
+    };
+  };
   issues?:
     | {
         __args: {
@@ -6152,6 +7582,8 @@ export interface turnoverinvoiceGenqlSelection {
   status?: boolean | number;
   submittedby?: boolean | number;
   taxableValue?: boolean | number;
+  /** An object relationship */
+  turnover_invoice_validation_status?: turnover_invoice_validation_statusGenqlSelection;
   /** An object relationship */
   turnoverinvoice_detail?: turnoverinvoice_detailsGenqlSelection;
   /** An array relationship */
@@ -6267,8 +7699,10 @@ export interface turnoverinvoice_bool_exp {
   igst?: numeric_comparison_exp | null;
   invoice_amount?: numeric_comparison_exp | null;
   invoice_date?: date_comparison_exp | null;
-  invoice_file?: String_comparison_exp | null;
+  invoice_file?: String_array_comparison_exp | null;
   invoice_number?: String_comparison_exp | null;
+  invoice_validation_status?: invoice_validation_status_bool_exp | null;
+  invoice_validation_status_aggregate?: invoice_validation_status_aggregate_bool_exp | null;
   issues?: json_comparison_exp | null;
   lastUpdatedBy?: String_comparison_exp | null;
   remark?: String_comparison_exp | null;
@@ -6279,6 +7713,7 @@ export interface turnoverinvoice_bool_exp {
   status?: String_comparison_exp | null;
   submittedby?: String_comparison_exp | null;
   taxableValue?: numeric_comparison_exp | null;
+  turnover_invoice_validation_status?: turnover_invoice_validation_status_bool_exp | null;
   turnoverinvoice_detail?: turnoverinvoice_details_bool_exp | null;
   turnoverinvoice_lines?: turnoverinvoice_line_bool_exp | null;
   turnoverinvoice_lines_aggregate?: turnoverinvoice_line_aggregate_bool_exp | null;
@@ -6822,8 +8257,9 @@ export interface turnoverinvoice_insert_input {
   igst?: Scalars['numeric'] | null;
   invoice_amount?: Scalars['numeric'] | null;
   invoice_date?: Scalars['date'] | null;
-  invoice_file?: Scalars['String'] | null;
+  invoice_file?: Scalars['String'][] | null;
   invoice_number?: Scalars['String'] | null;
+  invoice_validation_status?: invoice_validation_status_arr_rel_insert_input | null;
   issues?: Scalars['json'] | null;
   lastUpdatedBy?: Scalars['String'] | null;
   remark?: Scalars['String'] | null;
@@ -6834,6 +8270,7 @@ export interface turnoverinvoice_insert_input {
   status?: Scalars['String'] | null;
   submittedby?: Scalars['String'] | null;
   taxableValue?: Scalars['numeric'] | null;
+  turnover_invoice_validation_status?: turnover_invoice_validation_status_obj_rel_insert_input | null;
   turnoverinvoice_detail?: turnoverinvoice_details_obj_rel_insert_input | null;
   turnoverinvoice_lines?: turnoverinvoice_line_arr_rel_insert_input | null;
   updated_at?: Scalars['timestamp'] | null;
@@ -6844,6 +8281,7 @@ export interface turnoverinvoice_insert_input {
 /** columns and relationships of "turnoverinvoice_line" */
 export interface turnoverinvoice_lineGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   created_at?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -6856,6 +8294,36 @@ export interface turnoverinvoice_lineGenqlSelection {
   id?: boolean | number;
   igst?: boolean | number;
   invoice_id?: boolean | number;
+  /** An array relationship */
+  invoice_line_validation_status?: invoice_line_validation_statusGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_line_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_line_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_line_validation_status_bool_exp | null;
+    };
+  };
+  /** An aggregate relationship */
+  invoice_line_validation_status_aggregate?: invoice_line_validation_status_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: invoice_line_validation_status_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: invoice_line_validation_status_order_by[] | null;
+      /** filter the rows returned */
+      where?: invoice_line_validation_status_bool_exp | null;
+    };
+  };
   issues?:
     | {
         __args: {
@@ -6866,7 +8334,6 @@ export interface turnoverinvoice_lineGenqlSelection {
     | boolean
     | number;
   lastUpdatedBy?: boolean | number;
-  points?: boolean | number;
   product_name?: boolean | number;
   product_variant_id?: boolean | number;
   quantity?: boolean | number;
@@ -6961,6 +8428,7 @@ export interface turnoverinvoice_line_arr_rel_insert_input {
 /** aggregate avg on columns */
 export interface turnoverinvoice_line_avg_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
   discount_amount?: boolean | number;
@@ -6969,7 +8437,6 @@ export interface turnoverinvoice_line_avg_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
-  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -6986,6 +8453,7 @@ export interface turnoverinvoice_line_avg_fieldsGenqlSelection {
 /** order by avg() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_avg_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
   discount_amount?: order_by | null;
@@ -6994,7 +8462,6 @@ export interface turnoverinvoice_line_avg_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
-  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7012,6 +8479,7 @@ export interface turnoverinvoice_line_bool_exp {
   _not?: turnoverinvoice_line_bool_exp | null;
   _or?: turnoverinvoice_line_bool_exp[] | null;
   cgst?: numeric_comparison_exp | null;
+  contribution?: numeric_comparison_exp | null;
   created_at?: timestamp_comparison_exp | null;
   cumulative_discount?: numeric_comparison_exp | null;
   discount?: numeric_comparison_exp | null;
@@ -7024,9 +8492,10 @@ export interface turnoverinvoice_line_bool_exp {
   id?: uuid_comparison_exp | null;
   igst?: numeric_comparison_exp | null;
   invoice_id?: uuid_comparison_exp | null;
+  invoice_line_validation_status?: invoice_line_validation_status_bool_exp | null;
+  invoice_line_validation_status_aggregate?: invoice_line_validation_status_aggregate_bool_exp | null;
   issues?: json_comparison_exp | null;
   lastUpdatedBy?: String_comparison_exp | null;
-  points?: numeric_comparison_exp | null;
   product_name?: String_comparison_exp | null;
   product_variant_id?: String_comparison_exp | null;
   quantity?: Int_comparison_exp | null;
@@ -7051,6 +8520,7 @@ export interface turnoverinvoice_line_bool_exp {
 /** input type for incrementing numeric columns in table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_inc_input {
   cgst?: Scalars['numeric'] | null;
+  contribution?: Scalars['numeric'] | null;
   cumulative_discount?: Scalars['numeric'] | null;
   discount?: Scalars['numeric'] | null;
   discount_amount?: Scalars['numeric'] | null;
@@ -7059,7 +8529,6 @@ export interface turnoverinvoice_line_inc_input {
   header_discount_amount?: Scalars['numeric'] | null;
   header_discount_percentage?: Scalars['numeric'] | null;
   igst?: Scalars['numeric'] | null;
-  points?: Scalars['numeric'] | null;
   quantity?: Scalars['Int'] | null;
   secondary_discount?: Scalars['numeric'] | null;
   serial_no?: Scalars['Int'] | null;
@@ -7074,6 +8543,7 @@ export interface turnoverinvoice_line_inc_input {
 /** input type for inserting data into table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_insert_input {
   cgst?: Scalars['numeric'] | null;
+  contribution?: Scalars['numeric'] | null;
   created_at?: Scalars['timestamp'] | null;
   cumulative_discount?: Scalars['numeric'] | null;
   discount?: Scalars['numeric'] | null;
@@ -7086,9 +8556,9 @@ export interface turnoverinvoice_line_insert_input {
   id?: Scalars['uuid'] | null;
   igst?: Scalars['numeric'] | null;
   invoice_id?: Scalars['uuid'] | null;
+  invoice_line_validation_status?: invoice_line_validation_status_arr_rel_insert_input | null;
   issues?: Scalars['json'] | null;
   lastUpdatedBy?: Scalars['String'] | null;
-  points?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
   product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
@@ -7113,6 +8583,7 @@ export interface turnoverinvoice_line_insert_input {
 /** aggregate max on columns */
 export interface turnoverinvoice_line_max_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   created_at?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -7126,7 +8597,6 @@ export interface turnoverinvoice_line_max_fieldsGenqlSelection {
   igst?: boolean | number;
   invoice_id?: boolean | number;
   lastUpdatedBy?: boolean | number;
-  points?: boolean | number;
   product_name?: boolean | number;
   product_variant_id?: boolean | number;
   quantity?: boolean | number;
@@ -7151,6 +8621,7 @@ export interface turnoverinvoice_line_max_fieldsGenqlSelection {
 /** order by max() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_max_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   created_at?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
@@ -7164,7 +8635,6 @@ export interface turnoverinvoice_line_max_order_by {
   igst?: order_by | null;
   invoice_id?: order_by | null;
   lastUpdatedBy?: order_by | null;
-  points?: order_by | null;
   product_name?: order_by | null;
   product_variant_id?: order_by | null;
   quantity?: order_by | null;
@@ -7187,6 +8657,7 @@ export interface turnoverinvoice_line_max_order_by {
 /** aggregate min on columns */
 export interface turnoverinvoice_line_min_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   created_at?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -7200,7 +8671,6 @@ export interface turnoverinvoice_line_min_fieldsGenqlSelection {
   igst?: boolean | number;
   invoice_id?: boolean | number;
   lastUpdatedBy?: boolean | number;
-  points?: boolean | number;
   product_name?: boolean | number;
   product_variant_id?: boolean | number;
   quantity?: boolean | number;
@@ -7225,6 +8695,7 @@ export interface turnoverinvoice_line_min_fieldsGenqlSelection {
 /** order by min() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_min_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   created_at?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
@@ -7238,7 +8709,6 @@ export interface turnoverinvoice_line_min_order_by {
   igst?: order_by | null;
   invoice_id?: order_by | null;
   lastUpdatedBy?: order_by | null;
-  points?: order_by | null;
   product_name?: order_by | null;
   product_variant_id?: order_by | null;
   quantity?: order_by | null;
@@ -7278,6 +8748,7 @@ export interface turnoverinvoice_line_on_conflict {
 /** Ordering options when selecting data from "turnoverinvoice_line". */
 export interface turnoverinvoice_line_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   created_at?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
@@ -7290,9 +8761,9 @@ export interface turnoverinvoice_line_order_by {
   id?: order_by | null;
   igst?: order_by | null;
   invoice_id?: order_by | null;
+  invoice_line_validation_status_aggregate?: invoice_line_validation_status_aggregate_order_by | null;
   issues?: order_by | null;
   lastUpdatedBy?: order_by | null;
-  points?: order_by | null;
   product_name?: order_by | null;
   product_variant_id?: order_by | null;
   quantity?: order_by | null;
@@ -7322,6 +8793,7 @@ export interface turnoverinvoice_line_pk_columns_input {
 /** input type for updating data in table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_set_input {
   cgst?: Scalars['numeric'] | null;
+  contribution?: Scalars['numeric'] | null;
   created_at?: Scalars['timestamp'] | null;
   cumulative_discount?: Scalars['numeric'] | null;
   discount?: Scalars['numeric'] | null;
@@ -7336,7 +8808,6 @@ export interface turnoverinvoice_line_set_input {
   invoice_id?: Scalars['uuid'] | null;
   issues?: Scalars['json'] | null;
   lastUpdatedBy?: Scalars['String'] | null;
-  points?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
   product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
@@ -7359,6 +8830,7 @@ export interface turnoverinvoice_line_set_input {
 /** aggregate stddev on columns */
 export interface turnoverinvoice_line_stddev_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
   discount_amount?: boolean | number;
@@ -7367,7 +8839,6 @@ export interface turnoverinvoice_line_stddev_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
-  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7384,6 +8855,7 @@ export interface turnoverinvoice_line_stddev_fieldsGenqlSelection {
 /** order by stddev() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_stddev_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
   discount_amount?: order_by | null;
@@ -7392,7 +8864,6 @@ export interface turnoverinvoice_line_stddev_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
-  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7407,6 +8878,7 @@ export interface turnoverinvoice_line_stddev_order_by {
 /** aggregate stddev_pop on columns */
 export interface turnoverinvoice_line_stddev_pop_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
   discount_amount?: boolean | number;
@@ -7415,7 +8887,6 @@ export interface turnoverinvoice_line_stddev_pop_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
-  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7432,6 +8903,7 @@ export interface turnoverinvoice_line_stddev_pop_fieldsGenqlSelection {
 /** order by stddev_pop() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_stddev_pop_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
   discount_amount?: order_by | null;
@@ -7440,7 +8912,6 @@ export interface turnoverinvoice_line_stddev_pop_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
-  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7455,6 +8926,7 @@ export interface turnoverinvoice_line_stddev_pop_order_by {
 /** aggregate stddev_samp on columns */
 export interface turnoverinvoice_line_stddev_samp_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
   discount_amount?: boolean | number;
@@ -7463,7 +8935,6 @@ export interface turnoverinvoice_line_stddev_samp_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
-  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7480,6 +8951,7 @@ export interface turnoverinvoice_line_stddev_samp_fieldsGenqlSelection {
 /** order by stddev_samp() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_stddev_samp_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
   discount_amount?: order_by | null;
@@ -7488,7 +8960,6 @@ export interface turnoverinvoice_line_stddev_samp_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
-  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7511,6 +8982,7 @@ export interface turnoverinvoice_line_stream_cursor_input {
 /** Initial value of the column from where the streaming should start */
 export interface turnoverinvoice_line_stream_cursor_value_input {
   cgst?: Scalars['numeric'] | null;
+  contribution?: Scalars['numeric'] | null;
   created_at?: Scalars['timestamp'] | null;
   cumulative_discount?: Scalars['numeric'] | null;
   discount?: Scalars['numeric'] | null;
@@ -7525,7 +8997,6 @@ export interface turnoverinvoice_line_stream_cursor_value_input {
   invoice_id?: Scalars['uuid'] | null;
   issues?: Scalars['json'] | null;
   lastUpdatedBy?: Scalars['String'] | null;
-  points?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
   product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
@@ -7548,6 +9019,7 @@ export interface turnoverinvoice_line_stream_cursor_value_input {
 /** aggregate sum on columns */
 export interface turnoverinvoice_line_sum_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
   discount_amount?: boolean | number;
@@ -7556,7 +9028,6 @@ export interface turnoverinvoice_line_sum_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
-  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7573,6 +9044,7 @@ export interface turnoverinvoice_line_sum_fieldsGenqlSelection {
 /** order by sum() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_sum_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
   discount_amount?: order_by | null;
@@ -7581,7 +9053,6 @@ export interface turnoverinvoice_line_sum_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
-  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7605,6 +9076,7 @@ export interface turnoverinvoice_line_updates {
 /** aggregate var_pop on columns */
 export interface turnoverinvoice_line_var_pop_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
   discount_amount?: boolean | number;
@@ -7613,7 +9085,6 @@ export interface turnoverinvoice_line_var_pop_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
-  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7630,6 +9101,7 @@ export interface turnoverinvoice_line_var_pop_fieldsGenqlSelection {
 /** order by var_pop() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_var_pop_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
   discount_amount?: order_by | null;
@@ -7638,7 +9110,6 @@ export interface turnoverinvoice_line_var_pop_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
-  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7653,6 +9124,7 @@ export interface turnoverinvoice_line_var_pop_order_by {
 /** aggregate var_samp on columns */
 export interface turnoverinvoice_line_var_samp_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
   discount_amount?: boolean | number;
@@ -7661,7 +9133,6 @@ export interface turnoverinvoice_line_var_samp_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
-  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7678,6 +9149,7 @@ export interface turnoverinvoice_line_var_samp_fieldsGenqlSelection {
 /** order by var_samp() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_var_samp_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
   discount_amount?: order_by | null;
@@ -7686,7 +9158,6 @@ export interface turnoverinvoice_line_var_samp_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
-  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7701,6 +9172,7 @@ export interface turnoverinvoice_line_var_samp_order_by {
 /** aggregate variance on columns */
 export interface turnoverinvoice_line_variance_fieldsGenqlSelection {
   cgst?: boolean | number;
+  contribution?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
   discount_amount?: boolean | number;
@@ -7709,7 +9181,6 @@ export interface turnoverinvoice_line_variance_fieldsGenqlSelection {
   header_discount_amount?: boolean | number;
   header_discount_percentage?: boolean | number;
   igst?: boolean | number;
-  points?: boolean | number;
   quantity?: boolean | number;
   secondary_discount?: boolean | number;
   serial_no?: boolean | number;
@@ -7726,6 +9197,7 @@ export interface turnoverinvoice_line_variance_fieldsGenqlSelection {
 /** order by variance() on columns of table "turnoverinvoice_line" */
 export interface turnoverinvoice_line_variance_order_by {
   cgst?: order_by | null;
+  contribution?: order_by | null;
   cumulative_discount?: order_by | null;
   discount?: order_by | null;
   discount_amount?: order_by | null;
@@ -7734,7 +9206,6 @@ export interface turnoverinvoice_line_variance_order_by {
   header_discount_amount?: order_by | null;
   header_discount_percentage?: order_by | null;
   igst?: order_by | null;
-  points?: order_by | null;
   quantity?: order_by | null;
   secondary_discount?: order_by | null;
   serial_no?: order_by | null;
@@ -7867,6 +9338,7 @@ export interface turnoverinvoice_order_by {
   invoice_date?: order_by | null;
   invoice_file?: order_by | null;
   invoice_number?: order_by | null;
+  invoice_validation_status_aggregate?: invoice_validation_status_aggregate_order_by | null;
   issues?: order_by | null;
   lastUpdatedBy?: order_by | null;
   remark?: order_by | null;
@@ -7877,6 +9349,7 @@ export interface turnoverinvoice_order_by {
   status?: order_by | null;
   submittedby?: order_by | null;
   taxableValue?: order_by | null;
+  turnover_invoice_validation_status?: turnover_invoice_validation_status_order_by | null;
   turnoverinvoice_detail?: turnoverinvoice_details_order_by | null;
   turnoverinvoice_lines_aggregate?: turnoverinvoice_line_aggregate_order_by | null;
   updated_at?: order_by | null;
@@ -7910,7 +9383,7 @@ export interface turnoverinvoice_set_input {
   igst?: Scalars['numeric'] | null;
   invoice_amount?: Scalars['numeric'] | null;
   invoice_date?: Scalars['date'] | null;
-  invoice_file?: Scalars['String'] | null;
+  invoice_file?: Scalars['String'][] | null;
   invoice_number?: Scalars['String'] | null;
   issues?: Scalars['json'] | null;
   lastUpdatedBy?: Scalars['String'] | null;
@@ -8013,7 +9486,7 @@ export interface turnoverinvoice_stream_cursor_value_input {
   igst?: Scalars['numeric'] | null;
   invoice_amount?: Scalars['numeric'] | null;
   invoice_date?: Scalars['date'] | null;
-  invoice_file?: Scalars['String'] | null;
+  invoice_file?: Scalars['String'][] | null;
   invoice_number?: Scalars['String'] | null;
   issues?: Scalars['json'] | null;
   lastUpdatedBy?: Scalars['String'] | null;
@@ -8577,6 +10050,178 @@ export const iscustomer_scheme_contribution_variance_fields = (
   );
 };
 
+const invoice_line_validation_status_possibleTypes: string[] = [
+  'invoice_line_validation_status',
+];
+export const isinvoice_line_validation_status = (
+  obj?: { __typename?: any } | null
+): obj is invoice_line_validation_status => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_line_validation_status"'
+    );
+  return invoice_line_validation_status_possibleTypes.includes(obj.__typename);
+};
+
+const invoice_line_validation_status_aggregate_possibleTypes: string[] = [
+  'invoice_line_validation_status_aggregate',
+];
+export const isinvoice_line_validation_status_aggregate = (
+  obj?: { __typename?: any } | null
+): obj is invoice_line_validation_status_aggregate => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_line_validation_status_aggregate"'
+    );
+  return invoice_line_validation_status_aggregate_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const invoice_line_validation_status_aggregate_fields_possibleTypes: string[] =
+  ['invoice_line_validation_status_aggregate_fields'];
+export const isinvoice_line_validation_status_aggregate_fields = (
+  obj?: { __typename?: any } | null
+): obj is invoice_line_validation_status_aggregate_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_line_validation_status_aggregate_fields"'
+    );
+  return invoice_line_validation_status_aggregate_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const invoice_line_validation_status_max_fields_possibleTypes: string[] = [
+  'invoice_line_validation_status_max_fields',
+];
+export const isinvoice_line_validation_status_max_fields = (
+  obj?: { __typename?: any } | null
+): obj is invoice_line_validation_status_max_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_line_validation_status_max_fields"'
+    );
+  return invoice_line_validation_status_max_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const invoice_line_validation_status_min_fields_possibleTypes: string[] = [
+  'invoice_line_validation_status_min_fields',
+];
+export const isinvoice_line_validation_status_min_fields = (
+  obj?: { __typename?: any } | null
+): obj is invoice_line_validation_status_min_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_line_validation_status_min_fields"'
+    );
+  return invoice_line_validation_status_min_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const invoice_line_validation_status_mutation_response_possibleTypes: string[] =
+  ['invoice_line_validation_status_mutation_response'];
+export const isinvoice_line_validation_status_mutation_response = (
+  obj?: { __typename?: any } | null
+): obj is invoice_line_validation_status_mutation_response => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_line_validation_status_mutation_response"'
+    );
+  return invoice_line_validation_status_mutation_response_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const invoice_validation_status_possibleTypes: string[] = [
+  'invoice_validation_status',
+];
+export const isinvoice_validation_status = (
+  obj?: { __typename?: any } | null
+): obj is invoice_validation_status => {
+  if (!obj?.__typename)
+    throw new Error('__typename is missing in "isinvoice_validation_status"');
+  return invoice_validation_status_possibleTypes.includes(obj.__typename);
+};
+
+const invoice_validation_status_aggregate_possibleTypes: string[] = [
+  'invoice_validation_status_aggregate',
+];
+export const isinvoice_validation_status_aggregate = (
+  obj?: { __typename?: any } | null
+): obj is invoice_validation_status_aggregate => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_validation_status_aggregate"'
+    );
+  return invoice_validation_status_aggregate_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const invoice_validation_status_aggregate_fields_possibleTypes: string[] = [
+  'invoice_validation_status_aggregate_fields',
+];
+export const isinvoice_validation_status_aggregate_fields = (
+  obj?: { __typename?: any } | null
+): obj is invoice_validation_status_aggregate_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_validation_status_aggregate_fields"'
+    );
+  return invoice_validation_status_aggregate_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const invoice_validation_status_max_fields_possibleTypes: string[] = [
+  'invoice_validation_status_max_fields',
+];
+export const isinvoice_validation_status_max_fields = (
+  obj?: { __typename?: any } | null
+): obj is invoice_validation_status_max_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_validation_status_max_fields"'
+    );
+  return invoice_validation_status_max_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const invoice_validation_status_min_fields_possibleTypes: string[] = [
+  'invoice_validation_status_min_fields',
+];
+export const isinvoice_validation_status_min_fields = (
+  obj?: { __typename?: any } | null
+): obj is invoice_validation_status_min_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_validation_status_min_fields"'
+    );
+  return invoice_validation_status_min_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const invoice_validation_status_mutation_response_possibleTypes: string[] = [
+  'invoice_validation_status_mutation_response',
+];
+export const isinvoice_validation_status_mutation_response = (
+  obj?: { __typename?: any } | null
+): obj is invoice_validation_status_mutation_response => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isinvoice_validation_status_mutation_response"'
+    );
+  return invoice_validation_status_mutation_response_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
 const mutation_root_possibleTypes: string[] = ['mutation_root'];
 export const ismutation_root = (
   obj?: { __typename?: any } | null
@@ -8593,6 +10238,78 @@ export const isquery_root = (
   if (!obj?.__typename)
     throw new Error('__typename is missing in "isquery_root"');
   return query_root_possibleTypes.includes(obj.__typename);
+};
+
+const scheme_rule_type_possibleTypes: string[] = ['scheme_rule_type'];
+export const isscheme_rule_type = (
+  obj?: { __typename?: any } | null
+): obj is scheme_rule_type => {
+  if (!obj?.__typename)
+    throw new Error('__typename is missing in "isscheme_rule_type"');
+  return scheme_rule_type_possibleTypes.includes(obj.__typename);
+};
+
+const scheme_rule_type_aggregate_possibleTypes: string[] = [
+  'scheme_rule_type_aggregate',
+];
+export const isscheme_rule_type_aggregate = (
+  obj?: { __typename?: any } | null
+): obj is scheme_rule_type_aggregate => {
+  if (!obj?.__typename)
+    throw new Error('__typename is missing in "isscheme_rule_type_aggregate"');
+  return scheme_rule_type_aggregate_possibleTypes.includes(obj.__typename);
+};
+
+const scheme_rule_type_aggregate_fields_possibleTypes: string[] = [
+  'scheme_rule_type_aggregate_fields',
+];
+export const isscheme_rule_type_aggregate_fields = (
+  obj?: { __typename?: any } | null
+): obj is scheme_rule_type_aggregate_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isscheme_rule_type_aggregate_fields"'
+    );
+  return scheme_rule_type_aggregate_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const scheme_rule_type_max_fields_possibleTypes: string[] = [
+  'scheme_rule_type_max_fields',
+];
+export const isscheme_rule_type_max_fields = (
+  obj?: { __typename?: any } | null
+): obj is scheme_rule_type_max_fields => {
+  if (!obj?.__typename)
+    throw new Error('__typename is missing in "isscheme_rule_type_max_fields"');
+  return scheme_rule_type_max_fields_possibleTypes.includes(obj.__typename);
+};
+
+const scheme_rule_type_min_fields_possibleTypes: string[] = [
+  'scheme_rule_type_min_fields',
+];
+export const isscheme_rule_type_min_fields = (
+  obj?: { __typename?: any } | null
+): obj is scheme_rule_type_min_fields => {
+  if (!obj?.__typename)
+    throw new Error('__typename is missing in "isscheme_rule_type_min_fields"');
+  return scheme_rule_type_min_fields_possibleTypes.includes(obj.__typename);
+};
+
+const scheme_rule_type_mutation_response_possibleTypes: string[] = [
+  'scheme_rule_type_mutation_response',
+];
+export const isscheme_rule_type_mutation_response = (
+  obj?: { __typename?: any } | null
+): obj is scheme_rule_type_mutation_response => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "isscheme_rule_type_mutation_response"'
+    );
+  return scheme_rule_type_mutation_response_possibleTypes.includes(
+    obj.__typename
+  );
 };
 
 const subscription_root_possibleTypes: string[] = ['subscription_root'];
@@ -10199,6 +11916,63 @@ export const enumCustomerSchemeContributionUpdateColumn = {
   workspaceId: 'workspaceId' as const,
 };
 
+export const enumInvoiceLineValidationStatusConstraint = {
+  invoice_line_validation_status_pkey:
+    'invoice_line_validation_status_pkey' as const,
+};
+
+export const enumInvoiceLineValidationStatusSelectColumn = {
+  id: 'id' as const,
+  is_resolved: 'is_resolved' as const,
+  line_id: 'line_id' as const,
+  validation_status: 'validation_status' as const,
+};
+
+export const enumInvoiceLineValidationStatusSelectColumnInvoiceLineValidationStatusAggregateBoolExpBoolAndArgumentsColumns =
+  {
+    is_resolved: 'is_resolved' as const,
+  };
+
+export const enumInvoiceLineValidationStatusSelectColumnInvoiceLineValidationStatusAggregateBoolExpBoolOrArgumentsColumns =
+  {
+    is_resolved: 'is_resolved' as const,
+  };
+
+export const enumInvoiceLineValidationStatusUpdateColumn = {
+  id: 'id' as const,
+  is_resolved: 'is_resolved' as const,
+  line_id: 'line_id' as const,
+  validation_status: 'validation_status' as const,
+};
+
+export const enumInvoiceValidationStatusConstraint = {
+  invoice_validation_status_pkey: 'invoice_validation_status_pkey' as const,
+};
+
+export const enumInvoiceValidationStatusSelectColumn = {
+  id: 'id' as const,
+  id_resolved: 'id_resolved' as const,
+  invoice_id: 'invoice_id' as const,
+  validation_status: 'validation_status' as const,
+};
+
+export const enumInvoiceValidationStatusSelectColumnInvoiceValidationStatusAggregateBoolExpBoolAndArgumentsColumns =
+  {
+    id_resolved: 'id_resolved' as const,
+  };
+
+export const enumInvoiceValidationStatusSelectColumnInvoiceValidationStatusAggregateBoolExpBoolOrArgumentsColumns =
+  {
+    id_resolved: 'id_resolved' as const,
+  };
+
+export const enumInvoiceValidationStatusUpdateColumn = {
+  id: 'id' as const,
+  id_resolved: 'id_resolved' as const,
+  invoice_id: 'invoice_id' as const,
+  validation_status: 'validation_status' as const,
+};
+
 export const enumOrderBy = {
   asc: 'asc' as const,
   asc_nulls_first: 'asc_nulls_first' as const,
@@ -10206,6 +11980,26 @@ export const enumOrderBy = {
   desc: 'desc' as const,
   desc_nulls_first: 'desc_nulls_first' as const,
   desc_nulls_last: 'desc_nulls_last' as const,
+};
+
+export const enumSchemeRuleTypeConstraint = {
+  scheme_rule_type_pkey: 'scheme_rule_type_pkey' as const,
+  scheme_rule_value_key: 'scheme_rule_value_key' as const,
+};
+
+export const enumSchemeRuleTypeEnum = {
+  CUSTOM: 'CUSTOM' as const,
+  INVOICE: 'INVOICE' as const,
+};
+
+export const enumSchemeRuleTypeSelectColumn = {
+  comment: 'comment' as const,
+  value: 'value' as const,
+};
+
+export const enumSchemeRuleTypeUpdateColumn = {
+  comment: 'comment' as const,
+  value: 'value' as const,
 };
 
 export const enumTurnoverCustomerConstraint = {
@@ -10251,6 +12045,7 @@ export const enumTurnoverInvoiceValidationStatusEnum = {
   INCOMPLETE_DATA: 'INCOMPLETE_DATA' as const,
   PARSING_FAILED: 'PARSING_FAILED' as const,
   PARTIALLY_MAPPED: 'PARTIALLY_MAPPED' as const,
+  PARTIALLY_UPLOADED: 'PARTIALLY_UPLOADED' as const,
   SUCCESSFUL: 'SUCCESSFUL' as const,
   UNMAPPED_PRODUCT: 'UNMAPPED_PRODUCT' as const,
 };
@@ -10276,6 +12071,7 @@ export const enumTurnoverSchemeActionsSelectColumn = {
   points: 'points' as const,
   quantity: 'quantity' as const,
   quantity_multiplier: 'quantity_multiplier' as const,
+  rule: 'rule' as const,
   scheme_id: 'scheme_id' as const,
   type: 'type' as const,
   updated_at: 'updated_at' as const,
@@ -10289,6 +12085,7 @@ export const enumTurnoverSchemeActionsUpdateColumn = {
   points: 'points' as const,
   quantity: 'quantity' as const,
   quantity_multiplier: 'quantity_multiplier' as const,
+  rule: 'rule' as const,
   scheme_id: 'scheme_id' as const,
   type: 'type' as const,
   updated_at: 'updated_at' as const,
@@ -10323,17 +12120,17 @@ export const enumTurnoverSchemeSlabsConstraint = {
 };
 
 export const enumTurnoverSchemeSlabsSelectColumn = {
+  contribution: 'contribution' as const,
   id: 'id' as const,
-  reward: 'reward' as const,
-  value: 'value' as const,
-  workspaceId: 'workspaceId' as const,
+  rewards: 'rewards' as const,
+  workspace_id: 'workspace_id' as const,
 };
 
 export const enumTurnoverSchemeSlabsUpdateColumn = {
+  contribution: 'contribution' as const,
   id: 'id' as const,
-  reward: 'reward' as const,
-  value: 'value' as const,
-  workspaceId: 'workspaceId' as const,
+  rewards: 'rewards' as const,
+  workspace_id: 'workspace_id' as const,
 };
 
 export const enumTurnoverSchemeTypeConstraint = {
@@ -10452,6 +12249,7 @@ export const enumTurnoverinvoiceLineConstraint = {
 
 export const enumTurnoverinvoiceLineSelectColumn = {
   cgst: 'cgst' as const,
+  contribution: 'contribution' as const,
   created_at: 'created_at' as const,
   cumulative_discount: 'cumulative_discount' as const,
   discount: 'discount' as const,
@@ -10466,7 +12264,6 @@ export const enumTurnoverinvoiceLineSelectColumn = {
   invoice_id: 'invoice_id' as const,
   issues: 'issues' as const,
   lastUpdatedBy: 'lastUpdatedBy' as const,
-  points: 'points' as const,
   product_name: 'product_name' as const,
   product_variant_id: 'product_variant_id' as const,
   quantity: 'quantity' as const,
@@ -10488,6 +12285,7 @@ export const enumTurnoverinvoiceLineSelectColumn = {
 
 export const enumTurnoverinvoiceLineUpdateColumn = {
   cgst: 'cgst' as const,
+  contribution: 'contribution' as const,
   created_at: 'created_at' as const,
   cumulative_discount: 'cumulative_discount' as const,
   discount: 'discount' as const,
@@ -10502,7 +12300,6 @@ export const enumTurnoverinvoiceLineUpdateColumn = {
   invoice_id: 'invoice_id' as const,
   issues: 'issues' as const,
   lastUpdatedBy: 'lastUpdatedBy' as const,
-  points: 'points' as const,
   product_name: 'product_name' as const,
   product_variant_id: 'product_variant_id' as const,
   quantity: 'quantity' as const,
