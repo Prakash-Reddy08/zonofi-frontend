@@ -226,9 +226,9 @@ export const useSettings = () => {
       const companies = Array.isArray(pref?.settings?.companies)
         ? pref.settings.companies
         : [];
-      const currentCompany = companies.find(
-        (company: any) => company?.isCurrent === true
-      );
+      const currentCompany =
+        companies.find((company: any) => company?.isCurrent === true) ||
+        companies.find((company: any) => company?.name);
       const companyNameKey = currentCompany?.name || '';
       const companySettings =
         companies.find((company: any) => company?.name === companyNameKey) ||
@@ -276,6 +276,7 @@ export const useSettings = () => {
         updatePreferences({
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
+          companies,
           startDate: companySettings?.startDate || pref?.settings?.startDate,
           salesOrderDate,
           folderPath: pref?.settings?.folderPath,
@@ -386,20 +387,27 @@ export const useSettings = () => {
         //@ts-ignore
         const pref = await window.electron.getPreferences();
 
-        if (config?.salesOrderDate !== pref?.settings?.salesOrderDate) {
-          isSalesDateUpdated = true;
-        }
         const companies = Array.isArray(pref?.settings?.companies)
           ? pref.settings.companies
           : [];
+        const currentCompanyForCompare =
+          companies.find((company: any) => company?.isCurrent === true) ||
+          companies.find((company: any) => company?.isSelected) ||
+          companies[0];
+        const prefSalesOrderDate =
+          currentCompanyForCompare?.salesOrderDate ??
+          pref?.settings?.salesOrderDate;
+        if (config?.salesOrderDate !== prefSalesOrderDate) {
+          isSalesDateUpdated = true;
+        }
         const salesOrderDateValue = new Date(config.salesOrderDate).getTime();
         const latestAuditLogDateValue = isSalesDateUpdated
           ? salesOrderDateValue
           : config?.latestAuditLogDate;
         const configAny = config as any;
-        const currentCompany = companies.find(
-          (company: any) => company?.isCurrent === true
-        );
+        const currentCompany =
+          companies.find((company: any) => company?.isCurrent === true) ||
+          companies.find((company: any) => company?.isSelected);
         const targetCompanyName = currentCompany?.name;
         const updatedCompanies = companies.map((company: any) => {
           const isTargetCompany = company?.name === targetCompanyName;
@@ -577,7 +585,14 @@ export const useSettings = () => {
       //@ts-ignore
       const savedPref = await window.electron?.getPreferences();
       console.log('savedPref', savedPref);
-      const savedStartDate = savedPref?.settings?.startDate;
+      const savedCompanies = Array.isArray(savedPref?.settings?.companies)
+        ? savedPref.settings.companies
+        : [];
+      const savedCurrentCompany =
+        savedCompanies.find((company: any) => company?.isCurrent === true) ||
+        savedCompanies.find((company: any) => company?.isSelected) ||
+        savedCompanies[0];
+      const savedStartDate = savedCurrentCompany?.startDate;
 
       if (
         savedPref?.userData?.selectedErpType === 'TALLY' &&
