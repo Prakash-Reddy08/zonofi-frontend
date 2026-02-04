@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './order-list-screen-content.scss';
 import {
   APP_TYPE,
@@ -10,6 +10,7 @@ import {
   getAppState,
   getSearchParameter,
   useAppSelector,
+  getSendType,
 } from '@zonofi/zono-money-store';
 import { useScroll } from '../../hooks';
 import {
@@ -28,6 +29,7 @@ import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 
 export interface OrderListScreenContentProps {
+  setOrderData?: React.Dispatch<React.SetStateAction<OrderDataResponse[]>>;
   searchResult?:
     | OrderDataResponse[]
     | CustomerData[]
@@ -39,6 +41,7 @@ export interface OrderListScreenContentProps {
 }
 
 export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
+  setOrderData = () => {},
   searchResult = [],
   setShowSearch = () => {},
   searchConfig = {} as SearchConfig,
@@ -59,6 +62,7 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
 
   const appState = useAppSelector(getAppState);
   const searchParameter = useAppSelector(getSearchParameter);
+  const sendType = useAppSelector(getSendType);
 
   const dataToRender =
     searchParameter?.parameterId === 'searchKeyword' &&
@@ -66,6 +70,10 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
     searchResult?.length > 0
       ? searchResult
       : ordersData;
+
+  useEffect(() => {
+    setOrderData((dataToRender as OrderDataResponse[]) ?? []);
+  }, [dataToRender]);
 
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
@@ -132,6 +140,7 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
                 key={orderItem.id}
                 orderItem={orderItem}
                 onOrderItemPress={onOrderItemPress}
+                showSelection={sendType?.length !== 0}
               />
             )
           )}

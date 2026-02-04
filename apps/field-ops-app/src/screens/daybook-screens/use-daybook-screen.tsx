@@ -35,6 +35,7 @@ import {
   updateSendType,
   updateShowSearchWindow,
   useAppSelector,
+  OrderDataResponse,
 } from '@zonofi/zono-money-store';
 
 export const useDaybookScreen = () => {
@@ -61,6 +62,7 @@ export const useDaybookScreen = () => {
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const [paymentData, setPaymentData] = useState<Payment[]>([] as Payment[]);
   const [dispatchNoteData, setDispatchNoteData] = useState<DispatchList[]>([]);
+  const [orderData, setOrderData] = useState<OrderDataResponse[]>([]);
 
   const clearAll = () => {
     dispatch(updateSendType(''));
@@ -87,8 +89,14 @@ export const useDaybookScreen = () => {
     dispatch(updateSendType('sendDispatchNote'));
   }, []);
 
+  const onSendOrderReceipt = useCallback(() => {
+    dispatch(updateSendType('sendOrderReceipt'));
+  }, []);
+
   const getSelectAllData = () => {
     switch (path) {
+      case FIELD_OPS_ROUTES.ORDERS_LIST:
+        return orderData;
       case FIELD_OPS_ROUTES.INVOICES_LIST:
         return invoiceData;
       case FIELD_OPS_ROUTES.PAYMENT:
@@ -179,20 +187,17 @@ export const useDaybookScreen = () => {
 
   const filterProps: FilterProps = useMemo(
     () => ({
-      ...((path === FIELD_OPS_ROUTES.INVOICES_LIST ||
-        path === FIELD_OPS_ROUTES.PAYMENT ||
-        path === FIELD_OPS_ROUTES.DISPATCH_NOTES) &&
-        sendType?.length !== 0 && {
-          selectCheckbox: (
-            <SelectAllToggleInHeader
-              handleToggleSelectAll={handleToggleSelectAll}
-              handleClearSelection={() => {
-                dispatch(clearSelectedItemIds());
-                dispatch(clearSelectedItemsMap());
-              }}
-            />
-          ),
-        }),
+      ...(sendType?.length !== 0 && {
+        selectCheckbox: (
+          <SelectAllToggleInHeader
+            handleToggleSelectAll={handleToggleSelectAll}
+            handleClearSelection={() => {
+              dispatch(clearSelectedItemIds());
+              dispatch(clearSelectedItemsMap());
+            }}
+          />
+        ),
+      }),
     }),
     [sendType, selectedIds, isSelectedAll]
   );
@@ -224,6 +229,7 @@ export const useDaybookScreen = () => {
       case FIELD_OPS_ROUTES.ORDERS_LIST:
         return (
           <OrderListScreenContent
+            setOrderData={setOrderData}
             searchResult={searchResult}
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
@@ -308,5 +314,6 @@ export const useDaybookScreen = () => {
     filterProps,
     onSendPayment,
     onSendDispatchNote,
+    onSendOrderReceipt,
   };
 };

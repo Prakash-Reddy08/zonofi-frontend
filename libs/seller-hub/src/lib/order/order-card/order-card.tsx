@@ -4,22 +4,37 @@ import moment from 'moment';
 import { SVGS } from '../../assets';
 import { Divider, KeyValuePair, StatusBadge, TagChip } from '../../components';
 import { TouchableOpacity, Text } from '../../common';
-import { OrderDataResponse } from '@zonofi/zono-money-store';
+import {
+  OrderDataResponse,
+  useAppSelector,
+  getSelectedItems,
+  dispatch,
+  updateSelectedItemsMap,
+} from '@zonofi/zono-money-store';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 import { DividerColorVariant } from '../../constants';
 import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
+import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
+import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 
 const TAGS_SHOW_COUNT = 3;
 
 interface OrderCardProps {
   orderItem: OrderDataResponse;
   onOrderItemPress?: (orderItem: OrderDataResponse) => void;
+  showSelection?: boolean;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
   orderItem,
   onOrderItemPress,
+  showSelection = false,
 }) => {
+  const selectedOrderItems = useAppSelector(getSelectedItems);
+  const isSelected = selectedOrderItems.some(
+    (selected) => selected.id === orderItem.id
+  );
+
   const extraTagsCount = useMemo(() => {
     return orderItem?.tags?.length - TAGS_SHOW_COUNT;
   }, [orderItem?.tags?.length]);
@@ -55,6 +70,28 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <div className="order-card-content">
         <div className="order-card-header">
           <div className="order-card-header-lefview">
+            {showSelection &&
+              (isSelected ? (
+                <Checked
+                  className="invoice-card-content-header-top-left-checkbox"
+                  color={'#000000'}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dispatch(updateSelectedItemsMap(orderItem));
+                  }}
+                />
+              ) : (
+                <Checkbox
+                  className="invoice-card-content-header-top-left-checkbox"
+                  color={'#8C8C8C'}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dispatch(updateSelectedItemsMap(orderItem));
+                  }}
+                />
+              ))}
             <img src={SVGS.OrderWhatsAppSource} alt="" />
             <div className="order-card-customer-details">
               <Text className="order-card-customer-name font-medium">
