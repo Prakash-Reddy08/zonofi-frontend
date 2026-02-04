@@ -154,7 +154,7 @@ export const TurnoverPendingInvoices: React.FC<
   );
 
   const toCapitalized = (text = '') =>
-    text.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+    text?.toLowerCase().replace(/\b\w/g, (char) => char?.toUpperCase());
 
   // Filter config based on column visibility (including additional columns)
   const filteredColumnConfig = useMemo(() => {
@@ -285,7 +285,7 @@ export const TurnoverPendingInvoices: React.FC<
             <div className="turnover-pending-invoices-name-cell-text">
               <GetString
                 // text={inv.distributorName}
-                text={toCapitalized(inv.distributorName)}
+                text={toCapitalized(inv?.distributorName || '')}
                 fontSize="14px"
                 fontColor="#595959"
                 fontStyle="semibold"
@@ -300,9 +300,9 @@ export const TurnoverPendingInvoices: React.FC<
           </div>
         ),
         // buyerName: inv.buyerName,
-        buyerName: toCapitalized(inv.buyerName),
+        buyerName: toCapitalized(inv?.buyerName || ''),
         invoiceSkus: String(inv.invoiceSkus),
-        invoiceAmount: getFormattedAmount(inv.invoiceAmount),
+        invoiceAmount: getFormattedAmount(inv?.invoiceAmount || 0),
         taxableValue:
           inv.taxableValue !== null
             ? getFormattedAmount(inv.taxableValue)
