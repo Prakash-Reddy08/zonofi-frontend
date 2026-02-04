@@ -81,6 +81,10 @@ export const useDaybookScreen = () => {
     dispatch(updateSendType('sendPayment'));
   }, []);
 
+  const onSendDispatchNote = useCallback(() => {
+    dispatch(updateSendType('sendDispatchNote'));
+  }, []);
+
   const handleToggleSelectAll = () => {
     const nextValue = !isSelectedAll;
     dispatch(updateIsSelectedAll(nextValue));
@@ -288,5 +292,6 @@ export const useDaybookScreen = () => {
     searchProps,
     filterProps,
     onSendPayment,
+    onSendDispatchNote,
   };
 };
