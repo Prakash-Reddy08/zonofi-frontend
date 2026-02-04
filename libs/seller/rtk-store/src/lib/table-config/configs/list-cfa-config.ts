@@ -4,7 +4,7 @@ export const listCfaConfig: Record<CFAListColumnKey, ColumnConfig> = {
   cfaName: {
     name: 'CFA Name',
     field: 'avatarNameStatus',
-    size: 180,
+    size: 300,
   },
   gst: {
     name: 'GST',

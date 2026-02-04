@@ -74,101 +74,82 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
           campaignData?.adSource !== AdSource.CTWA &&
           campaignData?.adSource !== AdSource.INDIAMART && (
             <>
-              <div className="campaign-preview-card">
-                <div className="campaign-form-card-content">
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
-                    }}
-                  >
-                    <GetString
-                      text="Schedule Campaign"
-                      fontSize="16px"
-                      fontStyle="semibold"
-                    />
-                    <GetString
-                      text="Optional"
-                      fontSize="12px"
+              {!campaignData?.scheduleCustomerLevel && (
+                <div className="campaign-preview-card">
+                  <div className="campaign-form-card-content">
+                    <div
                       style={{
-                        backgroundColor: '#F0F0F0',
-                        borderRadius: 4,
-                        padding: 4,
-                        ...globalStyles.mT4,
-                        ...globalStyles.mL4,
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                      }}
+                    >
+                      <GetString
+                        text="Schedule Campaign"
+                        fontSize="16px"
+                        fontStyle="semibold"
+                      />
+                      <GetString
+                        text="Optional"
+                        fontSize="12px"
+                        style={{
+                          backgroundColor: '#F0F0F0',
+                          borderRadius: 4,
+                          padding: 4,
+                          ...globalStyles.mT4,
+                          ...globalStyles.mL4,
+                        }}
+                      />
+                    </div>
+
+                    <Switch
+                      value={campaignData?.scheduleEnable}
+                      backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                      borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                      color={
+                        campaignData?.scheduleEnable ? '#FFFFFF' : '#8C8C8C'
+                      }
+                      size={30}
+                      onChange={() => {
+                        onChange(
+                          'scheduleEnable',
+                          !campaignData?.scheduleEnable
+                        );
+                        onChange('campaignFrequencyEnable', false);
                       }}
                     />
                   </div>
-
-                  <Switch
-                    value={campaignData?.scheduleEnable}
-                    backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                    borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                    color={campaignData?.scheduleEnable ? '#FFFFFF' : '#8C8C8C'}
-                    size={30}
-                    onChange={() => {
-                      onChange('scheduleEnable', !campaignData?.scheduleEnable);
-                      onChange('campaignFrequencyEnable', false);
-                    }}
+                  <GetString
+                    text={
+                      'If the campaign is not scheduled, it will be published immediately, and customers will receive the campaign message to place their orders right away.'
+                    }
+                    fontSize="14px"
+                    fontColor="#8C8C8C"
                   />
-                </div>
-                <GetString
-                  text={
-                    'If the campaign is not scheduled, it will be published immediately, and customers will receive the campaign message to place their orders right away.'
-                  }
-                  fontSize="14px"
-                  fontColor="#8C8C8C"
-                />
-                {campaignData?.scheduleEnable && (
-                  <>
-                    <div className="scheduler-tool-tip-info">
-                      <img src={SHARED_SVGS.InfoIcon} />
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexColumn,
-                          ...globalStyles.mL12,
-                        }}
-                      >
-                        <GetString
-                          text={'Tip'}
-                          fontStyle="semibold"
-                          fontSize="12px"
-                        />
-                        <GetString
-                          text={
-                            'Always schedule campaign for 10:00 AM to reach early morning buyers and boost visibility.'
-                          }
-                          fontSize="12px"
-                        />
-                      </div>
-                    </div>
-
-                    {campaignData?.customerLevelCampaignFrequency ? (
-                      <div
-                        className="scheduler-tool-tip-info"
-                        style={{
-                          backgroundColor: '#FFEBC2',
-                          ...globalStyles.mT8,
-                        }}
-                      >
-                        <img
-                          src={SHARED_SVGS.InfoIcon}
+                  {campaignData?.scheduleEnable && (
+                    <>
+                      <div className="scheduler-tool-tip-info">
+                        <img src={SHARED_SVGS.InfoIcon} />
+                        <div
                           style={{
-                            height: 16,
-                            width: 16,
-                            ...globalStyles.mR4,
+                            ...globalStyles.displayFlex,
+                            ...globalStyles.flexColumn,
+                            ...globalStyles.mL12,
                           }}
-                        />
-
-                        <GetString
-                          text={
-                            'Campaign starts date is scheduled in the customer level'
-                          }
-                          fontSize="12px"
-                        />
+                        >
+                          <GetString
+                            text={'Tip'}
+                            fontStyle="semibold"
+                            fontSize="12px"
+                          />
+                          <GetString
+                            text={
+                              'Always schedule campaign for 10:00 AM to reach early morning buyers and boost visibility.'
+                            }
+                            fontSize="12px"
+                          />
+                        </div>
                       </div>
-                    ) : (
+
                       <div
                         style={{
                           ...globalStyles.displayFlex,
@@ -221,10 +202,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                           />
                         </div>
                       </div>
-                    )}
-                  </>
-                )}
-              </div>
+                    </>
+                  )}
+                </div>
+              )}
 
               <div className="campaign-preview-card">
                 <div className="campaign-form-card-content">
@@ -291,7 +272,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                     campaignData?.audienceType === 'dynamic_rule') &&
                     campaignData?.selectedTab === 1)) && (
                   <>
-                    {campaignData?.customerLevelCampaignFrequency ? (
+                    {campaignData?.scheduleCustomerLevel ? (
                       <div
                         className="scheduler-tool-tip-info"
                         style={{

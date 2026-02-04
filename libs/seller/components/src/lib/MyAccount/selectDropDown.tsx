@@ -9,6 +9,8 @@ import {
   Animated,
   TextInput,
   TextStyle,
+  ImageStyle,
+  Pressable,
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import { StyleSheet } from 'react-native';
@@ -41,6 +43,8 @@ interface selectDropDownProps {
   iconStyles?: StyleProp<ViewStyle>;
   isEditTM?: boolean | string;
   multiSelectStyle?: StyleProp<ViewStyle>;
+  containerOverrideStyle?: StyleProp<ViewStyle>;
+  optionItemStyle?: StyleProp<ViewStyle>;
 }
 
 export const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -66,6 +70,8 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
   multiOption,
   isEditTM,
   multiSelectStyle,
+  containerOverrideStyle,
+  optionItemStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -74,6 +80,8 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
 
   const [options, setOptions] = useState<string[]>(optionList);
+
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const handleFocus = () => {
     if (!isFieldActive) {
@@ -119,7 +127,7 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
   };
 
   return (
-    <View style={[styles.container]}>
+    <View style={[styles.container, containerOverrideStyle]}>
       <Popup
         trigger={
           <View
@@ -252,9 +260,10 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
           >
             {data.map((label, index) => {
               return (
-                <TouchableOpacity
+                <Pressable
                   key={index}
-                  style={[styles.dropDownListStyle]}
+                  onHoverIn={() => setHoveredIndex(index)} // web only
+                  onHoverOut={() => setHoveredIndex(null)}
                   onPress={() => {
                     if (multiSelect) {
                       const isIncludes = options?.includes(label);
@@ -276,6 +285,13 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
                     }
                     !multiOption && setShowDropdown(false);
                   }}
+                  style={[
+                    styles.dropDownListStyle,
+                    optionItemStyle,
+                    hoveredIndex === index && {
+                      backgroundColor: '#E6F2FF',
+                    },
+                  ]}
                 >
                   <Text
                     style={[
@@ -298,7 +314,7 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
                   ) : (
                     <CircleIcon height={18} width={18} />
                   )}
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </ScrollView>
@@ -338,17 +354,17 @@ const styles = StyleSheet.create({
   dropDownTextInputStyle: {
     position: 'absolute',
     fontFamily: 'Avenir-Medium',
-    left: 3,
+    left: 0,
     fontSize: `12rem`,
-    marginLeft: '11rem',
+    marginLeft: 0,
     marginTop: -53,
-    paddingHorizontal: 3,
+    // paddingHorizontal: 3,
   },
   dropDown: {
     borderWidth: 1,
     maxHeight: 200,
-    borderRadius: '6rem',
-    paddingTop: '4rem',
+    // borderRadius: '6rem',
+    paddingVertical: 8,
     elevation: 3, // Android elevation
     shadowColor: '#00000029',
     shadowOffset: {
@@ -361,19 +377,19 @@ const styles = StyleSheet.create({
     marginTop: -6,
   },
   dropDownListStyle: {
-    paddingHorizontal: '15rem',
-    paddingVertical: '4rem',
+    paddingHorizontal: 15,
+    paddingVertical: 4,
     justifyContent: 'space-between',
     flexDirection: 'row',
   },
   textStyle: {
-    fontSize: `14rem`,
+    fontSize: 14,
   },
   selectedStyle: {
-    fontSize: `15rem`,
+    fontSize: 15,
     fontFamily: 'Avenir-Medium',
     width: '100%',
-    paddingLeft: '18rem',
+    paddingLeft: 10,
     marginTop: -20,
   },
   extraValue: {

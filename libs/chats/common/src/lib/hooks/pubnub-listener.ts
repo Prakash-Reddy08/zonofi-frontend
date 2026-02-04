@@ -177,6 +177,7 @@ export const usePubnubListener = () => {
       processMessage,
       pubnub,
       unReadMessagesCount,
+      workspaceId,
     ]
   );
 
@@ -264,7 +265,7 @@ export const usePubnubListener = () => {
         console.error('Error handling objects event:', error);
       }
     },
-    [loggedInUserType]
+    [loggedInUserType, workspaceId]
   );
 
   // const handleStatusEvent = useCallback((event: StatusEvent) => {}, []);

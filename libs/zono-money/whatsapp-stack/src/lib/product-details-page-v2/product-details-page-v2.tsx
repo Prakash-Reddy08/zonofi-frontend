@@ -13,6 +13,7 @@ export const ProductDetailsPageV2: React.FC = () => {
     activeProductVariant,
     deleteVariantFromCart,
     getProductDetailsResponse,
+    hasCartChanges,
     hideImages,
     hidePrice,
     isLoading,
@@ -186,6 +187,7 @@ export const ProductDetailsPageV2: React.FC = () => {
               <button
                 className="product-details-footer-add-to-cart-button font-primary-semibold font-size-medium"
                 onClick={() => onAddToCart()}
+                disabled={!hasCartChanges}
               >
                 <img src={SVGS.CartIconWhite} alt="" />
                 {isLoading ? (

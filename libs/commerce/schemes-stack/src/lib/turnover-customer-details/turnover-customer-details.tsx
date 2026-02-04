@@ -94,12 +94,17 @@ export const TurnoverCustomerDetails: React.FC = () => {
     customerSummaryDetails,
     selectedTab,
     handleTabChange,
+    handleViewScheme,
     invoiceFilter,
     setInvoiceFilter,
     openCalender,
     setOpenCalender,
     dateRange,
     setDateRange,
+    sortBy,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     pageNo,
     setPageNo,
     pageSize,
@@ -116,7 +121,11 @@ export const TurnoverCustomerDetails: React.FC = () => {
   const columns = useReactTableCell(
     (selectedTab === 'schemes'
       ? (turnoverCustomerSchemesConfig as any)
-      : (turnoverCustomerInvoicesConfig as any)) as any
+      : (turnoverCustomerInvoicesConfig as any)) as any,
+    setSortBy,
+    sortDirection,
+    (dir: string) => setSortDirection(dir),
+    SHARED_SVGS.SortIcon
   );
 
   // Memoized table data functions for better performance
@@ -189,6 +198,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
             <button
               type="button"
               className="turnover-customer-details-action-link"
+              onClick={() => handleViewScheme(scheme.id)}
             >
               <GetString
                 text={scheme.actionLabel}
@@ -201,7 +211,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
         };
       });
     },
-    []
+    [handleViewScheme]
   );
 
   const getInvoicesTableData = useCallback(
@@ -557,6 +567,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
                   : [
                       ListInputItemOptions.turnoverInvoiceStatus,
                       ListInputItemOptions.turnoverInvoiceValidationStatus,
+                      ListInputItemOptions.turnoverCustomerAppliedScheme,
                     ],
             }}
             calendar={{

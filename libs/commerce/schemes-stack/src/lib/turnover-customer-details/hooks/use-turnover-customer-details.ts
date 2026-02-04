@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   useAppSelector,
@@ -7,6 +7,10 @@ import {
   getAppliedFilters,
   getSelectedFilterIds,
   ListInputItemOptions,
+  dispatch,
+  addListInputItems,
+  updateAppliedFilters,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import {
   useLazyGetTurnoverCustomerDetailsQuery,
@@ -16,6 +20,7 @@ import {
   useLazyGetTurnoverInvoicesQuery,
 } from '@zonofi/graph-ql-store';
 import moment from 'moment';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { TurnOverInvoiceValidationStatus } from '../../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
 import {
   mapValidationStatus,
@@ -180,6 +185,8 @@ export const useTurnoverCustomerDetails = () => {
     startDate: new Date(moment().subtract(30, 'days').format()),
     endDate: new Date(),
   });
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
 
   // GraphQL queries
   const [getCustomerDetails, customerDetailsResponse] =
@@ -196,6 +203,8 @@ export const useTurnoverCustomerDetails = () => {
     fetchSchemeDetails,
     { data: schemeDetailsData, isLoading: isSchemeDetailsLoading },
   ] = useLazyGetTurnoverCustomerSchemesQuery();
+  const [fetchSchemesForFilter, { data: schemesForFilterData }] =
+    useLazyGetTurnoverCustomerSchemesQuery();
   const [fetchInvoicesForSchemes, { data: invoicesForSchemesData }] =
     useLazyGetTurnoverInvoicesQuery();
 
@@ -238,9 +247,10 @@ export const useTurnoverCustomerDetails = () => {
     return customer?.customer_id || null;
   }, [customerDetailsResponse]);
 
-  // Fetch customer_scheme_contribution to get scheme IDs
+  // Fetch customer_scheme_contribution to get scheme IDs (for schemes tab and invoice-tab applied-scheme filter)
   useEffect(() => {
-    if (!customerIdText || !workspaceId || selectedTab !== 'schemes') return;
+    if (!customerIdText || !workspaceId) return;
+    if (selectedTab !== 'schemes' && selectedTab !== 'invoices') return;
 
     // First, fetch contributions to get distinct scheme_ids using customer_id (text field)
     fetchContributions({
@@ -283,6 +293,62 @@ export const useTurnoverCustomerDetails = () => {
     () => schemeIds.sort().join(','),
     [schemeIds]
   );
+
+  // Scheme options for "Applied Scheme" filter on invoice tab (id, name, code)
+  const schemeFilterOptions = useMemo(() => {
+    const data = (schemesForFilterData as any)?.data || schemesForFilterData;
+    const list = data?.turnover_scheme || [];
+    return list.map((s: any) => ({
+      id: s.id,
+      name: s.name || '-',
+      code: s.code || '-',
+    }));
+  }, [schemesForFilterData]);
+
+  // Fetch schemes for filter when on invoice tab (minimal: id, name, code)
+  useEffect(() => {
+    if (!workspaceId || selectedTab !== 'invoices' || schemeIds.length === 0)
+      return;
+    fetchSchemesForFilter({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        turnover_scheme: {
+          __args: {
+            where: { id: { _in: schemeIds } },
+            order_by: [{ name: 'asc' }],
+            limit: 100,
+          },
+          id: true,
+          name: true,
+          code: true,
+        },
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workspaceId, selectedTab, schemeIdsString]);
+
+  // Populate "Applied Scheme" filter options when on invoice tab (preserve current selection)
+  useEffect(() => {
+    if (selectedTab !== 'invoices' || schemeFilterOptions.length === 0) return;
+    const currentSelectedIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverCustomerAppliedScheme
+    );
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.turnoverCustomerAppliedScheme,
+        inputItems: schemeFilterOptions.map(
+          (s: { id: string; name: string; code: string }) => ({
+            id: s.id,
+            value: s.name,
+            selected: currentSelectedIds.includes(s.id),
+          })
+        ),
+      })
+    );
+    // Only run when scheme filter options change or tab changes; appliedFilters in deps can cause loops
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedTab, schemeFilterOptions]);
 
   // Build where clause for schemes query
   const buildSchemesWhereClause = useCallback(() => {
@@ -451,6 +517,17 @@ export const useTurnoverCustomerDetails = () => {
       }
     }
 
+    // Applied scheme filter: invoices that have at least one line with scheme_id in selected schemes
+    const selectedSchemeIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverCustomerAppliedScheme
+    );
+    if (selectedSchemeIds.length > 0) {
+      where.turnoverinvoice_lines = {
+        scheme_id: { _in: selectedSchemeIds },
+      };
+    }
+
     // Add search filter
     if (appliedSearch && appliedSearch.trim()) {
       where.invoice_number = { _ilike: `%${appliedSearch.trim()}%` };
@@ -476,6 +553,30 @@ export const useTurnoverCustomerDetails = () => {
     dateRange,
     appliedFilters,
   ]);
+
+  // Build GraphQL order_by for invoices
+  const getInvoicesOrderBy = useCallback(() => {
+    const dir = sortDirection === 'ASC' ? ('asc' as const) : ('desc' as const);
+    if (selectedTab !== 'invoices') return [{ created_at: 'desc' as const }];
+    switch (sortBy) {
+      case 'invoiceAmount':
+        return [{ invoice_amount: dir }];
+      case 'invoiceSKUs':
+        return [{ turnoverinvoice_lines_aggregate: { count: dir } }];
+      case 'contributionSKUs':
+        return [{ turnoverinvoice_lines_aggregate: { count: dir } }];
+      case 'contributionAmount':
+        return [
+          {
+            turnoverinvoice_lines_aggregate: {
+              sum: { total_amount: dir },
+            },
+          },
+        ];
+      default:
+        return [{ created_at: 'desc' as const }];
+    }
+  }, [sortBy, sortDirection, selectedTab]);
 
   // Fetch all contributions for aggregation
   useEffect(() => {
@@ -611,6 +712,7 @@ export const useTurnoverCustomerDetails = () => {
 
     const whereClause = buildInvoicesWhereClause();
     const offset = (pageNo - 1) * pageSize;
+    const orderBy = getInvoicesOrderBy();
 
     getCustomerInvoices({
       sellerWorkspaceId: workspaceId,
@@ -618,7 +720,7 @@ export const useTurnoverCustomerDetails = () => {
         turnoverinvoice: {
           __args: {
             where: whereClause,
-            order_by: [{ created_at: 'desc' }],
+            order_by: orderBy,
             limit: pageSize,
             offset: offset,
           },
@@ -670,9 +772,23 @@ export const useTurnoverCustomerDetails = () => {
     dateRange.startDate?.getTime(),
     dateRange.endDate?.getTime(),
     appliedFilters,
+    getInvoicesOrderBy,
     // buildInvoicesWhereClause removed - call it inside effect instead
     // getCustomerInvoices removed - lazy query functions are stable
   ]);
+
+  // Re-fetch when sort changes for invoices tab (reset to page 1)
+  const isSortInitialMount = useRef(true);
+  useEffect(() => {
+    if (isSortInitialMount.current) {
+      isSortInitialMount.current = false;
+      return;
+    }
+    if (selectedTab === 'invoices' && sortBy) {
+      setPageNo(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sortBy, sortDirection]);
 
   // Transform customer details
   const customerSummaryDetails: TurnOverCustomerDetailsSummary = useMemo(() => {
@@ -894,8 +1010,25 @@ export const useTurnoverCustomerDetails = () => {
     return customerInvoices;
   }, [customerInvoices]);
 
+  // Client-side sort for schemes (per-customer stats are computed in JS, API can't sort by them)
+  const sortedSchemes = useMemo(() => {
+    if (selectedTab !== 'schemes' || !sortBy || !customerSchemes.length) {
+      return customerSchemes;
+    }
+    const list = [...customerSchemes];
+    const dir = sortDirection === 'ASC' ? 1 : -1;
+    list.sort((a: TurnOverCustomerScheme, b: TurnOverCustomerScheme) => {
+      const aVal = a[sortBy as keyof TurnOverCustomerScheme];
+      const bVal = b[sortBy as keyof TurnOverCustomerScheme];
+      const aNum = typeof aVal === 'number' ? aVal : Number(aVal) || 0;
+      const bNum = typeof bVal === 'number' ? bVal : Number(bVal) || 0;
+      return (aNum - bNum) * dir;
+    });
+    return list;
+  }, [customerSchemes, selectedTab, sortBy, sortDirection]);
+
   const activeList =
-    selectedTab === 'schemes' ? customerSchemes : filteredInvoices;
+    selectedTab === 'schemes' ? sortedSchemes : filteredInvoices;
 
   // Get total count from API response
   const totalCount = useMemo(() => {
@@ -924,11 +1057,39 @@ export const useTurnoverCustomerDetails = () => {
   };
 
   const handleTabChange = (tab: TurnoverCustomerDetailsTab) => {
+    // Clear applied filters when switching tabs so scheme-tab filters don't show on invoice tab and vice versa
+    dispatch(clearAppliedFilter());
     setSelectedTab(tab);
     setPageNo(1);
     setInvoiceFilter('all');
     setAppliedSearch('');
+    setSortBy('');
+    setSortDirection('ASC');
   };
+
+  /** Switch to invoice tab with the given scheme pre-selected in Applied Scheme filter (e.g. when clicking View on a scheme row) */
+  const handleViewScheme = useCallback(
+    (schemeId: string) => {
+      const options = customerSchemes.map((s) => ({
+        id: s.id,
+        value: s.schemeName,
+        selected: s.id === schemeId,
+      }));
+      if (options.length > 0) {
+        dispatch(
+          addListInputItems({
+            key: ListInputItemOptions.turnoverCustomerAppliedScheme,
+            inputItems: options,
+          })
+        );
+        // Sync filters to appliedFilters so the invoice query uses the selected scheme (same as clicking Apply in filter drawer)
+        dispatch(updateAppliedFilters());
+      }
+      setSelectedTab('invoices');
+      setPageNo(1);
+    },
+    [customerSchemes]
+  );
 
   const handleKeyEnter = () => {
     setAppliedSearch(searchText.trim());
@@ -955,12 +1116,18 @@ export const useTurnoverCustomerDetails = () => {
     // UI state
     selectedTab,
     handleTabChange,
+    handleViewScheme,
     invoiceFilter,
     setInvoiceFilter,
     openCalender,
     setOpenCalender,
     dateRange,
     setDateRange,
+    // sort state
+    sortBy,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     // pagination + data derived
     pageNo: safePageNo,
     setPageNo,

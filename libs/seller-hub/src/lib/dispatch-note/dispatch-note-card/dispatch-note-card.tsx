@@ -1,4 +1,11 @@
-import { DispatchList, DispatchNoteStatus } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  DispatchList,
+  DispatchNoteStatus,
+  getSelectedItems,
+  updateSelectedItemsMap,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import React from 'react';
 import { TouchableOpacity } from '../../common';
 import moment from 'moment';
@@ -6,22 +13,31 @@ import { SVGS } from '../../assets';
 import { Divider, StatusBadge } from '../../components';
 import { DividerColorVariant } from '../../constants';
 import './dispatch-note-card.scss';
+import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
+import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 
 interface DispatchNoteCardProps {
-  dispatchNoteItem?: DispatchList;
+  item?: DispatchList;
   onDispatchNotePress?: () => void;
   isDisable?: boolean;
   showDeletion?: boolean;
   onDeletePress?: (val: DispatchList) => void;
+  showSelection?: boolean;
 }
 
 export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
-  dispatchNoteItem = {} as DispatchList,
+  item = {} as DispatchList,
   onDispatchNotePress = () => {},
   isDisable = false,
   showDeletion = false,
   onDeletePress = () => {},
+  showSelection = false,
 }) => {
+  const selectedDispatchNotetems = useAppSelector(getSelectedItems);
+  const isSelected = selectedDispatchNotetems.some(
+    (selected) => selected.id === item.id
+  );
+
   return (
     <TouchableOpacity
       className="dispatch-note-card"
@@ -35,6 +51,28 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
         <div className="dispatch-note-card-content-header">
           <div className="dispatch-note-card-content-header-top">
             <div className="dispatch-note-card-content-header-top-left">
+              {showSelection &&
+                (isSelected ? (
+                  <Checked
+                    className="dispatch-note-card-content-header-top-left-checkbox"
+                    color={'#000000'}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      dispatch(updateSelectedItemsMap(item));
+                    }}
+                  />
+                ) : (
+                  <Checkbox
+                    className="dispatch-note-card-content-header-top-left-checkbox"
+                    color={'#8C8C8C'}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      dispatch(updateSelectedItemsMap(item));
+                    }}
+                  />
+                ))}
               <img
                 src={SVGS.DispatchNoteNotFound}
                 alt="invoice pending"
@@ -43,32 +81,27 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
               />
               <div className="dispatch-note-card-content-header-top-left-info font-semibold">
                 <span className="dispatch-note-card-content-header-top-left-info-number font-semibold">
-                  {dispatchNoteItem?.dispatchDocNumber}
+                  {item?.dispatchDocNumber}
                 </span>
                 <div className="dispatch-note-card-content-header-top-left-info-boxes font-regular">
                   <span className="font-regular">
-                    {moment(dispatchNoteItem?.dispatchDate).format(
-                      'DD/MM/YYYY'
-                    )}
+                    {moment(item?.dispatchDate).format('DD/MM/YYYY')}
                   </span>
-                  •
-                  <span className="font-regular">
-                    {dispatchNoteItem?.numOfBoxes}
-                  </span>
+                  •<span className="font-regular">{item?.numOfBoxes}</span>
                 </div>
               </div>
             </div>
             <div className="dispatch-note-card-content-header-top-right">
               <StatusBadge
-                status={dispatchNoteItem?.status}
+                status={item?.status}
                 style={{
                   backgroundClass: `${
-                    dispatchNoteItem?.status === DispatchNoteStatus.Dispatched
+                    item?.status === DispatchNoteStatus.Dispatched
                       ? 'dispatched'
                       : 'delivered'
                   }`,
                   textClass: `${
-                    dispatchNoteItem?.status === DispatchNoteStatus.Dispatched
+                    item?.status === DispatchNoteStatus.Dispatched
                       ? 'dispatched'
                       : 'delivered'
                   }`,
@@ -77,7 +110,7 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
               {showDeletion && (
                 <TouchableOpacity
                   className="dispatch-note-card-content-header-top-right-img"
-                  onPress={() => onDeletePress?.(dispatchNoteItem)}
+                  onPress={() => onDeletePress?.(item)}
                 >
                   <img
                     src={SVGS.DeleteIcon}
@@ -98,20 +131,20 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
           <span className="dispatch-note-card-content-data-key font-semibold">
             Transporter:{' '}
             <span className="dispatch-note-card-content-data-key-value font-regular">
-              {dispatchNoteItem?.transporterName || 'N/A'}
+              {item?.transporterName || 'N/A'}
             </span>
           </span>
           <span className="dispatch-note-card-content-data-key font-semibold">
             Phone Number:{' '}
             <span className="dispatch-note-card-content-data-key-value font-regular">
-              {dispatchNoteItem?.driverPhone || 'N/A'}
+              {item?.driverPhone || 'N/A'}
             </span>
           </span>
           <span className="dispatch-note-card-content-data-key font-semibold">
             Delivery Date:{' '}
             <span className="dispatch-note-card-content-data-key-value font-regular">
-              {dispatchNoteItem?.deliveryDate
-                ? moment(dispatchNoteItem?.deliveryDate).format('DD/MM/YYYY')
+              {item?.deliveryDate
+                ? moment(item?.deliveryDate).format('DD/MM/YYYY')
                 : 'N/A'}
             </span>
           </span>
