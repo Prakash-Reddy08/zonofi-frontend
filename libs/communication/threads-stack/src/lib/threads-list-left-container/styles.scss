@@ -110,6 +110,14 @@
   color: #000000;
 }
 
+.threads-list-virtuoso-container {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .thread-left-panel-zoey-btn-container {
   display: flex;
   padding: 0px;

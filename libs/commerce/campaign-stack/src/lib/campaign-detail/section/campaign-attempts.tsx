@@ -4,7 +4,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import './campaign-attempts.scss';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
   CustomSvg,
@@ -330,9 +330,14 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
     </div>
   );
 
-  const iframeUrl = `https://botbuilder${
-    getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-  }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&attemptId=${attemptId ?? ''}&isGuest=true`;
+  const iframeUrl = useMemo(
+    () =>
+      attemptId &&
+      `https://botbuilder${
+        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+      }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&attemptId=${attemptId}&isGuest=true`,
+    [attemptId, token, refreshToken, workspaceId]
+  );
 
   return (
     <div className="customer-products-list">
@@ -456,12 +461,14 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           <div
             style={{ height: 1, width: '100%', backgroundColor: '#D9D9D9' }}
           />
-          <iframe
-            src={iframeUrl}
-            width="100%"
-            height="100%"
-            className="typebot-preview-drawer-iframe"
-          />
+          {attemptId && (
+            <iframe
+              src={iframeUrl}
+              width="100%"
+              height="100%"
+              className="typebot-preview-drawer-iframe"
+            />
+          )}
         </>
       )}
     </div>
