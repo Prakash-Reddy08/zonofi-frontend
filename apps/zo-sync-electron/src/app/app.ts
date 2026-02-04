@@ -930,7 +930,6 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
-          const savedPreferences = loadPreferences();
 
           if (response?.data) {
             getLatestAlterIdAndUpdateCustomer(
@@ -989,7 +988,6 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
-          const savedPreferences = loadPreferences();
 
           if (response?.data) {
             getLatestAlterIdAndUpdateProduct(
@@ -1016,7 +1014,6 @@ export default class App {
         }
         try {
           const response = await axios.post(hostname, xmlReqData);
-          const savedPreferences = loadPreferences();
           getLatestAlterIdAndUpdateVoucherProduct(
             'STOCKITEM',
             response?.data,
@@ -1057,7 +1054,6 @@ export default class App {
           console.log('voucherCustomerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.companyName;
           const currentCompanyName = savedPreferences?.settings?.companyName;
 
           // Only proceed if we have a current company name
@@ -1133,7 +1129,6 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
-          const savedPreferences = loadPreferences();
 
           if (response?.data) {
             getLatestAlterIdAndUpdateVoucherCustomers(
@@ -1937,6 +1932,14 @@ export default class App {
           hasCompaniesArray &&
           (hasAlterIdsInCompanies || hasCustomCompanies) &&
           !hasOldStructureIndicators;
+
+        console.log('Migration check:', {
+          hasCompaniesArray,
+          hasAlterIdsInCompanies,
+          hasCustomCompanies,
+          hasOldStructureIndicators,
+          migrationAlreadyDone,
+        });
 
         if (migrationAlreadyDone) {
           console.log(

@@ -30,8 +30,10 @@ export const migrateRootSettingsToCompanies = async () => {
 
     if (companies.length === 0) return;
 
-    const targetCompanyName =
-      pref?.settings?.companyNamePrev || pref?.settings?.companyName;
+    const currentCompany = companies.find(
+      (company: any) => company?.isCurrent === true
+    );
+    const targetCompanyName = currentCompany?.name;
 
     const excludeFields = [
       'ipAddress',
@@ -220,15 +222,17 @@ export const useSettings = () => {
       }
 
       console.log('Preferences Response:', pref);
-      const workspaceIdPref = pref?.userData?.workspaceId;
 
-      const companyNameKey =
-        pref?.settings?.companyNamePrev || pref?.settings?.companyName || '';
       const companies = Array.isArray(pref?.settings?.companies)
         ? pref.settings.companies
         : [];
+      const currentCompany = companies.find(
+        (company: any) => company?.isCurrent === true
+      );
+      const companyNameKey = currentCompany?.name || '';
       const companySettings =
         companies.find((company: any) => company?.name === companyNameKey) ||
+        currentCompany ||
         {};
       const customCompanySettings =
         companies.find((company: any) => company?.companyType === 'CUSTOM') ||
@@ -393,8 +397,10 @@ export const useSettings = () => {
           ? salesOrderDateValue
           : config?.latestAuditLogDate;
         const configAny = config as any;
-        const targetCompanyName =
-          pref?.settings?.companyNamePrev || pref?.settings?.companyName;
+        const currentCompany = companies.find(
+          (company: any) => company?.isCurrent === true
+        );
+        const targetCompanyName = currentCompany?.name;
         const updatedCompanies = companies.map((company: any) => {
           const isTargetCompany = company?.name === targetCompanyName;
           const existingMapping = company?.alterIds?.mapping || {};

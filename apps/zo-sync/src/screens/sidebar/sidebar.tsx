@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './sidebar.scss';
 import { ZO_SVGS } from '../../assets/svg';
@@ -21,6 +21,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   const spaceName = useAppSelector(getWorkspace)?.spaceName;
   const location = useLocation();
   const erpSystemCode = useAppSelector(getSelectedErpType);
+  const [version, setVersion] = useState('0.0.0');
 
   const handleNavigation = (screen: string, route: string) => {
     setCurrScreen(screen);
@@ -39,6 +40,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
       return lastName.slice(0, 2).toUpperCase();
     }
   };
+
+  // @ts-ignore
+  useEffect(() => {
+    const loadVersion = async () => {
+      // @ts-ignore
+      const appVersion = (await window.electron?.getAppVersion?.()) || '0.0.0';
+      setVersion(appVersion);
+    };
+    loadVersion();
+  }, []);
 
   const onLogout = () => {
     // @ts-ignore
@@ -273,7 +284,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         </div>
       </div>
       <div className="sidebar_bottomsection">
-        <p>v0.1.32</p>
+        <p>v{version}</p>
         <p>© {new Date().getFullYear()} Zono Tradetech</p>
       </div>
     </div>
