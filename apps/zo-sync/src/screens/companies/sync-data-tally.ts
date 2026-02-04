@@ -16,7 +16,7 @@ import {
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
-import { callSyncWorkspace } from '../helper/utils';
+import { callSyncWorkspace, getMappedWorkspaceId } from '../helper/utils';
 import { useNavigate } from 'react-router-dom';
 import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
@@ -150,9 +150,20 @@ export const useSyncData = () => {
       try {
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
+
+        // Get workspaceId from current syncing company using existing helper function
+        const currentCompany =
+          selectedCompany || getCurrentCompanyFromArray(pref);
+        const companyName = currentCompany?.name || '';
+        const defaultWorkspaceId = pref?.userData?.workspaceId || '';
+        const sellerWorkspaceId = await getMappedWorkspaceId(
+          companyName,
+          defaultWorkspaceId
+        );
+
         const erpSyncSettingsResponse = await updateErpSyncAdvancedSettings({
           params: {
-            sellerWorkspaceId: pref?.userData?.workspaceId || '',
+            sellerWorkspaceId: sellerWorkspaceId,
           },
         });
 
@@ -161,13 +172,25 @@ export const useSyncData = () => {
             erpSyncSettingsResponse.data;
           // @ts-ignore
           const pref = await window.electron?.getPreferences();
+
+          const companies = Array.isArray(pref?.settings?.companies)
+            ? pref.settings.companies
+            : [];
+
+          const updatedCompanies = companies.map((company: any) => ({
+            ...company,
+            excludedProductCategories:
+              responseData.excludedProductCategories ||
+              company.excludedProductCategories ||
+              '',
+          }));
+
           // @ts-ignore
           await window.electron?.setPreferences({
             ...pref,
             settings: {
               ...pref?.settings,
-              excludedProductCategories:
-                responseData.excludedProductCategories || '',
+              companies: updatedCompanies,
             },
           });
         }

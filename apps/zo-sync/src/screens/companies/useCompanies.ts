@@ -20,6 +20,7 @@ import {
   processCompanies,
   parseTallyCompanies,
 } from './helpers/companyManager';
+import { migrateRootSettingsToCompanies } from '../settings/use-settings';
 
 export const useCompanies = () => {
   const [companiesList, setCompaniesList] = useState<Company[]>([]);
@@ -152,6 +153,8 @@ export const useCompanies = () => {
         );
 
         setCompaniesList(finalCompaniesList);
+
+        await migrateRootSettingsToCompanies();
 
         // Set the selected company to the active company if available
         const activeCompany = finalCompaniesList.find(

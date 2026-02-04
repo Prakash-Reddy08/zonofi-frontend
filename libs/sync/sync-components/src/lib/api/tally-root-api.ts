@@ -92,9 +92,8 @@ export const TallyAPIProductsCustomers = async ({
     let customerTrialBalanceResponse = null;
 
     const isSyncCustomers =
-      preferences?.settings?.isCustomerMaster &&
-      !preferences?.settings?.isVoucherCustomerMaster;
-
+      companySettings?.isCustomerMaster ??
+      preferences?.settings?.isCustomerMaster;
     if (isSyncCustomers) {
       if (Number(CUSTOMER_ALTERID) > 0) {
         const {
@@ -132,8 +131,8 @@ export const TallyAPIProductsCustomers = async ({
     }
 
     const isSyncProducts =
-      preferences?.settings?.isProductMaster &&
-      !preferences?.settings?.isVoucherProductMaster;
+      companySettings?.isProductMaster ??
+      preferences?.settings?.isProductMaster;
 
     if (isSyncProducts) {
       if (Number(PRODUCT_ALTERID) > 0) {
@@ -279,7 +278,10 @@ export const TallyAPIVouchers = async ({
     companySettings?.alterIds?.mapping?.temp_vouchers_alterid;
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
-  if (preferences?.settings?.port && preferences?.settings?.isSyncVoucher) {
+  if (
+    preferences?.settings?.port &&
+    (companySettings?.isSyncVoucher ?? preferences?.settings?.isSyncVoucher)
+  ) {
     const hostname = preferences?.settings?.ipAddress
       ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
       : `http://localhost:${preferences?.settings?.port}`;
@@ -377,7 +379,10 @@ export const TallyVouchersProductsCustomersAPI = async ({
     let voucherCustomerTrialBalanceResponse: string | null = null;
 
     // Fetch Voucher Customers
-    if (preferences?.settings?.isVoucherCustomerMaster) {
+    if (
+      companySettings?.isVoucherCustomerMaster ??
+      preferences?.settings?.isVoucherCustomerMaster
+    ) {
       const voucherCustomerData = await TallyVoucherCustomersAPI({
         VOUCHERS_CUSTOMERS_ALTERID,
         hostname,
@@ -407,7 +412,10 @@ export const TallyVouchersProductsCustomersAPI = async ({
     }
 
     // Fetch Voucher Products
-    if (preferences?.settings?.isVoucherProductMaster) {
+    if (
+      companySettings?.isVoucherProductMaster ??
+      preferences?.settings?.isVoucherProductMaster
+    ) {
       const voucherProductData = await TallyAPIVoucherProducts({
         VOUCHERS_PRODUCTS_ALTERID,
         hostname,

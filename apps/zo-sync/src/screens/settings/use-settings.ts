@@ -18,6 +18,113 @@ import moment from 'moment';
 import { formatSyncDate, callSyncWorkspace } from '../helper/utils';
 import { getCurrentTimestamp } from '../companies/sync-data-helpers';
 
+export const migrateRootSettingsToCompanies = async () => {
+  try {
+    // @ts-ignore
+    const pref = await window.electron?.getPreferences();
+    if (!pref?.settings) return;
+
+    const companies = Array.isArray(pref?.settings?.companies)
+      ? pref.settings.companies
+      : [];
+
+    if (companies.length === 0) return;
+
+    const targetCompanyName =
+      pref?.settings?.companyNamePrev || pref?.settings?.companyName;
+
+    const excludeFields = [
+      'ipAddress',
+      'port',
+      'logRotation',
+      'frequency',
+      'syncType',
+      'isTallyConnected',
+      'companies',
+    ];
+
+    // Get all root-level settings to migrate
+    const rootSettings: any = {};
+    Object.keys(pref.settings).forEach((key) => {
+      if (!excludeFields.includes(key) && pref.settings[key] !== undefined) {
+        rootSettings[key] = pref.settings[key];
+      }
+    });
+
+    // Migrate settings to companies array
+    const migratedCompanies = companies.map((company: any) => {
+      const isTargetCompany = company?.name === targetCompanyName;
+      const existingMapping = company?.alterIds?.mapping || {};
+
+      // Get alter IDs from root settings if they exist
+      const alterIdsFromRoot: any = {};
+      if (pref.settings.customerAlterId) {
+        alterIdsFromRoot.temp_customer_alterid = pref.settings.customerAlterId;
+        alterIdsFromRoot.customer_alterid = pref.settings.customerAlterId;
+      }
+      if (pref.settings.productAlterId) {
+        alterIdsFromRoot.temp_product_alterid = pref.settings.productAlterId;
+        alterIdsFromRoot.product_alterid = pref.settings.productAlterId;
+      }
+      if (pref.settings.voucherProductAlterID) {
+        alterIdsFromRoot.temp_voucher_products_alterid =
+          pref.settings.voucherProductAlterID;
+        alterIdsFromRoot.voucher_product_alterid =
+          pref.settings.voucherProductAlterID;
+      }
+      if (pref.settings.voucherAlterId) {
+        alterIdsFromRoot.temp_vouchers_alterid = pref.settings.voucherAlterId;
+        alterIdsFromRoot.voucher_alterid = pref.settings.voucherAlterId;
+      }
+      if (pref.settings.voucherCustomerAlterId) {
+        alterIdsFromRoot.temp_voucher_customers_alterid =
+          pref.settings.voucherCustomerAlterId;
+        alterIdsFromRoot.voucher_customer_alterid =
+          pref.settings.voucherCustomerAlterId;
+      }
+
+      const migratedCompany: any = { ...company };
+      Object.keys(rootSettings).forEach((key) => {
+        if (
+          !key.includes('AlterId') &&
+          !key.includes('AlterID') &&
+          migratedCompany[key] === undefined
+        ) {
+          migratedCompany[key] = rootSettings[key];
+        }
+      });
+
+      if (isTargetCompany && Object.keys(alterIdsFromRoot).length > 0) {
+        migratedCompany.alterIds = {
+          ...company?.alterIds,
+          mapping: {
+            ...existingMapping,
+            ...alterIdsFromRoot,
+          },
+        };
+      }
+
+      return migratedCompany;
+    });
+
+    const cleanedSettings: any = {
+      ...pref.settings,
+      companies: migratedCompanies,
+    };
+
+    Object.keys(rootSettings).forEach((key) => {
+      delete cleanedSettings[key];
+    });
+    // @ts-ignore
+    await window.electron?.setPreferences({
+      ...pref,
+      settings: cleanedSettings,
+    });
+  } catch (error) {
+    console.error('Error migrating root settings to companies:', error);
+  }
+};
+
 export const useSettings = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -114,8 +221,6 @@ export const useSettings = () => {
 
       console.log('Preferences Response:', pref);
       const workspaceIdPref = pref?.userData?.workspaceId;
-      const salesOrderDate = pref?.settings?.salesOrderDate;
-      const latestAuditLogDate = pref?.settings?.latestAuditLogDate;
 
       const companyNameKey =
         pref?.settings?.companyNamePrev || pref?.settings?.companyName || '';
@@ -128,6 +233,13 @@ export const useSettings = () => {
       const customCompanySettings =
         companies.find((company: any) => company?.companyType === 'CUSTOM') ||
         {};
+
+      // Get values from companies array first, then fallback to root level
+      const salesOrderDate =
+        companySettings?.salesOrderDate ?? pref?.settings?.salesOrderDate;
+      const latestAuditLogDate =
+        companySettings?.latestAuditLogDate ??
+        pref?.settings?.latestAuditLogDate;
 
       const productAlterIdValue =
         companySettings?.alterIds?.mapping?.product_alterid ??
@@ -168,7 +280,8 @@ export const useSettings = () => {
             pref?.settings?.frequency ??
             (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
           logRotation: pref?.settings?.logRotation || 15,
-          batchSize: pref?.settings?.batchSize || 2000,
+          batchSize:
+            companySettings?.batchSize ?? pref?.settings?.batchSize ?? 2000,
           isProductMaster:
             companySettings?.isProductMaster ?? pref?.settings?.isProductMaster,
           isVoucherProductMaster:
@@ -191,8 +304,10 @@ export const useSettings = () => {
           isSalesOrder:
             companySettings?.isSalesOrder ?? pref?.settings?.isSalesOrder,
           latestAuditLogDate,
-          totalBatches: pref?.settings?.totalBatches,
-          uploadedBatches: pref?.settings?.uploadedBatches,
+          totalBatches:
+            companySettings?.totalBatches ?? pref?.settings?.totalBatches,
+          uploadedBatches:
+            companySettings?.uploadedBatches ?? pref?.settings?.uploadedBatches,
           salesFolderPath:
             customCompanySettings?.salesFolderPath ??
             pref?.settings?.salesFolderPath,
