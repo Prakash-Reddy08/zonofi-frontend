@@ -351,27 +351,27 @@ export const Login: React.FC = () => {
             countryCode: ws.isoCountryCode as CountryCode,
           });
 
-          // Store spaceName and workSpaceId in preferences
-          try {
-            // @ts-ignore
-            const preferences = await window.electron?.getPreferences();
-            if (preferences && ws.spaceName && ws.id) {
-              // @ts-ignore
-              await window.electron.setPreferences({
-                ...preferences,
-                userData: {
-                  ...preferences?.userData,
-                  spaceName: ws.spaceName,
-                  workSpaceId: ws.id,
-                },
-              });
-            }
-          } catch (prefError) {
-            console.error(
-              'Error storing spaceName and workSpaceId:',
-              prefError
-            );
-          }
+          // // Store spaceName and workSpaceId in preferences
+          // try {
+          //   // @ts-ignore
+          //   const preferences = await window.electron?.getPreferences();
+          //   if (preferences && ws.spaceName && ws.id) {
+          //     // @ts-ignore
+          //     await window.electron.setPreferences({
+          //       ...preferences,
+          //       userData: {
+          //         ...preferences?.userData,
+          //         spaceName: ws.spaceName,
+          //         workSpaceId: ws.id,
+          //       },
+          //     });
+          //   }
+          // } catch (prefError) {
+          //   console.error(
+          //     'Error storing spaceName and workSpaceId:',
+          //     prefError
+          //   );
+          // }
         }
       } catch (e) {
         console.warn('i18n updateConfig failed after workspace fetch', e);

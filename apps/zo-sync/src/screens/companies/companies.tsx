@@ -187,6 +187,48 @@ export const Companies: React.FC = () => {
     load();
   }, [workspaceId, fetchWorkspaces]);
 
+  useEffect(() => {
+    const companySpaceNames = async () => {
+      const firstSpaceName = workspaceOptions?.[0]?.spaceName;
+      if (!firstSpaceName) return;
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+      if (preferences?.userData?.spaceName) return;
+      const companies = Array.isArray(preferences?.settings?.companies)
+        ? preferences.settings.companies
+        : [];
+      if (!companies.length) return;
+
+      const hasCompanyAlterIds = (company: any): boolean => {
+        const mapping = company?.alterIds?.mapping;
+        return !!mapping && Object.keys(mapping).length > 0;
+      };
+
+      let changed = false;
+      const updatedCompanies = companies.map((company) => {
+        if (company?.spaceName) return company;
+        if (!hasCompanyAlterIds(company)) return company;
+        changed = true;
+        return { ...company, spaceName: firstSpaceName };
+      });
+
+      if (changed) {
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...preferences,
+          settings: {
+            ...preferences?.settings,
+            companies: updatedCompanies,
+          },
+        });
+      }
+    };
+
+    companySpaceNames().catch((error) =>
+      console.error('Error hydrating company spaceName:', error)
+    );
+  }, [workspaceOptions]);
+
   const persistSelections = async (
     nextSelection: Record<
       string,

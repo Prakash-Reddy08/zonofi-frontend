@@ -2107,6 +2107,24 @@ export default class App {
               tempVoucherProductAlterId;
           }
 
+          // Map VOUCHERS_ALTERID to voucher_alterid
+          const voucherAlterId = getAlterIdValue(
+            preferences.VOUCHERS_ALTERID,
+            companyName
+          );
+          if (voucherAlterId !== undefined) {
+            alterIdsMapping.voucher_alterid = voucherAlterId;
+          }
+
+          // Map TEMP_VOUCHERS_ALTERID to temp_vouchers_alterid
+          const tempVoucherAlterId = getAlterIdValue(
+            preferences.TEMP_VOUCHERS_ALTERID,
+            companyName
+          );
+          if (tempVoucherAlterId !== undefined) {
+            alterIdsMapping.temp_vouchers_alterid = tempVoucherAlterId;
+          }
+
           // Apply root-level settings only to the current company
           // For other companies, use defaults or values from oldCompany if available
           const isCurrentCompany = isCurrent;

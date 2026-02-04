@@ -140,8 +140,20 @@ const TallyConfiguration: React.FC<Props> = ({
     [workspacesData]
   );
 
-  const hasStartDate =
-    !!preferences?.settings?.startDate || !!config?.startDate;
+  const currentCompany = useMemo(() => {
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    return (
+      companies.find((company: any) => company?.isCurrent) ||
+      companies.find((company: any) => company?.isSelected) ||
+      companies[0]
+    );
+  }, [preferences?.settings?.companies]);
+  const hasSavedStartDate = !!currentCompany?.startDate;
+  const hasSavedSalesOrderDate = !!(
+    currentCompany?.salesOrderDate || currentCompany?.latestAuditLogDate
+  );
 
   useEffect(() => {
     if (!salesOrderDate && latestAuditLogDate) {
@@ -514,7 +526,6 @@ const TallyConfiguration: React.FC<Props> = ({
               ) : (
                 <>
                   <option value="0.0833">Every 5 Minutes</option>
-                  <option value="0.25">Every 15 Minutes</option>
                   <option value="0.1667">Every 10 Minutes</option>
                   <option value="0.25">Every 15 Minutes</option>
                 </>
@@ -559,7 +570,7 @@ const TallyConfiguration: React.FC<Props> = ({
               >
                 <div
                   className={`my-date-container ${
-                    isSyncComplete || hasStartDate ? 'disabled-field' : ''
+                    hasSavedStartDate ? 'disabled-field' : ''
                   }`}
                   style={{ paddingBottom: '3px' }}
                 >
@@ -570,9 +581,9 @@ const TallyConfiguration: React.FC<Props> = ({
                     maxDate={new Date()}
                     minDate={lastYear}
                     dropdownMode="select"
-                    disabled={isSyncComplete || hasStartDate}
+                    disabled={hasSavedStartDate}
                     onChange={(date: Date | null) => {
-                      if (date && !isSyncComplete && !hasStartDate) {
+                      if (date && !hasSavedStartDate) {
                         setStartDate(date);
                         onChangeVal(
                           'startDate',
@@ -582,7 +593,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       }
                     }}
                     onChangeRaw={(e) => {
-                      if (isSyncComplete || hasStartDate) return;
+                      if (hasSavedStartDate) return;
                       const inputValue = (e.target as HTMLInputElement).value;
                       const parsedDate = moment(inputValue, 'YYYY-MM-DD', true);
 
@@ -594,9 +605,9 @@ const TallyConfiguration: React.FC<Props> = ({
                     }}
                     dateFormat="yyyy-MM-dd"
                     placeholderText="YYYY-MM-DD"
-                    open={isSyncComplete || hasStartDate ? false : openProduct}
+                    open={hasSavedStartDate ? false : openProduct}
                     onInputClick={() => {
-                      if (!isSyncComplete && !hasStartDate) {
+                      if (!hasSavedStartDate) {
                         setOpenProduct(!openProduct);
                       }
                     }}
@@ -605,13 +616,11 @@ const TallyConfiguration: React.FC<Props> = ({
 
                   <div
                     onClick={() => {
-                      if (!isSyncComplete && !hasStartDate) {
+                      if (!hasSavedStartDate) {
                         setOpenProduct(!openProduct);
                       }
                     }}
-                    className={
-                      isSyncComplete || hasStartDate ? 'disabled-field' : ''
-                    }
+                    className={hasSavedStartDate ? 'disabled-field' : ''}
                   >
                     <img
                       src={ZO_SVGS.Calendar}
@@ -633,7 +642,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     borderRadius: '4px',
                     fontSize: '14px',
                     fontWeight: '500',
-                    opacity: isSyncing || hasStartDate ? 0.6 : 1,
+                    opacity: isSyncing || hasSavedStartDate ? 0.6 : 1,
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -1043,7 +1052,11 @@ const TallyConfiguration: React.FC<Props> = ({
               >
                 Order Date:
               </label>
-              <div className="my-date-container">
+              <div
+                className={`my-date-container ${
+                  hasSavedSalesOrderDate ? 'disabled-field' : ''
+                }`}
+              >
                 <DatePicker
                   showMonthDropdown
                   showYearDropdown
@@ -1055,14 +1068,16 @@ const TallyConfiguration: React.FC<Props> = ({
                       ? new Date(latestAuditLogDate)
                       : salesOrderDate
                   }
+                  disabled={hasSavedSalesOrderDate}
                   onChange={(date: Date | null) => {
-                    if (date) {
+                    if (date && !hasSavedSalesOrderDate) {
                       setSalesOrderDate(date);
                       onChangeVal('latestAuditLogDate', date.getTime());
                       setOpenSalesOrder(false);
                     }
                   }}
                   onChangeRaw={(e) => {
+                    if (hasSavedSalesOrderDate) return;
                     const inputValue = (e.target as HTMLInputElement).value;
 
                     const fullDateFormat = moment(
@@ -1100,17 +1115,22 @@ const TallyConfiguration: React.FC<Props> = ({
                   timeIntervals={1}
                   dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
                   placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-                  open={openSalesOrder}
+                  open={hasSavedSalesOrderDate ? false : openSalesOrder}
                   onInputClick={() => {
-                    setOpenSalesOrder(!openSalesOrder);
+                    if (!hasSavedSalesOrderDate) {
+                      setOpenSalesOrder(!openSalesOrder);
+                    }
                   }}
                   onClickOutside={() => setOpenSalesOrder(false)}
                 />
 
                 <div
                   onClick={() => {
-                    setOpenSalesOrder(!openSalesOrder);
+                    if (!hasSavedSalesOrderDate) {
+                      setOpenSalesOrder(!openSalesOrder);
+                    }
                   }}
+                  className={hasSavedSalesOrderDate ? 'disabled-field' : ''}
                 >
                   <img
                     src={ZO_SVGS.Calendar}
