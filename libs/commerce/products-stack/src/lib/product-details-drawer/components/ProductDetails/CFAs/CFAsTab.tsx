@@ -9,6 +9,7 @@ import React, {
 import './CFAsTab.scss';
 import {
   ColumnConfig,
+  CreateProductRequest,
   getIsTourActive,
   ProductCFATabTabelKey,
   Products,

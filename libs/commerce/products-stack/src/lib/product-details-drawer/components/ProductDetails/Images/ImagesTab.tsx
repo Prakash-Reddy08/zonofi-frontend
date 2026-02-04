@@ -10,6 +10,7 @@ import {
   getPrincipalWorkspaceDetails,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  CreateProductRequest,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync, SHARED_SVGS, useOuterClick } from '@zonofi/shared';
