@@ -37,9 +37,4 @@ export const turnoverCustomerInvoicesConfig: Record<any, ColumnConfig> = {
     name: 'Submitted by',
     isComponent: true,
   },
-  action: {
-    name: 'Actions',
-    alignment: 'flex-end',
-    isComponent: true,
-  },
 };

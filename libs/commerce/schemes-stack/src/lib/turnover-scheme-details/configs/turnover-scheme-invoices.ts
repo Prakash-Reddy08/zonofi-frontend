@@ -35,9 +35,4 @@ export const turnoverSchemeInvoicesConfig: Record<any, ColumnConfig> = {
     name: 'Contribution SKUs',
     alignment: 'flex-end',
   },
-  action: {
-    name: 'Actions',
-    alignment: 'flex-end',
-    isComponent: true,
-  },
 };

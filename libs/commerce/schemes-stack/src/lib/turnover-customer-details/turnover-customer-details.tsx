@@ -287,7 +287,6 @@ export const TurnoverCustomerDetails: React.FC = () => {
               />
             </div>
           ),
-          action: <KebabMenu options={[]} />,
         };
       });
     },
