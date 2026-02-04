@@ -266,6 +266,7 @@ export const useDaybookScreen = () => {
       default:
         return (
           <OrderListScreenContent
+            setOrderData={setOrderData}
             searchResult={searchResult}
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
