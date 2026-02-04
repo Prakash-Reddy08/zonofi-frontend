@@ -60,6 +60,18 @@
     color: #32a7e8 !important;
     text-decoration: underline;
   }
+  .cfaName-text-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    .cfaName-default-badge {
+      background-color: #f4ecff;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #3f1b73;
+    }
+  }
 }
 .cfaName-container:hover .cfaName-container-name {
   color: #32a7e8 !important;
