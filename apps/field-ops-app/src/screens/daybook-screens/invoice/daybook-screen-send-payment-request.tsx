@@ -6,7 +6,6 @@ import {
   dispatch,
 } from '@zonofi/zono-money-store';
 import {
-  FIELD_OPS_ROUTES,
   NetworkStatus,
   PaymentMethodsList,
   SuccessModal,
@@ -23,7 +22,6 @@ export const DaybookScreenSendPaymentRequest: React.FC = () => {
     successState,
     setSuccessState,
     paymentRequestDescription,
-    onWhatsAppPress,
   } = useSendPaymentRequest();
 
   const handleCloseSuccessDrawer = () => {
