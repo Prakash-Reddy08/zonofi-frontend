@@ -192,14 +192,23 @@ export const CfaList: React.FC<CfaListProps> = ({
             shape="round"
             variant={AvatarSizeVariants.LARGE}
           />
-          <span
-            className="cfaName-container-name"
-            style={{
-              ...theme.fontConfig.regular,
-            }}
-          >
-            {data.supplierName}
-          </span>
+          <div className="cfaName-text-wrapper">
+            <span
+              className="cfaName-container-name"
+              style={{ ...theme.fontConfig.regular }}
+            >
+              {data.supplierName}
+            </span>
+
+            {data?.isDefault && (
+              <span
+                className="cfaName-default-badge"
+                style={{ ...theme.fontConfig.regular }}
+              >
+                Default
+              </span>
+            )}
+          </div>
         </div>
       ),
       gst: data?.GSTNumber ? data.GSTNumber : '-',
