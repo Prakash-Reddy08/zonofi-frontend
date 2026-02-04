@@ -507,6 +507,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
           </div>
           <InvoiceStatusChip status={invoiceObj?.status} />
+          <div className="invoice-details">
+            <span className="primary-font-regular validation-status-text">{`(${mapValidationStatus(invoiceObj?.validationStatus)})`}</span>
+          </div>
         </div>
         <div className="turnover-invoice-details-header-right">
           {invoiceObj?.status === 'APPROVED' ? (
