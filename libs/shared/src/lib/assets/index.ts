@@ -957,6 +957,8 @@ import UnavailableIcon from './svgs/unavailable-icon.svg';
 import Unavailable from './pngs/unavailable.png';
 import SaveIconWhite from './svgs/save-icon-white.svg';
 import CalenderScheduleIcon from './svgs/calendar-schedule.svg?component';
+import CampaignImpressionIcon from './svgs/campaign-view.svg';
+import CampaignEngagementIcon from './svgs/campaign-engage.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1905,6 +1907,8 @@ export const SHARED_SVGS = {
   SequenceChangeIconNewComponent,
   UnavailableIcon,
   SaveIconWhite,
+  CampaignImpressionIcon,
+  CampaignEngagementIcon,
 };
 
 export * from './svgs/sidebar-icons';

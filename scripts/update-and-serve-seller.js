@@ -3,6 +3,7 @@ const { execSync } = require('child_process');
 const envFiles = {
   qa: 'config/web/.env.seller.zono-digital.qa',
   prod: 'config/web/.env.seller.zono-digital.prod',
+  local: 'config/web/.env.seller.zono-digital.local',
 };
 
 const args = process.argv.slice(2);

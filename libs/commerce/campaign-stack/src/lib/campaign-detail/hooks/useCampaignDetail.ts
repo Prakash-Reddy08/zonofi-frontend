@@ -48,6 +48,9 @@ export const useCampaignDetail = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [popup, setPopup] = useState(false);
+  const [openCustomerStatsDrawer, setOpenCustomerStatsDrawer] =
+    useState<boolean>(false);
+  const [selectedBlockId, setSelectedBlockId] = useState<string | undefined>();
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
@@ -244,7 +247,7 @@ export const useCampaignDetail = ({
                 (char) => TriggerFinders[char as keyof typeof TriggerFinders]
               )
               .join(', ')} starting ${startDate}`
-          : `	
+          : `
          Recurring every 3 weeks on ${campaignFrequency?.weekDays
            .split('')
            .map((char) => TriggerFinders[char as keyof typeof TriggerFinders])
@@ -301,6 +304,10 @@ export const useCampaignDetail = ({
     setOpenAudienceDrawer,
     detailsDrawerData,
     setDetailsDrawerData,
+    openCustomerStatsDrawer,
+    setOpenCustomerStatsDrawer,
+    selectedBlockId,
+    setSelectedBlockId,
     getCampaignFrequencyText,
   };
 };
