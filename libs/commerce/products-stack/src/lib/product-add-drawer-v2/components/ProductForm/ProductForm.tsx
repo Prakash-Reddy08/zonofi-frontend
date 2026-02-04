@@ -56,6 +56,7 @@ const initialErrors = {
   price: '',
   skuCode: '',
   priceWithMargin: '',
+  stockOnHand: '',
 };
 export const ProductForm: React.FC<ProductFormProps> = ({
   formData,
@@ -157,6 +158,24 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       errors.priceWithMargin =
         'Price with Margin should be greater than or equal to Price';
       isFormValid = false;
+    }
+
+    // Stock on Hand: must be a number; for create must be > 1; for edit allow 0 or empty
+    const stockVal = formData.stockOnHand?.trim();
+    if (!stockVal) {
+      if (!isEdit) {
+        errors.stockOnHand = 'Stock on Hand is required';
+        isFormValid = false;
+      }
+    } else {
+      const num = Number(stockVal);
+      if (Number.isNaN(num) || !Number.isInteger(num) || num < 0) {
+        errors.stockOnHand = 'Stock on Hand must be a valid whole number';
+        isFormValid = false;
+      } else if (!isEdit && num <= 1) {
+        errors.stockOnHand = 'Stock on Hand must be greater than 1';
+        isFormValid = false;
+      }
     }
 
     setErrors(errors);
@@ -748,11 +767,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       isEdit={isEdit}
       listDivisionAPIResponse={listDivisionAPIResponse}
       onBack={() => setIsOtherDetailsOpen(false)}
+      stockOnHandError={errors.stockOnHand}
       onContinue={() => {
         if (validateForm()) {
           onSubmit(formData);
-        } else {
-          setIsOtherDetailsOpen(false);
         }
       }}
     />
