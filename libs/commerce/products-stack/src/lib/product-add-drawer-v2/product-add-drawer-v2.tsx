@@ -134,6 +134,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
     additionalUOM: '',
     weightUOM: '',
+    stockOnHand: '1',
   });
 
   React.useEffect(() => {
@@ -189,6 +190,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         facets: [],
         additionalUOM: '',
         weightUOM: '',
+        stockOnHand: '1',
       });
     }
   }, [isOpenDrawer]);
@@ -207,6 +209,22 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         })
       );
       return;
+    }
+
+    // Create: stockOnHand must be > 1
+    if (isOpenDrawer?.type !== 'edit') {
+      const stockVal = Number(formData?.stockOnHand);
+      if (isNaN(stockVal) || stockVal <= 1) {
+        dispatch(
+          showToast({
+            message: 'Stock on Hand must be a number greater than 1',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+        return;
+      }
     }
 
     const updatedFacets = (formData?.facets || [])
@@ -262,6 +280,15 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         caseSize: Number(formData?.boxQty),
         additionalUOM: formData?.additionalUOM,
         weightUOM: formData?.weightUOM,
+        stockOnHand:
+          isOpenDrawer?.type === 'edit'
+            ? formData?.stockOnHand === '' ||
+              formData?.stockOnHand === undefined
+              ? 0
+              : Number(formData?.stockOnHand)
+            : (Number(formData?.stockOnHand) || 0) > 0
+              ? Number(formData?.stockOnHand)
+              : 1,
       };
 
       if (isOpenDrawer?.type === 'edit') {
@@ -525,6 +552,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           volume: productDetails.volume?.toString() || '',
           weightUOM: productDetails.weightUOM?.toString() || '',
           additionalUOM: productDetails.additionalUOM?.toString() || '',
+          stockOnHand:
+            productDetails.stock !== undefined && productDetails.stock !== null
+              ? String(productDetails.stock)
+              : '',
         });
       }
     }
