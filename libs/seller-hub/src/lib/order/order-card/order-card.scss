@@ -16,18 +16,18 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    align-items: flex-start;
 
     &-lefview {
       display: flex;
       flex-direction: row;
+      align-items: center;
+      gap: 12px;
     }
   }
 
   &-customer-details {
     display: flex;
     flex-direction: column;
-    margin-left: 16px;
   }
 
   &-customer-name {

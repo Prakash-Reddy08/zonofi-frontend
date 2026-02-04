@@ -7,6 +7,7 @@ import {
   SendInvoiceSuccessDrawer,
   SendSelectedType,
   useSendSelectedCall,
+  OrderCard,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../layout';
 import {
@@ -14,6 +15,7 @@ import {
   getSelectedItems,
   Payment,
   useAppSelector,
+  OrderDataResponse,
 } from '@zonofi/zono-money-store';
 import './view-selected-screen.scss';
 
@@ -22,6 +24,12 @@ interface ViewSelectedScreenProps {
 }
 
 const VIEW_SELECTED_CONFIG = {
+  [SendSelectedType.ORDER]: {
+    title: 'Send Order Receipt',
+    successHeading: 'Order Receipt Sent Successfully!',
+    successLabel: 'Order Receipt',
+    renderItem: (item: OrderDataResponse) => <OrderCard item={item} />,
+  },
   [SendSelectedType.PAYMENT]: {
     title: 'Send Payment',
     successHeading: 'Payment Sent Successfully!',

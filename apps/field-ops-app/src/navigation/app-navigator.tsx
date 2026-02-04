@@ -238,6 +238,10 @@ export const AppNavigator: React.FC = () => {
                 />
               }
             />
+            <Route
+              path={FIELD_OPS_ROUTES.VIEW_SELECTED_ORDERS}
+              element={<ViewSelectedScreen type={SendSelectedType.ORDER} />}
+            />
 
             <Route
               path={FIELD_OPS_ROUTES.ORDER_DETAILS}
