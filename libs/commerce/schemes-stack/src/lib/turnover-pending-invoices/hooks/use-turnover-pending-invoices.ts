@@ -857,19 +857,19 @@ export const useTurnoverPendingInvoices = (
 
         return {
           id: inv.id,
-          invoiceNumber: inv.invoice_number,
+          invoiceNumber: inv.invoice_number ?? '-',
           invoiceDate: inv.invoice_date
             ? moment(inv.invoice_date).format('DD/MM/YYYY')
             : '-',
-          submittedByName: inv.submittedby || inv.sellername,
+          submittedByName: (inv.submittedby || inv.sellername) ?? '-',
           submittedOn: inv.created_at
             ? moment(inv.created_at).format('DD/MM/YY')
             : '-',
           status: statusDisplay,
           validationStatus: validationStatusDisplay,
-          distributorName: inv.sellername,
-          distributorContactName: inv.submittedby,
-          buyerName: inv.buyername,
+          distributorName: inv.sellername ?? '-',
+          distributorContactName: inv.submittedby ?? '-',
+          buyerName: inv.buyername ?? '-',
           invoiceSkus: skuCount,
           invoiceAmount: Number.isFinite(invoiceAmount) ? invoiceAmount : 0,
           taxableValue: inv.taxableValue ?? null,

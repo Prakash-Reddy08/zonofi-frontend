@@ -1105,17 +1105,15 @@ export interface CampaignAttemptCustomer {
   stats?: MetricData;
   firstName?: string;
   firmName?: string;
-  customerName?: string;
   phoneNumber?: string;
   mobileNo?: string;
   customerCode: string;
   lastName?: string;
   id: string;
-
+  schedule?: string;
   sNo?: string;
-
   sent?: JSX.Element;
-  name: JSX.Element;
+  customerName?: JSX.Element;
   impressions?: JSX.Element;
   engaged?: JSX.Element;
   ordered?: JSX.Element;

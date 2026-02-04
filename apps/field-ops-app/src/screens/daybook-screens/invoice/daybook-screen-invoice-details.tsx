@@ -4,7 +4,7 @@ import {
   createBlobObj,
   FIELD_OPS_ROUTES,
   handleShare,
-  InvoiceActions,
+  SendActionTooltip,
   InvoiceDetailsScreenContent,
   NetworkStatus,
   SendInvoiceSuccessDrawer,
@@ -12,7 +12,7 @@ import {
   useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ScreenWrapper } from '../layout';
+import { ScreenWrapper } from '../../layout';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
@@ -123,7 +123,8 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
               : []),
             {
               icon: (
-                <InvoiceActions
+                <SendActionTooltip
+                  type="INVOICE"
                   onInvoicePress={onInvoicePress}
                   onPaymentRequest={onPaymentRequest}
                   onShareInvoice={onShareInvoice}

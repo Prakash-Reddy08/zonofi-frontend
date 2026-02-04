@@ -56,4 +56,7 @@ export interface CompleteProductFormData {
 
   additionalUOM?: string;
   weightUOM?: string;
+
+  // Stock
+  stockOnHand: string;
 }

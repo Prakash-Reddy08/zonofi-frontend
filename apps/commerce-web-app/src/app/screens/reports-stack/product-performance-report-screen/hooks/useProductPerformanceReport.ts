@@ -208,7 +208,7 @@ export const useProductPerformanceReport = () => {
       },
       theme,
       true,
-      -30
+      0
     ),
     productname: '',
     maximumprice: '',
@@ -220,7 +220,7 @@ export const useProductPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     Division: renderFooterContentItem(
       {
@@ -229,7 +229,7 @@ export const useProductPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     quantity: renderFooterContentItem(
       {
@@ -239,7 +239,7 @@ export const useProductPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     asp: renderFooterContentItem(
       {
@@ -254,7 +254,7 @@ export const useProductPerformanceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     totalOrders: renderFooterContentItem(
       {
@@ -263,7 +263,7 @@ export const useProductPerformanceReport = () => {
       },
       theme,
       true,
-      -60
+      0
     ),
     totalValue: renderFooterContentItem(
       {
@@ -276,7 +276,7 @@ export const useProductPerformanceReport = () => {
       },
       theme,
       false,
-      -35
+      0
     ),
   };
 

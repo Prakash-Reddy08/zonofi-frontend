@@ -30,7 +30,16 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
   return (
     <View
       style={[
-        { marginBottom: 8, padding: '16px', paddingBottom: '12px' },
+        {
+          margin: 16,
+          marginBottom: 0,
+          marginTop: 0,
+          backgroundColor: '#fff',
+          borderRadius: 12,
+          padding: 16,
+          borderWidth: 1,
+          borderColor: '#d9d9d9',
+        },
         style,
       ]}
     >
@@ -66,7 +75,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
         )}
       </View>
       {value}
-      {divider && (
+      {/* {divider && (
         <Divider
           style={{
             // backgroundColor: theme.highlight.divider.primary,
@@ -75,7 +84,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
             marginVertical: 16,
           }}
         />
-      )}
+      )} */}
     </View>
   );
 };

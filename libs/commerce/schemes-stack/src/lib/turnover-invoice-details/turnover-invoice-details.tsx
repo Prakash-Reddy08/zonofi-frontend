@@ -65,6 +65,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     distributorDetails,
     invoiceObj,
     invoiceId,
+    invoiceNumber,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -506,6 +507,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
           </div>
           <InvoiceStatusChip status={invoiceObj?.status} />
+          <div className="invoice-details">
+            <span className="primary-font-regular validation-status-text">{`(${mapValidationStatus(invoiceObj?.validationStatus)})`}</span>
+          </div>
         </div>
         <div className="turnover-invoice-details-header-right">
           {invoiceObj?.status === 'APPROVED' ? (
@@ -942,7 +946,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </span>
           <ZoButton
             onClick={() => {
-              onEvaluateClick(invoiceObj?.name);
+              onEvaluateClick(invoiceNumber);
             }}
             label={'Evaluate'}
             className="evaluate-btn"
@@ -1145,6 +1149,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         onSuccess={() => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
+          // Automatically evaluate invoice after successful distributor remapping
+          if (invoiceNumber) {
+            onEvaluateClick(invoiceNumber);
+          }
         }}
         setToastObj={setToastObj}
       />
@@ -1156,6 +1164,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         onSuccess={() => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
+          // Automatically evaluate invoice after successful buyer remapping
+          if (invoiceNumber) {
+            onEvaluateClick(invoiceNumber);
+          }
         }}
         setToastObj={setToastObj}
       />
@@ -1196,6 +1208,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             type: 'success',
           });
           refetchInvoiceDetails();
+          // Automatically evaluate invoice after successful product remapping
+          if (invoiceNumber) {
+            onEvaluateClick(invoiceNumber);
+          }
         }}
       />
       {isCustomerDetailsDrawerOpen && (

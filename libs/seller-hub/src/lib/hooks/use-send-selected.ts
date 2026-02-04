@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { MessageType } from '@zonofi/common';
@@ -13,10 +13,12 @@ import {
   useAppSelector,
   getUserData,
   PaymentInvoiceMap,
+  getAppType,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import { SendSelectedType } from '../types';
 import { useNavigate } from 'react-router-dom';
-import { SELLER_WEBAPP_ROUTES } from '../constants';
+import { SELLER_WEBAPP_ROUTES, FIELD_OPS_ROUTES } from '../constants';
 
 const formatInvoices = (eachInvoice?: PaymentInvoiceMap[]) => {
   if (!Array.isArray(eachInvoice) || eachInvoice.length === 0) return '';
@@ -34,12 +36,21 @@ export const useSendSelectedCall = (
   const navigate = useNavigate();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const appType = useAppSelector(getAppType);
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [publishMessage, publishRes] = usePublishMessageMutation();
 
+  const routeToNavigate = useMemo(
+    () =>
+      appType === APP_TYPE.FIELDS_OPS ? FIELD_OPS_ROUTES : SELLER_WEBAPP_ROUTES,
+    [appType]
+  );
+
   const getMessageType = (): MessageType | undefined => {
     switch (type) {
+      case SendSelectedType.ORDER:
+        return MessageType.ORDER_RECEIPT;
       case SendSelectedType.PAYMENT:
         return MessageType.PAYMENT;
       case SendSelectedType.DISPACH_NOTE:
@@ -53,6 +64,17 @@ export const useSendSelectedCall = (
     if (!selectedData?.length) return [];
 
     switch (type) {
+      case SendSelectedType.ORDER:
+        return selectedData.map((order: any) => ({
+          orderId: order.id,
+          orderNumber: order.orderMetaData?.refOrderNumber ?? '',
+          orderDate: order.documentDate ?? '',
+          discount: order.discount ?? '0.00',
+          total: order.total ?? '0.00',
+          skuCount: order.skuCount ?? 1,
+          poFileId: order.poFile?.id ?? '',
+        }));
+
       case SendSelectedType.DISPACH_NOTE:
         return selectedData.map((dispatch: any) => ({
           id: dispatch.id,
@@ -87,7 +109,7 @@ export const useSendSelectedCall = (
 
     const payload: PublishMessagePayload = {
       sellerWorkspaceId,
-      inviteIds: [selectedData[0].inviteId],
+      inviteIds: [selectedData[0]?.inviteId || selectedData[0]?.customerId],
       message: {
         type: messageType,
         _id: uuidv4(),
@@ -118,10 +140,14 @@ export const useSendSelectedCall = (
   const onSuccessNavigate = () => {
     switch (type) {
       case SendSelectedType.PAYMENT:
-        navigate(SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS);
+        navigate(
+          appType === APP_TYPE.FIELDS_OPS
+            ? FIELD_OPS_ROUTES.PAYMENT
+            : SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS
+        );
         break;
       case SendSelectedType.DISPACH_NOTE:
-        navigate(SELLER_WEBAPP_ROUTES.DISPATCH_NOTES);
+        navigate(routeToNavigate.DISPATCH_NOTES);
         break;
 
       default:

@@ -60,6 +60,7 @@ interface OtherDetailsProps {
   listDivisionAPIResponse: any;
   onBack: () => void;
   onContinue: () => void;
+  stockOnHandError?: string;
 }
 
 interface DivisionOption {
@@ -84,6 +85,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   listDivisionAPIResponse,
   onBack,
   onContinue,
+  stockOnHandError,
 }) => {
   // RTK Queries
 
@@ -1170,7 +1172,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               />
             </div>
           </div>
-          <div className="product-form-row">
+          <div className="product-form-row two-columns">
             <div className="form-field">
               <ZoInputText
                 title="Shelf-life in days"
@@ -1186,6 +1188,49 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 }}
                 required={false} // Optional, adjust based on requirements
                 name={''}
+              />
+            </div>
+            <div className="form-field">
+              <ZoInputText
+                title="Stock on Hand"
+                placeholder={
+                  isEdit
+                    ? 'Enter quantity (0 or more)'
+                    : 'Enter quantity (min 2)'
+                }
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                error={!!stockOnHandError}
+                helperText={stockOnHandError}
+                inputFieldProps={{
+                  name: 'stockOnHand',
+                  type: 'number',
+                  min: isEdit ? 0 : 1,
+                  value: formData.stockOnHand ?? '',
+                  onChange: (e) => {
+                    const v = e.target.value;
+                    if (v === '' || /^\d+$/.test(v)) {
+                      handleInputChange('stockOnHand', v);
+                    }
+                  },
+                }}
+                required={!isEdit}
+                name={''}
+                endAdornment={
+                  <ZoTooltip
+                    title={
+                      isEdit
+                        ? 'Current stock quantity available.'
+                        : 'Stock on Hand must be equal to or more than 1 for new products.'
+                    }
+                    arrowDirection="bottom"
+                    buttonText="i"
+                    theme="dark"
+                    buttonStyle={{
+                      position: 'static',
+                    }}
+                  />
+                }
               />
             </div>
           </div>

@@ -287,14 +287,23 @@ export const CreateTurnoverSchemeScreen = () => {
             : false;
         } else {
           // Value-based: evaluationRule and rewardAmount
-          // Map contribution to evaluationRule
-          // If contribution exists, it's CUSTOM_CONSIDERATION, otherwise INVOICE_LINE_ITEM_TOTAL
-          baseAction.evaluationRule = action.contribution
-            ? 'CUSTOM_CONSIDERATION'
-            : 'INVOICE_LINE_ITEM_TOTAL';
-          // Map points to rewardAmount (formatted as currency)
-          if (action.points) {
-            baseAction.rewardAmount = `₹${Number(action.points).toLocaleString('en-IN')}`;
+          // Map rule field to evaluationRule: 'INVOICE' -> 'INVOICE_LINE_ITEM_TOTAL', 'CUSTOM' -> 'CUSTOM_CONSIDERATION'
+          // Fallback to contribution-based logic for backward compatibility
+          if ((action as any).rule === 'INVOICE') {
+            baseAction.evaluationRule = 'INVOICE_LINE_ITEM_TOTAL';
+          } else if ((action as any).rule === 'CUSTOM') {
+            baseAction.evaluationRule = 'CUSTOM_CONSIDERATION';
+          } else {
+            // Fallback: Map contribution to evaluationRule (for backward compatibility)
+            // If contribution exists, it's CUSTOM_CONSIDERATION, otherwise INVOICE_LINE_ITEM_TOTAL
+            baseAction.evaluationRule = action.contribution
+              ? 'CUSTOM_CONSIDERATION'
+              : 'INVOICE_LINE_ITEM_TOTAL';
+          }
+          // Map contribution to rewardAmount (formatted as currency)
+          // For value-based schemes, the amount is stored in contribution, not points
+          if (action.contribution) {
+            baseAction.rewardAmount = `₹${Number(action.contribution).toLocaleString('en-IN')}`;
           } else {
             baseAction.rewardAmount = '';
           }
@@ -784,27 +793,30 @@ export const CreateTurnoverSchemeScreen = () => {
             points: Number(cleanPoints) || 0,
             quantity_multiplier: action.quantityMultiplier ? 1 : null,
             contribution: null, // Not used for point-based
+            rule: null, // Not used for point-based
           };
           return formatted;
         } else {
-          // Value-based: quantity, contribution (evaluation rule value), points (reward amount)
+          // Value-based: quantity, contribution (reward amount), points (null), rule
           // Extract numeric value from rewardAmount (remove ₹ and commas)
           const cleanRewardAmount = action.rewardAmount
             ? String(action.rewardAmount).replace(/[₹,]/g, '')
             : '0';
 
-          // For CUSTOM_CONSIDERATION, we need to store the custom value in contribution
-          // For INVOICE_LINE_ITEM_TOTAL, contribution is null
-          const contribution =
-            action.evaluationRule === 'CUSTOM_CONSIDERATION'
-              ? parseFloat(cleanPurchaseQuantity) || 0 // Use purchase quantity as custom value for now
-              : null;
+          // Map evaluation rule to rule field: INVOICE_LINE_ITEM_TOTAL -> INVOICE, CUSTOM_CONSIDERATION -> CUSTOM
+          const rule =
+            action.evaluationRule === 'INVOICE_LINE_ITEM_TOTAL'
+              ? 'INVOICE'
+              : action.evaluationRule === 'CUSTOM_CONSIDERATION'
+                ? 'CUSTOM'
+                : null;
 
           const formatted = {
             quantity: Number(cleanPurchaseQuantity) || 0,
-            points: Number(cleanRewardAmount) || 0, // Reward amount stored in points field
+            points: null, // Not used for value-based schemes
             quantity_multiplier: null, // Not used for value-based
-            contribution: contribution, // Custom consideration value or null
+            contribution: Number(cleanRewardAmount) || 0, // Reward amount stored in contribution field
+            rule: rule, // 'INVOICE' or 'CUSTOM' based on evaluation rule
           };
           return formatted;
         }
@@ -898,6 +910,7 @@ export const CreateTurnoverSchemeScreen = () => {
                 points: action.points,
                 quantity_multiplier: action.quantity_multiplier,
                 contribution: action.contribution,
+                rule: action.rule,
               };
               return payload;
             });
@@ -1007,6 +1020,7 @@ export const CreateTurnoverSchemeScreen = () => {
               points: action.points,
               quantity_multiplier: action.quantity_multiplier,
               contribution: action.contribution,
+              rule: action.rule,
             };
             return payload;
           });
@@ -1030,6 +1044,7 @@ export const CreateTurnoverSchemeScreen = () => {
               points: action.points,
               quantity_multiplier: action.quantity_multiplier,
               contribution: action.contribution,
+              rule: action.rule,
             });
           });
 

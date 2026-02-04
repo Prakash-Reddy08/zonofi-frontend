@@ -25,6 +25,7 @@ import {
   getRefreshToken,
   getWorkspaceId,
   setCustomerPaymentSearch,
+  CampaignScheduleDetails,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
@@ -74,6 +75,7 @@ interface CampaignAttemptsProps {
   selectedBlockId?: string;
   setSelectedBlockId?: React.Dispatch<React.SetStateAction<string | undefined>>;
   setOpenCustomerStatsDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  schedules?: CampaignScheduleDetails[];
 }
 
 export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
@@ -103,6 +105,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   selectedBlockId,
   setSelectedBlockId,
   setOpenCustomerStatsDrawer,
+  schedules,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -158,11 +161,12 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
 
   const getTableData = (data: CampaignAttemptCustomer[]) => {
     return data?.map((item, index) => {
+      const schedule = schedules?.find((x) => x?.customerId === item?.id);
       return {
         sNo: item?.isFooter ? '' : (index + startRecord)?.toString(),
-        customerCode: item?.customerCode ?? '-',
-        customerName: item?.name
-          ? item?.name
+        // customerCode: item?.customerCode ?? '-',
+        customerName: item?.isFooter
+          ? item?.customerName
           : {
               companyName: item?.firmName
                 ? item?.firmName
@@ -180,6 +184,23 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               textStyle: { color: '#32A7E8' },
               textOverflowLimit: 25,
             },
+        schedule: item?.isFooter ? (
+          ''
+        ) : (
+          <GetString
+            text={`${moment(
+              moment.utc(schedule?.startDate).tz('Asia/Kolkata').toDate(),
+              'DD-MM-YYYY HH:mm:ss'
+            ).format('DD MMM, hh:mm A')} - ${
+              schedule?.endDate
+                ? moment(
+                    moment.utc(schedule?.endDate).tz('Asia/Kolkata').toDate(),
+                    'DD-MM-YYYY HH:mm:ss'
+                  ).format('DD MMM, hh:mm A')
+                : 'NA'
+            }`}
+          />
+        ),
         addedDate: (
           <div className="campaign-flex-column-gap">
             <span className="seller-font-size-regular">
@@ -244,7 +265,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           ...(item?.isFooter
             ? {
                 height: '65px',
-                backgroundColor: '#fff',
+                backgroundColor: '#132C45',
                 boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
                 zIndex: 9999999999999999999,
               }

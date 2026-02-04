@@ -92,6 +92,7 @@ export const CampaignDetail = () => {
     setOpenCustomerStatsDrawer,
     selectedBlockId,
     setSelectedBlockId,
+    getCampaignFrequencyText,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -234,6 +235,7 @@ export const CampaignDetail = () => {
           <CampaignInformation
             campaginDetails={campaginDetails}
             isRefreshing={isRefreshing}
+            getCampaignFrequencyText={getCampaignFrequencyText}
           />
           <div className="campaign-analytics-top">
             <div className="campaign-analytics-analytics-ab-test">
@@ -286,14 +288,14 @@ export const CampaignDetail = () => {
           <div className="campaign-detail-content">
             <div className="campaign-analytics">
               <div className="campaign-analytics-header">
-                {selectedTab === 'Analytics' && (
+                {/* {selectedTab === 'Analytics' && (
                   <Analytics
                     data={campaginDetails}
                     setSelectedTab={setSelectedTab}
                     setSelectedStatusFilter={setSelectedStatusFilter}
                     productsData={productsdata?.productList}
                   />
-                )}
+                )} */}
                 {selectedTab === 'Audience' && (
                   <CampaignAudience
                     campaignDetails={campaginDetails?.data}
@@ -326,6 +328,7 @@ export const CampaignDetail = () => {
                     setSelectedBlockId={setSelectedBlockId}
                     selectedBlockId={selectedBlockId}
                     setOpenCustomerStatsDrawer={setOpenCustomerStatsDrawer}
+                    schedules={campaginDetails?.data?.schedules}
                     {...attemptsData}
                   />
                 )}

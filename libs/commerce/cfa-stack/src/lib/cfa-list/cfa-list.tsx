@@ -17,7 +17,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import { ZoAvatar } from '@zonofi/zo-components';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -165,17 +165,52 @@ export const CfaList: React.FC<CfaListProps> = ({
 
   const getRowCellDataMap = (locations: Location[]) => {
     return locations?.map((data: Location) => ({
-      cfaName: {
-        companyName: data.supplierName,
-        customStatus: data?.isDefault ? 'default' : undefined,
-        isHyperLink: true,
-        onClick: () => {
-          onOpenDrawer({
-            id: data.id,
-            cfaCode: data.fulfillmentLocationCode,
-          });
-        },
-      },
+      // cfaName: {
+      //   companyName: data.supplierName,
+      //   customStatus: data?.isDefault ? 'default' : undefined,
+      //   isHyperLink: true,
+      //   onClick: () => {
+      //     onOpenDrawer({
+      //       id: data.id,
+      //       cfaCode: data.fulfillmentLocationCode,
+      //     });
+      //   },
+      // },
+      cfaName: (
+        <div
+          id="generic-table-cell-text"
+          className="cfaName-container"
+          onClick={() =>
+            onOpenDrawer({
+              id: data.id,
+              cfaCode: data.fulfillmentLocationCode,
+            })
+          }
+        >
+          <ZoAvatar
+            title={data.supplierName}
+            shape="round"
+            variant={AvatarSizeVariants.LARGE}
+          />
+          <div className="cfaName-text-wrapper">
+            <span
+              className="cfaName-container-name"
+              style={{ ...theme.fontConfig.regular }}
+            >
+              {data.supplierName}
+            </span>
+
+            {data?.isDefault && (
+              <span
+                className="cfaName-default-badge"
+                style={{ ...theme.fontConfig.regular }}
+              >
+                Default
+              </span>
+            )}
+          </div>
+        </div>
+      ),
       gst: data?.GSTNumber ? data.GSTNumber : '-',
       mobile: data.phone ? `+${data?.phone}` : '-',
       cfaCode: data?.fulfillmentLocationCode ?? '-',

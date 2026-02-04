@@ -16,7 +16,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
-import { ScreenWrapper } from '../layout';
+import { ScreenWrapper } from '../../layout';
 
 export const DaybookScreenInvoiceHandleSendRequests: React.FC = () => {
   const navigate = useNavigate();

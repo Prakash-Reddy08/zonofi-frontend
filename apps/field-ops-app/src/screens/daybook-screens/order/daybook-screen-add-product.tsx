@@ -8,7 +8,7 @@ import {
   NetworkStatus,
   useCustomNavigate,
 } from '@zonofi/seller-hub';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   useAppSelector,
   getExtraDetails,
@@ -18,7 +18,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { ScreenWrapper } from '../layout';
+import { ScreenWrapper } from '../../layout';
 import './daybook-screen-add-product.scss';
 
 export const DaybookScreenAddProduct: React.FC = () => {
