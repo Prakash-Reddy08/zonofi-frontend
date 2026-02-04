@@ -158,7 +158,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
                 )} */}
               </div>
               <Tooltip title="Close" arrow>
-                <span className="cfaDetails-close-icon">
+                <span className="cfaDetails-close-icon" onClick={closeDrawer}>
                   <CustomSvg
                     svg={SHARED_SVGS.CloseIconNewComp}
                     colors={{
