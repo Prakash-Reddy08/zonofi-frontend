@@ -1007,7 +1007,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     let requestBody: any = {};
 
     if (currentStep === 'Details' || currentStep === 'Templates') {
-      // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
       if (!journeyId) {
         formData.append('name', campaignData?.campaignName);
         formData.append('template', JSON.stringify(template));
@@ -1022,13 +1021,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
 
       if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
-        //@ts-ignore
-        formData.append('sendNow', false);
-        if (
-          actionType === CampaignActionType.CAMPAIGN_EDIT ||
-          campaignData?.selectedCampaignId
-        ) {
-          UploadFileToS3(campaignId || campaignData?.selectedCampaignId || '');
+        if (campaignData?.selectedCampaignId) {
+          UploadFileToS3(campaignData?.selectedCampaignId || campaignId || '');
           return;
         } else {
           if (_.isUndefined(s3Url) && _.isUndefined(selectedDraftCampaign)) {
@@ -1044,7 +1038,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (s3Url && !_.isEmpty(s3Url)) {
-      formData.append('urls[]', s3Url);
+      requestBody = {
+        ...requestBody,
+        urls: [s3Url],
+      };
     }
 
     if (
@@ -1271,15 +1268,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         botId: null,
       };
     }
-
-    formData.append(
-      'sendNow',
-      //@ts-ignore
-      campaignData?.audienceType === 'ctwa' ||
-        campaignData?.audienceType === 'events'
-        ? false
-        : publishedNow
-    );
 
     requestBody = {
       ...requestBody,
