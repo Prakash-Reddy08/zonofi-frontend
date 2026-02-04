@@ -4,7 +4,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import './campaign-attempts.scss';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
   CustomSvg,
@@ -24,6 +24,7 @@ import {
   getToken,
   getRefreshToken,
   getWorkspaceId,
+  setCustomerPaymentSearch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
@@ -70,6 +71,9 @@ interface CampaignAttemptsProps {
   attemptId: string;
   isCTWAEnabled: boolean;
   botId: string;
+  selectedBlockId?: string;
+  setSelectedBlockId?: React.Dispatch<React.SetStateAction<string | undefined>>;
+  setOpenCustomerStatsDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
@@ -96,6 +100,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   setAttemptId,
   isCTWAEnabled,
   botId,
+  selectedBlockId,
+  setSelectedBlockId,
+  setOpenCustomerStatsDrawer,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -333,11 +340,35 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   const iframeUrl = useMemo(
     () =>
       attemptId &&
-      `https://botbuilder${
-        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&attemptId=${attemptId}&isGuest=true`,
+      `http://${process.env.NX_TYPEBOT_LOCAL_URL}/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&attemptId=${attemptId}&isGuest=true`,
     [attemptId, token, refreshToken, workspaceId]
   );
+
+  useEffect(() => {
+    const handleResponseFromIframe = (event) => {
+      console.log('[local env] : ', process.env.NX_TYPEBOT_LOCAL_URL);
+      if (event.origin !== process.env.NX_TYPEBOT_LOCAL_URL) {
+        return;
+      }
+
+      if (event.data.type === 'openCustomerStats') {
+        console.log('Got response from iframe:', event.data.payload);
+        const { blockId, attemptId } = event.data?.payload;
+        console.log('[Payload Extraction]', blockId, attemptId);
+        if (blockId) {
+          console.log('[Payload Extraction]', blockId, attemptId);
+          setSelectedBlockId?.(blockId);
+          setOpenCustomerStatsDrawer?.(true);
+        }
+      }
+    };
+
+    window.addEventListener('message', handleResponseFromIframe);
+
+    return () => {
+      window.removeEventListener('message', handleResponseFromIframe);
+    };
+  }, []);
 
   return (
     <div className="customer-products-list">

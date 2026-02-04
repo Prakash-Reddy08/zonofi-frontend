@@ -45,6 +45,9 @@ export const useCampaignDetail = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [popup, setPopup] = useState(false);
+  const [openCustomerStatsDrawer, setOpenCustomerStatsDrawer] =
+    useState<boolean>(false);
+  const [selectedBlockId, setSelectedBlockId] = useState<string | undefined>();
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
@@ -245,5 +248,9 @@ export const useCampaignDetail = ({
     setOpenAudienceDrawer,
     detailsDrawerData,
     setDetailsDrawerData,
+    openCustomerStatsDrawer,
+    setOpenCustomerStatsDrawer,
+    selectedBlockId,
+    setSelectedBlockId,
   };
 };
