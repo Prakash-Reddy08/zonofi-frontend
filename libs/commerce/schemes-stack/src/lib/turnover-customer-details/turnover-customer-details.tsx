@@ -27,6 +27,8 @@ import { TurnOverInvoiceValidationStatus } from '../turnover-pending-invoices/ho
 import { turnoverCustomerSchemesConfig } from './configs/turnover-customer-schemes';
 import { turnoverCustomerInvoicesConfig } from './configs/turnover-customer-invoices';
 import { isEmpty } from 'lodash';
+import { Typography } from '@mui/material';
+import SlabProgress from '../../../../common/src/lib/slab-progress/slab-progress';
 
 const getSchemeStatusTagClass = (status: TurnOverCustomerSchemeStatus) => {
   switch (status) {
@@ -138,6 +140,14 @@ export const TurnoverCustomerDetails: React.FC = () => {
           Math.round((scheme.contributionAmount / slabTarget) * 100)
         );
 
+        const remainingAmount = Math.max(
+          0,
+          slabTarget - scheme.contributionAmount
+        );
+
+        const currentSlabName = scheme.slab.slabName || 'Current Slab';
+        const nextSlabName = 'Next Slab';
+
         return {
           id: scheme.id,
           schemeNameCode: (
@@ -179,20 +189,48 @@ export const TurnoverCustomerDetails: React.FC = () => {
           contributionSKUs: String(scheme.contributionSKUs),
           contributionAmount: getFormattedAmount(scheme.contributionAmount),
           slab: (
-            <div className="turnover-customer-details-slab-cell">
-              <div
-                className={`turnover-customer-details-slab-ring ${getSlabRingClass(
-                  scheme.slab.slabName
-                )}`}
-                style={
-                  {
-                    ['--turnover-customer-details-progress' as any]: `${progress}%`,
-                  } as React.CSSProperties
-                }
-              >
-                <div className="turnover-customer-details-slab-ring-inner" />
-              </div>
-            </div>
+            <SlabProgress
+              sourceName={'S1'}
+              destName={'S2'}
+              progress={progress}
+              tooltipContent={
+                <div style={{ padding: 'px' }}>
+                  <Typography
+                    className="primary-font-regular"
+                    variant="body2"
+                    sx={{ fontWeight: 500, mb: 0.5 }}
+                  >
+                    {currentSlabName}{' '}
+                    {progress === 100 ? 'Completed' : 'In Progress'}
+                  </Typography>
+                  {remainingAmount > 0 ? (
+                    <Typography
+                      className="primary-font-regular"
+                      variant="body2"
+                      sx={{ mb: 0.5 }}
+                    >
+                      Achieve {getFormattedAmount(remainingAmount)} to reach{' '}
+                      {nextSlabName}
+                    </Typography>
+                  ) : (
+                    <Typography
+                      className="primary-font-regular"
+                      variant="body2"
+                      sx={{ mb: 0.5 }}
+                    >
+                      Target achieved! 🎉
+                    </Typography>
+                  )}
+                  <Typography
+                    className="primary-font-semibold"
+                    variant="body2"
+                    sx={{ fontWeight: 600 }}
+                  >
+                    Current: {getFormattedAmount(scheme.contributionAmount)}
+                  </Typography>
+                </div>
+              }
+            />
           ),
           action: (
             <button

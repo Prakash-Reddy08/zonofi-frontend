@@ -1,0 +1,80 @@
+.slab-progress-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+}
+
+.slab-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 800;
+  font-size: 10px;
+  flex-shrink: 0;
+  z-index: 2;
+  position: relative;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 7px;
+  width: 100px;
+  background-color: #d9d9d9;
+  position: relative;
+  overflow: visible;
+}
+
+.progress-fill {
+  height: 100%;
+  position: relative;
+  transition: width 0.3s ease-in-out;
+  overflow: visible;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 3px;
+    width: 18px;
+    height: 100%;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.6) 100%
+    );
+    pointer-events: none;
+    z-index: 11;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 2px;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 0 2px 2px 0;
+    z-index: 11;
+  }
+
+  &[data-complete='true'] {
+    // border-radius: 4px;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.tooltip-content {
+  padding: 8px 12px;
+  text-align: left;
+}
