@@ -9,9 +9,9 @@ export const attemptsList: Record<any, ColumnConfig> = {
     name: 'Added Date',
     isComponent: true,
   },
-  customerCode: {
-    name: 'Customer Code',
-  },
+  // customerCode: {
+  //   name: 'Customer Code',
+  // },
   customerName: {
     name: 'Customer Name',
     field: 'avatarNameStatus',

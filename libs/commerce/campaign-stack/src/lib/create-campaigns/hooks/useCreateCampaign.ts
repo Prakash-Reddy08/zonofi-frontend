@@ -646,10 +646,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               !_.isNull(data_?.schedules?.[0]?.startDate) &&
               !_.isEmpty(data_?.schedules?.[0]?.startDate),
         campaignFrequencyEnable:
-          !_.isUndefined(data_?.schedules?.[0]?.repeatFrequency) &&
           !_.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
-          !_.isNull(data_?.schedules?.[0]?.startDate) &&
-          !_.isEmpty(data_?.schedules?.[0]?.startDate),
+          !_.isNull(data_?.schedules?.[0]?.startDate),
         customerLevelCampaignFrequency: data_?.schedules?.map((x, index) => ({
           startDate: x?.startDate,
           startTime: x?.startDate,
