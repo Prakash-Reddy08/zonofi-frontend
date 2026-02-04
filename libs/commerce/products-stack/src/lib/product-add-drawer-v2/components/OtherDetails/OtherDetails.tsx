@@ -1221,7 +1221,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     title={
                       isEdit
                         ? 'Current stock quantity available.'
-                        : 'Stock on Hand must be greater than 1 for new products.'
+                        : 'Stock on Hand must be equal to or more than 1 for new products.'
                     }
                     arrowDirection="bottom"
                     buttonText="i"
