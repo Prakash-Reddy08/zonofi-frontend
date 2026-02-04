@@ -27,6 +27,7 @@ import { TurnOverInvoiceValidationStatus } from '../turnover-pending-invoices/ho
 import { turnoverCustomerSchemesConfig } from './configs/turnover-customer-schemes';
 import { turnoverCustomerInvoicesConfig } from './configs/turnover-customer-invoices';
 import { isEmpty } from 'lodash';
+import { SlabProgress } from '@zonofi/commerce-common';
 
 const getSchemeStatusTagClass = (status: TurnOverCustomerSchemeStatus) => {
   switch (status) {
@@ -138,6 +139,14 @@ export const TurnoverCustomerDetails: React.FC = () => {
           Math.round((scheme.contributionAmount / slabTarget) * 100)
         );
 
+        const remainingAmount = Math.max(
+          0,
+          slabTarget - scheme.contributionAmount
+        );
+
+        const currentSlabName = scheme.slab.slabName || 'Current Slab';
+        const nextSlabName = 'Next Slab';
+
         return {
           id: scheme.id,
           schemeNameCode: (
@@ -179,20 +188,44 @@ export const TurnoverCustomerDetails: React.FC = () => {
           contributionSKUs: String(scheme.contributionSKUs),
           contributionAmount: getFormattedAmount(scheme.contributionAmount),
           slab: (
-            <div className="turnover-customer-details-slab-cell">
-              <div
-                className={`turnover-customer-details-slab-ring ${getSlabRingClass(
-                  scheme.slab.slabName
-                )}`}
-                style={
-                  {
-                    ['--turnover-customer-details-progress' as any]: `${progress}%`,
-                  } as React.CSSProperties
-                }
-              >
-                <div className="turnover-customer-details-slab-ring-inner" />
-              </div>
-            </div>
+            <SlabProgress
+              sourceName={'S1'}
+              destName={'S2'}
+              progress={progress}
+              tooltipContent={
+                <div style={{ padding: 'px' }}>
+                  <span
+                    className="primary-font-regular"
+                    style={{ fontWeight: 500, marginBottom: 0.5 }}
+                  >
+                    {currentSlabName}{' '}
+                    {progress === 100 ? 'Completed' : 'In Progress'}
+                  </span>
+                  {remainingAmount > 0 ? (
+                    <span
+                      className="primary-font-semibold"
+                      style={{ marginBottom: 0.5 }}
+                    >
+                      Achieve {getFormattedAmount(remainingAmount)} to reach{' '}
+                      {nextSlabName}
+                    </span>
+                  ) : (
+                    <span
+                      className="primary-font-semiboold"
+                      style={{ marginBottom: 0.5 }}
+                    >
+                      Target achieved! 🎉
+                    </span>
+                  )}
+                  <span
+                    className="primary-font-bold"
+                    style={{ fontWeight: 600, marginBottom: 0.5 }}
+                  >
+                    Current: {getFormattedAmount(scheme.contributionAmount)}
+                  </span>
+                </div>
+              }
+            />
           ),
           action: (
             <button
