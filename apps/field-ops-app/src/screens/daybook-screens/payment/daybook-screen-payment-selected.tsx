@@ -14,7 +14,7 @@ import {
   Payment,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
-import { ScreenWrapper } from '../layout';
+import { ScreenWrapper } from '../../layout';
 import './daybook-screen-payment-selected.scss';
 
 export const DaybookScreenPaymentSelected: React.FC = () => {

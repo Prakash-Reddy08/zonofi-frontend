@@ -12,7 +12,7 @@ import {
   useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ScreenWrapper } from '../layout';
+import { ScreenWrapper } from '../../layout';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
