@@ -49,6 +49,8 @@ export const useSendSelectedCall = (
 
   const getMessageType = (): MessageType | undefined => {
     switch (type) {
+      case SendSelectedType.ORDER:
+        return MessageType.ORDER_RECEIPT;
       case SendSelectedType.PAYMENT:
         return MessageType.PAYMENT;
       case SendSelectedType.DISPACH_NOTE:
@@ -62,6 +64,17 @@ export const useSendSelectedCall = (
     if (!selectedData?.length) return [];
 
     switch (type) {
+      case SendSelectedType.ORDER:
+        return selectedData.map((order: any) => ({
+          orderId: order.id,
+          orderNumber: order.orderMetaData?.refOrderNumber ?? '',
+          orderDate: order.documentDate ?? '',
+          discount: order.discount ?? '0.00',
+          total: order.total ?? '0.00',
+          skuCount: order.skuCount ?? 1,
+          poFileId: order.poFile?.id ?? '',
+        }));
+
       case SendSelectedType.DISPACH_NOTE:
         return selectedData.map((dispatch: any) => ({
           id: dispatch.id,
@@ -96,7 +109,7 @@ export const useSendSelectedCall = (
 
     const payload: PublishMessagePayload = {
       sellerWorkspaceId,
-      inviteIds: [selectedData[0].inviteId],
+      inviteIds: [selectedData[0]?.inviteId || selectedData[0]?.customerId],
       message: {
         type: messageType,
         _id: uuidv4(),

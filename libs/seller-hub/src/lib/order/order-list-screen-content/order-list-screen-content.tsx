@@ -153,7 +153,7 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
               (orderItem: OrderDataResponse) => (
                 <OrderCard
                   key={orderItem.id}
-                  orderItem={orderItem}
+                  item={orderItem}
                   onOrderItemPress={onOrderItemPress}
                   showSelection={sendType?.length !== 0}
                 />
