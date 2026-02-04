@@ -3,7 +3,7 @@ import {
   DateRangeFilter,
   FilterModal,
   handleSelectAll,
-  InvoiceActions,
+  SendActionTooltip,
   InvoiceListScreenContent,
   NetworkStatus,
   SelectAllToggleInHeader,
@@ -116,7 +116,8 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
           },
           {
             icon: (
-              <InvoiceActions
+              <SendActionTooltip
+                type="INVOICE"
                 onInvoicePress={onInvoicePress}
                 onPaymentRequest={onPaymentRequest}
               />

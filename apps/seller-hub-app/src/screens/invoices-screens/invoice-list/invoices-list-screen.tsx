@@ -5,7 +5,7 @@ import {
   DateRangeFilter,
   useCustomDateRange,
   FilterModal,
-  InvoiceActions,
+  SendActionTooltip,
   InvoiceListScreenContent,
   handleSelectAll,
   getInvoiceTitle,
@@ -116,7 +116,8 @@ export const InvoiceListScreen: React.FC = () => {
             },
             {
               icon: (
-                <InvoiceActions
+                <SendActionTooltip
+                  type="INVOICE"
                   onInvoicePress={onInvoicePress}
                   onPaymentRequest={onPaymentRequest}
                 />

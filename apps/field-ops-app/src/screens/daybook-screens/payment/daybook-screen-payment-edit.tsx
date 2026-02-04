@@ -13,8 +13,8 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
-import { ScreenWrapper } from '../layout';
-import { SelectInvoicesModal } from '../select-invoices';
+import { ScreenWrapper } from '../../layout';
+import { SelectInvoicesModal } from '../../select-invoices';
 
 export const DaybookScreenPaymentEdit: React.FC = () => {
   const { paymentId } = useParams();

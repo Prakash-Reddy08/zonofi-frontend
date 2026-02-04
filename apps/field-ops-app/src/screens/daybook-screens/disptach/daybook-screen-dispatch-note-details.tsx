@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScreenWrapper } from '../layout';
+import { ScreenWrapper } from '../../layout';
 import { useSearchParams } from 'react-router-dom';
 import {
   DispatchNoteDetailsContent,

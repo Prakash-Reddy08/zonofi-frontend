@@ -4,7 +4,7 @@ import {
   FIELD_OPS_ROUTES,
   LoadingScreen,
   NotificationToast,
-  OrderDetailsScreenContent,
+  SendSelectedType,
 } from '@zonofi/seller-hub';
 import {
   useAppSelector,
@@ -27,8 +27,8 @@ import {
   DaybookScreenInvoiceHandleSendRequests,
   DaybookScreenPaymentDetails,
   DaybookScreenPaymentEdit,
-  DaybookScreenPaymentSelected,
   DaybookScreenSendPaymentRequest,
+  ViewSelectedScreen,
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
@@ -265,6 +265,12 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS}
               element={<DaybookScreenDispatchNoteDetails />}
             />
+            <Route
+              path={FIELD_OPS_ROUTES.VIEW_SELECTED_DISPATCH_NOTES}
+              element={
+                <ViewSelectedScreen type={SendSelectedType.DISPACH_NOTE} />
+              }
+            />
 
             <Route
               path={`${FIELD_OPS_ROUTES.ADD_PRODUCT}/:orderId`}
@@ -290,7 +296,7 @@ export const AppNavigator: React.FC = () => {
 
             <Route
               path={FIELD_OPS_ROUTES.VIEW_SELECTED_PAYMENTS}
-              element={<DaybookScreenPaymentSelected />}
+              element={<ViewSelectedScreen type={SendSelectedType.PAYMENT} />}
             />
             <Route
               path={FIELD_OPS_ROUTES.ISSUES}

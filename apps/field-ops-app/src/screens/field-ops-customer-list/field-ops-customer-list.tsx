@@ -21,7 +21,6 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
-  FieldOpsCustomerListData,
   getCustomerProfileSyncStatusForCustomer,
   getSelectedItemIds,
   updateIsSelectedAll,
@@ -105,6 +104,14 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isPageLoadingRoute,
   ]);
 
+  const showSelectAll = useMemo(() => {
+    // Tab 1 → always show
+    if (selectedTab === 1) return true;
+    // Tab 0 → show only if not all catalogs are downloaded
+    if (selectedTab === 0) return !allCatalogsDownloaded;
+    return true;
+  }, [selectedTab, allCatalogsDownloaded]);
+
   return (
     <>
       <BaseLayout
@@ -161,7 +168,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
               <SelectAllToggleInHeader
                 handleToggleSelectAll={handleToggleSelectAll}
                 handleClearSelection={handleClearSelection}
-                selectedTab={selectedTab}
+                showSelectAll={showSelectAll}
               />
             ),
           }),

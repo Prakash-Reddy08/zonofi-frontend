@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   useSendPayment,
 } from '@zonofi/seller-hub';
-import { ScreenWrapper } from '../layout';
+import { ScreenWrapper } from '../../layout';
 import {
   PaymentDetailsByiIdResponse,
   PaymentDetailsState,
@@ -22,7 +22,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import Popup from 'reactjs-popup';
-import { SVGS } from '../../assets';
+import { SVGS } from '../../../assets';
 import './daybook-payment-details.scss';
 
 export const DaybookScreenPaymentDetails: React.FC = () => {

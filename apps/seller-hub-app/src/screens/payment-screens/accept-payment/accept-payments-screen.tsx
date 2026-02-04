@@ -6,7 +6,7 @@ import {
   FilterButton,
   FilterModal,
   handleSelectAll,
-  PaymentActions,
+  SendActionTooltip,
   SelectAllCheckboxInHeader,
   useCustomDateRange,
   useUrlDateRange,
@@ -105,7 +105,12 @@ export const AcceptPaymentsScreen: React.FC = () => {
               allowCustomStyle: true,
             },
             {
-              icon: <PaymentActions onSendPayment={onSendPayment} />,
+              icon: (
+                <SendActionTooltip
+                  type="PAYMENT"
+                  onSendPayment={onSendPayment}
+                />
+              ),
             },
           ],
           search: {
