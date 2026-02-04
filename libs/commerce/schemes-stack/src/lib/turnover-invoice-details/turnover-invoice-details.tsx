@@ -65,6 +65,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     distributorDetails,
     invoiceObj,
     invoiceId,
+    invoiceNumber,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -942,7 +943,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </span>
           <ZoButton
             onClick={() => {
-              onEvaluateClick(invoiceObj?.name);
+              onEvaluateClick(invoiceNumber);
             }}
             label={'Evaluate'}
             className="evaluate-btn"
@@ -1146,8 +1147,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
           // Automatically evaluate invoice after successful distributor remapping
-          if (invoiceObj?.name) {
-            onEvaluateClick(invoiceObj.name);
+          if (invoiceNumber) {
+            onEvaluateClick(invoiceNumber);
           }
         }}
         setToastObj={setToastObj}
@@ -1161,8 +1162,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
           // Automatically evaluate invoice after successful buyer remapping
-          if (invoiceObj?.name) {
-            onEvaluateClick(invoiceObj.name);
+          if (invoiceNumber) {
+            onEvaluateClick(invoiceNumber);
           }
         }}
         setToastObj={setToastObj}
@@ -1205,8 +1206,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           });
           refetchInvoiceDetails();
           // Automatically evaluate invoice after successful product remapping
-          if (invoiceObj?.name) {
-            onEvaluateClick(invoiceObj.name);
+          if (invoiceNumber) {
+            onEvaluateClick(invoiceNumber);
           }
         }}
       />
