@@ -361,7 +361,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   const iframeUrl = useMemo(
     () =>
       attemptId &&
-      `http://${process.env.NX_TYPEBOT_LOCAL_URL}/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&attemptId=${attemptId}&isGuest=true`,
+      `${process.env.NX_TYPEBOT_LOCAL_URL}/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&attemptId=${attemptId}&isGuest=true`,
     [attemptId, token, refreshToken, workspaceId]
   );
 
@@ -390,6 +390,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       window.removeEventListener('message', handleResponseFromIframe);
     };
   }, []);
+
+  console.log('iframeUrl : ', iframeUrl);
 
   return (
     <div className="customer-products-list">
