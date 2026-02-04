@@ -160,7 +160,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       isFormValid = false;
     }
 
-    // Stock on Hand: must be a number; for create must be > 1; for edit allow 0 or empty
+    // Stock on Hand: must be a number; for create must be >= 1; for edit allow >= 0
     const stockVal = formData.stockOnHand?.trim();
     if (!stockVal) {
       if (!isEdit) {
@@ -172,8 +172,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       if (Number.isNaN(num) || !Number.isInteger(num) || num < 0) {
         errors.stockOnHand = 'Stock on Hand must be a valid whole number';
         isFormValid = false;
-      } else if (!isEdit && num <= 1) {
-        errors.stockOnHand = 'Stock on Hand must be greater than 1';
+      } else if (!isEdit && num < 1) {
+        errors.stockOnHand = 'Stock on Hand must be equal to or more than 1';
         isFormValid = false;
       }
     }
