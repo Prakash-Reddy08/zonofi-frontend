@@ -275,15 +275,15 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
               <GetString
                 text={`${moment(
                   moment
-                    .utc(campaginDetails?.data?.schedule?.startDate)
+                    .utc(campaginDetails?.data?.schedules?.[0]?.startDate)
                     .tz('Asia/Kolkata')
                     .toDate(),
                   'DD-MM-YYYY HH:mm:ss'
                 ).format('DD MMM, hh:mm A')} - ${
-                  campaginDetails?.data?.schedule?.endDate
+                  campaginDetails?.data?.schedules?.[0]?.endDate
                     ? moment(
                         moment
-                          .utc(campaginDetails?.data?.schedule?.endDate)
+                          .utc(campaginDetails?.data?.schedules?.[0]?.endDate)
                           .tz('Asia/Kolkata')
                           .toDate(),
                         'DD-MM-YYYY HH:mm:ss'

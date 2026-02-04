@@ -169,9 +169,9 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   root: {
     flexDirection: 'row',
     alignItems: 'center',

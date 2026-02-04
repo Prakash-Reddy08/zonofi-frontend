@@ -13,6 +13,7 @@ import {
 import {
   CustomHeader,
   AppliedSmartFilterView,
+  MultiToast,
 } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import {
@@ -24,6 +25,8 @@ import {
   MultiToastType,
   ListInputItemOptions,
   clearSearch,
+  getActionToastData,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
@@ -39,6 +42,7 @@ import {
   TurnOverSchemeInvoiceStatus,
 } from './hooks/use-turnover-scheme-details';
 import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/turnover-scheme-details-drawer';
+import { getValidationStatusClass } from '../constants/turnover-validation-status';
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
@@ -62,6 +66,8 @@ const getCustomerSlabRingClass = (slabName: string) => {
 
 export const TurnoverSchemeDetails: React.FC = () => {
   const SHOW_EMPTY_STATE = false;
+
+  const actionToastData = useAppSelector(getActionToastData);
 
   const {
     turnOverSchemeSummaryDetails,
@@ -268,6 +274,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
             <span className="primary-font-regular" style={{ fontSize: '12px' }}>
               {inv.status}
             </span>
+          </span>
+        ),
+        validationStatus: (
+          <span className={getValidationStatusClass(inv.validationStatus)}>
+            <GetString text={inv.validationStatus || '-'} fontSize="12px" />
           </span>
         ),
         seller: (
@@ -715,6 +726,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
           </>
         )}
       </div>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </div>
   );
 };

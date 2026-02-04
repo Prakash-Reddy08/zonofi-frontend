@@ -401,22 +401,19 @@ export const useTeamMembers = (props: TeamMembersProps) => {
       : (getCampaignTeamMembersResponse?.data?.teamMemberDetails ?? []);
 
   const searchAddTeamMembers = () => {
-    const formData = new FormData();
-    //@ts-ignore
-    formData.append('sendNow', false);
-    campaignData?.teamMembers?.map((item) => {
-      formData.append(
-        'teamMembers[]',
-        JSON.stringify({ id: item?.id, name: item?.name })
-      );
-    });
-
-    formData.append('id', campaignId);
+    const reqPayload = {
+      sendNow: false,
+      teamMembers: campaignData?.teamMembers?.map((item) => ({
+        id: item?.id,
+        name: item?.name,
+      })),
+      id: campaignId,
+    };
 
     createCampaign({
       workspaceId: workspaceId,
       sellerWorkspaceId: workspaceId,
-      body: formData,
+      body: reqPayload,
     });
   };
 

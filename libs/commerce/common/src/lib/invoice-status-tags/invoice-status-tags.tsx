@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { PaymentCodes } from '@zonofi/seller-rtk-store';
 import { View, Text } from 'react-native';
 import { ThemeContext, fontConfig } from '@zonofi/shared';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 interface InvoiceStatusTagsProps {
   invoiceStatus: string;
@@ -102,7 +102,7 @@ export const InvoiceStatusTags: React.FC<InvoiceStatusTagsProps> = ({
 
 export default InvoiceStatusTags;
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   tagContainer: {
     borderRadius: 3,
     flexDirection: 'row',

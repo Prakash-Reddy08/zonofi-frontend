@@ -479,9 +479,14 @@ export const useTurnoverInvoiceDetails = () => {
 
       // Get current contribution amount before refetch
       const currentContributionAmount =
-        getContributionAmountRes?.data?.turnoverinvoice?.[0]
+        (getContributionAmountRes?.data?.turnoverinvoice?.[0]
           ?.turnoverinvoice_detail?.turnoverinvoice
-          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ?? 0;
+          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ||
+          getContributionAmountRes?.data?.turnoverinvoice?.[0]
+            ?.turnoverinvoice_detail?.turnoverinvoice
+            ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
+            ?.total_amount_with_tax) ??
+        0;
 
       // Get invoice number using helper
       const { invoiceNumber } = getInvoiceDetails();
@@ -491,26 +496,25 @@ export const useTurnoverInvoiceDetails = () => {
         updateTurnoverInvoiceSuccessModal({
           isOpen: true,
           invoiceNumber,
-          contributionValue: getFormattedAmount(
-            toMajorCurrency(currentContributionAmount)
-          ),
+          contributionValue: getFormattedAmount(currentContributionAmount),
           status: 'APPROVED',
         })
       );
 
       // Navigate back to TurnoverSchemesScreen
       navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
-
-      // Refetch invoice details to get updated data
-      refetchInvoiceDetails();
     } catch (error) {
       setApproveConfirmDialogOpen(false);
       console.error('Error approving invoice:', error);
       setToastObj({
         displayToast: true,
-        toastMessage: 'Something went wrong while approving the invoice',
+        toastMessage:
+          (error as any)?.data?.message ??
+          'Something went wrong while approving the invoice',
         type: 'error',
       });
+    } finally {
+      refetchInvoiceDetails();
     }
   }, [
     invoiceId,
@@ -573,17 +577,18 @@ export const useTurnoverInvoiceDetails = () => {
 
       // Navigate back to TurnoverSchemesScreen
       navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
-
-      // Refetch invoice details to get updated data
-      refetchInvoiceDetails();
     } catch (error) {
       setRejectConfirmDialogOpen(false);
       console.error('Error rejecting invoice:', error);
       setToastObj({
         displayToast: true,
-        toastMessage: 'Something went wrong while rejecting the invoice',
+        toastMessage:
+          (error as any)?.data?.message ??
+          'Something went wrong while rejecting the invoice',
         type: 'error',
       });
+    } finally {
+      refetchInvoiceDetails();
     }
   }, [
     invoiceId,
@@ -793,8 +798,8 @@ export const useTurnoverInvoiceDetails = () => {
 
   const isEditable = useMemo(() => {
     return (
-      apiInvoice?.status === 'PENDING' ||
-      apiInvoice?.validationStatus === 'DUPLICATE_INVOICE'
+      apiInvoice?.status === 'PENDING' &&
+      apiInvoice?.validationStatus !== 'DUPLICATE_INVOICE'
     );
   }, [apiInvoice]);
 
@@ -1008,33 +1013,29 @@ export const useTurnoverInvoiceDetails = () => {
       if (field === 'qty') updatePayload.quantity = newNormalized;
       if (field === 'discount') updatePayload.discount = newNormalized;
       if (field === 'totalAmount') updatePayload.total_amount = newNormalized;
-
-      // Recalculate total_amount ONLY when needed
-      if (field === 'price' || field === 'qty' || field === 'discount') {
-        const price =
-          field === 'price'
-            ? newNormalized
-            : normalizeValue('price', originalItem.price);
-
-        const qty =
-          field === 'qty'
-            ? newNormalized
-            : normalizeValue('qty', originalItem.qty);
-
-        const discount =
-          field === 'discount'
-            ? newNormalized
-            : normalizeValue('discount', originalItem.discount);
-
-        if (
-          typeof price === 'number' &&
-          typeof qty === 'number' &&
-          typeof discount === 'number'
-        ) {
-          const subtotal = price * qty;
-          updatePayload.total_amount = subtotal - (subtotal * discount) / 100;
-        }
-      }
+      if (field === 'cgst') updatePayload.cgst = newNormalized;
+      if (field === 'sgst') updatePayload.sgst = newNormalized;
+      if (field === 'igst') updatePayload.igst = newNormalized;
+      if (field === 'uom') updatePayload.uom = newNormalized;
+      if (field === 'unit_price_with_tax')
+        updatePayload.unit_price_with_tax = newNormalized;
+      if (field === 'secondary_discount')
+        updatePayload.secondary_discount = newNormalized;
+      if (field === 'cumulative_discount')
+        updatePayload.cumulative_discount = newNormalized;
+      if (field === 'discount_amount')
+        updatePayload.discount_amount = newNormalized;
+      if (field === 'gst_percentage')
+        updatePayload.gst_percentage = newNormalized;
+      if (field === 'gst_amount') updatePayload.gst_amount = newNormalized;
+      if (field === 'total_amount_with_tax')
+        updatePayload.total_amount_with_tax = newNormalized;
+      if (field === 'taxable_value')
+        updatePayload.taxable_value = newNormalized;
+      if (field === 'header_discount_percentage')
+        updatePayload.header_discount_percentage = newNormalized;
+      if (field === 'header_discount_amount')
+        updatePayload.header_discount_amount = newNormalized;
 
       if (userData) {
         updatePayload.lastUpdatedBy =

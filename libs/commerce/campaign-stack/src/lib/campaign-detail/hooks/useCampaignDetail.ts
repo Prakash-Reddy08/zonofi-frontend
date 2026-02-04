@@ -62,7 +62,7 @@ export const useCampaignDetail = ({
   const [deleteCampaign, deleteCampaignResponse] = useDeleteCampaignMutation();
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [isScheduled, setIsScheduled] = useState(false);
-  const [selectedTab, setSelectedTab] = useState('Analytics');
+  const [selectedTab, setSelectedTab] = useState('Customers Stats');
   const [selectedStatusFilter, setSelectedStatusFilter] = useState('');
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
@@ -101,10 +101,10 @@ export const useCampaignDetail = ({
   const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const tabs = [
-    {
-      tabName: 'Analytics',
-      tabIcon: SHARED_SVGS.GraphIcon,
-    },
+    // {
+    //   tabName: 'Analytics',
+    //   tabIcon: SHARED_SVGS.GraphIcon,
+    // },
     {
       tabName: 'Customers Stats',
       tabIcon: SHARED_SVGS.dynamicSegment,

@@ -7,3 +7,4 @@ export * from './use-customer-profile-screen';
 export * from './use-customer-profile-fetcher';
 export * from './use-customer-route-details';
 export * from './use-select-customer-list';
+export * from './use-google-address';

@@ -54,7 +54,7 @@ import {
   GeneratingSuccessModal,
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
 import { ZoButton, ZoToast } from '@zonofi/zo-components';
@@ -709,7 +709,7 @@ export const ProductsScreen: React.FC = () => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   listItem: {
     paddingHorizontal: 14,
     paddingVertical: 10,

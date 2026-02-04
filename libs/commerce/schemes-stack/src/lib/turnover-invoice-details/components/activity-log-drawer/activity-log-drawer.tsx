@@ -105,7 +105,7 @@ export const ActivityLogDrawer: React.FC<ActivityLogDrawerProps> = ({
       // Fallback to empty array if no data
       setActivities([]);
     }
-  }, [activityLogsData, isLoadingLogs, error]);
+  }, [activityLogsData, isLoadingLogs, error, open]);
 
   // Transform API response to ActivityLog format
   const transformActivityLogsResponse = (data: any): ActivityLog[] => {

@@ -6,7 +6,7 @@ const allRemotes = [
   'comms',
   'super_admin',
   'support',
-  'turnover-schemes',
+  'turnover_schemes',
 ];
 
 const args = process.argv.slice(2);
@@ -26,15 +26,15 @@ const staticRemotes = allRemotes.filter((r) => !devRemotes.includes(r));
 
 const remotesMapPath = path.resolve(
   __dirname,
-  '../apps/seller-web-app/src/assets/module-federation.manifest.json'
+  '../apps/seller-web-app/src/assets/mf-remotes.json'
 );
 
 const getHostUrl = (CDN) => {
-  return `https://${CDN}.cloudfront.net/mf-manifest.json`;
+  return `https://${CDN}.cloudfront.net/remoteEntry.js`;
 };
 
 const getLocalhostUrl = (port) => {
-  return `http://localhost:${port}/mf-manifest.json`;
+  return `http://localhost:${port}/remoteEntry.js`;
 };
 
 const generateRemotesMapContent = () => {
@@ -42,12 +42,13 @@ const generateRemotesMapContent = () => {
 
   // Add dev remotes
   for (const remote of devRemotes) {
-    remotesMap[remote] = getLocalhostUrl(remotes['localhost'][remote]);
+    remotesMap[remote] =
+      `${remote}@${getLocalhostUrl(remotes['localhost'][remote])}`;
   }
 
   // Add static remotes
   for (const remote of staticRemotes) {
-    remotesMap[remote] = getHostUrl(remotes[env][remote]);
+    remotesMap[remote] = `${remote}@${getHostUrl(remotes[env][remote])}`;
   }
 
   // Pretty-print the object like a JSON file (2-space indentation)

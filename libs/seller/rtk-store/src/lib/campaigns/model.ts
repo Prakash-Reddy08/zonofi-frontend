@@ -432,7 +432,8 @@ export interface CampaignDetails {
   source: string;
   botId: string;
   audienceType: 'static' | 'dynamic' | 'dynamic_algo' | 'dynamic_rule';
-  schedule: CampaignScheduleDetails;
+  schedules: CampaignScheduleDetails[];
+  scheduleScope: 'CAMPAIGN' | 'CUSTOMER';
   imagePreview: string;
   isCTWAEnabled: boolean;
   productVariants: Product[];
@@ -459,10 +460,12 @@ export interface CampaignScheduleDetails {
   endDate: string;
   repeatFrequency: number;
   repeatType: string;
-  weekDays: null;
-  triggerOnDay: null;
+  weekDays: string;
+  triggerOnDay: string;
   isActive: number;
   scheduleId: string;
+  customerId: string;
+  triggerOnWeekDay: string;
 }
 
 export interface CampaignFunnelDetails {
@@ -947,6 +950,20 @@ export interface CampaignReportRequest {
   groupBy: 'dateRange' | 'overall';
 }
 
+export interface CampaignFrequency {
+  startDate: any;
+  startTime: any;
+  repeatFrequency: string;
+  repeatType: RepeatTypeEnum;
+  endDate: any;
+  weekDays: string;
+  isTriggerOnDay: boolean;
+  triggerOnDay: string;
+  triggerOnWeekDay: string;
+  inviteId?: string;
+  index?: number;
+}
+
 export interface CampaignDataProps {
   campaignName: string;
   campaignDescription: string;
@@ -973,6 +990,7 @@ export interface CampaignDataProps {
   publishNow: boolean;
   status?: PublishStatus;
   messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
+  scheduleCustomerLevel?: boolean;
   template?: WhatsappTemplateData;
   whatsAddEnabled?: boolean;
   AddId?: string;
@@ -990,6 +1008,10 @@ export interface CampaignDataProps {
   productsData?: Product[];
   adSource?: AdSource;
   botEnable?: boolean;
+  openCampaignReccurence?: {
+    open: boolean;
+    id: string;
+  };
   botLibraryId?: string;
   isBotEdit?: boolean;
   headerDetails?: {
@@ -1026,17 +1048,8 @@ export interface CampaignDataProps {
   customerSegmentIds?: string[];
   routeIds?: string[];
   lifecycleIds?: string[];
-  campaignFrequency?: {
-    startDate: any;
-    startTime: any;
-    repeatFrequency: string;
-    repeatType: RepeatTypeEnum;
-    endDate: any;
-    weekDays: string;
-    isTriggerOnDay: boolean;
-    triggerOnDay: string;
-    triggerOnWeekDay: string;
-  };
+  customerLevelCampaignFrequency?: CampaignFrequency[];
+  campaignFrequency?: CampaignFrequency;
 }
 
 export interface CreateTrialCampaignRequest {

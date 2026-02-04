@@ -9,6 +9,7 @@ import {
   useGenerateSFTPPasswordMutation,
 } from '@zonofi/seller-rtk-store';
 import axios from 'axios';
+import { getConfigValue } from '@zonofi/common';
 interface SFTPCredentialsDrawerProps {
   onClose: () => void;
   generatedPassword?: string;
@@ -31,6 +32,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
     navigator.clipboard.writeText(text);
   };
   const [zosyncDriveLink, setZosyncDriveLink] = useState<string>('');
+  const environment = getConfigValue('APP_ENV');
   useEffect(() => {
     let timer: any;
     if (copiedTextType) {
@@ -47,7 +49,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
   useEffect(() => {
     axios
       .get<{ version: string; DownloadUrl: string }>(
-        `https://zono-digital-zosync.s3.ap-south-1.amazonaws.com/zosync-drive/qa/manifest.json`
+        `https://zono-digital-zosync.s3.ap-south-1.amazonaws.com/zosync-drive/${environment === 'QA' ? 'qa' : 'prod'}/manifest.json`
       )
       .then((res) => {
         setZosyncDriveLink(res.data.DownloadUrl);
@@ -55,7 +57,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
       .catch((err) => {
         console.log(err);
       });
-  }, []);
+  }, [environment]);
   const password = generateSFTPPasswordAPIResponse?.data?.password;
   return (
     <Drawer

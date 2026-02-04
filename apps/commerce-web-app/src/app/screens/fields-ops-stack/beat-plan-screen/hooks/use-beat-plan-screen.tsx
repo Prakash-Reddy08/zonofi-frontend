@@ -9,7 +9,6 @@ import {
   EpochScreenType,
   getEpochRangeWithScreen,
   ScreenNameEnums,
-  getNavigateFunctions,
   useDeleteBeatPlanMutation,
   useGetBeatPlansFiltersMutation,
   getActionToastData,
@@ -25,6 +24,7 @@ import {
   SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import {
+  useNavigationService,
   useReactTableCell,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
@@ -68,7 +68,7 @@ export const useBeatPlan = () => {
     getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
   );
   const [isPeriodic, setIsPeriodic] = useState(true);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
   const [deleteBeatPlan, deleteBeatPlanRes] = useDeleteBeatPlanMutation();
 
   const prevMonth = () =>

@@ -857,7 +857,7 @@ export const ReportList: React.FC<ReportListProps> = ({
       columns={columns}
       data={getTableData(reportsData ?? [])}
       isLastColumnFixed={isLastColumnFixed}
-      wrapperClassName={'fixLastRow'}
+      wrapperClassName={'fixLastRow reportList-data-table'}
     />
   );
 };

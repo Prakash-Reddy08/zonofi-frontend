@@ -29,7 +29,7 @@ import {
   InvoiceStatusTags,
   MessageStatus,
 } from '@zonofi/commerce-common';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './invoices-list.scss';
@@ -384,7 +384,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   invoiceNumberDateContainer: {
     display: 'flex',
     flexDirection: 'column',

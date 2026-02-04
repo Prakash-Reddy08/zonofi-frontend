@@ -1,5 +1,11 @@
 import React, { useContext, useState, useRef } from 'react';
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import {
   ThemeContext,
   Avatar,
@@ -36,6 +42,9 @@ import WarningModal from '../Settings/warningModal';
 import { getTag } from '../MyAccount/selectDropDown';
 import { titleTruncate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
+import './teamInviteList.scss';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
+import { RenderCustomPopup } from './team-options';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -220,211 +229,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     }
   };
 
-  const renderCustomPopup = (item, isCFA: boolean) => (
-    <CustomPopUp
-      popupRef={optionsRef}
-      icon={
-        <View
-          style={[
-            {
-              marginRight: 20,
-              borderRadius: 4,
-              height: 32,
-              width: 32,
-            },
-            openOptionsId === item?.id && {
-              ...theme.filterButton.selected,
-              borderWidth: 1,
-            },
-          ]}
-        >
-          <View style={{ padding: 8 }}>
-            <Icon
-              type={'entypo'}
-              name={'dots-three-vertical'}
-              size={16}
-              color={
-                openOptionsId === item?.id
-                  ? theme.filterButton.selected.borderColor
-                  : theme.filter.text
-              }
-            />
-          </View>
-        </View>
-      }
-      event="click"
-      open={openOptionsId === item?.id}
-      onOpen={() => setOpenOptionsId(item?.id)}
-      onClose={() => setOpenOptionsId('')}
-      arrow={false}
-      color={theme.primary}
-      position={['bottom right']}
-      content={
-        <View
-          style={[
-            styles.modalContainer,
-            {
-              backgroundColor: theme?.menu?.background,
-              borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height:
-                userType === 'distributor' || item?.userType === UserType.MEMBER
-                  ? 114
-                  : 144,
-            },
-          ]}
-        >
-          {userType === 'distributor' ||
-          item?.userType === UserType.MEMBER ? null : (
-            <TouchableOpacity
-              onPress={() => {
-                setSelectedMember(
-                  teamInvitesList?.filter(
-                    (x: TeamMember) => x?.id === item?.id
-                  )[0]
-                );
-                setSelectedTab(1);
-                setOpenOptionsId('');
-                setModal(true);
-              }}
-            >
-              <View style={[styles.subContainer, { paddingVertical: 8 }]}>
-                <Text
-                  style={{
-                    color: theme.enableEdit ? theme.input.label : '#1D1D22',
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                >
-                  {isCFA ? 'Assign CFA' : 'Assign Divisions'}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          )}
-
-          <View
-            style={{
-              width: '100%',
-              height: 1,
-              backgroundColor: theme.filter.divider,
-            }}
-          />
-          <TouchableOpacity
-            style={[
-              styles.subContainer,
-              {
-                backgroundColor:
-                  actionType === ActionType.SUSPEND_ACCESS
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41A'
-                    : 'transparent',
-              },
-            ]}
-            onPress={() => {
-              setSelectedMember(item);
-              setActionType(ActionType.SUSPEND_ACCESS);
-              setWarningMessage(
-                item?.isActive
-                  ? `Are you sure, you want to suspend ${item?.name}`
-                  : `Are you sure, you want to Re-Active ${item?.name}`
-              );
-              setOpenOptionsId('');
-              setOpenWarningModal(true);
-            }}
-          >
-            <Text
-              style={{
-                color:
-                  actionType === ActionType.SUSPEND_ACCESS
-                    ? theme.enableEdit
-                      ? '#fff'
-                      : '#4481B4'
-                    : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {item?.isActive === false ? 'Re-Active' : 'Suspend Access'}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.subContainer,
-              {
-                backgroundColor:
-                  actionType === ActionType.EDIT_DETAILS
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41A'
-                    : 'transparent',
-              },
-            ]}
-            onPress={() => {
-              setActionType(ActionType.EDIT_DETAILS);
-              setSelectedMember(item);
-              setOpenOptionsId('');
-              setModal(true);
-            }}
-          >
-            <Text
-              style={{
-                color:
-                  actionType === ActionType.EDIT_DETAILS
-                    ? theme.enableEdit
-                      ? '#fff'
-                      : '#4481B4'
-                    : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              Edit Details
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.subContainer,
-              {
-                backgroundColor:
-                  actionType === ActionType.DELETE_USER
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41A'
-                    : 'transparent',
-              },
-            ]}
-            onPress={() => {
-              setSelectedMember(item);
-              setActionType(ActionType.DELETE_USER);
-              setWarningMessage(
-                `Are you sure, you want to delete ${item?.name}`
-              );
-              setOpenOptionsId('');
-              setOpenWarningModal(true);
-            }}
-          >
-            <Text
-              style={{
-                color:
-                  actionType === ActionType.DELETE_USER
-                    ? theme.enableEdit
-                      ? '#fff'
-                      : '#4481B4'
-                    : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              Delete User
-            </Text>
-          </TouchableOpacity>
-        </View>
-      }
-    />
-  );
-
   const renderItems = (itemsList, item, key, truncate, maxLimit) => {
     if (item?.id === selectedDivisionId) {
       maxLimit = itemsList?.length;
@@ -582,15 +386,20 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       return {
         user: (
           <View style={styles.profileContainer}>
-            <Avatar
+            {/* <Avatar
               title={item?.name}
               cfa={true}
               profileUrl={item?.profilePic}
               size={32}
+            /> */}
+            <ZoAvatar
+              title={item?.name}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
             />
-            <View style={[styles.flexColumn, { marginLeft: 4 }]}>
+            <View style={[styles.flexColumn, { marginLeft: 12 }]}>
               <View style={styles.flexRow}>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   onPress={() => {
                     // setSelectedMember(item);
                     // setModal(true);
@@ -603,15 +412,29 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     style={[
                       styles.title,
                       {
-                        color: theme.table.underline,
+                        // color: theme.table.underline,
                         fontFamily: theme.fontConfig.regular.fontFamily,
-                        textDecorationLine: 'underline',
                       },
                     ]}
                   >
                     {titleTruncate(item?.name, 16) ?? 'NA'}
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
+                <span
+                  className="team-member-name"
+                  onClick={() =>
+                    navigate(
+                      `${ALL_ROUTES.SALES_TEAM_SCREEN.path}?id=${item.id}`
+                    )
+                  }
+                  style={{
+                    fontSize: 16,
+                    marginRight: 4,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  {titleTruncate(item?.name, 16) ?? 'NA'}
+                </span>
                 <CustomPopUp
                   icon={renderStatus(item?.inviteStatus)}
                   position={['bottom left']}
@@ -698,11 +521,30 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           item?.inviteType !== 'teamowner'
             ? renderMemberStatus(item?.inviteStatus)
             : '',
-        actions:
-          isUserAllowedToUpdateTeamMember &&
+        actions: isUserAllowedToUpdateTeamMember &&
           item?.inviteType !== 'teamowner' &&
-          userId !== item?.userId &&
-          renderCustomPopup(item, item?.userType === 'CFA'),
+          userId !== item?.userId && (
+            <RenderCustomPopup
+              item={item}
+              isCFA={item?.userType === 'CFA'}
+              optionsRef={optionsRef}
+              openOptionsId={openOptionsId}
+              setOpenOptionsId={setOpenOptionsId}
+              theme={theme}
+              styles={styles}
+              userType={userType}
+              UserType={UserType}
+              setSelectedMember={setSelectedMember}
+              setSelectedTab={setSelectedTab}
+              setModal={setModal}
+              teamInvitesList={teamInvitesList}
+              actionType={actionType}
+              ActionType={ActionType}
+              setActionType={setActionType}
+              setWarningMessage={setWarningMessage}
+              setOpenWarningModal={setOpenWarningModal}
+            />
+          ),
       };
     });
   };
@@ -745,7 +587,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           borderTop: '1px solid #EEEFF2',
           borderBottom: '1px solid #EEEFF2',
         }}
-        wrapperClassName={'fixActionColumn'}
+        wrapperClassName={'fixActionColumn teamList-data-table'}
       />
       <TeamMemberDetailsDrawer
         open={modal}

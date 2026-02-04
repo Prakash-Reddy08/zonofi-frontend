@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ScreenWrapper } from '../../layout';
 import './customer-products-list-screen.scss';
-import { CategoryTreeItem } from '@zonofi/zono-money-store';
+import {
+  CategoryTreeItem,
+  clearOrderDetailsData,
+  dispatch,
+  removeOrderPricelist,
+} from '@zonofi/zono-money-store';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   CartIconButton,
@@ -62,6 +67,18 @@ export const CustomerProductsListScreen: React.FC = () => {
     onCloseUomModal,
   } = useAddProductToCreateOrder(String(customerId));
 
+  useEffect(() => {
+    const handleBrowserBack = () => {
+      dispatch(clearOrderDetailsData());
+      dispatch(removeOrderPricelist());
+    };
+
+    window.addEventListener('popstate', handleBrowserBack);
+    return () => {
+      window.removeEventListener('popstate', handleBrowserBack);
+    };
+  }, []);
+
   return (
     <>
       <ScreenWrapper
@@ -71,6 +88,8 @@ export const CustomerProductsListScreen: React.FC = () => {
           leftIcon: {
             onPress: () => {
               navigate(-1);
+              dispatch(clearOrderDetailsData());
+              dispatch(removeOrderPricelist());
             },
           },
           rightIcons: [

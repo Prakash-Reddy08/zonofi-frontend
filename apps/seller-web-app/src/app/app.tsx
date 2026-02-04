@@ -1,105 +1,92 @@
 import React, { Suspense, useEffect, useState } from 'react';
-import { Routes } from '../navigation';
+import { BrowserRouter as Router } from 'react-router-dom';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { BrowserRouter as Router } from 'react-router-dom';
-import {
-  LoadingSpinner,
-  ThemeContextProvider,
-  loadFacebookSDK,
-} from '@zonofi/shared';
+
+import { AppLayoutSkeleton, ThemeContextProvider } from '@zonofi/shared';
+
 import { persistor, store } from '@zonofi/seller-rtk-store';
+
 import {
   GraphQLReduxContext,
   persistor as graphQLPersistor,
   store as graphQLStore,
 } from '@zonofi/graph-ql-store';
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { firebaseConfig } from '../firebase.config';
-import { getMessaging, isSupported } from '@firebase/messaging';
-import './animations/animations.css';
-import './fonts.css';
-import './app.scss';
-import { setChonkyDefaults } from 'chonky';
-import { ChonkyIconFA } from 'chonky-icon-fontawesome';
-import { i18nService } from '@zonofi/i18n';
-import { Controller } from './controller';
 
-setChonkyDefaults({ iconComponent: ChonkyIconFA });
+// 🔥 ROUTES LAZY LOADED (big win)
+const Routes = React.lazy(() =>
+  import('../navigation').then((module) => ({ default: module.Routes }))
+);
+const Controller = React.lazy(() =>
+  import('./controller').then((module) => ({ default: module.Controller }))
+);
 
-const rem = 1;
-EStyleSheet.build({
-  $rem: rem,
-});
-
-// Firebase setup for web
-globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
-globalThis.sellerFirebasedb = getFirestore(globalThis.sellerFirebaseApp);
-
-const getFirebaseMessaging = async () => {
-  try {
-    const supported = await isSupported();
-    if (supported) {
-      globalThis.sellerFirebaseMessaging = getMessaging(
-        globalThis.sellerFirebaseApp
-      );
-      console.log('Messaging initialized.');
-    } else {
-      console.warn('Firebase messaging is not supported in this browser.');
-    }
-  } catch (error) {
-    console.error('Error initializing messaging service:', error);
-  }
-};
-
-getFirebaseMessaging();
-
+// -------------------------------
+// 🔹 LIGHTWEIGHT APP SHELL
+// -------------------------------
 const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
 
+  // ----------------------------------
+  // 🔹 i18n (AFTER FIRST PAINT)
+  // ----------------------------------
   useEffect(() => {
-    if (!i18nService.isInitialized())
-      i18nService.initialize({}).then(() => setI18nReady(true));
-  }, []);
+    let cancelled = false;
 
-  useEffect(() => {
-    loadFacebookSDK();
-  }, []);
-
-  if (!i18nReady)
-    return (
-      <div className="app-fallback">
-        <LoadingSpinner size={'large'} />
-      </div>
-    );
-
-  return (
-    <Suspense
-      fallback={
-        <div className="app-loading">
-          <LoadingSpinner size={'large'} />
-        </div>
+    (async () => {
+      const { i18nService } = await import('@zonofi/i18n');
+      if (!i18nService.isInitialized()) {
+        await i18nService.initialize({});
       }
-    >
-      <div className="app">
-        <ReduxProvider store={store}>
-          <PersistGate loading={null} persistor={persistor}>
-            <ReduxProvider store={graphQLStore} context={GraphQLReduxContext}>
-              <PersistGate loading={null} persistor={graphQLPersistor}>
-                <ThemeContextProvider>
-                  <Router>
-                    <Routes />
+      if (!cancelled) setI18nReady(true);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // ----------------------------------
+  // 🔹 FIREBASE (AFTER PAINT)
+  // ----------------------------------
+  useEffect(() => {
+    import('./firebase-init');
+  }, []);
+
+  // ----------------------------------
+  // 🔹 THIRD-PARTY SDKs (IDLE TIME)
+  // ----------------------------------
+  useEffect(() => {
+    requestIdleCallback?.(() => {
+      import('@zonofi/shared').then((m) => {
+        m.loadFacebookSDK();
+      });
+    });
+  }, []);
+
+  // ----------------------------------
+  // 🔹 RENDER ASAP (DON'T BLOCK LCP)
+  // ----------------------------------
+  return (
+    <div className="app">
+      <ReduxProvider store={store}>
+        <PersistGate persistor={persistor} loading={null}>
+          <ReduxProvider store={graphQLStore} context={GraphQLReduxContext}>
+            <PersistGate persistor={graphQLPersistor} loading={null}>
+              <ThemeContextProvider>
+                <Router>
+                  <Suspense fallback={<AppLayoutSkeleton />}>
+                    {/* Shell renders immediately */}
+                    {i18nReady ? <Routes /> : <AppLayoutSkeleton />}
                     <Controller />
-                  </Router>
-                </ThemeContextProvider>
-              </PersistGate>
-            </ReduxProvider>
-          </PersistGate>
-        </ReduxProvider>
-      </div>
-    </Suspense>
+                  </Suspense>
+                </Router>
+              </ThemeContextProvider>
+            </PersistGate>
+          </ReduxProvider>
+        </PersistGate>
+      </ReduxProvider>
+    </div>
   );
 };
 

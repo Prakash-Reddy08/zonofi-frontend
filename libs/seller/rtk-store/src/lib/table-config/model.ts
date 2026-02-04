@@ -1483,7 +1483,7 @@ export type CommsDetailsTeamMembersColumnKey =
 
 export type CFAListColumnKey =
   | 'cfaName'
-  | 'status'
+  | 'gst'
   | 'mobile'
   | 'cfaCode'
   | 'city'
@@ -1559,6 +1559,8 @@ export interface ColumnConfig {
   permissions?: Array<string>;
   status?: string[];
   paddingLeft?: number;
+  size?: number;
+  minSize?: number;
 }
 
 export interface checkBoxOptionsList {

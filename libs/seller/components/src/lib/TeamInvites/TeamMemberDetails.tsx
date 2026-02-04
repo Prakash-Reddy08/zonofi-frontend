@@ -35,7 +35,13 @@ import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { getPhoneMaxLength, mobileNumberValidate } from '@zonofi/common';
+import {
+  appendCountryCode,
+  getPhoneMaxLength,
+  mobileNumberValidate,
+  splitPhoneNumber,
+} from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
@@ -90,7 +96,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: teamMember?.name,
-    mobileNumber: teamMember?.mobile,
+    mobileNumber: splitPhoneNumber(teamMember?.mobile ?? '').phone ?? '',
     emailAdress: teamMember?.email,
     roles:
       teamMember?.teamMemberRole?.length > 0
@@ -183,7 +189,11 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       });
     } else if (updateMobileResponse?.isError) {
       if (
-        teamMember?.mobile !== teamDetails?.mobileNumber &&
+        (teamMember?.mobile ?? '').replace(/\D/g, '') !==
+          appendCountryCode(teamDetails?.mobileNumber ?? '').replace(
+            /\D/g,
+            ''
+          ) &&
         //@ts-ignore
         updateMobileResponse?.error?.data?.message?.includes('mobile')
       ) {
@@ -321,7 +331,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       updateMobile({
         workspaceId,
         inviteId: teamMember?.id,
-        newMobile: teamDetails?.mobileNumber,
+        newMobile: appendCountryCode(teamDetails?.mobileNumber ?? ''),
       });
     } else {
       setPhoneStatus({
@@ -345,7 +355,11 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       if (teamDetails?.emailAdress !== teamMember?.email) {
         updateEmailId();
       }
-      if (teamDetails?.mobileNumber !== teamMember?.mobile) {
+      if (
+        (teamDetails?.mobileNumber ?? '') &&
+        (teamMember?.mobile ?? '').replace(/\D/g, '') !==
+          appendCountryCode(teamDetails?.mobileNumber ?? '').replace(/\D/g, '')
+      ) {
         updateMobileNumber();
       }
     }
@@ -459,17 +473,49 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
                 { color: theme.text.primary },
               ]}
               title="Mobile Number*"
+              disableFloating
               isMobileNumber
               isCopy
               disabled={!isMobileEdit}
               editable={true}
               keyboardType="numeric"
-              value={teamDetails?.mobileNumber ?? ''}
+              maxLength={getPhoneMaxLength()}
+              otherTextInputProps={{
+                maxLength: getPhoneMaxLength(),
+              }}
+              value={
+                teamDetails?.mobileNumber
+                  ? appendCountryCode(teamDetails.mobileNumber)
+                  : ''
+              }
               onChangeText={(v) => {
                 setPhoneStatus({ message: '', isError: false });
-                const maxDigits = getPhoneMaxLength();
-                if (v.length <= maxDigits)
-                  setTeamDetails({ ...teamDetails, mobileNumber: v });
+                const digitsOnly = (v ?? '').replace(/\D/g, '');
+                const dialCodeDigits = (
+                  i18nService.getCurrentDialCode() ?? ''
+                ).replace(/\D/g, '');
+                if (
+                  digitsOnly === dialCodeDigits ||
+                  digitsOnly.length < dialCodeDigits.length
+                ) {
+                  setTeamDetails({
+                    ...teamDetails,
+                    mobileNumber: '',
+                  });
+                  return;
+                }
+                const parsed = splitPhoneNumber(
+                  digitsOnly ? `+${digitsOnly}` : ''
+                );
+                const national = (parsed.phone ?? '')
+                  .replace(/\D/g, '')
+                  .slice(0, getPhoneMaxLength());
+                if (/^\d*$/.test(national)) {
+                  setTeamDetails({
+                    ...teamDetails,
+                    mobileNumber: national,
+                  });
+                }
               }}
               titleActiveSize={14}
               titleInActiveSize={18}
@@ -529,9 +575,14 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               ]}
               textInputStyles={[
                 styles.textInputStyle,
-                { color: theme.text.primary },
+                {
+                  color: theme.text.primary,
+                  paddingLeft: 0,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
               ]}
               title="Email Address"
+              disableFloating
               isCopy
               value={teamDetails?.emailAdress ?? ''}
               setErrorMessage={setEmailError}
@@ -603,7 +654,8 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           containerStyle={[
             styles.inputContainerStyle,
             {
-              borderColor: isEdit ? theme.input.border : 'transparent',
+              // borderColor: isEdit ? theme.input.border : 'transparent',
+              borderColor: 'transparent',
               fontFamily: theme.fontConfig.regular.fontFamily,
             },
           ]}
@@ -616,9 +668,14 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           ]}
           textInputStyles={[
             styles.textInputStyle,
-            { color: theme.text.primary },
+            {
+              color: theme.text.primary,
+              paddingLeft: 0,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
           ]}
           title="Full Name"
+          disableFloating
           value={teamDetails?.fullName ?? ''}
           onChangeText={(v) => {
             setIsDisable(false);
@@ -636,20 +693,31 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               data={userRoleOptions}
               isEditTM={isEdit}
               title="Role*"
+              containerOverrideStyle={{
+                marginTop: 20,
+                marginBottom: 0,
+              }}
               containerStyles={[
                 styles.selectContainerStyle,
                 {
                   width: '98%',
-                  marginTop: 20,
+                  marginTop: 0,
                   marginRight: 18,
                   paddingLeft: 13,
+                  paddingTop: 0,
                   borderColor: isEdit ? theme.input.border : 'transparent',
                 },
               ]}
               multiSelectStyle={{ width: '94%' }}
+              optionItemStyle={{
+                paddingHorizontal: 16,
+                paddingVertical: 4,
+              }}
               disabled={!isEdit}
               labelStyles={{
-                marginLeft: -3,
+                marginLeft: -6,
+                top: 20,
+                left: 0,
                 color: isEdit ? theme.input.placeHolder : '#808285',
               }}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
@@ -674,13 +742,27 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             <SelectDropDown
               data={workspace?.isSeller ? userTypeOptions : userTypesOpt}
               title="Type"
+              textStyles={{
+                fontSize: 16,
+                paddingLeft: 10,
+                marginTop: 0,
+              }}
+              containerOverrideStyle={{
+                marginTop: 20,
+                marginBottom: 0,
+              }}
               containerStyles={[
                 styles.selectContainerStyle,
                 {
                   borderColor: isEdit ? theme.input.border : 'transparent',
                   width: '98%',
+                  paddingTop: 0,
                 },
               ]}
+              optionItemStyle={{
+                paddingHorizontal: 16,
+                paddingVertical: 4,
+              }}
               disabled={!isEdit}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={typeDropDownShown}
@@ -751,12 +833,14 @@ const styles = StyleSheet.create({
   },
   inputContainerStyle: {
     borderColor: '#29346280',
-    borderWidth: 1,
+    // borderWidth: 1,
     height: 50,
     borderRadius: 8,
     marginTop: 12,
     width: '100%',
+    paddingTop: 20,
     zIndex: 0,
+    marginBottom: 20,
   },
   addImageStyle: {
     position: 'absolute',
@@ -780,13 +864,13 @@ const styles = StyleSheet.create({
   selectContainerStyle: {
     height: 50,
 
-    marginTop: 20,
+    marginTop: 0,
     paddingRight: 6,
   },
   dropDownContainerStyles: {
     width: 215,
     borderColor: '#29346280',
-    zIndex: 420000000,
+    zIndex: 10,
   },
   flexRow: {
     flexDirection: 'row',

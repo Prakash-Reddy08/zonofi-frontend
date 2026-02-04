@@ -419,13 +419,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                           <EnableAISwitch
                             checked={inactivityNudgeData.enableAIForNudge}
                             onChange={(e) => {
-                              const isEnabled = e.target.checked;
                               updateInactivityNudgeData({
-                                enableAIForNudge: isEnabled,
+                                enableAIForNudge: e.target.checked,
                               });
-                              if (isEnabled) {
-                                handleBotInactivityNudgeBodyChange('');
-                              }
                             }}
                             className="bot-inactivity-nudge-ai-toggle-small"
                           />
@@ -447,17 +443,17 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       const start = textarea.selectionStart;
                                       const end = textarea.selectionEnd;
                                       const selectedText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           start,
                                           end
                                         );
                                       const beforeText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           0,
                                           start
                                         );
                                       const afterText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           end
                                         );
                                       const newText =
@@ -465,7 +461,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                         `*${selectedText || 'bold'}*` +
                                         afterText;
                                       handleBotInactivityNudgeBodyChange(
-                                        newText
+                                        newText,
+                                        false
                                       );
                                       setTimeout(() => {
                                         textarea.focus();
@@ -496,17 +493,17 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       const start = textarea.selectionStart;
                                       const end = textarea.selectionEnd;
                                       const selectedText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           start,
                                           end
                                         );
                                       const beforeText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           0,
                                           start
                                         );
                                       const afterText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           end
                                         );
                                       const newText =
@@ -514,7 +511,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                         `_${selectedText || 'italic'}_` +
                                         afterText;
                                       handleBotInactivityNudgeBodyChange(
-                                        newText
+                                        newText,
+                                        false
                                       );
                                       setTimeout(() => {
                                         textarea.focus();
@@ -545,17 +543,17 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       const start = textarea.selectionStart;
                                       const end = textarea.selectionEnd;
                                       const selectedText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           start,
                                           end
                                         );
                                       const beforeText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           0,
                                           start
                                         );
                                       const afterText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           end
                                         );
                                       const newText =
@@ -563,7 +561,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                         `~${selectedText || 'strikethrough'}~` +
                                         afterText;
                                       handleBotInactivityNudgeBodyChange(
-                                        newText
+                                        newText,
+                                        false
                                       );
                                       setTimeout(() => {
                                         textarea.focus();
@@ -595,17 +594,17 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       const start = textarea.selectionStart;
                                       const end = textarea.selectionEnd;
                                       const selectedText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           start,
                                           end
                                         );
                                       const beforeText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           0,
                                           start
                                         );
                                       const afterText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           end
                                         );
                                       const newText =
@@ -613,7 +612,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                         `\`${selectedText || 'code'}\`` +
                                         afterText;
                                       handleBotInactivityNudgeBodyChange(
-                                        newText
+                                        newText,
+                                        false
                                       );
                                       setTimeout(() => {
                                         textarea.focus();
@@ -645,17 +645,17 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                       const start = textarea.selectionStart;
                                       const end = textarea.selectionEnd;
                                       const selectedText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           start,
                                           end
                                         );
                                       const beforeText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           0,
                                           start
                                         );
                                       const afterText =
-                                        inactivityNudgeData.botInactivityNudgeBody.substring(
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
                                           end
                                         );
                                       const newText =
@@ -663,7 +663,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                         `{{${selectedText || 'input'}}}` +
                                         afterText;
                                       handleBotInactivityNudgeBodyChange(
-                                        newText
+                                        newText,
+                                        false
                                       );
                                       setTimeout(() => {
                                         textarea.focus();
@@ -702,11 +703,12 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                               <ZoInputTextArea
                                 placeholder="Enter body message..."
                                 value={
-                                  inactivityNudgeData.botInactivityNudgeBody
+                                  inactivityNudgeData.botInactivityNudgeBodyManual
                                 }
                                 onChange={(e) => {
                                   handleBotInactivityNudgeBodyChange(
-                                    e.target.value
+                                    e.target.value,
+                                    false
                                   );
                                 }}
                                 minRows={5}
@@ -726,8 +728,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                               />
                               <div className="bot-inactivity-nudge-char-count">
                                 {
-                                  inactivityNudgeData.botInactivityNudgeBody
-                                    .length
+                                  inactivityNudgeData
+                                    .botInactivityNudgeBodyManual.length
                                 }
                                 /1024
                               </div>
@@ -740,10 +742,13 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                           >
                             <ZoInputTextArea
                               placeholder="Enter body message..."
-                              value={inactivityNudgeData.botInactivityNudgeBody}
+                              value={
+                                inactivityNudgeData.botInactivityNudgeBodyAI
+                              }
                               onChange={(e) => {
                                 handleBotInactivityNudgeBodyChange(
-                                  e.target.value
+                                  e.target.value,
+                                  true
                                 );
                               }}
                               minRows={5}
@@ -762,7 +767,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             />
                             <div className="bot-inactivity-nudge-char-count">
                               {
-                                inactivityNudgeData.botInactivityNudgeBody
+                                inactivityNudgeData.botInactivityNudgeBodyAI
                                   .length
                               }
                               /1024

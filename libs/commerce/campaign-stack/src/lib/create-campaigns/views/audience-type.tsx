@@ -38,9 +38,11 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
       value: 'dynamic',
       content:
         'Choose a segment — Our ZoAI will automatically identify customers based on the selection.',
-      checked: campaignData.audienceType === 'dynamic',
+      checked:
+        campaignData.audienceType === 'dynamic_rule' ||
+        campaignData.audienceType === 'dynamic_algo',
       onclick: () => {
-        onChange('audienceType', 'dynamic');
+        onChange('audienceType', 'dynamic_rule');
         onChange('adSource', '');
       },
     },

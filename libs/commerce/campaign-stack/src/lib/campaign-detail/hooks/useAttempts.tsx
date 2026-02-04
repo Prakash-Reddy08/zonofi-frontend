@@ -129,11 +129,10 @@ export const useAttempts = (props: AttemptsProps) => {
 
   useEffect(() => {
     if (attemptId && !_.isEmpty(attemptId)) {
-      console.log('triggered');
       const currentPath = location.pathname;
       navigate({
         pathname: currentPath,
-        search: '',
+        search: location.search,
       });
       dispatch(
         clearAppliedFiltersByScreen({
@@ -348,6 +347,13 @@ export const useAttempts = (props: AttemptsProps) => {
           footerData,
         ]
       : [];
+
+  useEffect(() => {
+    if (campaignAttemptResponse?.data?.data?.attempts) {
+      const attempts = campaignAttemptResponse?.data?.data?.attempts;
+      if (attempts?.id) setAttemptId(attempts?.id);
+    }
+  }, [campaignAttemptResponse?.data?.data?.attempts]);
 
   // useEffect(() => {
   //    if (dates?.length > 0) {

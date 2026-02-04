@@ -172,6 +172,17 @@
       display: flex;
       flex-direction: column;
     }
+
+    .avatar-with-badge {
+      position: relative;
+      display: inline-block;
+    }
+
+    .avatar-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+    }
   }
   .insight-details-row-2 {
     display: flex;

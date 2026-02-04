@@ -6,71 +6,42 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
+      "executor": "my-plugin:webpack-build",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
       "options": {
-        "compiler": "babel",
+        "main": "apps/support-web-app/src/main.ts",
         "outputPath": "dist/apps/support",
-        "index": "apps/support-web-app/src/index.html",
-        "baseHref": "/",
-        "main": "apps/super-admin-web-app/src/main.ts",
-        "tsConfig": "apps/super-admin-web-app/tsconfig.app.json",
-        "progress": true
+        "tsConfig": "apps/support-web-app/tsconfig.app.json",
+        "webpackConfig": "apps/support-web-app/webpack.config.prod.js"
       },
       "configurations": {
         "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/support-web-app/webpack.config.dev.ts"
+          "webpackConfig": "apps/support-web-app/webpack.config.dev.js"
+        },
+        "qa": {
+          "webpackConfig": "apps/support-web-app/webpack.config.prod.js"
         },
         "production": {
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/support-web-app/webpack.config.prod.ts"
+          "webpackConfig": "apps/support-web-app/webpack.config.prod.js"
         }
       }
     },
     "serve": {
-      "executor": "@nx/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
+      "executor": "my-plugin:webpack-serve",
       "options": {
-        "buildTarget": "support:build",
+        "webpackConfig": "apps/support-web-app/webpack.config.dev.js",
         "port": 4203
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "support:build:development"
-        },
-        "production": {
-          "buildTarget": "support:build:production",
-          "hmr": false
-        }
       }
     },
     "lint": {
       "executor": "@nx/eslint:lint"
     },
     "serve-static": {
-      "executor": "@nx/react:module-federation-static-server",
-      "defaultConfiguration": "production",
+      "executor": "@nx/web:file-server",
+      "dependsOn": ["build"],
       "options": {
-        "serveTarget": "support:serve"
-      },
-      "configurations": {
-        "development": {
-          "serveTarget": "support:serve:development"
-        },
-        "production": {
-          "serveTarget": "support:serve:production"
-        }
+        "buildTarget": "support-web-app:build",
+        "spa": true
       }
     },
     "compress-before-publish": {

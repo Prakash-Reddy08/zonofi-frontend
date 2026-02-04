@@ -35,7 +35,7 @@ export interface CreateTurnoverSchemeInput {
   end_date?: string; // Format: YYYY-MM-DD
   workspace_id: string;
   scheme_rule?: Record<string, any>; // JSON Rules Engine format: { "any": [...] } or { "all": [...] }
-  turnover_scheme_slabs: TurnoverSchemeSlabsInsert; // Hasura nested insert format
+  turnover_scheme_slabs?: TurnoverSchemeSlabsInsert; // Optional - slabs are created separately
   sort_order?: number;
 }
 
@@ -110,6 +110,8 @@ export interface TurnoverSchemeSlab {
 
 /**
  * Turnover scheme data
+ * Note: turnover_scheme_slabs is optional because slabs are now workspace-level, not scheme-level
+ * If slabs are needed, they should be queried separately using the workspace-slabs API
  */
 export interface TurnoverSchemeData {
   id: string;
@@ -124,8 +126,9 @@ export interface TurnoverSchemeData {
   created_at?: string | null;
   updated_at?: string | null;
   fileName?: string | null;
-  turnover_scheme_slabs: TurnoverSchemeSlab[];
+  turnover_scheme_slabs?: TurnoverSchemeSlab[]; // Optional - slabs are workspace-level
   is_disabled?: boolean;
+  type?: 'POINTS' | 'VALUE' | null;
 }
 
 /**
@@ -164,7 +167,9 @@ export interface DeleteTurnoverSchemeResponse {
 // ==================== Query Selection Types ====================
 
 /**
- * Standard query selection for turnover scheme with slabs
+ * Standard query selection for turnover scheme
+ * Note: turnover_scheme_slabs relationship is not available and must be queried separately if needed
+ * Slabs are now workspace-level, not scheme-level
  */
 export const TURNOVER_SCHEME_FIELDS = {
   id: true,
@@ -180,9 +185,5 @@ export const TURNOVER_SCHEME_FIELDS = {
   updated_at: true,
   fileName: true,
   is_disabled: true,
-  turnover_scheme_slabs: {
-    id: true,
-    value: true,
-    reward: true,
-  },
+  type: true,
 } as const;

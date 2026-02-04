@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   getExtraDetails,
+  getOrderPricelist,
   getWorkspaceId,
   POLine,
   ProductVariant,
@@ -13,6 +14,7 @@ import {
 export const useAddProductToCreateOrder = (customerId: string) => {
   const customerDetails = useAppSelector(getExtraDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPricelist = useAppSelector(getOrderPricelist);
 
   const [addingProductId, setAddingProductId] = useState<number | null>(null);
   const [cartLineByVariantId, setCartLineByVariantId] = useState<
@@ -90,6 +92,9 @@ export const useAddProductToCreateOrder = (customerId: string) => {
           quantity: item?.quantity || 1,
         },
       ],
+      ...(selectedPricelist?.pricelistId
+        ? { priceListId: selectedPricelist?.pricelistId }
+        : {}),
     });
   };
 

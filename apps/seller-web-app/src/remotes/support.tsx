@@ -1,9 +1,8 @@
 import React, { lazy, Suspense } from 'react';
 import { LoadingSpinner } from '@zonofi/shared';
-import { loadRemote } from '@module-federation/enhanced/runtime';
 
 const RemoteApp = lazy(() =>
-  loadRemote<{ default: React.ComponentType }>('support/Module')
+  import('support/Module')
     .then((module) => {
       console.log('Remote loaded:', module);
       console.log('Remote React version:', React.version);

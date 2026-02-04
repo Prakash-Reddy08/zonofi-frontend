@@ -1,33 +1,35 @@
 import {
+  AlgorithmType,
+  dispatch,
   DynamicSegmentState,
+  getActionToastData,
+  getAppliedFiltersByScreen,
+  getSearchKey,
   getWorkspaceId,
+  MultiToastType,
+  SiftScreenEnum,
+  updateActionToastData,
   useAppSelector,
+  useCreateGroupMutation,
+  useGetSegmentCustomersFiltersMutation,
+  useGetSegmentCustomersMutation,
+  useGetSegmentFilterdCustomersMutation,
+  useLazyGetAlgorithmTypesQuery,
   useLazyGetAllMetricsQuery,
   useLazyGetGroupByIdQuery,
-  useCreateGroupMutation,
-  useUpdateGroupMutation,
-  getNavigateFunctions,
-  useGetSegmentCustomersMutation,
-  getSearchKey,
-  useGetSegmentFilterdCustomersMutation,
-  useGetSegmentCustomersFiltersMutation,
-  getAppliedFiltersByScreen,
-  SiftScreenEnum,
-  dispatch,
-  updateActionToastData,
-  MultiToastType,
   useLazyGetGroupMembersQuery,
-  useLazyGetAlgorithmTypesQuery,
-  AlgorithmType,
-  getActionToastData,
+  useUpdateGroupMutation,
 } from '@zonofi/seller-rtk-store';
-import { v4 as uuidv4 } from 'uuid';
+import {
+  useNavigationService,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { customersConfig } from '../../config/customers';
+import { useEffect, useState } from 'react';
 import { DropResult } from 'react-beautiful-dnd';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useLocation } from 'react-router-dom';
+import { v4 as uuidv4 } from 'uuid';
+import { customersConfig } from '../../config/customers';
 
 const segmentDetailsInitialState = {
   name: '',
@@ -73,7 +75,7 @@ export const useSegmentDetails = () => {
       : location?.pathname?.split('segment/')?.[1];
 
   const workspaceId = useAppSelector(getWorkspaceId);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
   const [isEdit, setIsEdit] = useState(false);
   const searchText = useAppSelector(getSearchKey);
 
