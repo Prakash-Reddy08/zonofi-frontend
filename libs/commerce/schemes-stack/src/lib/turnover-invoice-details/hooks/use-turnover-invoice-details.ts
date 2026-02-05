@@ -199,6 +199,7 @@ export const useTurnoverInvoiceDetails = () => {
             turnoverinvoice_lines: {
               serial_no: true,
               created_at: true,
+              contribution: true,
               discount: true,
               hsn_code: true,
               id: true,
@@ -361,6 +362,7 @@ export const useTurnoverInvoiceDetails = () => {
                 sum: {
                   total_amount: true,
                   total_amount_with_tax: true,
+                  contribution: true,
                 },
               },
               __args: {
@@ -477,16 +479,22 @@ export const useTurnoverInvoiceDetails = () => {
       // Close confirmation dialog
       setApproveConfirmDialogOpen(false);
 
-      // Get current contribution amount before refetch
+      // Get current contribution amount before refetch (use contribution sum for value-based schemes with custom value, else line total)
+      const sumAgg = getContributionAmountRes?.data?.turnoverinvoice?.[0]
+        ?.turnoverinvoice_detail?.turnoverinvoice
+        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum as
+        | {
+            contribution?: number | null;
+            total_amount?: number;
+            total_amount_with_tax?: number;
+          }
+        | null
+        | undefined;
+      const contributionSum = sumAgg?.contribution;
       const currentContributionAmount =
-        (getContributionAmountRes?.data?.turnoverinvoice?.[0]
-          ?.turnoverinvoice_detail?.turnoverinvoice
-          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ||
-          getContributionAmountRes?.data?.turnoverinvoice?.[0]
-            ?.turnoverinvoice_detail?.turnoverinvoice
-            ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
-            ?.total_amount_with_tax) ??
-        0;
+        (contributionSum != null
+          ? Number(contributionSum)
+          : (sumAgg?.total_amount ?? sumAgg?.total_amount_with_tax)) ?? 0;
 
       // Get invoice number using helper
       const { invoiceNumber } = getInvoiceDetails();
@@ -670,6 +678,10 @@ export const useTurnoverInvoiceDetails = () => {
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
       totalAmount: getFormattedAmount(Number(line?.total_amount ?? 0)),
+      contribution:
+        (line as { contribution?: number | null })?.contribution != null
+          ? Number((line as { contribution?: number | null }).contribution)
+          : null,
       parsingStatus: line?.status,
       remarks: line?.remark ?? '-',
       cgst: line?.cgst ?? null,
@@ -900,15 +912,23 @@ export const useTurnoverInvoiceDetails = () => {
         ?.turnoverinvoice?.turnoverinvoice_lines_aggregate?.aggregate?.sum
         ?.total_amount ??
       0;
+    // Use contribution sum for value-based schemes (actions with custom value); fallback to line total
+    const summarySumAgg = getContributionAmountRes?.data?.turnoverinvoice?.[0]
+      ?.turnoverinvoice_detail?.turnoverinvoice?.turnoverinvoice_lines_aggregate
+      ?.aggregate?.sum as
+      | {
+          contribution?: number | null;
+          total_amount?: number;
+          total_amount_with_tax?: number;
+        }
+      | null
+      | undefined;
+    const contributionSum = summarySumAgg?.contribution;
     const contributedAmount =
-      getContributionAmountRes?.data?.turnoverinvoice?.[0]
-        ?.turnoverinvoice_detail?.turnoverinvoice
-        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
-        ?.total_amount_with_tax ??
-      getContributionAmountRes?.data?.turnoverinvoice?.[0]
-        ?.turnoverinvoice_detail?.turnoverinvoice
-        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ??
-      0;
+      (contributionSum != null
+        ? Number(contributionSum)
+        : (summarySumAgg?.total_amount_with_tax ??
+          summarySumAgg?.total_amount)) ?? 0;
 
     return {
       totalAmount: String(invoiceAmount),
