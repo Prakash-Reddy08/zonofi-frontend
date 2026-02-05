@@ -1266,6 +1266,7 @@ export type TurnoverInvoiceDetailsColumnKey =
   | 'qty'
   | 'discountPercentage'
   | 'totalAmount'
+  | 'contributionAmount'
   | 'remarks'
   | 'parsingStatus'
   | 'cgst'

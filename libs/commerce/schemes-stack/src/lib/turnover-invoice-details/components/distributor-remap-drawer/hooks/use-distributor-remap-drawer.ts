@@ -7,7 +7,7 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useUpdateTurnoverInvoiceMutation } from '@zonofi/graph-ql-store';
 
 export const useDistributorRemapDrawer = ({
@@ -43,11 +43,15 @@ export const useDistributorRemapDrawer = ({
     useLazyGetAllLocationsQuery();
   const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
     useUpdateTurnoverInvoiceMutation();
+  const prevSearchKeyRef = useRef(searchKey);
 
   const onSearchCfaLocations = () => {
+    setPageNo(1);
     getAllLocationsReq({
       workspaceId: workspaceId,
-      searchKey: searchKey,
+      pageNo: 1,
+      pageSize: pageSize,
+      ...(searchKey ? { searchKey } : {}),
     });
   };
 
@@ -157,12 +161,25 @@ export const useDistributorRemapDrawer = ({
     }
   };
 
+  // Single source of fetch: pass pageNo, pageSize and searchKey so pagination works with search (same pattern as payment/product modules)
   useEffect(() => {
-    if (open && searchKey === '') {
+    if (!open) return;
+    const isSearchKeyChange = prevSearchKeyRef.current !== searchKey;
+    if (isSearchKeyChange) {
+      prevSearchKeyRef.current = searchKey;
+      setPageNo(1);
+      getAllLocationsReq({
+        workspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: pageSize,
+        ...(searchKey ? { searchKey } : {}),
+      });
+    } else {
       getAllLocationsReq({
         workspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
+        ...(searchKey ? { searchKey } : {}),
       });
     }
   }, [open, pageNo, pageSize, searchKey, workspaceId]);

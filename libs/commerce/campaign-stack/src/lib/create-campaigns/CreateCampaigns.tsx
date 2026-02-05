@@ -38,7 +38,7 @@ interface CreateCampaignProps {
   successModal?: boolean;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
-  setTemplate?: React.Dispatch<React.SetStateAction<any>>;
+  setBotId?: React.Dispatch<React.SetStateAction<string>>;
   productsData?: Product[];
   selectedDraftCampaign?: CampaignItem;
   detailsDrawerData?: DetailsDrawerData;
@@ -68,7 +68,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   successModal,
   setPublishNow,
   setCampaignId,
-  setTemplate,
+  setBotId,
   productsData,
   selectedDraftCampaign,
   detailsDrawerData,
@@ -150,7 +150,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setSuccessModal,
     successModal,
     setCampaignId,
-    setTemplate,
+    setBotId,
     productsData,
     selectedDraftCampaign,
   });

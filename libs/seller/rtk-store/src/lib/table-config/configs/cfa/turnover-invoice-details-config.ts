@@ -36,6 +36,11 @@ export const turnoverInvoiceDetailsConfig: Record<
     name: 'Total Amount (Excl. Tax)',
     isComponent: true,
   },
+  contributionAmount: {
+    name: 'Contribution Amount',
+    alignment: 'flex-end',
+    isComponent: true,
+  },
   parsingStatus: {
     name: 'Parsing Status',
     isComponent: true,

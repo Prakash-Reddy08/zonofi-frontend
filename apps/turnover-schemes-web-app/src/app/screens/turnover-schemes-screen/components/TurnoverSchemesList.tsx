@@ -936,8 +936,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     'pagination',
   ];
 
-  const AddSchemeButton = () => (
+  const addSchemeButtonJsx = (
     <Pressable
+      key="add-scheme"
       onHoverIn={() => setIsHovered(true)}
       onHoverOut={() => setIsHovered(false)}
       style={{
@@ -947,8 +948,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         gap: 8,
         padding: 5,
         paddingHorizontal: 15,
-        // marginHorizontal: 2,
-        // marginVertical: 4,
         height: 38,
         cursor: 'pointer',
         borderRadius: '4px',
@@ -972,8 +971,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     </Pressable>
   );
 
-  const HeaderPipe = () => (
+  const headerPipeJsx = (
     <span
+      key="divider"
       style={{
         margin: '0 8px',
         backgroundColor: '#D9D9D9',
@@ -1000,7 +1000,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           left={['other']}
           right={customHeaderRightOptions}
           customComponents={[
-            <Tooltip title="Sequence Change" arrow>
+            <Tooltip key="sequence-change" title="Sequence Change" arrow>
               <span
                 onMouseEnter={() => setIsSortOrderHovered(true)}
                 onMouseLeave={() => setIsSortOrderHovered(false)}
@@ -1013,15 +1013,21 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                   height: 32,
                   marginRight: 2,
                   width: 32,
+                  minWidth: 32,
+                  minHeight: 32,
                   borderRadius: 5,
+                  flexShrink: 0,
+                  border: '1.2px solid transparent',
                   backgroundColor:
                     isSortOrderActive || isSortOrderHovered
                       ? '#e8f4fb'
                       : 'transparent',
-                  // border: isSortOrderActive || isSortOrderHovered
-                  //   ? '1.2px solid #78c4ef'
-                  //   : '1.2px solid transparent',
-                  transition: 'all 0.15s ease-in-out',
+                  borderColor:
+                    isSortOrderActive || isSortOrderHovered
+                      ? '#78c4ef'
+                      : 'transparent',
+                  transition:
+                    'background-color 0.15s ease-in-out, border-color 0.15s ease-in-out',
                   boxSizing: 'border-box',
                 }}
               >
@@ -1041,8 +1047,8 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 />
               </span>
             </Tooltip>,
-            <HeaderPipe key="divider" />,
-            <AddSchemeButton key="add-scheme" />,
+            headerPipeJsx,
+            addSchemeButtonJsx,
           ]}
           extraJSXElements={[
             <TurnoverChipFilters

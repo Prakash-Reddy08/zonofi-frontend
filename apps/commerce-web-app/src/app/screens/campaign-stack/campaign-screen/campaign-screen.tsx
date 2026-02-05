@@ -97,8 +97,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     setPublishNow,
     searchKey,
     setCampaignId,
-    template,
-    setTemplate,
+    botId,
+    setBotId,
     updatePreferences,
     setWarningModal,
     warningModal,
@@ -149,12 +149,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
-                console.log(
-                  item?.template,
-                  _.isNull(item?.template),
-                  'item template'
-                );
-                if (_.isNull(item?.template)) {
+                if (!_.isNull(item?.botId)) {
                   navigate(
                     `/admin/campaign/details/${item.id}?journeyId=${item.id}`
                   );
@@ -809,7 +804,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
-            setTemplate={setTemplate}
+            setBotId={setBotId}
             setCampaignId={setCampaignId}
             actionType={actionType}
             setActionType={setActionType}
@@ -992,7 +987,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           text: 'View Campaign',
           onPress: () => {
             if (campaignId) {
-              if (_.isNull(template) || _.isUndefined(template)) {
+              if (!_.isNull(botId) && botId?.length > 0) {
                 navigate(
                   `/admin/campaign/details/${campaignId}?journeyId=${campaignId}`
                 );

@@ -14,7 +14,7 @@ import {
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUpdateTurnoverInvoiceMutation } from '@zonofi/graph-ql-store';
 import { getSelectedPaths } from '@zonofi/commerce-common';
 
@@ -54,11 +54,17 @@ export const useBuyerRemapDrawer = ({
     useUpdateTurnoverInvoiceMutation();
   const [getCustomerFiltersReq, getCustomerFiltersRes] =
     useLazyGetCustomerFilterQuery();
+  const prevSearchKeyRef = useRef(searchKey);
 
   const onSearchBuyer = () => {
+    setPageNo(1);
+    const payload = payloadFn();
     getCustomersReq({
+      ...payload,
       workspaceId: workspaceId,
-      searchKey: searchKey,
+      pageNo: 1,
+      pageSize: pageSize,
+      ...(searchKey ? { searchKey } : {}),
     });
   };
 
@@ -316,14 +322,28 @@ export const useBuyerRemapDrawer = ({
     });
   }, []);
 
+  // Single source of fetch: pass pageNo, pageSize and searchKey so pagination works with search (same pattern as payment/product/distributor-remap)
   useEffect(() => {
-    if (open && searchKey === '') {
-      const payload = payloadFn();
+    if (!open) return;
+    const payload = payloadFn();
+    const isSearchKeyChange = prevSearchKeyRef.current !== searchKey;
+    if (isSearchKeyChange) {
+      prevSearchKeyRef.current = searchKey;
+      setPageNo(1);
+      getCustomersReq({
+        ...payload,
+        workspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: pageSize,
+        ...(searchKey ? { searchKey } : {}),
+      });
+    } else {
       getCustomersReq({
         ...payload,
         workspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
+        ...(searchKey ? { searchKey } : {}),
       });
     }
   }, [appliedFilters, open, pageNo, pageSize, searchKey, workspaceId]);
