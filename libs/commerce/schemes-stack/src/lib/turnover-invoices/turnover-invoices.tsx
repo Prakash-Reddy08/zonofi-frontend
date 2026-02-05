@@ -243,9 +243,31 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
           </span>
         ),
         validationStatus: (
-          <span className={getValidationStatusClass(inv.validationStatus)}>
-            <GetString text={inv.validationStatus || '-'} fontSize="12px" />
-          </span>
+          <div className="turnover-invoices-validation-status-cell">
+            {inv.validationStatuses.length === 0 ? (
+              <span className={getValidationStatusClass(inv.validationStatus)}>
+                <GetString text={inv.validationStatus || '-'} fontSize="12px" />
+              </span>
+            ) : (
+              <>
+                <span
+                  className={getValidationStatusClass(
+                    inv.validationStatuses[0]
+                  )}
+                >
+                  <GetString text={inv.validationStatuses[0]} fontSize="12px" />
+                </span>
+                {inv.validationStatuses.length > 1 && (
+                  <span
+                    className="turnover-invoices-validation-status-more"
+                    title={inv.validationStatuses.slice(1).join(', ')}
+                  >
+                    +{inv.validationStatuses.length - 1}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
         ),
         distributorCfa: (
           <div className="turnover-pending-invoices-name-cell">
