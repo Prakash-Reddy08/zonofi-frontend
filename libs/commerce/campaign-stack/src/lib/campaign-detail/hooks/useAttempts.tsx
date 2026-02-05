@@ -33,7 +33,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ALL_ROUTES, renderFooterContentItem } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  renderFooterContentItem,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import React from 'react';
 import _ from 'lodash';
 import { useGetChannelDetails } from '@zonofi/chats-common';
@@ -254,12 +258,32 @@ export const useAttempts = (props: AttemptsProps) => {
   ]);
 
   const getFilteredCustomersList = () => {
-    const filteredList =
+    const filteredList: any =
       campaginDetails?.scheduleScope === 'CAMPAIGN'
-        ? { ...attemptsList }
-        : { ...attemptsCustomerLevelList };
+        ? {
+            ...attemptsList,
+            ...(!_.isNull(campaginDetails?.botId)
+              ? {
+                  completed: {
+                    name: 'Completed',
+                    icon: SHARED_SVGS.RightBlue,
+                  },
+                }
+              : {}),
+          }
+        : {
+            ...attemptsCustomerLevelList,
+            ...(!_.isNull(campaginDetails?.botId)
+              ? {
+                  completed: {
+                    name: 'Completed',
+                    icon: SHARED_SVGS.RightBlue,
+                  },
+                }
+              : {}),
+          };
     if (!isUserPermittedToEditCampaign) {
-      delete filteredList.actions;
+      delete filteredList?.actions;
     }
     if (campaginDetails?.isCTWAEnabled) {
       delete filteredList.customerCode;
@@ -348,6 +372,7 @@ export const useAttempts = (props: AttemptsProps) => {
       0,
       true
     ),
+    isCompleted: <div />,
   };
 
   const customers =
