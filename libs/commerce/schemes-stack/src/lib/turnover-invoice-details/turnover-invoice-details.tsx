@@ -109,6 +109,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     toastObj,
     evaluationStatus,
     onEvaluateClick,
+    isDistributorNotFound,
+    isBuyerNotFound,
     updateTotalInvoiceAmount,
   } = useTurnoverInvoiceDetails();
 
@@ -210,10 +212,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   };
 
   const handleFirmClick = (firmName: string, type: 'distributor' | 'buyer') => {
-    // TODO: Navigate to firm details page
-    console.log(`Navigate to ${type} details:`, firmName);
-    if (type === 'distributor') setIsCfaDetailsDrawerOpen(true);
-    if (type === 'buyer') setIsCustomerDetailsDrawerOpen(true);
+    if (type === 'distributor' && distributorDetails?.id)
+      setIsCfaDetailsDrawerOpen(true);
+    if (type === 'buyer' && buyerDetails?.id)
+      setIsCustomerDetailsDrawerOpen(true);
   };
 
   const renderWithTruncation = (text?: string, maxLength = 12) => {
@@ -817,14 +819,29 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <span className="summary-card-body-item-key primary-font-semibold">
                 Firm Name:
               </span>
-              <button
-                className="summary-card-body-item-value capitalize summary-card-firm-link primary-font-regular"
-                onClick={() =>
-                  handleFirmClick(distributorDetails?.name, 'distributor')
-                }
+              <span
+                className={`summary-card-body-item-value summary-card-firm-name-row ${
+                  isDistributorNotFound
+                    ? 'summary-card-firm-name--not-found'
+                    : ''
+                }`}
               >
-                {distributorDetails?.name?.toLowerCase()}
-              </button>
+                <button
+                  className={`capitalize primary-font-regular ${
+                    isDistributorNotFound
+                      ? 'summary-card-firm-link summary-card-firm-link--not-found'
+                      : 'summary-card-firm-link'
+                  }`}
+                  onClick={() =>
+                    handleFirmClick(distributorDetails?.name, 'distributor')
+                  }
+                >
+                  {distributorDetails?.name?.toLowerCase() || '-'}
+                </button>
+                {isDistributorNotFound && (
+                  <span className="summary-card-not-found-tag">Not found</span>
+                )}
+              </span>
             </div>
             <div className="summary-card-body-item">
               <span className="summary-card-body-item-key primary-font-semibold">
@@ -879,12 +896,25 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <span className="summary-card-body-item-key primary-font-semibold">
                 Firm Name:
               </span>
-              <button
-                className="summary-card-body-item-value summary-card-firm-link capitalize primary-font-regular"
-                onClick={() => handleFirmClick(buyerDetails?.name, 'buyer')}
+              <span
+                className={`summary-card-body-item-value summary-card-firm-name-row ${
+                  isBuyerNotFound ? 'summary-card-firm-name--not-found' : ''
+                }`}
               >
-                {buyerDetails?.name?.toLowerCase()}
-              </button>
+                <button
+                  className={`capitalize primary-font-regular ${
+                    isBuyerNotFound
+                      ? 'summary-card-firm-link summary-card-firm-link--not-found'
+                      : 'summary-card-firm-link'
+                  }`}
+                  onClick={() => handleFirmClick(buyerDetails?.name, 'buyer')}
+                >
+                  {buyerDetails?.name?.toLowerCase() || '-'}
+                </button>
+                {isBuyerNotFound && (
+                  <span className="summary-card-not-found-tag">Not found</span>
+                )}
+              </span>
             </div>
             <div className="summary-card-body-item">
               <span className="summary-card-body-item-key primary-font-semibold">

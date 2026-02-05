@@ -1178,6 +1178,9 @@ export const useTurnoverInvoiceDetails = () => {
 
   const { invoiceNumber } = getInvoiceDetails();
 
+  const isDistributorNotFound = !distributorDetails?.id;
+  const isBuyerNotFound = !buyerDetails?.id;
+
   return {
     buyerDetails,
     closeRejectPopup,
@@ -1235,5 +1238,7 @@ export const useTurnoverInvoiceDetails = () => {
       false,
     onEvaluateClick,
     updateTotalInvoiceAmount,
+    isDistributorNotFound,
+    isBuyerNotFound,
   };
 };
