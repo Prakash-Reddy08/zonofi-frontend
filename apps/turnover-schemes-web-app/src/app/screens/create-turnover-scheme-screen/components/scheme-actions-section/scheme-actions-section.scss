@@ -109,6 +109,26 @@
     height: 32px;
   }
 
+  // Amount field when disabled (Evaluation rule = Consider invoice line item total)
+  // Prevent hover so MUI border hover styles never apply; grey out rupee icon
+  .scheme-action-amount-disabled {
+    pointer-events: none;
+
+    .MuiOutlinedInput-root.Mui-disabled:hover fieldset,
+    .MuiOutlinedInput-root.Mui-disabled:hover .MuiOutlinedInput-notchedOutline {
+      border-color:  #d9d9d9 !important;
+    }
+
+    // Grey out rupee icon and divider when amount is disabled
+    > div:first-of-type img {
+      opacity: 0.5;
+      filter: grayscale(1);
+    }
+    > div:first-of-type > div:last-child {
+      background-color: #b0b0b0 !important;
+    }
+  }
+
   .scheme-action-delete {
     display: flex;
     align-items: flex-end;
