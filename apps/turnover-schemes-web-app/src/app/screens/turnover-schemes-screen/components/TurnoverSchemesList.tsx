@@ -27,6 +27,7 @@ import Icon from 'react-native-easy-icon';
 import {
   SequenceSortOrderModal,
   TurnoverChipFilters,
+  TurnoverSchemeSettingsDrawer,
 } from '@zonofi/commerce-schemes-stack';
 import { ConfigSettingsDrawer } from '@zonofi/commerce-sales-settings-stack';
 import { useNavigate } from 'react-router-dom';
@@ -272,6 +273,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     null
   );
   const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
+  const [openSettingsDrawer, setOpenSettingsDrawer] = useState(false);
   const [configDrawerOpen, setConfigDrawerOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -936,6 +938,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     'search',
     'filter',
     'calendar',
+    'settings',
     'customComponent',
     'break',
     'pagination',
@@ -1004,6 +1007,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         <CustomHeader
           left={['other']}
           right={customHeaderRightOptions}
+          settings={{
+            onSettingsOpen: () => setOpenSettingsDrawer(true),
+          }}
           customComponents={[
             <Tooltip key="sequence-change" title="Sequence Change" arrow>
               <span
@@ -1238,6 +1244,24 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           }}
           onOpenConfigSettings={() => {
             setOpenSortOrderModal(false);
+            setConfigDrawerOpen(true);
+          }}
+        />
+      )}
+      {openSettingsDrawer && (
+        <TurnoverSchemeSettingsDrawer
+          onCloseDrawer={() => setOpenSettingsDrawer(false)}
+          isLoading={isLoadingAllSchemes}
+          onSaveSuccess={() => {
+            // Refetch the main schemes list after successful save
+            fetchSchemesData(true);
+            setZoToast({
+              toastMessage: 'Scheme settings updated successfully',
+              displayToast: true,
+            });
+          }}
+          onOpenConfigSettings={() => {
+            setOpenSettingsDrawer(false);
             setConfigDrawerOpen(true);
           }}
         />
