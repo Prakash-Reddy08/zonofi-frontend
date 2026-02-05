@@ -393,6 +393,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
 
   console.log('iframeUrl : ', iframeUrl);
 
+  console.log('iframeUrl', iframeUrl);
+
   return (
     <div className="customer-products-list">
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
