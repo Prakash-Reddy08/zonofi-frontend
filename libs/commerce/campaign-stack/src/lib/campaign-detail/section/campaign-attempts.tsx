@@ -355,6 +355,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
     getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
   }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&isGuest=true`;
 
+  console.log('iframeUrl', iframeUrl);
+
   return (
     <div className="customer-products-list">
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
