@@ -25,6 +25,8 @@ import { getConfigValue } from '@zonofi/common';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { da } from 'date-fns/locale';
+import './division-list.scss';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
 /* eslint-disable-next-line */
 export interface DivisionListProps {
@@ -77,12 +79,13 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       <Popup
         trigger={
           <View>
-            <Icon
+            {/* <Icon
               type={'feather'}
               name={'more-vertical'}
               color={colors.manatee.color}
               size={25}
-            />
+            /> */}
+            <img width={18} src={SHARED_SVGS.DotmenuIcon} />
           </View>
         }
         on={['click']}
@@ -108,10 +111,9 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             {({ hovered }) => (
               <TouchableOpacity
                 style={{
-                  backgroundColor: hovered ? '#4481B41F' : 'white',
-                  paddingLeft: 8,
-                  paddingVertical: 6,
-                  paddingRight: 12,
+                  backgroundColor: hovered ? '#ebf6fd' : 'white',
+                  paddingHorizontal: 16,
+                  paddingVertical: 8,
                 }}
                 onPress={() => {
                   onClickEdit && onClickEdit(data?.id);
@@ -121,7 +123,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                   style={[
                     {
                       fontSize: 16,
-                      color: theme.text.primary,
+                      color: '#595959',
                       ...theme.fontConfig.regular,
                     },
                   ]}
@@ -136,10 +138,9 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             {({ hovered }) => (
               <TouchableOpacity
                 style={{
-                  backgroundColor: hovered ? '#4481B41F' : 'white',
-                  paddingLeft: 8,
-                  paddingVertical: 6,
-                  paddingRight: 12,
+                  backgroundColor: hovered ? '#ebf6fd' : 'white',
+                  paddingHorizontal: 16,
+                  paddingVertical: 8,
                 }}
                 onPress={() => {
                   const updatedDivisionBody = {
@@ -161,7 +162,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                   style={[
                     {
                       fontSize: 16,
-                      color: theme.text.primary,
+                      color: '#595959',
                       ...theme.fontConfig.regular,
                     },
                   ]}
@@ -179,10 +180,36 @@ export const DivisionList: React.FC<DivisionListProps> = ({
   const getRowCellDataMap = (data: Division[]) => {
     return data.map((division, index) => {
       return {
-        name: {
-          companyName: division.name,
-          customStatus: division?.isDefault ? 'default' : undefined,
-        },
+        // name: {
+        //   companyName: division.name,
+        //   customStatus: division?.isDefault ? 'default' : undefined,
+        // },
+        name: (
+          <div id="generic-table-cell-text" className="divisionName-container">
+            <ZoAvatar
+              title={division.name}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
+            <div className="divisionName-text-wrapper">
+              <span
+                className="divisionName-container-name"
+                style={{ ...theme.fontConfig.regular }}
+              >
+                {division.name}
+              </span>
+
+              {division?.isDefault && (
+                <span
+                  className="divisionName-default-badge"
+                  style={{ ...theme.fontConfig.regular }}
+                >
+                  Default
+                </span>
+              )}
+            </div>
+          </div>
+        ),
         divisionCode: division.code,
         headerDivisionName: division?.headDivision?.name,
         headerDivisionCode: division?.headDivision?.code,
@@ -200,6 +227,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        wrapperClassName={'fixActionColumn divisionList-data-table'}
       />
     </View>
   );
