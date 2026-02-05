@@ -261,6 +261,11 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           : item?.stats?.ordered
             ? renderTickIcon()
             : '-',
+        completed: item?.isFooter
+          ? item?.isCompleted
+          : item?.stats?.isCompleted
+            ? renderTickIcon()
+            : '-',
         style: {
           ...(item?.isFooter
             ? {
