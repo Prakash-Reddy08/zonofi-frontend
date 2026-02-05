@@ -1194,9 +1194,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <ZoInputText
                 title="Stock on Hand"
                 placeholder={
-                  isEdit
-                    ? 'Enter quantity (0 or more)'
-                    : 'Enter quantity (min 2)'
+                  isEdit ? 'Optional (default 0)' : 'Optional (default 1)'
                 }
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
@@ -1214,14 +1212,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     }
                   },
                 }}
-                required={!isEdit}
+                required={false}
                 name={''}
                 endAdornment={
                   <ZoTooltip
                     title={
                       isEdit
-                        ? 'Current stock quantity available.'
-                        : 'Stock on Hand must be equal to or more than 1 for new products.'
+                        ? 'Optional. Default 0. Can be 0 or more.'
+                        : 'Optional. Default 1. If entered, must be 1 or more.'
                     }
                     arrowDirection="bottom"
                     buttonText="i"
