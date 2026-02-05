@@ -1561,3 +1561,12 @@ interface CustomerGroup {
   customerCount: number;
   emojiId: string;
 }
+
+export interface ParseCustomerResponse {
+  companyName: string;
+  name: string;
+  mobile_number_1: number;
+  mobile_number_2: number;
+  email: string;
+  address: string;
+}

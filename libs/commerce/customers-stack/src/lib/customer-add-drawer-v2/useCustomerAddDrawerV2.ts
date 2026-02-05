@@ -27,6 +27,8 @@ import {
   CustomerSearchCFA,
   getCustomerContactData,
   addAllCustomerContacts,
+  getChatActionDrawer,
+  useParseCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AttributeOptionValue,
@@ -74,12 +76,16 @@ export const useCustomerAddDrawerV2 = ({
   const [fetchCustomerAttributesReq, fetchCustomerAttributesRes] =
     useLazyFetchAllAttributesQuery();
   const [isSwitchOn, setIsSwitchOn] = useState(true);
+  const [isParsingCustomer, setIsParsingCustomer] = useState(false);
   const [updateCustomerAPI, updateCustomerResponse] =
     useOrgsUpdateCustomersMutation();
+  const [parseCustomerAPI, parseCustomerReponse] = useParseCustomerMutation();
 
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { generateFileUrlPayload, messageText } = actionDrawer;
 
   // Country selection state - separate for each mobile number
   const [selectedCountryMobile1, setSelectedCountryMobile1] =
@@ -148,6 +154,86 @@ export const useCustomerAddDrawerV2 = ({
     useUpdateGroupMembersMutation();
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
+
+  useEffect(() => {
+    const callParseCustomerAPI = async () => {
+      if (
+        isOpenDrawer.open &&
+        isOpenDrawer.type === 'new' &&
+        (messageText || generateFileUrlPayload)
+      ) {
+        setIsParsingCustomer(true);
+
+        try {
+          const formDataToSend = new FormData();
+
+          if (messageText) {
+            formDataToSend.append('text', messageText);
+          }
+
+          // if (generateFileUrlPayload) {
+          //   formDataToSend.append('file', generateFileUrlPayload);
+          // }
+
+          const response = await parseCustomerAPI({
+            formData: formDataToSend,
+            sellerWorkspaceId: workspaceId,
+          }).unwrap();
+          console.log('response***', response);
+
+          if (response) {
+            setFormData((prev) => ({
+              ...prev,
+              firmName: response.companyName || prev.firmName,
+              name: response.name || prev.name,
+              mobile: response.mobile_number_1
+                ? `91${response.mobile_number_1.toString()}`
+                : prev.mobile,
+              mobile2: response.mobile_number_2
+                ? `91${response.mobile_number_2.toString()}`
+                : prev.mobile2,
+              email: response.email || prev.email,
+              address1: response.address || prev.address1,
+            }));
+
+            dispatch(
+              showToast({
+                message: 'Customer details extracted successfully!',
+                type: ErrorVariants.SUCCESS,
+                canDisplay: true,
+                responseStatus: 'Success',
+              })
+            );
+
+            // clear messageTExt & generateFileUrl from the store
+          }
+        } catch (error) {
+          console.error('Error parsing customer details:', error);
+
+          dispatch(
+            showToast({
+              message:
+                'Failed to extract customer details. Please enter manually.',
+              type: ErrorVariants.WARNING,
+              canDisplay: true,
+              responseStatus: 'Error',
+            })
+          );
+        } finally {
+          setIsParsingCustomer(false);
+        }
+      }
+    };
+
+    callParseCustomerAPI();
+  }, [
+    isOpenDrawer.open,
+    isOpenDrawer.type,
+    messageText,
+    generateFileUrlPayload,
+    parseCustomerAPI,
+    workspaceId,
+  ]);
 
   // Initialize countries on drawer open/edit - separate for each mobile
   useEffect(() => {
@@ -1029,7 +1115,9 @@ export const useCustomerAddDrawerV2 = ({
   };
 
   const isLoading =
-    updateCustomerResponse.isLoading || createNewCustomerAPIResponse.isLoading;
+    updateCustomerResponse.isLoading ||
+    createNewCustomerAPIResponse.isLoading ||
+    isParsingCustomer;
 
   return {
     formData,
@@ -1050,5 +1138,6 @@ export const useCustomerAddDrawerV2 = ({
     openCustomFieldsDrawer,
     selectedCountryMobile1,
     selectedCountryMobile2,
+    isParsingCustomer,
   };
 };
