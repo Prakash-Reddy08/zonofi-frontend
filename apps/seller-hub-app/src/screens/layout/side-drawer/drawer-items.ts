@@ -98,15 +98,17 @@ export const DRAWER_ITEMS: DrawerItems[] = [
       { label: 'Collect Payment', route: SELLER_WEBAPP_ROUTES.PAYMENT },
       { label: 'Accept Payment', route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS },
       { label: 'Send Invoices', route: SELLER_WEBAPP_ROUTES.INVOICES_LIST },
+      { label: 'Upload Invoice', route: SELLER_WEBAPP_ROUTES.UPLOAD_INVOICE },
+      {
+        label: 'Upload Dispatch Note',
+        route: SELLER_WEBAPP_ROUTES.UPLOAD_DISPATCH_NOTE,
+      },
     ],
   },
   {
     label: 'Ledger',
     icon: PaymentIcon,
-    isExpanded: false,
-    children: [
-      { label: 'Send Ledger', route: SELLER_WEBAPP_ROUTES.SEND_LEDGER },
-    ],
+    route: SELLER_WEBAPP_ROUTES.SEND_LEDGER,
   },
   {
     label: 'Dispatch Notes',

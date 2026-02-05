@@ -251,6 +251,20 @@ const ViewSelectedScreen = lazy(() =>
     })
   )
 );
+const UplaodInvoiceScreen = lazy(() =>
+  import(
+    '../screens/invoices-screens/upload-invoice/upload-invoice-screen'
+  ).then((m) => ({
+    default: m.UplaodInvoiceScreen,
+  }))
+);
+const UplaodDispatchNoteScreen = lazy(() =>
+  import(
+    '../screens/dispatch-notes/uplaod-dispatch-note/upload-dispatch-note-screen'
+  ).then((m) => ({
+    default: m.UplaodDispatchNoteScreen,
+  }))
+);
 
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
@@ -321,6 +335,22 @@ export const AppNavigator: React.FC = () => {
           SELLER_WEBAPP_ROUTES.PRODUCTS_LIST.replace(':customerId', item?.id)
         );
         break;
+      case CustomerListActionType.UPLOAD_INVOICE:
+        navigate(
+          SELLER_WEBAPP_ROUTES.UPLOAD_INVOICE_CUSTOMER.replace(
+            ':customerId',
+            item?.id
+          )
+        );
+        break;
+      case CustomerListActionType.UPLOAD_DISPATCH_NOTE:
+        navigate(
+          SELLER_WEBAPP_ROUTES.UPLOAD_DISPATCH_NOTE_CUSTOMER.replace(
+            ':customerId',
+            item?.id
+          )
+        );
+        break;
       default:
         break;
     }
@@ -355,20 +385,10 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
               element={<ActiveCustomersScreen />}
             />
-
             <Route
-              path={SELLER_WEBAPP_ROUTES.SEND_LEDGER}
-              element={
-                <SelectCustomerListActionScreen
-                  title="Send Ledger"
-                  type={CustomerListActionType.SEND_LEDGER}
-                  onSelectCustomer={(item) =>
-                    onCustomerSelect(CustomerListActionType.SEND_LEDGER, item)
-                  }
-                />
-              }
+              path={SELLER_WEBAPP_ROUTES.PRODUCTS_LIST}
+              element={<CustomerProductsListScreen />}
             />
-
             <Route
               path={SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}
               element={<CustomerDetailsScreen />}
@@ -406,6 +426,24 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
               element={<CreateInvoiceSucessScreen />}
             />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.CREATE_ORDER}
+              element={
+                <SelectCustomerListActionScreen
+                  title="Create Order"
+                  type={CustomerListActionType.CREATE_ORDER}
+                  onSelectCustomer={(item) =>
+                    onCustomerSelect(CustomerListActionType.CREATE_ORDER, item)
+                  }
+                />
+              }
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.CART}
+              element={<CustomerCartScreen />}
+            >
+              <Route path=":customerId" element={<CustomerCartScreen />} />
+            </Route>
 
             {/* Product routes */}
             <Route
@@ -458,6 +496,27 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}
               element={<SendPaymentRequestScreen />}
             />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.UPLOAD_INVOICE}
+              element={
+                <SelectCustomerListActionScreen
+                  title="Upload Invoice"
+                  type={CustomerListActionType.UPLOAD_INVOICE}
+                  onSelectCustomer={(item) =>
+                    onCustomerSelect(
+                      CustomerListActionType.UPLOAD_INVOICE,
+                      item
+                    )
+                  }
+                />
+              }
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.UPLOAD_INVOICE_CUSTOMER}
+              element={<UplaodInvoiceScreen />}
+            >
+              <Route path=":customerId" element={<UplaodInvoiceScreen />} />
+            </Route>
 
             {/* Payment routes */}
             <Route
@@ -502,6 +561,20 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
               element={<ChoosePlan />}
             />
+
+            {/* Ledger routes */}
+            <Route
+              path={SELLER_WEBAPP_ROUTES.SEND_LEDGER}
+              element={
+                <SelectCustomerListActionScreen
+                  title="Send Ledger"
+                  type={CustomerListActionType.SEND_LEDGER}
+                  onSelectCustomer={(item) =>
+                    onCustomerSelect(CustomerListActionType.SEND_LEDGER, item)
+                  }
+                />
+              }
+            />
             <Route
               path={SELLER_WEBAPP_ROUTES.LEDGER_LIST}
               element={<LedgerListViewScreen />}
@@ -511,6 +584,7 @@ export const AppNavigator: React.FC = () => {
               element={<LedgerPreviewScreen />}
             />
 
+            {/* Dispatch Note routes */}
             <Route
               path={SELLER_WEBAPP_ROUTES.DISPATCH_NOTES}
               element={<DispatchNotesScreen />}
@@ -531,27 +605,28 @@ export const AppNavigator: React.FC = () => {
               }
             />
             <Route
-              path={SELLER_WEBAPP_ROUTES.CREATE_ORDER}
+              path={SELLER_WEBAPP_ROUTES.UPLOAD_DISPATCH_NOTE}
               element={
                 <SelectCustomerListActionScreen
-                  title="Create Order"
-                  type={CustomerListActionType.CREATE_ORDER}
+                  title="Upload Dispatch Note"
+                  type={CustomerListActionType.UPLOAD_DISPATCH_NOTE}
                   onSelectCustomer={(item) =>
-                    onCustomerSelect(CustomerListActionType.CREATE_ORDER, item)
+                    onCustomerSelect(
+                      CustomerListActionType.UPLOAD_DISPATCH_NOTE,
+                      item
+                    )
                   }
                 />
               }
             />
             <Route
-              path={SELLER_WEBAPP_ROUTES.PRODUCTS_LIST}
-              element={<CustomerProductsListScreen />}
-            />
-
-            <Route
-              path={SELLER_WEBAPP_ROUTES.CART}
-              element={<CustomerCartScreen />}
+              path={SELLER_WEBAPP_ROUTES.UPLOAD_DISPATCH_NOTE_CUSTOMER}
+              element={<UplaodDispatchNoteScreen />}
             >
-              <Route path=":customerId" element={<CustomerCartScreen />} />
+              <Route
+                path=":customerId"
+                element={<UplaodDispatchNoteScreen />}
+              />
             </Route>
 
             {/* Catch-all for authenticated users with workspace */}

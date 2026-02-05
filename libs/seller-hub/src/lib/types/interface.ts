@@ -109,6 +109,8 @@ export enum CustomerListActionType {
   SEND_LEDGER = 'send-ledger',
   CREATE_ORDER = 'create-order',
   COLLECT_PAYMENT = 'collect-payment',
+  UPLOAD_INVOICE = 'upload-invoice',
+  UPLOAD_DISPATCH_NOTE = 'upload-dispatch-note',
 }
 
 export enum SendSelectedType {
