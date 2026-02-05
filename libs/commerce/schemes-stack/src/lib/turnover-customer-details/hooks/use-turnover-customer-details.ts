@@ -741,6 +741,9 @@ export const useTurnoverCustomerDetails = () => {
             id: true,
             scheme_id: true,
             total_amount: true,
+            total_amount_with_tax: true,
+            contribution: true,
+            status: true,
             turnover_scheme: {
               id: true,
               code: true,
@@ -965,12 +968,21 @@ export const useTurnoverCustomerDetails = () => {
       }
 
       // Calculate contribution SKUs (lines with scheme_id) and contribution amount
+      // Match invoice details: use contribution (custom) when available, else line total
       const contributionLines = invoiceLines.filter(
-        (line: any) => line.scheme_id
+        (line: any) => line.scheme_id && line.status === 'MAPPED'
       );
       const contributionSKUs = contributionLines.length;
       const contributionAmount = contributionLines.reduce(
-        (sum: number, line: any) => sum + (Number(line.total_amount) || 0),
+        (sum: number, line: any) => {
+          const lineContrib =
+            line.contribution != null && line.contribution !== undefined
+              ? Number(line.contribution)
+              : Number(line.total_amount_with_tax) ||
+                Number(line.total_amount) ||
+                0;
+          return sum + lineContrib;
+        },
         0
       );
 
