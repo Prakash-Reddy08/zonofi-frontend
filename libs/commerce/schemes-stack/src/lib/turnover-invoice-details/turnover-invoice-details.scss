@@ -236,6 +236,26 @@
         }
       }
 
+      // Firm name row (name + optional tag)
+      .summary-card-firm-name-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .summary-card-not-found-tag {
+        display: inline-block;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #dd360c;
+        background-color: #ffebe6;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+
       // Firm name hyperlink styles
       .summary-card-firm-link {
         background: none;
@@ -254,6 +274,20 @@
         &:focus {
           outline: 2px solid #32a7e8;
           outline-offset: 2px;
+        }
+
+        &--not-found {
+          color: #dd360c;
+          cursor: default;
+          text-decoration: none;
+
+          &:hover {
+            color: #dd360c;
+          }
+
+          &:focus {
+            outline: 2px solid #dd360c;
+          }
         }
       }
 
