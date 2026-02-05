@@ -10,37 +10,6 @@ interface StatusTagProps {
   color: string;
 }
 
-export const StatusTag: React.FC<StatusTagProps> = ({
-  mainText,
-  background,
-  color,
-}) => {
-  return (
-    <div
-      style={{
-        backgroundColor: background,
-        borderColor: 'transparent',
-        borderRadius: 3,
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: 17,
-      }}
-    >
-      <span
-        style={{
-          color: color,
-          fontSize: 12,
-          lineHeight: 25,
-          ...fontConfig.default.regular,
-        }}
-      >
-        {mainText}
-      </span>
-    </div>
-  );
-};
-
 const getProductSegmentStyle = (
   metric: ProductSegmentMetric
 ): { background: string; color: string; emoji: string } => {

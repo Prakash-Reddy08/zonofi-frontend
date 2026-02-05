@@ -254,19 +254,3 @@ export const ToastContent: React.FC<any> = ({
     </div>
   );
 };
-
-export const PushNotificationPopUp = () => {
-  return (
-    <ToastContainer
-      position="top-right"
-      autoClose={5000}
-      hideProgressBar={true}
-      closeOnClick={false}
-      newestOnTop={true}
-      pauseOnFocusLoss
-      draggable
-      pauseOnHover
-      theme="light"
-    />
-  );
-};
