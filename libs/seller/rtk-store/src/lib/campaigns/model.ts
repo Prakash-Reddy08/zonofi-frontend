@@ -258,6 +258,8 @@ export interface CampaignItem {
   };
   name: string;
   isCTWAEnabled?: boolean;
+  isRecurring?: boolean;
+  scheduleScope?: 'CAMPAIGN' | 'CUSTOMER';
   customers?: customer[];
   adSource?: AdSource;
   description: string;

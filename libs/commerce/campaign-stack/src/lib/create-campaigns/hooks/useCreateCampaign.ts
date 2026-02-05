@@ -1112,7 +1112,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               : {}),
             ...(campaignData?.selectedTab === 2
               ? {
-                  customerSegmentIds: campaignData?.customerSegmentIds?.map(
+                  customerGroups: campaignData?.customerSegmentIds?.map(
                     (x) => ({ id: x, type: 'segments' })
                   ),
                 }
