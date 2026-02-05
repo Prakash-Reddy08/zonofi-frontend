@@ -15,12 +15,15 @@ import { getDocumentAsync } from '../helper';
 import { SVGS } from '../assets';
 
 interface UseMediaHandlersProps {
+  setUploadedMedia: React.Dispatch<React.SetStateAction<FileUploadOutput[]>>;
   onAfterDelete?: (media: FileUploadOutput, parseId?: number) => void;
   paymentId?: string;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
 export const useMediaHandlers = ({
+  setUploadedMedia,
   onAfterDelete,
   paymentId = '',
 }: UseMediaHandlersProps) => {
@@ -28,12 +31,9 @@ export const useMediaHandlers = ({
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const [deleteFile] = useLazyDeleteDocumentQuery();
-
-  const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
-  const [selectedMedia, setSelectedMedia] = useState<
-    FileUploadOutput | undefined
-  >();
+  const [selectedMedia, setSelectedMedia] = useState<FileUploadOutput>();
   const [activeModal, setActiveModal] = useState<MediaActiveModal>('NONE');
+
   const [imageParseState, setImageParseState] = useState<{
     shouldParseImage: boolean;
     imageIdToParse?: number;
@@ -71,6 +71,7 @@ export const useMediaHandlers = ({
 
     if (result?.type === 'success' && result.output?.length) {
       const file = result.output[0];
+
       if (file.size && file.size > MAX_FILE_SIZE) {
         dispatch(
           showToast({
@@ -80,7 +81,6 @@ export const useMediaHandlers = ({
             responseStatus: 'Error',
           })
         );
-
         setActiveModal('NONE');
         return;
       }
@@ -88,7 +88,7 @@ export const useMediaHandlers = ({
       const newMedia: FileUploadOutput = {
         uri: file.uri,
         name: file.name,
-        file: file.file as unknown as File,
+        file: file.file as File,
         lastModified: file.lastModified,
         size: file.size,
         data: file.data,
@@ -96,6 +96,7 @@ export const useMediaHandlers = ({
 
       setUploadedMedia((prev) => [...prev, newMedia]);
     }
+
     setActiveModal('NONE');
   };
 
@@ -106,18 +107,20 @@ export const useMediaHandlers = ({
       setUploadedMedia((prev) =>
         prev.filter((item) => item.lastModified !== selectedMedia.lastModified)
       );
+
       if ((media?.uri as string)?.startsWith('https://')) {
-        const fileNameParts = media.name.split('/');
-        const sequenceNo = fileNameParts[0];
+        const [sequenceNo] = media.name.split('/');
         await deleteFile({
           workspaceId: sellerWorkspaceId,
           documentType: 'payment',
           subType: 'transactions',
-          entityId: paymentId as string,
-          sequenceNo: sequenceNo,
+          entityId: paymentId,
+          sequenceNo,
         });
       }
+
       onAfterDelete?.(media, parseId);
+
       setActiveModal('NONE');
 
       dispatch(
@@ -170,30 +173,25 @@ export const useMediaHandlers = ({
       icon: SVGS.ImageFrame,
       text: 'Choose from Photos',
       textClass: 'text-black',
-      onPress: () => {
-        handleFileSelect('gallery');
-      },
+      onPress: () => handleFileSelect('gallery'),
     },
     {
       icon: SVGS.CameraIcon,
       text: 'Take Photo',
       textClass: 'text-black',
-      onPress: () => {
-        handleFileSelect('camera');
-      },
+      onPress: () => handleFileSelect('camera'),
     },
   ];
 
   return {
-    uploadedMedia,
     selectedMedia,
     activeModal,
-    parseId,
-    onParsePress,
+    imageParseState,
     onMediaPress,
     onThreeDotPress,
-    onDeletePress,
     mediaActions,
     uploadMediaActions,
+    setActiveModal,
+    setImageParseState,
   };
 };

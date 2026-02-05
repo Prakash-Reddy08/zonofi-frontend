@@ -251,18 +251,18 @@ const ViewSelectedScreen = lazy(() =>
     })
   )
 );
-const UplaodInvoiceScreen = lazy(() =>
+const UploadInvoiceScreen = lazy(() =>
   import(
     '../screens/invoices-screens/upload-invoice/upload-invoice-screen'
   ).then((m) => ({
-    default: m.UplaodInvoiceScreen,
+    default: m.UploadInvoiceScreen,
   }))
 );
-const UplaodDispatchNoteScreen = lazy(() =>
+const UploadDispatchNoteScreen = lazy(() =>
   import(
     '../screens/dispatch-notes/uplaod-dispatch-note/upload-dispatch-note-screen'
   ).then((m) => ({
-    default: m.UplaodDispatchNoteScreen,
+    default: m.UploadDispatchNoteScreen,
   }))
 );
 
@@ -513,9 +513,9 @@ export const AppNavigator: React.FC = () => {
             />
             <Route
               path={SELLER_WEBAPP_ROUTES.UPLOAD_INVOICE_CUSTOMER}
-              element={<UplaodInvoiceScreen />}
+              element={<UploadInvoiceScreen />}
             >
-              <Route path=":customerId" element={<UplaodInvoiceScreen />} />
+              <Route path=":customerId" element={<UploadInvoiceScreen />} />
             </Route>
 
             {/* Payment routes */}
@@ -621,11 +621,11 @@ export const AppNavigator: React.FC = () => {
             />
             <Route
               path={SELLER_WEBAPP_ROUTES.UPLOAD_DISPATCH_NOTE_CUSTOMER}
-              element={<UplaodDispatchNoteScreen />}
+              element={<UploadDispatchNoteScreen />}
             >
               <Route
                 path=":customerId"
-                element={<UplaodDispatchNoteScreen />}
+                element={<UploadDispatchNoteScreen />}
               />
             </Route>
 
