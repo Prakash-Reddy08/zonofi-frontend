@@ -35,6 +35,7 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
     cfas,
     isLoading,
     onSearchCfaLocations,
+    onClearSearch,
     pageNo,
     pageSize,
     pagination,
@@ -56,7 +57,7 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '40%',
+          width: '50%',
           overflowX: 'hidden',
           zIndex: 999999,
           display: 'flex',
@@ -73,6 +74,7 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
               search={{
                 placeholderText: 'Search CFA Locations',
                 handleKeyEnter: onSearchCfaLocations,
+                onCancelSearch: onClearSearch,
                 showEnterIcon: true,
                 searchActiveScreen: 'distributor-remap-drawer',
               }}

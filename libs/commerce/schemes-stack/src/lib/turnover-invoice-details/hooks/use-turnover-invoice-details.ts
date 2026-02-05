@@ -102,7 +102,14 @@ export const useTurnoverInvoiceDetails = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
 
-  const searchText = useAppSelector(getSearchKey);
+  // When remap drawer search is active, ignore searchKey changes so the page doesn't re-render on every keystroke (avoids input delay)
+  const searchText = useAppSelector((state) => {
+    const activeScreen = getSearchActiveScreen(state);
+    return activeScreen === 'distributor-remap-drawer' ||
+      activeScreen === 'buyer-remap-drawer'
+      ? ''
+      : getSearchKey(state);
+  });
   const searchActiveScreen = useAppSelector(getSearchActiveScreen);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const location = useLocation();
@@ -614,6 +621,7 @@ export const useTurnoverInvoiceDetails = () => {
   }, []);
 
   useEffect(() => {
+    if (openDistributorRemapDrawer || openBuyerRemapDrawer) return;
     refetchInvoiceDetails();
     getProductsAmount();
     getContributionAmount();
@@ -624,6 +632,8 @@ export const useTurnoverInvoiceDetails = () => {
     pageSize,
     searchText,
     workspaceId,
+    openDistributorRemapDrawer,
+    openBuyerRemapDrawer,
   ]);
 
   const apiDetail =

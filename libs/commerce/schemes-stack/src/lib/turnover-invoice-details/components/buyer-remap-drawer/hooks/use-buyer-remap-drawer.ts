@@ -14,7 +14,7 @@ import {
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useUpdateTurnoverInvoiceMutation } from '@zonofi/graph-ql-store';
 import { getSelectedPaths } from '@zonofi/commerce-common';
 
@@ -54,18 +54,16 @@ export const useBuyerRemapDrawer = ({
     useUpdateTurnoverInvoiceMutation();
   const [getCustomerFiltersReq, getCustomerFiltersRes] =
     useLazyGetCustomerFilterQuery();
-  const prevSearchKeyRef = useRef(searchKey);
+  const [searchTrigger, setSearchTrigger] = useState(0);
 
   const onSearchBuyer = () => {
     setPageNo(1);
-    const payload = payloadFn();
-    getCustomersReq({
-      ...payload,
-      workspaceId: workspaceId,
-      pageNo: 1,
-      pageSize: pageSize,
-      ...(searchKey ? { searchKey } : {}),
-    });
+    setSearchTrigger((t) => t + 1);
+  };
+
+  const onClearSearch = () => {
+    setPageNo(1);
+    setSearchTrigger((t) => t + 1);
   };
 
   const handleReplaceBuyer = async (customer: {
@@ -322,31 +320,18 @@ export const useBuyerRemapDrawer = ({
     });
   }, []);
 
-  // Single source of fetch: pass pageNo, pageSize and searchKey so pagination works with search (same pattern as payment/product/distributor-remap)
+  // Single source of fetch: only on open, pagination change, filters, or Enter (searchTrigger). Search runs only on Enter, not on every keystroke.
   useEffect(() => {
     if (!open) return;
     const payload = payloadFn();
-    const isSearchKeyChange = prevSearchKeyRef.current !== searchKey;
-    if (isSearchKeyChange) {
-      prevSearchKeyRef.current = searchKey;
-      setPageNo(1);
-      getCustomersReq({
-        ...payload,
-        workspaceId: workspaceId,
-        pageNo: 1,
-        pageSize: pageSize,
-        ...(searchKey ? { searchKey } : {}),
-      });
-    } else {
-      getCustomersReq({
-        ...payload,
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        ...(searchKey ? { searchKey } : {}),
-      });
-    }
-  }, [appliedFilters, open, pageNo, pageSize, searchKey, workspaceId]);
+    getCustomersReq({
+      ...payload,
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      ...(searchKey ? { searchKey } : {}),
+    });
+  }, [appliedFilters, open, pageNo, pageSize, searchTrigger, workspaceId]);
 
   useEffect(() => {
     if (open) {
@@ -376,6 +361,7 @@ export const useBuyerRemapDrawer = ({
       getCustomersRes?.isLoading ||
       updateTurnoverInvoiceResponse?.isLoading,
     onSearchBuyer,
+    onClearSearch,
     pageNo,
     pageSize,
     pagination,
