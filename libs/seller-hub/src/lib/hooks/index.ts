@@ -17,3 +17,4 @@ export * from './use-debounced-offline-search';
 export * from './use-offline-filter';
 export * from './use-customer-list';
 export * from './use-send-selected';
+export * from './use-media-handlers';
