@@ -402,36 +402,6 @@ export const SlabSettingsTab = forwardRef<
 
     return (
       <div className="slab-settings-tab">
-        <div className="slab-settings-tab-info">
-          <img
-            src={SHARED_SVGS.InfoIcon as string}
-            alt="info"
-            width={16}
-            height={16}
-            style={{ display: 'block' }}
-          />
-          <GetString
-            text={`Configured ${schemeTypeText} slabs in config settings. To change go to `}
-            fontSize="12px"
-            fontColor="#262626"
-            style={{ lineHeight: '16px' }}
-          />
-          <a
-            href={PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS}
-            onClick={(e) => {
-              e.preventDefault();
-              if (onOpenConfigSettings) {
-                onOpenConfigSettings();
-              } else {
-                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS);
-              }
-            }}
-            className="slab-settings-tab-link"
-          >
-            config settings
-          </a>
-        </div>
-
         <div className="slab-settings-tab-table-container">
           <div className="slab-settings-tab-table">
             {/* Header */}

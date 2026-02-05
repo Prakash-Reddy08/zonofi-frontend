@@ -58,6 +58,7 @@ export const initialMiscellaneousState: Miscellaneous = {
     invoiceNumber: undefined,
     contributionValue: undefined,
   },
+  schemeType: 'VALUE',
 };
 
 export const miscellaneousSlice = createSlice({
@@ -202,6 +203,9 @@ export const miscellaneousSlice = createSlice({
     ) {
       state.turnoverInvoiceSuccessModal = action.payload;
     },
+    updateSchemeType(state, action: PayloadAction<'POINTS' | 'VALUE'>) {
+      state.schemeType = action.payload;
+    },
   },
 });
 
@@ -237,6 +241,7 @@ export const {
   updateIsAssignTags,
   updateSuccesOrderModal,
   updateTurnoverInvoiceSuccessModal,
+  updateSchemeType,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -367,4 +372,9 @@ export const getSuccessOrderModal = createSelector(
 export const getTurnoverInvoiceSuccessModal = createSelector(
   getMiscellaneousSliceState,
   (state) => state.turnoverInvoiceSuccessModal
+);
+
+export const getSchemeType = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.schemeType
 );

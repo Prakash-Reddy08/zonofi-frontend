@@ -12,7 +12,11 @@ import {
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  SiftScreenEnum,
+  getSchemeType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import { TurnoverChipFilters } from '../turnover-chip-filters/turnover-chip-filters';
 
@@ -53,6 +57,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
     isLoading,
   } = useTurnoverCustomers();
   const navigate = useNavigate();
+  const schemeType = useAppSelector(getSchemeType);
 
   const columns = useReactTableCell(turnOverCustomerConfig as any);
   const [isAddSchemeHovered, setIsAddSchemeHovered] = React.useState(false);
@@ -122,7 +127,10 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
         totalInvoices: String(cust.totalInvoices),
         totalInvoicesAmount: getFormattedAmount(cust.totalInvoicesAmount),
         schemeSKUs: String(cust.schemeSKUs),
-        contributionAmount: getFormattedAmount(cust.contributionAmount),
+        contributionAmount:
+          schemeType === 'POINTS'
+            ? cust.contributionAmount?.toString() || '0'
+            : getFormattedAmount(cust.contributionAmount),
         appliedSchemes: String(cust.appliedSchemes),
         action: (
           <button
