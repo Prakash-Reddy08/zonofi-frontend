@@ -117,6 +117,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
     paginatedList,
     handleKeyEnter,
     onClearSearch,
+    slabNames,
   } = useTurnoverCustomerDetails();
 
   const columns = useReactTableCell(
@@ -187,46 +188,6 @@ export const TurnoverCustomerDetails: React.FC = () => {
           totalInvoicesAmount: getFormattedAmount(scheme.totalInvoicesAmount),
           contributionSKUs: String(scheme.contributionSKUs),
           contributionAmount: getFormattedAmount(scheme.contributionAmount),
-          slab: (
-            <SlabProgress
-              sourceName={'S1'}
-              destName={'S2'}
-              progress={progress}
-              tooltipContent={
-                <div style={{ padding: 'px' }}>
-                  <span
-                    className="primary-font-regular"
-                    style={{ fontWeight: 500, marginBottom: 0.5 }}
-                  >
-                    {currentSlabName}{' '}
-                    {progress === 100 ? 'Completed' : 'In Progress'}
-                  </span>
-                  {remainingAmount > 0 ? (
-                    <span
-                      className="primary-font-semibold"
-                      style={{ marginBottom: 0.5 }}
-                    >
-                      Achieve {getFormattedAmount(remainingAmount)} to reach{' '}
-                      {nextSlabName}
-                    </span>
-                  ) : (
-                    <span
-                      className="primary-font-semiboold"
-                      style={{ marginBottom: 0.5 }}
-                    >
-                      Target achieved! 🎉
-                    </span>
-                  )}
-                  <span
-                    className="primary-font-bold"
-                    style={{ fontWeight: 600, marginBottom: 0.5 }}
-                  >
-                    Current: {getFormattedAmount(scheme.contributionAmount)}
-                  </span>
-                </div>
-              }
-            />
-          ),
           action: (
             <button
               type="button"
@@ -467,6 +428,81 @@ export const TurnoverCustomerDetails: React.FC = () => {
               fontStyle="semibold"
             />
           </div>
+          {customerSummaryDetails.slab && (
+            <div className="turnover-customer-details-kpi">
+              <GetString
+                text="Slab Progress"
+                fontSize="12px"
+                fontStyle="regular"
+                fontColor="#8C8C8C"
+              />
+              <div className="turnover-customer-details-slab-progress">
+                <SlabProgress
+                  sourceName={slabNames.currentSlab}
+                  destName={slabNames.nextSlab}
+                  progress={Math.min(
+                    100,
+                    Math.round(
+                      (customerSummaryDetails.kpis.contributionAmount /
+                        (customerSummaryDetails.slab.slabTargetAmount || 1)) *
+                        100
+                    )
+                  )}
+                  tooltipContent={
+                    <div style={{ padding: '8px' }}>
+                      <span
+                        className="primary-font-regular"
+                        style={{ fontWeight: 500, marginBottom: 8 }}
+                      >
+                        {customerSummaryDetails.slab.slabName}{' '}
+                        {Math.min(
+                          100,
+                          Math.round(
+                            (customerSummaryDetails.kpis.contributionAmount /
+                              (customerSummaryDetails.slab.slabTargetAmount ||
+                                1)) *
+                              100
+                          )
+                        ) === 100
+                          ? 'Completed'
+                          : 'In Progress'}
+                      </span>
+                      {customerSummaryDetails.slab.slabTargetAmount >
+                      customerSummaryDetails.kpis.contributionAmount ? (
+                        <span
+                          className="primary-font-semibold"
+                          style={{ marginBottom: 8 }}
+                        >
+                          Achieve{' '}
+                          {getFormattedAmount(
+                            customerSummaryDetails.slab.slabTargetAmount -
+                              customerSummaryDetails.kpis.contributionAmount
+                          )}{' '}
+                          to reach {slabNames.nextSlab}
+                        </span>
+                      ) : (
+                        <span
+                          className="primary-font-semiboold"
+                          style={{ marginBottom: 8 }}
+                        >
+                          Target achieved! 🎉
+                        </span>
+                      )}
+                      <span
+                        className="primary-font-bold"
+                        style={{ fontWeight: 600, marginBottom: 8 }}
+                      >
+                        Current:{' '}
+                        {getFormattedAmount(
+                          customerSummaryDetails.kpis.contributionAmount
+                        )}
+                      </span>
+                    </div>
+                  }
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

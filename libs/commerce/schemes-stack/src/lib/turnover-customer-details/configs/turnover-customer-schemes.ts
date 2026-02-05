@@ -33,10 +33,6 @@ export const turnoverCustomerSchemesConfig: Record<any, ColumnConfig> = {
     alignment: 'flex-end',
     sortField: 'contributionAmount',
   },
-  slab: {
-    name: 'Slab',
-    isComponent: true,
-  },
   action: {
     name: 'Actions',
     alignment: 'flex-end',
