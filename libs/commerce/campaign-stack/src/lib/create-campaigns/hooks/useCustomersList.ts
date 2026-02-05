@@ -317,6 +317,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   useEffect(() => {
     if (deleteCampaignAudienceResponse?.isSuccess) {
       getCampaignCustomer();
+      const idsToDelete =
+        deleteCampaignAudienceResponse?.originalArgs?.body?.customerIds;
+      const newData =
+        campaignData?.customerLevelCampaignFrequency?.filter(
+          (x) => x?.inviteId && !idsToDelete?.includes(x?.inviteId)
+        ) ?? [];
+      onChange('customerLevelCampaignFrequency', newData);
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -345,6 +352,28 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         addCustomerSuccess(draftCustomerIds);
       }
       closeDetailsDrawer && closeDetailsDrawer();
+      if (campaignData?.scheduleCustomerLevel) {
+        const ids: string[] =
+          createCampaignResponse?.originalArgs?.body?.customerIds ?? [];
+
+        const data = ids?.map((x, index) => ({
+          startDate: campaignData?.startDate,
+          startTime: campaignData?.startTime,
+          repeatFrequency: '',
+          repeatType: '',
+          endDate: '',
+          weekDays: '',
+          triggerOnDay: '',
+          triggerOnWeekDay: '',
+          isTriggerOnDay: false,
+          inviteId: x,
+          index: index,
+        }));
+        onChange('customerLevelCampaignFrequency', [
+          ...(campaignData?.customerLevelCampaignFrequency ?? []),
+          ...data,
+        ]);
+      }
     } else if (createCampaignResponse.isError) {
       closeDetailsDrawer && closeDetailsDrawer();
       dispatch(
