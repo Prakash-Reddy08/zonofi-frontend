@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import {
   APP_TYPE,
   dispatch,
@@ -11,6 +10,7 @@ import {
   useAppSelector,
   useLazyDeleteDocumentQuery,
 } from '@zonofi/zono-money-store';
+import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import { defaultPaymentDetails, paymentTypeFields } from '../../constant';
 import { SVGS } from '../../../assets';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
@@ -19,7 +19,9 @@ import { useParseImageFile } from './use-parse-image';
 import { useSavePayment } from './use-save-payment';
 import { useParams } from 'react-router-dom';
 import { PaymentInputField } from '../../payment-input';
+import { MediaActiveModal } from '../../../types';
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 export interface UsePaymentEditHandlersProps {
   paymentDetails: PaymentDetailsMap;
   setPaymentDetails: React.Dispatch<React.SetStateAction<PaymentDetailsMap>>;
@@ -46,23 +48,15 @@ export const usePaymentEditHandlers = ({
   setUploadedMedia,
 }: UsePaymentEditHandlersProps) => {
   const { paymentId = '', customerId = '' } = useParams();
-
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const apptype = useAppSelector(getAppType);
-
+  const appType = useAppSelector(getAppType);
   const [deleteFile] = useLazyDeleteDocumentQuery();
 
-  const [selectedMedia, setSelectedMedia] = useState<FileUploadOutput>();
+  const [selectedMedia, setSelectedMedia] = useState<
+    FileUploadOutput | undefined
+  >(undefined);
 
-  const [actionModalState, setActionModalState] = useState({
-    isActionOptionsVisible: false,
-    isImagePreviewVisible: false,
-  });
-
-  const [mediaModalVisibility, setMediaModalVisibility] = useState({
-    isMediaActionsVisible: false,
-    isMediaUploadVisible: false,
-  });
+  const [activeModal, setActiveModal] = useState<MediaActiveModal>('NONE');
 
   const [imageParseState, setImageParseState] = useState<{
     shouldParseImage: boolean;
@@ -82,7 +76,7 @@ export const usePaymentEditHandlers = ({
   });
 
   const { onSavePayment } = useSavePayment({
-    paymentDetails: paymentDetails || ({} as PaymentDetailsMap),
+    paymentDetails,
     paymentId,
     isOfflineUpdate: Boolean(customerId),
     paymentType: paymentState?.paymentType,
@@ -94,6 +88,158 @@ export const usePaymentEditHandlers = ({
     () => imageParseState?.imageIdToParse,
     [imageParseState]
   );
+
+  const onParsePress = () => {
+    if (!selectedMedia) return;
+    setImageParseState((p) => ({ ...p, shouldParseImage: true }));
+    setActiveModal('NONE');
+  };
+
+  const onMediaPress = (media: FileUploadOutput) => {
+    if (appType === APP_TYPE.SELLER_HUB) {
+      setSelectedMedia(media);
+      setImageParseState((p) => ({ ...p, shouldParseImage: true }));
+    }
+  };
+
+  const onThreeDotPress = (media: FileUploadOutput) => {
+    setSelectedMedia(media);
+    setImageParseState((p) => ({ ...p, shouldParseImage: false }));
+    setActiveModal('MEDIA_ACTIONS');
+  };
+
+  const handleFileSelect = async (type: 'gallery' | 'camera') => {
+    const result = await getDocumentAsync({
+      type: 'image/*',
+      multiple: false,
+      source: type,
+    });
+
+    if (result?.type === 'success' && result.output?.length) {
+      const file = result.output[0];
+      if (file.size && file.size > MAX_FILE_SIZE) {
+        dispatch(
+          showToast({
+            message: 'File size should be less than 5MB',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+
+        setActiveModal('NONE');
+        return;
+      }
+
+      const newMedia: FileUploadOutput = {
+        uri: file.uri,
+        name: file.name,
+        file: file.file as unknown as File,
+        lastModified: file.lastModified,
+        size: file.size,
+        data: file.data,
+      };
+
+      setUploadedMedia((prev) => [...prev, newMedia]);
+    }
+    setActiveModal('NONE');
+  };
+
+  const onDeletePress = async (media: FileUploadOutput) => {
+    if (!selectedMedia) return;
+
+    try {
+      setUploadedMedia((prev) =>
+        prev.filter((item) => item.lastModified !== selectedMedia.lastModified)
+      );
+      if ((media?.uri as string)?.startsWith('https://')) {
+        const fileNameParts = media.name.split('/');
+        const sequenceNo = fileNameParts[0];
+        await deleteFile({
+          workspaceId: sellerWorkspaceId,
+          documentType: 'payment',
+          subType: 'transactions',
+          entityId: paymentId as string,
+          sequenceNo: sequenceNo,
+        });
+      }
+      if (media.lastModified === parseId) {
+        setPaymentState((prev) => ({
+          ...prev,
+          selectedPaymentMode: null,
+        }));
+        setPaymentDetails(
+          defaultPaymentDetails.reduce((acc, field) => {
+            acc[field.key] = '';
+            return acc;
+          }, {} as PaymentDetailsMap)
+        );
+      }
+      setActiveModal('NONE');
+
+      dispatch(
+        showToast({
+          message: 'Attachment deleted successfully',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } catch {
+      dispatch(
+        showToast({
+          message: 'Failed to Delete Attachment',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  };
+
+  const mediaActions = [
+    {
+      icon: SVGS.ViewImage,
+      text: 'View Image',
+      textClass: 'text-black',
+      onPress: () => setActiveModal('IMAGE_PREVIEW'),
+    },
+    ...(appType === APP_TYPE.SELLER_HUB
+      ? [
+          {
+            icon: SVGS.ParseIcon,
+            text: 'Parse',
+            textClass: 'text-black',
+            onPress: onParsePress,
+          },
+        ]
+      : []),
+    {
+      icon: SVGS.DeleteIcon,
+      text: 'Delete',
+      textClass: 'text-red',
+      onPress: onDeletePress,
+    },
+  ];
+
+  const uploadMediaActions = [
+    {
+      icon: SVGS.ImageFrame,
+      text: 'Choose from Photos',
+      textClass: 'text-black',
+      onPress: () => {
+        handleFileSelect('gallery');
+      },
+    },
+    {
+      icon: SVGS.CameraIcon,
+      text: 'Take Photo',
+      textClass: 'text-black',
+      onPress: () => {
+        handleFileSelect('camera');
+      },
+    },
+  ];
 
   const handleFieldChange = useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -129,167 +275,6 @@ export const usePaymentEditHandlers = ({
     },
     [paymentTypeFields]
   );
-
-  const handleFileSelect = async (type: 'gallery' | 'camera') => {
-    const result = await getDocumentAsync({
-      type: 'image/*',
-      multiple: false,
-      source: type,
-    });
-
-    if (result?.type === 'success' && result.output?.length) {
-      processFiles(result.output);
-    }
-    setMediaModalVisibility((prev) => ({
-      ...prev,
-      isMediaUploadVisible: false,
-    }));
-  };
-
-  const processFiles = (files: FileUploadOutput[]) => {
-    if (files?.[0]) {
-      const file = files[0];
-      const newMedia: FileUploadOutput = {
-        uri: file.uri,
-        name: file.name,
-        file: file.file as unknown as File,
-        lastModified: file.lastModified,
-        size: file.size,
-        data: file.data,
-      };
-      setUploadedMedia((prev) => [...prev, newMedia]);
-    }
-    setMediaModalVisibility((prev) => ({
-      ...prev,
-      isMediaUploadVisible: false,
-    }));
-  };
-
-  const onMediaPress = (media: FileUploadOutput) => {
-    if (apptype === APP_TYPE.SELLER_HUB) {
-      setSelectedMedia(media);
-      setImageParseState((prev) => ({
-        ...prev,
-        shouldParseImage: true,
-      }));
-    }
-  };
-
-  const onParsePress = (media: FileUploadOutput) => {
-    setSelectedMedia(media);
-    setImageParseState((prev) => ({
-      ...prev,
-      shouldParseImage: true,
-    }));
-    setMediaModalVisibility((prev) => ({
-      ...prev,
-      isMediaActionsVisible: false,
-    }));
-  };
-
-  const mediaAction = [
-    {
-      icon: SVGS.ViewImage,
-      text: 'View Image',
-      textClass: 'text-black',
-      onPress: () => {
-        setActionModalState({
-          isActionOptionsVisible: false,
-          isImagePreviewVisible: true,
-        });
-      },
-    },
-    ...(apptype === APP_TYPE.SELLER_HUB
-      ? [
-          {
-            icon: SVGS.ParseIcon,
-            text: 'Parse',
-            textClass: 'text-black',
-            onPress: () => onParsePress?.(selectedMedia as FileUploadOutput),
-          },
-        ]
-      : []),
-    {
-      icon: SVGS.DeleteIcon,
-      text: 'Delete',
-      textClass: 'text-red',
-      onPress: () => onDeletePress?.(selectedMedia as FileUploadOutput),
-    },
-  ];
-
-  const uploadMediaAction = [
-    {
-      icon: SVGS.ImageFrame,
-      text: 'Choose from Photos',
-      textClass: 'text-black',
-      onPress: () => {
-        handleFileSelect('gallery');
-      },
-    },
-    {
-      icon: SVGS.CameraIcon,
-      text: 'Take Photo',
-      textClass: 'text-black',
-      onPress: () => {
-        handleFileSelect('camera');
-      },
-    },
-  ];
-
-  const onDeletePress = async (media: FileUploadOutput) => {
-    try {
-      const updatedMediaList = uploadedMedia.filter(
-        (item) => item.lastModified !== media.lastModified
-      );
-      setUploadedMedia(updatedMediaList);
-      if ((media?.uri as string)?.startsWith('https://')) {
-        const fileNameParts = media.name.split('/');
-        const sequenceNo = fileNameParts[0];
-        await deleteFile({
-          workspaceId: sellerWorkspaceId,
-          documentType: 'payment',
-          subType: 'transactions',
-          entityId: paymentId as string,
-          sequenceNo: sequenceNo,
-        });
-      }
-
-      if (media.lastModified === parseId) {
-        setPaymentState((prev) => ({
-          ...prev,
-          selectedPaymentMode: null,
-        }));
-        setPaymentDetails(
-          defaultPaymentDetails.reduce((acc, field) => {
-            acc[field.key] = '';
-            return acc;
-          }, {} as PaymentDetailsMap)
-        );
-      }
-      setMediaModalVisibility((prev) => ({
-        ...prev,
-        isMediaActionsVisible: false,
-      }));
-
-      dispatch(
-        showToast({
-          message: 'Attachment deleted successfully',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    } catch (error) {
-      dispatch(
-        showToast({
-          message: 'Failed to Delete Attachment',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
-  };
 
   const renderPaymentFields = useMemo(() => {
     const defaultFields = [...defaultPaymentDetails];
@@ -336,38 +321,17 @@ export const usePaymentEditHandlers = ({
     }
   }, [imageParseState.shouldParseImage, selectedMedia]);
 
-  const onThreeDotPress = (item: FileUploadOutput) => {
-    setSelectedMedia(item);
-    setImageParseState((prev) => ({
-      ...prev,
-      shouldParseImage: false,
-    }));
-    setMediaModalVisibility((prev) => ({
-      ...prev,
-      isMediaActionsVisible: true,
-    }));
-    setActionModalState({
-      isActionOptionsVisible: true,
-      isImagePreviewVisible: false,
-    });
-  };
-
   return {
-    handleFieldChange,
-    handleFileSelect,
-    onMediaPress,
-    uploadMediaAction,
-    mediaAction,
     selectedMedia,
-    paymentId,
-    setMediaModalVisibility,
-    saveLoader,
-    onSavePayment,
-    parseImageFile,
-    mediaModalVisibility,
-    actionModalState,
+    activeModal,
+    setActiveModal,
+    onMediaPress,
+    onThreeDotPress,
+    mediaActions,
+    uploadMediaActions,
     imageParseState,
     renderPaymentFields,
-    onThreeDotPress,
+    saveLoader,
+    onSavePayment,
   };
 };

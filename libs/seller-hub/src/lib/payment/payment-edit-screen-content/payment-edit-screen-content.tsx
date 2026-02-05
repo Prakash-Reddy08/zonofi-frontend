@@ -3,7 +3,7 @@ import {
   CommonButton,
   HeaderCard,
   ListSkeleton,
-  MediaItemView,
+  UploadMediaView,
 } from '../../components';
 import { TouchableOpacity } from '../../common';
 import { usePaymentEditHandlers } from '../hooks';
@@ -42,98 +42,52 @@ interface PaymentEditScreenContentProps {
   setUploadedMedia: React.Dispatch<React.SetStateAction<FileUploadOutput[]>>;
   onSelectInvoices?: () => void;
 }
+
 export const PaymentEditScreenContent: React.FC<
   PaymentEditScreenContentProps
-> = ({
-  paymentDetails,
-  setPaymentDetails,
-  paymentState,
-  setPaymentState,
-  uploadedMedia,
-  setUploadedMedia,
-  onSelectInvoices,
-}) => {
+> = (props) => {
   const { paymentId = '', customerId = '' } = useParams();
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
 
   const {
-    onMediaPress,
-    uploadMediaAction,
     selectedMedia,
-    setMediaModalVisibility,
+    activeModal,
+    setActiveModal,
+    onMediaPress,
+    onThreeDotPress,
+    mediaActions,
+    uploadMediaActions,
+    imageParseState,
+    renderPaymentFields,
     saveLoader,
     onSavePayment,
-    mediaModalVisibility,
-    actionModalState,
-    imageParseState,
-    mediaAction,
-    renderPaymentFields,
-    onThreeDotPress,
-  } = usePaymentEditHandlers({
-    paymentDetails,
-    setPaymentDetails,
-    paymentState,
-    setPaymentState,
-    uploadedMedia,
-    setUploadedMedia,
-  });
+  } = usePaymentEditHandlers(props);
 
   return (
     <>
       <div className="edit-payment-container">
-        {/* upload media */}
+        {/* Upload Media */}
         <div className="payment-upload-media-container">
           <HeaderCard
-            title={'UPLOAD PAYMENT RECEIPT'}
-            subtitle={
-              'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'
-            }
+            title="UPLOAD PAYMENT RECEIPT"
+            subtitle="Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB"
           />
 
-          <div className="upload-payment-media">
-            <TouchableOpacity
-              className="upload-payment-media-pick"
-              onPress={() =>
-                setMediaModalVisibility((prev) => ({
-                  ...prev,
-                  isMediaUploadVisible: true,
-                }))
-              }
-            >
-              <img src={SVGS.UploadFile} alt="Upload icon" />
-              <span className="upload-payment-media-pick--text font-regular">
-                {'Upload'}
-              </span>
-            </TouchableOpacity>
-
-            {uploadedMedia?.map((media) => (
-              <MediaItemView
-                key={media.lastModified}
-                media={media}
-                onThreeDotPress={onThreeDotPress}
-                className={`upload-payment-media-pick--bg ${
-                  selectedMedia?.lastModified === media.lastModified
-                    ? 'upload-payment-media-pick--selected'
-                    : ''
-                }`}
-                leftIcon={
-                  imageParseState.imageIdToParse === media.lastModified
-                    ? SVGS.CheckGreen
-                    : SVGS.ImageFrame
-                }
-                onMediaPress={onMediaPress}
-              />
-            ))}
-          </div>
+          <UploadMediaView
+            uploadedMedia={props.uploadedMedia}
+            selectedMedia={selectedMedia}
+            onUploadPress={() => setActiveModal('MEDIA_UPLOAD')}
+            onMediaPress={onMediaPress}
+            onThreeDotPress={onThreeDotPress}
+            imageIdToParse={imageParseState?.imageIdToParse}
+          />
         </div>
 
-        {/* render payment fields */}
+        {/* Parsed Fields */}
         <div className="payment-field-container">
           <HeaderCard
-            title={'PARSED PAYMENT DETAILS'}
-            subtitle={
-              'The information below is pre-populated from the uploaded image'
-            }
+            title="PARSED PAYMENT DETAILS"
+            subtitle="The information below is pre-populated from the uploaded image"
           />
 
           <div className="payment-details-content">
@@ -145,20 +99,21 @@ export const PaymentEditScreenContent: React.FC<
           </div>
         </div>
 
-        {/* select invoice */}
+        {/* Select Invoice */}
         <div className="payement-invoice-container">
           <HeaderCard
-            title={'SELECT INVOICES'}
-            subtitle={'Link payment to outstanding invoices'}
+            title="SELECT INVOICES"
+            subtitle="Link payment to outstanding invoices"
           />
+
           <TouchableOpacity
             className="payment-invoice-content"
-            onPress={onSelectInvoices}
+            onPress={props.onSelectInvoices}
           >
             <div className="payment-invoice-content--view">
-              <img src={SVGS.InvoiceBlack} alt="invoice back icon" />
+              <img src={SVGS.InvoiceBlack} />
               <span className="payment-invoice-content--text font-medium">
-                {'Select Invoices'}
+                Select Invoices
               </span>
             </div>
             <RightArrow />
@@ -166,62 +121,43 @@ export const PaymentEditScreenContent: React.FC<
 
           {selectedInvoiceItems?.length > 0 && (
             <div className="payment-invoice-list-content">
-              {selectedInvoiceItems.map((invoiceItem: Invoice) => (
+              {selectedInvoiceItems.map((invoice: Invoice) => (
                 <InvoiceCard
-                  key={invoiceItem.id}
-                  invoiceItem={invoiceItem}
+                  key={invoice.id}
+                  invoiceItem={invoice}
                   showDeletion
+                  showShare={false}
                   onDeletePress={(item) =>
                     dispatch(updateSelectedItemsMap(item))
                   }
-                  // isDisable
-                  showShare={false}
                 />
               ))}
             </div>
           )}
         </div>
       </div>
+
+      {/* Save */}
       <div className="payment-save-button-view">
         <CommonButton
           text={paymentId || customerId ? 'Save' : 'Upload Payment'}
           onPress={onSavePayment}
           loading={saveLoader}
-          spinnerColor={'white'}
+          spinnerColor="white"
           disabled={isSaveButtonDisabled(
-            paymentDetails,
-            paymentDetails?.paymentMode as PaymentModeType
+            props.paymentDetails,
+            props.paymentDetails?.paymentMode as PaymentModeType
           )}
-          buttonStyle={
-            isSaveButtonDisabled(
-              paymentDetails,
-              paymentDetails?.paymentMode as PaymentModeType
-            )
-              ? 'disabled-button-style'
-              : ''
-          }
         />
       </div>
 
+      {/* Modals */}
       <PaymentModalGroup
+        activeModal={activeModal}
         selectedMediaItem={selectedMedia}
-        isMediaActionModalVisible={mediaModalVisibility.isMediaActionsVisible}
-        onCloseMediaActionModal={() =>
-          setMediaModalVisibility((prev) => ({
-            ...prev,
-            isMediaActionsVisible: false,
-          }))
-        }
-        isMediaUploadModalVisible={mediaModalVisibility.isMediaUploadVisible}
-        onCloseMediaUploadModal={() =>
-          setMediaModalVisibility((prev) => ({
-            ...prev,
-            isMediaUploadVisible: false,
-          }))
-        }
-        mediaActionState={actionModalState}
-        mediaActions={mediaAction}
-        uploadMediaActions={uploadMediaAction}
+        onClose={() => setActiveModal('NONE')}
+        mediaActions={mediaActions}
+        uploadMediaActions={uploadMediaActions}
       />
     </>
   );

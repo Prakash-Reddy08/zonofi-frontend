@@ -118,3 +118,9 @@ export enum SendSelectedType {
   PAYMENT = 'payment',
   ORDER = 'order',
 }
+
+export type MediaActiveModal =
+  | 'NONE'
+  | 'MEDIA_ACTIONS'
+  | 'MEDIA_UPLOAD'
+  | 'IMAGE_PREVIEW';

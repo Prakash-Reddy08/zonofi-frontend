@@ -1,63 +1,56 @@
 import { FileUploadOutput } from '@zonofi/zono-money-store';
 import { BottomModal } from '../../components';
 import { ActionListView } from '../action-view';
+import { MediaActiveModal } from '../../types';
 
 interface PaymentModalGroupProps {
-  isMediaActionModalVisible: boolean;
-  onCloseMediaActionModal: () => void;
-
-  isMediaUploadModalVisible: boolean;
-  onCloseMediaUploadModal: () => void;
-
+  activeModal: MediaActiveModal;
   selectedMediaItem?: FileUploadOutput;
-
-  mediaActionState: {
-    isActionOptionsVisible: boolean;
-    isImagePreviewVisible: boolean;
-  };
-
+  onClose: () => void;
   mediaActions: any[];
   uploadMediaActions: any[];
 }
 
 export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
-  isMediaActionModalVisible,
-  onCloseMediaActionModal,
-  isMediaUploadModalVisible,
-  onCloseMediaUploadModal,
+  activeModal,
   selectedMediaItem,
-  mediaActionState,
+  onClose,
   mediaActions,
   uploadMediaActions,
 }) => {
+  const isActionModal =
+    activeModal === 'MEDIA_ACTIONS' || activeModal === 'IMAGE_PREVIEW';
+  const isUploadModal = activeModal === 'MEDIA_UPLOAD';
+  const shouldShowImage = activeModal === 'IMAGE_PREVIEW';
+
   return (
     <>
       <BottomModal
-        isVisible={isMediaActionModalVisible}
+        isVisible={isActionModal}
         title="Actions"
         leftText="Close"
-        rightText="Cancel"
-        onLeftAction={onCloseMediaActionModal}
-        onRightAction={onCloseMediaActionModal}
+        onLeftAction={onClose}
+        onRightAction={onClose}
         modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
         showDivider
+        leftTextStyle="close-text"
       >
         <ActionListView
           actions={mediaActions}
-          shouldShowImage={mediaActionState.isImagePreviewVisible}
+          shouldShowImage={shouldShowImage}
           imageSrc={selectedMediaItem?.uri as string}
         />
       </BottomModal>
 
       <BottomModal
-        isVisible={isMediaUploadModalVisible}
+        isVisible={isUploadModal}
         title="Actions"
         leftText="Close"
-        rightText="Cancel"
-        onLeftAction={onCloseMediaUploadModal}
-        onRightAction={onCloseMediaUploadModal}
+        onLeftAction={onClose}
+        onRightAction={onClose}
         modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
         showDivider
+        leftTextStyle="close-text"
       >
         <ActionListView actions={uploadMediaActions} />
       </BottomModal>

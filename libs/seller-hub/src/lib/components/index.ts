@@ -47,3 +47,4 @@ export * from './header-steps/header-steps';
 export * from './select-all-checkbox/select-all-checkbox-in-header';
 export * from './render-tabs/render-tabs';
 export * from './send-action';
+export * from './upload-media/upload-media-view';
