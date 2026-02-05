@@ -3,7 +3,9 @@ import './turnover-customer-details.scss';
 
 import {
   AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
   EmptyViewNew,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
@@ -13,7 +15,12 @@ import {
 } from '@zonofi/seller-design-system';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum, ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  SiftScreenEnum,
+  ListInputItemOptions,
+  clearSearch,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 import {
@@ -28,6 +35,7 @@ import { turnoverCustomerSchemesConfig } from './configs/turnover-customer-schem
 import { turnoverCustomerInvoicesConfig } from './configs/turnover-customer-invoices';
 import { isEmpty } from 'lodash';
 import { SlabProgress } from '@zonofi/commerce-common';
+import { useNavigate } from 'react-router-dom';
 
 const getSchemeStatusTagClass = (status: TurnOverCustomerSchemeStatus) => {
   switch (status) {
@@ -91,6 +99,7 @@ const getSlabRingClass = (
 };
 
 export const TurnoverCustomerDetails: React.FC = () => {
+  const navigate = useNavigate();
   const {
     customerSummaryDetails,
     selectedTab,
@@ -264,11 +273,23 @@ export const TurnoverCustomerDetails: React.FC = () => {
           id: inv.id,
           invoiceNumber: (
             <div>
-              <GetString
-                text={inv.invoiceNumber}
-                fontSize="14px"
-                fontColor="#32A7E8"
-              />
+              <button
+                type="button"
+                className="turnover-pending-invoices-invoice-link"
+                onClick={() => {
+                  navigate(
+                    `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                      inv.id
+                    )}?fromCustomer=${customerSummaryDetails.customerCode}`
+                  );
+                }}
+              >
+                <GetString
+                  text={inv.invoiceNumber}
+                  fontSize="14px"
+                  fontColor="#32A7E8"
+                />
+              </button>
               <GetString
                 text={inv.invoiceDate}
                 fontSize="12px"
@@ -353,6 +374,11 @@ export const TurnoverCustomerDetails: React.FC = () => {
     [selectedTab, customerSummaryDetails.kpis.totalSchemes]
   );
 
+  const handleBack = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS);
+    dispatch(clearSearch());
+  };
+
   return (
     <div className="turnover-customer-details">
       <div className="turnover-customer-details-header">
@@ -360,7 +386,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
           <button
             type="button"
             className="turnover-customer-details-back-btn"
-            onClick={() => window.history.back()}
+            onClick={handleBack}
           >
             <img
               src={SHARED_SVGS.LeftArrow}

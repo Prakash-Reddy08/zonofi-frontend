@@ -167,14 +167,18 @@ const INVOICE_STATUS_REVERSE_MAP: Record<string, string> = {
 };
 
 export const useTurnoverCustomerDetails = () => {
-  const { id: customerId } = useParams<{ id: string }>();
+  const { id: customerId, tab: urlTab } = useParams<{
+    id: string;
+    tab: TurnoverCustomerDetailsTab;
+  }>();
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey) || '';
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [appliedSearch, setAppliedSearch] = useState('');
 
-  const [selectedTab, setSelectedTab] =
-    useState<TurnoverCustomerDetailsTab>('schemes');
+  const [selectedTab, setSelectedTab] = useState<TurnoverCustomerDetailsTab>(
+    urlTab || 'schemes'
+  );
   const [invoiceFilter, setInvoiceFilter] =
     useState<TurnoverCustomerInvoiceFilter>('all');
   const [pageNo, setPageNo] = useState(1);
@@ -1108,6 +1112,12 @@ export const useTurnoverCustomerDetails = () => {
       setPageNo(1);
     }
   }, [searchText]);
+
+  useEffect(() => {
+    if (urlTab && urlTab !== selectedTab) {
+      setSelectedTab(urlTab);
+    }
+  }, [urlTab, selectedTab]);
 
   return {
     customerSummaryDetails,

@@ -84,6 +84,7 @@ export const useTurnoverInvoiceDetails = () => {
   const params = new URLSearchParams(window.location.search);
   const type = params.get('type');
   const fromSchemeId = params.get('fromScheme');
+  const fromCustomerId = params.get('fromCustomer');
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
     useLazyGetTurnoverInvoicesDetailsQuery();
@@ -821,11 +822,32 @@ export const useTurnoverInvoiceDetails = () => {
   }, [apiInvoice]);
 
   const navigateBack = () => {
-    let routeUrl =
-      type !== 'customer_invoices'
-        ? CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES
-        : CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(fromSchemeId);
-    const url = `${routeUrl}${type === 'invoices' || type === 'customer_invoices' ? '?type=' + type : ''}`;
+    let routeUrl: string;
+    let additionalParams: string = '';
+
+    if (fromCustomerId) {
+      routeUrl =
+        CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_CUSTOMERS_DETAILS(
+          fromCustomerId
+        );
+      additionalParams = '&tab=invoices';
+    } else if (fromSchemeId) {
+      routeUrl =
+        CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(fromSchemeId);
+    } else {
+      routeUrl = CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES;
+    }
+
+    let url = type ? `${routeUrl}?type=${type}` : routeUrl;
+
+    if (additionalParams) {
+      if (url.includes('?')) {
+        url += additionalParams;
+      } else {
+        url += '?' + additionalParams.substring(1);
+      }
+    }
+
     navigate(url);
     dispatch(clearSearch());
   };
