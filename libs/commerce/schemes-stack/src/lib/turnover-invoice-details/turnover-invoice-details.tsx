@@ -25,6 +25,7 @@ import {
   updateColumnToggleState,
   ColumnKey,
   ListInputItemOptions,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -59,6 +60,7 @@ const formatCurrency = (
 };
 
 export const TurnoverInvoiceDetails: React.FC = () => {
+  const schemeType = useAppSelector(getSchemeType);
   const {
     buyerDetails,
     closeRejectPopup,
@@ -959,11 +961,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </div>
           {invoiceObj?.status !== 'REJECTED' ? (
             <div className="contribution-amount">
-              <span className="c primary-font-semibold">
-                Contribution Amount
-              </span>
+              <span className="c primary-font-semibold">contribution</span>
               <div className="contribution-amount-content primary-font-bold">
-                <span className="contribution-rupee">₹</span>
+                {schemeType !== 'POINTS' && (
+                  <span className="contribution-rupee">₹</span>
+                )}
                 <span className="contribution-main">
                   {formatCurrency(summary?.contributedAmount).main}
                 </span>

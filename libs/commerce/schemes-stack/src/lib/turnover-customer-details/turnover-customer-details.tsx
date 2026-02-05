@@ -13,7 +13,12 @@ import {
 } from '@zonofi/seller-design-system';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum, ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  SiftScreenEnum,
+  ListInputItemOptions,
+  getSchemeType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 import {
@@ -91,6 +96,7 @@ const getSlabRingClass = (
 };
 
 export const TurnoverCustomerDetails: React.FC = () => {
+  const schemeType = useAppSelector(getSchemeType);
   const {
     customerSummaryDetails,
     selectedTab,
@@ -187,7 +193,10 @@ export const TurnoverCustomerDetails: React.FC = () => {
           totalInvoices: String(scheme.totalInvoices),
           totalInvoicesAmount: getFormattedAmount(scheme.totalInvoicesAmount),
           contributionSKUs: String(scheme.contributionSKUs),
-          contributionAmount: getFormattedAmount(scheme.contributionAmount),
+          contributionAmount:
+            schemeType === 'POINTS'
+              ? scheme.contributionAmount?.toString() || '0'
+              : getFormattedAmount(scheme.contributionAmount),
           action: (
             <button
               type="button"
@@ -280,7 +289,10 @@ export const TurnoverCustomerDetails: React.FC = () => {
           invoiceSKUs: String(inv.invoiceSKUs),
           invoiceAmount: getFormattedAmount(inv.invoiceAmount),
           contributionSKUs: String(inv.contributionSKUs),
-          contributionAmount: getFormattedAmount(inv.contributionAmount),
+          contributionAmount:
+            schemeType === 'POINTS'
+              ? inv.contributionAmount?.toString() || '0'
+              : getFormattedAmount(inv.contributionAmount),
           submittedBy: (
             <div className="turnover-customer-details-submitted-by">
               <GetString text={inv.submittedBy.name} fontSize="14px" />
@@ -415,15 +427,20 @@ export const TurnoverCustomerDetails: React.FC = () => {
           </div>
           <div className="turnover-customer-details-kpi">
             <GetString
-              text="Contribution Amount"
+              text="Contribution"
               fontSize="12px"
               fontStyle="regular"
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                customerSummaryDetails.kpis.contributionAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? customerSummaryDetails.kpis.contributionAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      customerSummaryDetails.kpis.contributionAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />
@@ -474,10 +491,15 @@ export const TurnoverCustomerDetails: React.FC = () => {
                           style={{ marginBottom: 8 }}
                         >
                           Achieve{' '}
-                          {getFormattedAmount(
-                            customerSummaryDetails.slab.slabTargetAmount -
-                              customerSummaryDetails.kpis.contributionAmount
-                          )}{' '}
+                          {schemeType === 'POINTS'
+                            ? (
+                                customerSummaryDetails.slab.slabTargetAmount -
+                                customerSummaryDetails.kpis.contributionAmount
+                              )?.toString() || '0'
+                            : getFormattedAmount(
+                                customerSummaryDetails.slab.slabTargetAmount -
+                                  customerSummaryDetails.kpis.contributionAmount
+                              )}{' '}
                           to reach {slabNames.nextSlab}
                         </span>
                       ) : (
@@ -493,9 +515,12 @@ export const TurnoverCustomerDetails: React.FC = () => {
                         style={{ fontWeight: 600, marginBottom: 8 }}
                       >
                         Current:{' '}
-                        {getFormattedAmount(
-                          customerSummaryDetails.kpis.contributionAmount
-                        )}
+                        {schemeType === 'POINTS'
+                          ? customerSummaryDetails.kpis.contributionAmount?.toString() ||
+                            '0'
+                          : getFormattedAmount(
+                              customerSummaryDetails.kpis.contributionAmount
+                            )}
                       </span>
                     </div>
                   }

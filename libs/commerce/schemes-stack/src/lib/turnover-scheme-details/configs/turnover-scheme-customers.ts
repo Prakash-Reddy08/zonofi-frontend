@@ -22,7 +22,7 @@ export const turnoverSchemeCustomerConfig: Record<any, ColumnConfig> = {
     sortField: 'contributionSKUs',
   },
   contributionAmount: {
-    name: 'Contribution Amount',
+    name: 'contribution',
     alignment: 'flex-end',
     sortField: 'contributionAmount',
   },

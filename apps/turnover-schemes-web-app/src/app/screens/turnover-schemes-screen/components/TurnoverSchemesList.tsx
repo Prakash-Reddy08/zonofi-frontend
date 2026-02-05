@@ -54,6 +54,7 @@ import {
   MultiToastType,
   clearSearch,
   Hierarchy,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -213,7 +214,7 @@ const transformSchemeForSortOrder = (
   });
 };
 
-const columnConfig: any = {
+const getColumnConfig = (schemeType: 'POINTS' | 'VALUE') => ({
   schemes: {
     name: 'Schemes',
   },
@@ -242,13 +243,13 @@ const columnConfig: any = {
     sortField: 'contributionSKUs',
   },
   contributionAmount: {
-    name: 'Contribution Amount',
+    name: schemeType === 'POINTS' ? 'Contribution' : 'Contribution Amount',
     sortField: 'contributionAmount',
   },
   actions: {
     name: 'Actions',
   },
-};
+});
 
 export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   selectedFilter,
@@ -260,6 +261,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
   const actionToastData = useAppSelector(getActionToastData);
+  const schemeType = useAppSelector(getSchemeType);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [pageNo, setPageNo] = useState(1);
@@ -298,6 +300,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     return selectedIds;
   }, [appliedFilters]);
 
+  console.log(schemeType, 'schemeType ============================>');
   // Build GraphQL where clause based on filters
   const buildWhereClause = useCallback(() => {
     const where: Record<string, any> = {
@@ -639,7 +642,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const [openCalender, setOpenCalender] = useState(false);
 
   const columns = useReactTableCell(
-    columnConfig,
+    getColumnConfig(schemeType),
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -864,7 +867,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            {getFormattedAmount(item.contributionAmount)}
+            {schemeType === 'POINTS'
+              ? item.contributionAmount?.toString() || '0'
+              : getFormattedAmount(item.contributionAmount)}
           </span>
         ),
         actions: (
