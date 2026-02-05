@@ -88,11 +88,11 @@
   color: #8c8c8c;
 
   &:nth-child(1) {
-    flex: 0.1;
+    flex: 0.08;
   }
 
   &:nth-child(2) {
-    flex: 0.5;
+    flex: 0.52;
     justify-content: flex-start !important;
   }
 
@@ -148,6 +148,7 @@
 
   &:nth-child(1) {
     flex: 0.1;
+    justify-content: center;
   }
 
   &:nth-child(2) {
@@ -168,6 +169,7 @@
 
   &:nth-child(6) {
     flex: 0.15;
+    justify-content: center;
   }
 
   &-customerInfo {
