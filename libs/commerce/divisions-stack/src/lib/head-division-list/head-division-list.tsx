@@ -11,6 +11,7 @@ import {
   AllInclusiveTable,
   CustomSvg,
   Environment,
+  SHARED_SVGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -72,15 +73,21 @@ export const HeadDivisionList: React.FC<HeadDivisionListProps> = ({
                   ]}
                   onPress={() => onClickEdit && onClickEdit(headDivision?.id)}
                 >
-                  <CustomSvg
+                  {/* <CustomSvg
                     svg={SVGS.CreateIcon}
                     colors={{
                       fill: isPharmConnect
                         ? colors.steelBlue.color
                         : theme.secondary,
                     }}
+                  /> */}
+                  <CustomSvg
+                    svg={SHARED_SVGS.EditIconNew}
+                    colors={{
+                      fill: isPharmConnect ? '#595959' : '#595959',
+                    }}
                   />
-                  <Text
+                  {/* <Text
                     style={[
                       {
                         fontSize: 16,
@@ -93,7 +100,7 @@ export const HeadDivisionList: React.FC<HeadDivisionListProps> = ({
                     ]}
                   >
                     Edit
-                  </Text>
+                  </Text> */}
                 </TouchableOpacity>
               )}
             </Hoverable>
@@ -103,6 +110,10 @@ export const HeadDivisionList: React.FC<HeadDivisionListProps> = ({
   };
 
   return (
-    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data ?? [])} />
+    <AllInclusiveTable
+      columns={columns}
+      data={getRowCellDataMap(data ?? [])}
+      wrapperClassName={'fixActionColumn divisionList-data-table'}
+    />
   );
 };

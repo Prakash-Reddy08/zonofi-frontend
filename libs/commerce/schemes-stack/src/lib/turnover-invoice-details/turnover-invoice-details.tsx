@@ -2,6 +2,7 @@ import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
+  Tooltip,
 } from '@zonofi/shared';
 import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
@@ -215,6 +216,22 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     if (type === 'buyer') setIsCustomerDetailsDrawerOpen(true);
   };
 
+  const renderWithTruncation = (text?: string, maxLength = 12) => {
+    if (!text || text.length <= maxLength) {
+      return text || '-';
+    }
+
+    return (
+      <Tooltip title={text}>
+        <span>{`${text.substring(0, maxLength)}...`}</span>
+      </Tooltip>
+    );
+  };
+
+  const formatDate = (date?: string) => {
+    return date ? moment(date).format('DD/MM/YY') : '-';
+  };
+
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
       return {
@@ -298,6 +315,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : (
           `${item?.totalAmount}`
         ),
+        contributionAmount:
+          item?.contribution != null && item?.contribution !== undefined
+            ? getFormattedAmount(item.contribution)
+            : '-',
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
         cgst: isEditable ? (
@@ -530,11 +551,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   ✅ Approved by:
                 </span>
                 <span className="approved-by-name primary-font-regular">
-                  {invoiceObj?.approvedBy ?? '-'}
+                  {renderWithTruncation(invoiceObj?.approvedBy)}
                   {' on '}
-                  {invoiceObj?.approvedDate
-                    ? moment(invoiceObj?.approvedDate).format('DD/MM/YY')
-                    : '-'}
+                  {formatDate(invoiceObj?.approvedDate)}
                 </span>
               </div>
               <div className="header-right-separator" />
@@ -547,11 +566,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     ❌ Rejected by:
                   </span>
                   <span className="rejected-by-name primary-font-regular">
-                    {invoiceObj?.rejectedBy ?? '-'}
+                    {renderWithTruncation(invoiceObj?.rejectedBy)}
                     {' on '}
-                    {invoiceObj?.rejectedDate
-                      ? moment(invoiceObj?.rejectedDate).format('DD/MM/YY')
-                      : '-'}
+                    {formatDate(invoiceObj?.rejectedDate)}
                   </span>
                 </div>
                 <div className="header-right-separator" />
@@ -563,11 +580,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               Submitted by:
             </span>
             <span className="submitted-by-name primary-font-regular">
-              {invoiceObj?.submittedBy ?? '-'}
+              {renderWithTruncation(invoiceObj?.submittedBy)}
               {' on '}
-              {invoiceObj?.submittedDate
-                ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
-                : '-'}
+              {formatDate(invoiceObj?.submittedDate)}
             </span>
           </div>
           <div className="header-right-separator" />

@@ -46,7 +46,7 @@ interface CreateCampaignProps {
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
-  setTemplate?: React.Dispatch<React.SetStateAction<any>>;
+  setBotId?: React.Dispatch<React.SetStateAction<string>>;
   productsData?: Product[];
   selectedDraftCampaign?: CampaignItem;
 }
@@ -73,7 +73,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     selectedDraftCampaign,
     successModal,
     setCampaignId,
-    setTemplate,
+    setBotId,
     productsData,
   } = props;
   const location = useLocation();
@@ -649,8 +649,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           !_.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
           !_.isNull(data_?.schedules?.[0]?.startDate),
         customerLevelCampaignFrequency: data_?.schedules?.map((x, index) => ({
-          startDate: x?.startDate,
-          startTime: x?.startDate,
+          startDate: dayjs(moment(data_.startDate).tz('Asia/Kolkata').toDate()),
+          startTime: dayjs(moment(data_.startDate).tz('Asia/Kolkata').toDate()),
           repeatFrequency: x?.repeatFrequency?.toString(),
           repeatType: x?.repeatType as RepeatTypeEnum,
           endDate: x?.endDate,
@@ -912,7 +912,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileName: '',
       });
       setCampaignId && setCampaignId(data_.id);
-      setTemplate && setTemplate(data_.template);
+      setBotId && setBotId(data_.botDetails?.id ?? data_.botId);
       setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
     }
   }, [selectedDraftCampaign]);
@@ -1149,7 +1149,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         //@ts-ignore
         requestBody = {
           ...requestBody,
-          isRecurring: true,
           ...(!_.isEmpty(campaignData?.startDate)
             ? {
                 startDate:

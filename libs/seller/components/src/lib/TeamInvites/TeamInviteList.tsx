@@ -385,7 +385,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     return teamInvitesList.map((item: TeamMember) => {
       return {
         user: (
-          <View style={styles.profileContainer}>
+          <div className="profileContainer" style={styles.profileContainer}>
             {/* <Avatar
               title={item?.name}
               cfa={true}
@@ -471,7 +471,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 </Text>
               </View>
             </View>
-          </View>
+          </div>
         ),
         role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:

@@ -13,6 +13,7 @@ import {
   ZoSelect,
 } from '@zonofi/zo-components';
 import { CustomSvg, SHARED_SVGS, Tooltip } from '@zonofi/shared';
+import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import './scheme-actions-section.scss';
 
 export interface Action {
@@ -350,6 +351,24 @@ export const SchemeActionsSection = forwardRef<
                         updateAction(action.id, 'evaluationRule', val)
                       }
                       placeholder="Select"
+                      renderValue={(selected) => {
+                        const opt = evaluationRuleOptions.find(
+                          (o) =>
+                            o.value === selected ||
+                            convertCamelCaseToRegularCase(o.value) === selected
+                        );
+                        const displayText = opt ? opt.label : selected || '';
+                        return (
+                          <span
+                            style={{
+                              color: '#000',
+                              fontSize: '16px',
+                            }}
+                          >
+                            {displayText}
+                          </span>
+                        );
+                      }}
                       customZoContainerStyle={{
                         width: '100%',
                         display: 'flex',
@@ -404,6 +423,11 @@ export const SchemeActionsSection = forwardRef<
                       </div>
                     )}
                     <div
+                      className={
+                        action.evaluationRule === 'INVOICE_LINE_ITEM_TOTAL'
+                          ? 'scheme-action-amount-disabled'
+                          : ''
+                      }
                       style={{
                         position: 'relative',
                         width: '100%',

@@ -94,6 +94,7 @@ export enum CampaignMessageEnum {
   IMPRESSIONS = 'IMPRESSIONS',
   error = 'error',
   ERROR_2 = 'error',
+  isCompleted = 'isCompleted',
 }
 
 export enum AdSource {
@@ -1117,6 +1118,7 @@ export interface CampaignAttemptCustomer {
   impressions?: JSX.Element;
   engaged?: JSX.Element;
   ordered?: JSX.Element;
+  isCompleted?: JSX.Element;
   isFooter?: boolean;
   addedDate?: string;
 }
