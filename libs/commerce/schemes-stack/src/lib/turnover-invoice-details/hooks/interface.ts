@@ -10,6 +10,7 @@ export interface InvoiceItem {
   qty: number;
   discount: number;
   totalAmount: number | string;
+  contribution?: number | null;
   remarks?: string;
   parsingStatus: 'MAPPED' | 'UNMAPPED';
   cgst?: number | null;

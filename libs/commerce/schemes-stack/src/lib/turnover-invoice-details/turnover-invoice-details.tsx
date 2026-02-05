@@ -287,6 +287,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : (
           `${item?.totalAmount}`
         ),
+        contributionAmount:
+          item?.contribution != null && item?.contribution !== undefined
+            ? getFormattedAmount(item.contribution)
+            : '-',
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
         cgst: isEditable ? (

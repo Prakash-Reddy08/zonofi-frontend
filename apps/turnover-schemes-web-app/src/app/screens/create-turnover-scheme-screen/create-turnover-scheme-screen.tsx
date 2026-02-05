@@ -301,9 +301,10 @@ export const CreateTurnoverSchemeScreen = () => {
               : 'INVOICE_LINE_ITEM_TOTAL';
           }
           // Map contribution to rewardAmount (formatted as currency)
-          // For value-based schemes, the amount is stored in contribution, not points
+          // API stores value with two zeros (e.g. 300000); display as 3000
           if (action.contribution) {
-            baseAction.rewardAmount = `₹${Number(action.contribution).toLocaleString('en-IN')}`;
+            const displayValue = Number(action.contribution) / 100;
+            baseAction.rewardAmount = `₹${displayValue.toLocaleString('en-IN')}`;
           } else {
             baseAction.rewardAmount = '';
           }
@@ -815,7 +816,7 @@ export const CreateTurnoverSchemeScreen = () => {
             quantity: Number(cleanPurchaseQuantity) || 0,
             points: null, // Not used for value-based schemes
             quantity_multiplier: null, // Not used for value-based
-            contribution: Number(cleanRewardAmount) || 0, // Reward amount stored in contribution field
+            contribution: Number(cleanRewardAmount) || 0, // Scaled to add two zeros when building payload below
             rule: rule, // 'INVOICE' or 'CUSTOM' based on evaluation rule
           };
           return formatted;
@@ -902,6 +903,11 @@ export const CreateTurnoverSchemeScreen = () => {
           // Create new actions if any
           if (formattedActions.length > 0) {
             const actionsPayload = formattedActions.map((action, index) => {
+              // API expects contribution with two extra zeros (e.g. 2000 -> 200000)
+              const contribution =
+                !isPointBased && action.contribution != null
+                  ? Number(action.contribution) * 100
+                  : action.contribution;
               const payload = {
                 scheme_id: updatedSchemeId,
                 workspace_id: workspaceId,
@@ -909,7 +915,7 @@ export const CreateTurnoverSchemeScreen = () => {
                 quantity: action.quantity,
                 points: action.points,
                 quantity_multiplier: action.quantity_multiplier,
-                contribution: action.contribution,
+                contribution,
                 rule: action.rule,
               };
               return payload;
@@ -1012,6 +1018,11 @@ export const CreateTurnoverSchemeScreen = () => {
 
         if (schemeId && formattedActions.length > 0) {
           const actionsPayload = formattedActions.map((action, index) => {
+            // API expects contribution with two extra zeros (e.g. 2000 -> 200000)
+            const contribution =
+              !isPointBased && action.contribution != null
+                ? Number(action.contribution) * 100
+                : action.contribution;
             const payload = {
               scheme_id: schemeId,
               workspace_id: workspaceId,
@@ -1019,7 +1030,7 @@ export const CreateTurnoverSchemeScreen = () => {
               quantity: action.quantity,
               points: action.points,
               quantity_multiplier: action.quantity_multiplier,
-              contribution: action.contribution,
+              contribution,
               rule: action.rule,
             };
             return payload;
