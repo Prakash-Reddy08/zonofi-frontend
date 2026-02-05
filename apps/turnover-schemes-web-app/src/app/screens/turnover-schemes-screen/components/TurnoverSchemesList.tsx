@@ -573,6 +573,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           sort_order: true,
           created_at: true,
           updated_at: true,
+          is_disabled: true,
         },
       },
     });
