@@ -1,18 +1,36 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScreenWrapper } from '../../layout';
 import {
   FileUploadOutput,
   getExtraDetails,
+  getWorkspaceId,
   useAppSelector,
+  useListOrdersMutation,
 } from '@zonofi/zono-money-store';
 import './upload-invoice-screen.scss';
 import { HeaderCard, UploadMediaView } from '@zonofi/seller-hub/components';
-import { PaymentModalGroup, useMediaHandlers } from '@zonofi/seller-hub';
+import {
+  PaymentModalGroup,
+  SortDirection,
+  UploadInvoiceForm,
+  useMediaHandlers,
+  useUrlDateRange,
+} from '@zonofi/seller-hub';
+import { useParams } from 'react-router-dom';
+import moment from 'moment';
 
 export const UploadInvoiceScreen: React.FC = () => {
+  const { customerId = '' } = useParams();
   const customerDetails = useAppSelector(getExtraDetails);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
+  const [formData, setFormData] = useState<Record<string, string | string[]>>(
+    {}
+  );
   const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
+  const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
+
   const {
     selectedMedia,
     activeModal,
@@ -26,6 +44,50 @@ export const UploadInvoiceScreen: React.FC = () => {
     setUploadedMedia,
   });
 
+  useEffect(() => {
+    fetchOrdersApi({
+      params: {
+        workspaceId: sellerWorkspaceId,
+        customerId: customerId,
+        startDate: appliedDateRange?.startDate?.toString() ?? undefined,
+        endDate: appliedDateRange?.endDate.toString() ?? undefined,
+      },
+      body: {
+        workspaceId: sellerWorkspaceId,
+        customerId: customerId,
+        skip: 1,
+        sortBy: 'orderPlacedAt',
+        sortDirection: SortDirection.DESCENDING,
+        includeInvoice: true,
+        startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
+        endDate: moment(appliedDateRange?.endDate)
+          .add(1, 'days')
+          .startOf('day')
+          .format(),
+        pageNo: 1,
+        pageSize: 50,
+      },
+    });
+  }, []);
+
+  const orderDropdownOptions = React.useMemo(() => {
+    if (!ordersApiResponse?.data?.order) return [];
+
+    return ordersApiResponse.data.order
+      .filter((order) => order?.orderMetaData?.refOrderNumber)
+      .map((order) => ({
+        label: order.orderMetaData.refOrderNumber,
+        value: String(order.id),
+      }));
+  }, [ordersApiResponse]);
+
+  const handleChange = (key: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
   return (
     <>
       <ScreenWrapper
@@ -36,12 +98,12 @@ export const UploadInvoiceScreen: React.FC = () => {
         disableScroll
       >
         <div className="upload-invoice-view">
+          {/* ================= DOCUMENT UPLOAD ================= */}
           <div>
             <HeaderCard
               title="INVOICE DOCUMENT"
               subtitle="Upload your invoice receipts. We accept JPG, PDF, PNG upto 5MB"
             />
-
             <UploadMediaView
               uploadedMedia={uploadedMedia}
               selectedMedia={selectedMedia}
@@ -51,9 +113,25 @@ export const UploadInvoiceScreen: React.FC = () => {
               imageIdToParse={imageParseState?.imageIdToParse}
             />
           </div>
+
+          {/* ================= INVOICE DETAILS ================= */}
+          <div>
+            <HeaderCard
+              title="INVOICE DETAILS"
+              subtitle="The information below is pre-populated from the uploaded image"
+            />
+            <div className="upload-invoice-form-view">
+              <UploadInvoiceForm
+                formData={formData}
+                handleChange={handleChange}
+                orderDropdownOptions={orderDropdownOptions}
+              />
+            </div>
+          </div>
         </div>
       </ScreenWrapper>
 
+      {/* ================= MEDIA MODALS ================= */}
       <PaymentModalGroup
         activeModal={activeModal}
         selectedMediaItem={selectedMedia ?? undefined}
