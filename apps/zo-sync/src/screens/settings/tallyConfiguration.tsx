@@ -1072,7 +1072,7 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(date: Date | null) => {
                     if (date && !hasSavedSalesOrderDate) {
                       setSalesOrderDate(date);
-                      onChangeVal('latestAuditLogDate', date.getTime());
+                      onChangeVal('salesOrderDate', date.getTime());
                       setOpenSalesOrder(false);
                     }
                   }}
@@ -1095,16 +1095,13 @@ const TallyConfiguration: React.FC<Props> = ({
 
                     if (fullDateFormat.isValid()) {
                       setSalesOrderDate(fullDateFormat.toDate());
-                      onChangeVal(
-                        'latestAuditLogDate',
-                        fullDateFormat.valueOf()
-                      );
+                      onChangeVal('salesOrderDate', fullDateFormat.valueOf());
                     } else {
                       for (const format of partialFormats) {
                         const parsed = moment(inputValue, format, true);
                         if (parsed.isValid()) {
                           setSalesOrderDate(parsed.toDate());
-                          onChangeVal('latestAuditLogDate', parsed.valueOf());
+                          onChangeVal('salesOrderDate', parsed.valueOf());
                           break;
                         }
                       }
