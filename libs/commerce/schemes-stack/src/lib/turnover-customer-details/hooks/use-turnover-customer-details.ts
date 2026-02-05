@@ -425,6 +425,10 @@ export const useTurnoverCustomerDetails = () => {
           statusConditions.push({
             start_date: { _gt: now },
           });
+        } else if (status === 'DISABLED') {
+          statusConditions.push({
+            is_disabled: { _eq: true },
+          });
         }
       });
       if (statusConditions.length > 0) {

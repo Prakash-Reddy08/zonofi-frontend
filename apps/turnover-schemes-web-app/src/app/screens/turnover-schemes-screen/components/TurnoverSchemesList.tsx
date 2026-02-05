@@ -342,6 +342,11 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           statusConditions.push({
             start_date: { _gt: now },
           });
+        } else if (status === 'DISABLED') {
+          // Disabled: is_disabled = true
+          statusConditions.push({
+            is_disabled: { _eq: true },
+          });
         }
       });
 
