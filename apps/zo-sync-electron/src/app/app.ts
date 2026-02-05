@@ -2352,12 +2352,16 @@ export default class App {
           const companyCode = existingUserData.code;
 
           newCompanies.forEach((company: any) => {
-            // Auto-select connected companies: check if company exists in ALTERID structure
-            // A company is considered connected if it exists in any ALTERID structure
-            const isConnected = isCompanyInAlterIdStructure(company.name);
+            // Auto-select connected companies: prefer companyNamePrev if available,
+            // otherwise fall back to ALTERID structure.
+            const prevCompanyName = oldSettings.companyNamePrev;
+            const isConnected = prevCompanyName
+              ? company.name === prevCompanyName
+              : isCompanyInAlterIdStructure(company.name);
 
             if (isConnected && !company.isDisconnected) {
               company.isSelected = true;
+              company.hasSyncedOnce = true;
             }
 
             // Add workSpaceId and spaceName from userData to connected companies if they don't exist

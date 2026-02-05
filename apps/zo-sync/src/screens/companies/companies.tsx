@@ -221,13 +221,15 @@ export const Companies: React.FC = () => {
             companies: updatedCompanies,
           },
         });
+        await fetchCompaniesData();
+        await loadSelectedCompanies();
       }
     };
 
     companySpaceNames().catch((error) =>
       console.error('Error hydrating company spaceName:', error)
     );
-  }, [workspaceOptions]);
+  }, [workspaceOptions?.[0]?.spaceName]);
 
   const persistSelections = async (
     nextSelection: Record<
