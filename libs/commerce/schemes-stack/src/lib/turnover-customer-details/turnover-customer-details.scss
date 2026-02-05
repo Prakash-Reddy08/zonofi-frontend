@@ -245,6 +245,12 @@
     padding: 0;
   }
 
+  .turnover-customer-details-slab-progress {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
   .turnover-customer-details-action-link:hover {
     text-decoration: underline;
     text-decoration-color: #32a7e8;
