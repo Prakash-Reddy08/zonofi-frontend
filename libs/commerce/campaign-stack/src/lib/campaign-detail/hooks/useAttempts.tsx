@@ -282,6 +282,9 @@ export const useAttempts = (props: AttemptsProps) => {
                 }
               : {}),
           };
+    if (!_.isNull(campaginDetails?.botId)) {
+      delete filteredList?.ordered;
+    }
     if (!isUserPermittedToEditCampaign) {
       delete filteredList?.actions;
     }
