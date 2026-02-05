@@ -77,7 +77,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     useState<boolean>(false);
   const [parsedSelectedCustomers, setParsedSelectedCustomers] =
     useState<boolean>(false);
-  const [popup, setPopup] = useState(true);
+  const [popup, setPopup] = useState(
+    campaignData?.scheduleCustomerLevel ? false : true
+  );
   const [scheduleNow, setScheduleNow] = useState(false);
 
   const [sortBy, setSortBy] = useState('');
