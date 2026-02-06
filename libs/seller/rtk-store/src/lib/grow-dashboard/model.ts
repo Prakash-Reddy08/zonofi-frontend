@@ -400,3 +400,76 @@ export interface UpdateMetaConversationalDetailsRequest {
     isActive: boolean;
   };
 }
+
+export interface QueryType {
+  createdAt: string;
+  workspaceId: string;
+  queryType: string;
+  updatedAt: string;
+  conversationThreads: {
+    data: ConversationType[];
+    pagination: {
+      hasMore: boolean;
+      nextCursor: string;
+      total: number;
+    };
+  };
+}
+
+export interface GetQueryTypesRequest {
+  params: {
+    sellerWorkspaceId: string;
+    startTime: string;
+    endTime: string;
+  };
+}
+
+export interface GetQueryTypesResponse {
+  data: QueryType[];
+  pagination: {
+    hasMore: boolean;
+    nextCursor: string;
+    total: number;
+  };
+}
+
+export interface ConversationType {
+  startMessageTimetoken: string;
+  title: string;
+  conversationId: string;
+  endTime: string;
+  participantNames: string[];
+  endMessageTimetoken: string;
+  startTime: string;
+  classificationType: string;
+  customerIds: string[];
+  messageCount: number;
+  createdAt: string;
+  channelId: string;
+  channelName: string;
+  participantIds: string[];
+  customerId: string;
+  windowId: string;
+  workspaceId: string;
+}
+
+export interface GetConversationTypesRequest {
+  params: {
+    sellerWorkspaceId: string;
+    startTime: string;
+    endTime: string;
+    queryType: string;
+    limit?: number;
+    lastEvalautedConversationThreadId?: string;
+    lastEvaluatedStartMessageTimetoken?: string;
+  };
+}
+
+export interface GetConversationTypesResponse {
+  data: ConversationType[];
+  pagination: {
+    hasMore: boolean;
+    nextCursor: string;
+    total: number;
+  };
+}

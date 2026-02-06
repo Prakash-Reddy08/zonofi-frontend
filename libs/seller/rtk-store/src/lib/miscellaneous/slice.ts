@@ -59,6 +59,13 @@ export const initialMiscellaneousState: Miscellaneous = {
     contributionValue: undefined,
   },
   schemeType: 'VALUE',
+  growQueryType: '',
+  growQueryConversationThread: {
+    startTimeToken: '',
+    endTimeToken: '',
+    channelId: '',
+    isGrowConversation: false,
+  },
 };
 
 export const miscellaneousSlice = createSlice({
@@ -206,6 +213,15 @@ export const miscellaneousSlice = createSlice({
     updateSchemeType(state, action: PayloadAction<'POINTS' | 'VALUE'>) {
       state.schemeType = action.payload;
     },
+    updateGrowQueryType(state, action: PayloadAction<string>) {
+      state.growQueryType = action.payload;
+    },
+    updateGrowQueryConversationThread(
+      state,
+      action: PayloadAction<Miscellaneous['growQueryConversationThread']>
+    ) {
+      state.growQueryConversationThread = action.payload;
+    },
   },
 });
 
@@ -242,6 +258,8 @@ export const {
   updateSuccesOrderModal,
   updateTurnoverInvoiceSuccessModal,
   updateSchemeType,
+  updateGrowQueryType,
+  updateGrowQueryConversationThread,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -377,4 +395,14 @@ export const getTurnoverInvoiceSuccessModal = createSelector(
 export const getSchemeType = createSelector(
   getMiscellaneousSliceState,
   (state) => state.schemeType
+);
+
+export const getGrowQueryType = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.growQueryType
+);
+
+export const getGrowQueryConversationThread = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.growQueryConversationThread
 );

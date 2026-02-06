@@ -24,6 +24,14 @@ const GrowCustomerDetailsScreen = lazy(() =>
   }))
 );
 
+const GrowQueryDetailsScreen = lazy(() =>
+  import('../../../screens/grow-query-details/grow-query-details').then(
+    (m) => ({
+      default: m.GrowQueryDetails,
+    })
+  )
+);
+
 const PageNotFoundLayout = lazy(() =>
   import('../../../screens/PageNotFound/page-not-found').then((m) => ({
     default: m.PageNotFoundLayout,
@@ -50,6 +58,11 @@ export const miscSellerAppRoutes = [
     path: ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path,
     element: <GrowCustomerDetailsScreen />,
     permissions: ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.permissions,
+  },
+  {
+    path: ALL_ROUTES.GROW_QUERY_DETAILS.path,
+    element: <GrowQueryDetailsScreen />,
+    permissions: ALL_ROUTES.GROW_QUERY_DETAILS.permissions,
   },
   {
     path: '/authenticate',
