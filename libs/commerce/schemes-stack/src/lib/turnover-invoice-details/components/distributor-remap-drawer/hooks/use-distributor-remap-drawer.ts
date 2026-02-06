@@ -7,7 +7,7 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useUpdateTurnoverInvoiceMutation } from '@zonofi/graph-ql-store';
 
 export const useDistributorRemapDrawer = ({
@@ -43,16 +43,16 @@ export const useDistributorRemapDrawer = ({
     useLazyGetAllLocationsQuery();
   const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
     useUpdateTurnoverInvoiceMutation();
-  const prevSearchKeyRef = useRef(searchKey);
+  const [searchTrigger, setSearchTrigger] = useState(0);
 
   const onSearchCfaLocations = () => {
     setPageNo(1);
-    getAllLocationsReq({
-      workspaceId: workspaceId,
-      pageNo: 1,
-      pageSize: pageSize,
-      ...(searchKey ? { searchKey } : {}),
-    });
+    setSearchTrigger((t) => t + 1);
+  };
+
+  const onClearSearch = () => {
+    setPageNo(1);
+    setSearchTrigger((t) => t + 1);
   };
 
   const handleReplaceCfa = async (
@@ -161,28 +161,16 @@ export const useDistributorRemapDrawer = ({
     }
   };
 
-  // Single source of fetch: pass pageNo, pageSize and searchKey so pagination works with search (same pattern as payment/product modules)
+  // Single source of fetch: only on open, pagination change, or Enter (searchTrigger). Search runs only on Enter, not on every keystroke.
   useEffect(() => {
     if (!open) return;
-    const isSearchKeyChange = prevSearchKeyRef.current !== searchKey;
-    if (isSearchKeyChange) {
-      prevSearchKeyRef.current = searchKey;
-      setPageNo(1);
-      getAllLocationsReq({
-        workspaceId: workspaceId,
-        pageNo: 1,
-        pageSize: pageSize,
-        ...(searchKey ? { searchKey } : {}),
-      });
-    } else {
-      getAllLocationsReq({
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        ...(searchKey ? { searchKey } : {}),
-      });
-    }
-  }, [open, pageNo, pageSize, searchKey, workspaceId]);
+    getAllLocationsReq({
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      ...(searchKey ? { searchKey } : {}),
+    });
+  }, [open, pageNo, pageSize, searchTrigger, workspaceId]);
 
   useEffect(() => {
     if (open) {
@@ -211,6 +199,7 @@ export const useDistributorRemapDrawer = ({
       getAllLocationsRes?.isLoading ||
       updateTurnoverInvoiceResponse?.isLoading,
     onSearchCfaLocations,
+    onClearSearch,
     pageNo,
     pageSize,
     pagination,

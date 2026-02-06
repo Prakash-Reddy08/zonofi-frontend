@@ -9,6 +9,7 @@ import {
   ColumnKey,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
+import './workspace-list.scss';
 
 export interface WorkspaceListProps {
   onOpenDrawer: (data: WorkspaceConfigList) => void;
@@ -38,8 +39,8 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '7vw',
+              justifyContent: 'flex-end',
+              // width: '7vw',
               alignItems: 'center',
               cursor: 'pointer',
             }}
@@ -85,7 +86,11 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
       // @ts-ignore
       style={{ flex: 1, height: '90vh', minHeight: '83vh' }}
     >
-      <AllInclusiveTable columns={columns} data={getRowCellDataMap(data)} />
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowCellDataMap(data)}
+        wrapperClassName={'fixActionColumn workspaceList-data-table'}
+      />
     </View>
   );
 };

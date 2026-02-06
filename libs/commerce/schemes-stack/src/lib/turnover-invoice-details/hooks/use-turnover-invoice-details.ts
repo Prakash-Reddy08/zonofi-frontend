@@ -4,6 +4,7 @@ import {
   getWorkspaceId,
   getSearchKey,
   getUserData,
+  getSchemeType,
   useLazyGetWorkspaceDocumentQuery,
   useUpdateTurnoverInvoiceStatusMutation,
   dispatch,
@@ -102,8 +103,16 @@ export const useTurnoverInvoiceDetails = () => {
     useEvaluateTurnoverInvoiceMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const schemeType = useAppSelector(getSchemeType);
 
-  const searchText = useAppSelector(getSearchKey);
+  // When remap drawer search is active, ignore searchKey changes so the page doesn't re-render on every keystroke (avoids input delay)
+  const searchText = useAppSelector((state) => {
+    const activeScreen = getSearchActiveScreen(state);
+    return activeScreen === 'distributor-remap-drawer' ||
+      activeScreen === 'buyer-remap-drawer'
+      ? ''
+      : getSearchKey(state);
+  });
   const searchActiveScreen = useAppSelector(getSearchActiveScreen);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const location = useLocation();
@@ -200,6 +209,7 @@ export const useTurnoverInvoiceDetails = () => {
             turnoverinvoice_lines: {
               serial_no: true,
               created_at: true,
+              contribution: true,
               discount: true,
               hsn_code: true,
               id: true,
@@ -362,6 +372,7 @@ export const useTurnoverInvoiceDetails = () => {
                 sum: {
                   total_amount: true,
                   total_amount_with_tax: true,
+                  contribution: true,
                 },
               },
               __args: {
@@ -478,16 +489,22 @@ export const useTurnoverInvoiceDetails = () => {
       // Close confirmation dialog
       setApproveConfirmDialogOpen(false);
 
-      // Get current contribution amount before refetch
+      // Get current contribution amount before refetch (use contribution sum for value-based schemes with custom value, else line total)
+      const sumAgg = getContributionAmountRes?.data?.turnoverinvoice?.[0]
+        ?.turnoverinvoice_detail?.turnoverinvoice
+        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum as
+        | {
+            contribution?: number | null;
+            total_amount?: number;
+            total_amount_with_tax?: number;
+          }
+        | null
+        | undefined;
+      const contributionSum = sumAgg?.contribution;
       const currentContributionAmount =
-        (getContributionAmountRes?.data?.turnoverinvoice?.[0]
-          ?.turnoverinvoice_detail?.turnoverinvoice
-          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ||
-          getContributionAmountRes?.data?.turnoverinvoice?.[0]
-            ?.turnoverinvoice_detail?.turnoverinvoice
-            ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
-            ?.total_amount_with_tax) ??
-        0;
+        (contributionSum != null
+          ? Number(contributionSum)
+          : (sumAgg?.total_amount ?? sumAgg?.total_amount_with_tax)) ?? 0;
 
       // Get invoice number using helper
       const { invoiceNumber } = getInvoiceDetails();
@@ -607,6 +624,7 @@ export const useTurnoverInvoiceDetails = () => {
   }, []);
 
   useEffect(() => {
+    if (openDistributorRemapDrawer || openBuyerRemapDrawer) return;
     refetchInvoiceDetails();
     getProductsAmount();
     getContributionAmount();
@@ -617,6 +635,8 @@ export const useTurnoverInvoiceDetails = () => {
     pageSize,
     searchText,
     workspaceId,
+    openDistributorRemapDrawer,
+    openBuyerRemapDrawer,
   ]);
 
   const apiDetail =
@@ -671,6 +691,10 @@ export const useTurnoverInvoiceDetails = () => {
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
       totalAmount: getFormattedAmount(Number(line?.total_amount ?? 0)),
+      contribution:
+        (line as { contribution?: number | null })?.contribution != null
+          ? Number((line as { contribution?: number | null }).contribution)
+          : null,
       parsingStatus: line?.status,
       remarks: line?.remark ?? '-',
       cgst: line?.cgst ?? null,
@@ -922,22 +946,42 @@ export const useTurnoverInvoiceDetails = () => {
         ?.turnoverinvoice?.turnoverinvoice_lines_aggregate?.aggregate?.sum
         ?.total_amount ??
       0;
+    // Use contribution sum for value-based schemes (actions with custom value); fallback to line total
+    const summarySumAgg = getContributionAmountRes?.data?.turnoverinvoice?.[0]
+      ?.turnoverinvoice_detail?.turnoverinvoice?.turnoverinvoice_lines_aggregate
+      ?.aggregate?.sum as
+      | {
+          contribution?: number | null;
+          total_amount?: number;
+          total_amount_with_tax?: number;
+        }
+      | null
+      | undefined;
+    const contributionSum = summarySumAgg?.contribution;
     const contributedAmount =
-      getContributionAmountRes?.data?.turnoverinvoice?.[0]
-        ?.turnoverinvoice_detail?.turnoverinvoice
-        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
-        ?.total_amount_with_tax ??
-      getContributionAmountRes?.data?.turnoverinvoice?.[0]
-        ?.turnoverinvoice_detail?.turnoverinvoice
-        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ??
-      0;
+      (contributionSum != null
+        ? Number(contributionSum)
+        : (summarySumAgg?.total_amount_with_tax ??
+          summarySumAgg?.total_amount)) ?? 0;
+
+    // For POINTS scheme, amounts are raw points (e.g. 40) - do not convert.
+    // For value-based schemes, amounts are in paise - convert to rupees.
+    const isPointsScheme = schemeType === 'POINTS';
+    const formatAmount = (val: number) =>
+      isPointsScheme ? String(val) : String(toMajorCurrency(val));
 
     return {
       totalAmount: String(invoiceAmount),
-      productsAmount: String(toMajorCurrency(productsAmount)),
-      contributedAmount: String(toMajorCurrency(contributedAmount)),
+      productsAmount: formatAmount(Number(productsAmount)),
+      contributedAmount: formatAmount(contributedAmount),
     };
-  }, [apiInvoice, apiLines, getProductsAmountRes, getContributionAmountRes]);
+  }, [
+    apiInvoice,
+    apiLines,
+    getProductsAmountRes,
+    getContributionAmountRes,
+    schemeType,
+  ]);
 
   const currentInvoicedItems = useMemo(() => {
     const items = invoicedItems?.map((item) => ({
@@ -1170,6 +1214,9 @@ export const useTurnoverInvoiceDetails = () => {
 
   const { invoiceNumber } = getInvoiceDetails();
 
+  const isDistributorNotFound = !distributorDetails?.id;
+  const isBuyerNotFound = !buyerDetails?.id;
+
   return {
     buyerDetails,
     closeRejectPopup,
@@ -1227,5 +1274,7 @@ export const useTurnoverInvoiceDetails = () => {
       false,
     onEvaluateClick,
     updateTotalInvoiceAmount,
+    isDistributorNotFound,
+    isBuyerNotFound,
   };
 };

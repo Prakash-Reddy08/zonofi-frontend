@@ -99,6 +99,7 @@ export const CustomerStatsDrawer = ({
                   height={20}
                 />
               </th>
+              <th className="customer-stats-table-header-cell">Completed </th>
             </thead>
             <tbody className="customer-stats-table-body">
               {customerStatsResponse?.isLoading ? (
@@ -151,6 +152,18 @@ export const CustomerStatsDrawer = ({
                     </td>
                     <td className="customer-stats-table-row-cell">
                       {stat?.engaged ? (
+                        <img
+                          src={SHARED_SVGS.CheckIconBlack}
+                          alt="engaged"
+                          width={20}
+                          height={20}
+                        />
+                      ) : (
+                        '-'
+                      )}
+                    </td>
+                    <td className="customer-stats-table-row-cell">
+                      {stat?.isCompleted ? (
                         <img
                           src={SHARED_SVGS.CheckIconBlack}
                           alt="engaged"

@@ -341,7 +341,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       {
         text: isActive ? 'Disconnect' : 'Connect',
         fontColor: isActive ? '#DD360C' : '#262626',
-        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.connectIcon,
+        icon: isActive
+          ? SHARED_SVGS.RemoveMinusRedIcon
+          : SHARED_SVGS.connectIcon,
         onClick: (sessionId, payload) => {
           if (isActive) {
             setWarningModal({
@@ -414,6 +416,15 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               iconProps={{ width: 32, height: 32 }}
               options={wabakebabMenuOptions(item)}
               CamId={item?.id}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
+              styles={{ marginTop: 5 }}
             />
           </div>
         ),
@@ -438,6 +449,15 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
               iconProps={{ width: 32, height: 32 }}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
+              styles={{ marginTop: 5 }}
             />
           </div>
         ),
@@ -954,7 +974,12 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               setIsLinkWhatsappOpen(true);
             }}
           >
-            <img src={Z_SVGS.Add} alt="add" />
+            {/* <img src={Z_SVGS.Add} alt="add" /> */}
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
+              width={18}
+              height={18}
+            />
             <GetString
               text={'Link With Existing Whatsapp'}
               fontSize="14px"
@@ -990,6 +1015,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
                 }}
+                wrapperClassName={'fixActionColumn whatsappmanager-data-table'}
               />
 
               {(!connectedUserData ||

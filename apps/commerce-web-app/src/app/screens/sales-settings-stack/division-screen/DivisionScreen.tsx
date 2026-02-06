@@ -277,38 +277,29 @@ export const DivisionScreen: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    gap: 8,
                     height: 38,
                     borderWidth: 1.2,
                     borderRadius: 4,
                     borderStyle: 'solid',
-                    width: props?.width,
-                    backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    paddingHorizontal: 15,
+                    paddingVertical: 5,
+                    backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
                     borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                   },
                 ]}
               >
-                <View
-                  style={{
-                    backgroundColor: '#33A7E8',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 18,
-                    width: 18,
-                  }}
-                >
-                  <span style={{ color: '#fff' }}>+</span>
-                </View>
+                <SHARED_SVGS.AddCircleUnfilled
+                  color="#33a7e8"
+                  width={18}
+                  height={18}
+                />
                 <Text
                   style={{
                     color: '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
                     fontSize: 16,
-                    marginBottom: 3,
+                    fontWeight: 500,
                   }}
                 >
                   {props.label}
@@ -316,7 +307,7 @@ export const DivisionScreen: React.FC = () => {
               </View>
             }
             iconStyles={{
-              padding: 10,
+              padding: 0,
               marginHorizontal: 2,
               marginVertical: 4,
               fontFamily: theme.fontConfig.bold.fontFamily,
@@ -327,6 +318,7 @@ export const DivisionScreen: React.FC = () => {
               justifyContent: 'space-between',
               borderRadius: 4,
               backgroundColor: 'inherit',
+              display: 'flex',
             }}
             event="click"
             arrow={false}
@@ -459,7 +451,7 @@ export const DivisionScreen: React.FC = () => {
             right={
               selectedTab === 0
                 ? ['other']
-                : ['search', 'other', 'break', 'pagination']
+                : ['search', 'break', 'other', 'break', 'pagination']
             }
             heading={{ text: 'Divisions' }}
             pagination={{

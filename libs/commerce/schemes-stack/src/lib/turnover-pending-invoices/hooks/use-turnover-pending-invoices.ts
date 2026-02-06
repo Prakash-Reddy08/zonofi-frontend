@@ -584,12 +584,15 @@ export const useTurnoverPendingInvoices = (
               __args: {
                 where: {
                   scheme_id: { _is_null: false },
+                  status: { _eq: 'MAPPED' },
                 },
               },
               aggregate: {
                 count: true,
                 sum: {
+                  contribution: true,
                   total_amount: true,
+                  total_amount_with_tax: true,
                 },
               },
             },
@@ -905,9 +908,18 @@ export const useTurnoverPendingInvoices = (
           contributionSkus:
             contributionData?.turnoverinvoice_lines_aggregate?.aggregate
               ?.count ?? 0,
-          contributionAmount:
-            contributionData?.turnoverinvoice_lines_aggregate?.aggregate?.sum
-              ?.total_amount ?? 0,
+          contributionAmount: (() => {
+            const sumAgg =
+              contributionData?.turnoverinvoice_lines_aggregate?.aggregate?.sum;
+            if (!sumAgg) return 0;
+            // Match invoice details: use contribution (custom) when available, else line total
+            const contributionSum = sumAgg.contribution;
+            return contributionSum != null
+              ? Number(contributionSum)
+              : Number(sumAgg.total_amount_with_tax) ||
+                  Number(sumAgg.total_amount) ||
+                  0;
+          })(),
         };
       }
     );

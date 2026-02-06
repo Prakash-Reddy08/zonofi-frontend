@@ -18,6 +18,7 @@ import {
   useLazyGetTurnoverCustomerInvoicesQuery,
   useLazyGetTurnoverCustomersQuery,
   useLazyGetTurnoverInvoicesQuery,
+  useGetWorkspaceSlabsQuery,
 } from '@zonofi/graph-ql-store';
 import moment from 'moment';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -31,6 +32,10 @@ export type TurnOverCustomerDetailsSummary = {
   customerName: string;
   contactName: string;
   customerCode: string;
+  slab?: {
+    slabName: 'Slab 1' | 'Slab 2' | 'Slab 3';
+    slabTargetAmount: number;
+  };
   kpis: {
     totalSchemes: number;
     totalInvoices: number;
@@ -166,6 +171,64 @@ const INVOICE_STATUS_REVERSE_MAP: Record<string, string> = {
   Rejected: 'REJECTED',
 };
 
+// Helper to determine customer slab from workspace slabs (single source of truth for customer-level slabs)
+const getCustomerSlabFromWorkspaceSlabs = (
+  contributionAmount: number,
+  workspaceSlabs: Array<{ contribution: number }>
+): { slabName: 'Slab 1' | 'Slab 2' | 'Slab 3'; slabTargetAmount: number } => {
+  if (!workspaceSlabs || workspaceSlabs.length === 0) {
+    return { slabName: 'Slab 1', slabTargetAmount: 0 };
+  }
+  const sorted = [...workspaceSlabs].sort(
+    (a, b) => a.contribution - b.contribution
+  );
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const target = Number(sorted[i].contribution) || 0;
+    if (contributionAmount >= target) {
+      return {
+        slabName: `Slab ${i + 1}` as 'Slab 1' | 'Slab 2' | 'Slab 3',
+        slabTargetAmount: target,
+      };
+    }
+  }
+  return {
+    slabName: 'Slab 1',
+    slabTargetAmount: Number(sorted[0]?.contribution) || 0,
+  };
+};
+
+// Helper function to get current and next slab names
+const getSlabNames = (
+  currentSlabName: 'Slab 1' | 'Slab 2' | 'Slab 3',
+  workspaceSlabs: any[]
+) => {
+  // Handle empty or undefined workspace slabs
+  if (!workspaceSlabs || workspaceSlabs.length === 0) {
+    return { currentSlab: currentSlabName, nextSlab: 'Completed' };
+  }
+
+  // Create an ordered list of slab names based on workspace slabs
+  const slabNames = [...workspaceSlabs]
+    .sort((a, b) => a.contribution - b.contribution)
+    .map((_, index) => `Slab ${index + 1}`);
+
+  // Find current slab index
+  const currentIndex = slabNames.indexOf(currentSlabName);
+
+  if (currentIndex === -1) {
+    // Fallback if current slab not found
+    return { currentSlab: 'Slab 1', nextSlab: 'Slab 2' };
+  }
+
+  const currentSlab = slabNames[currentIndex];
+  const nextSlab =
+    currentIndex < slabNames.length - 1
+      ? slabNames[currentIndex + 1]
+      : 'Completed';
+
+  return { currentSlab, nextSlab };
+};
+
 export const useTurnoverCustomerDetails = () => {
   const { id: customerId, tab: urlTab } = useParams<{
     id: string;
@@ -199,6 +262,17 @@ export const useTurnoverCustomerDetails = () => {
     useLazyGetTurnoverCustomerSchemesQuery();
   const [getCustomerInvoices, customerInvoicesResponse] =
     useLazyGetTurnoverCustomerInvoicesQuery();
+
+  // Get workspace slabs for dynamic slab naming
+  const { data: workspaceSlabs = [] } = useGetWorkspaceSlabsQuery(
+    {
+      sellerWorkspaceId: workspaceId,
+      workspaceId: workspaceId,
+    },
+    {
+      skip: !workspaceId,
+    }
+  );
   const [
     fetchContributions,
     { data: contributionsData, isLoading: isContributionsLoading },
@@ -428,6 +502,10 @@ export const useTurnoverCustomerDetails = () => {
         } else if (status === 'COMING_SOON' || status === 'UPCOMING') {
           statusConditions.push({
             start_date: { _gt: now },
+          });
+        } else if (status === 'DISABLED') {
+          statusConditions.push({
+            is_disabled: { _eq: true },
           });
         }
       });
@@ -745,6 +823,9 @@ export const useTurnoverCustomerDetails = () => {
             id: true,
             scheme_id: true,
             total_amount: true,
+            total_amount_with_tax: true,
+            contribution: true,
+            status: true,
             turnover_scheme: {
               id: true,
               code: true,
@@ -802,6 +883,7 @@ export const useTurnoverCustomerDetails = () => {
         customerName: '-',
         contactName: '-',
         customerCode: customerId || '-',
+        slab: { slabName: 'Slab 1', slabTargetAmount: 0 },
         kpis: {
           totalSchemes: 0,
           totalInvoices: 0,
@@ -813,10 +895,38 @@ export const useTurnoverCustomerDetails = () => {
       };
     }
 
+    const totalContributionAmount = Number(customer.contribution_amount) || 0;
+
+    // Prefer workspace slabs for customer-level slab (single source of truth; supports S1, S2, S3, etc.)
+    let customerSlab: {
+      slabName: 'Slab 1' | 'Slab 2' | 'Slab 3';
+      slabTargetAmount: number;
+    };
+    if (workspaceSlabs && workspaceSlabs.length > 0) {
+      customerSlab = getCustomerSlabFromWorkspaceSlabs(
+        totalContributionAmount,
+        workspaceSlabs as Array<{ contribution: number }>
+      );
+    } else {
+      // Fallback: derive from scheme slabs when workspace slabs not yet loaded
+      const schemesResponseData =
+        (schemeDetailsData as any)?.data || schemeDetailsData;
+      const schemes = schemesResponseData?.turnover_scheme || [];
+      const allSlabs: Array<{ value: number }> = [];
+      schemes.forEach((scheme: any) => {
+        const slabs = scheme.turnover_scheme_slabs || [];
+        slabs.forEach((slab: { value: number }) => {
+          allSlabs.push({ value: slab.value });
+        });
+      });
+      customerSlab = getCustomerSlab(totalContributionAmount, allSlabs);
+    }
+
     return {
       customerName: customer.customer_name || '-',
       contactName: customer.company_name || '-',
       customerCode: customer.customer_id || customerId || '-',
+      slab: customerSlab,
       kpis: {
         totalSchemes:
           schemeDetailsData?.turnover_scheme_aggregate?.aggregate?.count || 0,
@@ -824,10 +934,15 @@ export const useTurnoverCustomerDetails = () => {
         totalInvoicesAmount: customer.total_invoice_amount || 0,
         ourProductsAmount: Number(customer.mapped_amount) || 0,
         contributionSKUs: customer.scheme_sku_count || 0,
-        contributionAmount: Number(customer.contribution_amount) || 0,
+        contributionAmount: totalContributionAmount,
       },
     };
-  }, [customerDetailsResponse?.data, customerId, schemeDetailsData]);
+  }, [
+    customerDetailsResponse?.data,
+    customerId,
+    schemeDetailsData,
+    workspaceSlabs,
+  ]);
 
   // Transform schemes data - aggregate from customer_scheme_contribution
   const customerSchemes: TurnOverCustomerScheme[] = useMemo(() => {
@@ -969,12 +1084,21 @@ export const useTurnoverCustomerDetails = () => {
       }
 
       // Calculate contribution SKUs (lines with scheme_id) and contribution amount
+      // Match invoice details: use contribution (custom) when available, else line total
       const contributionLines = invoiceLines.filter(
-        (line: any) => line.scheme_id
+        (line: any) => line.scheme_id && line.status === 'MAPPED'
       );
       const contributionSKUs = contributionLines.length;
       const contributionAmount = contributionLines.reduce(
-        (sum: number, line: any) => sum + (Number(line.total_amount) || 0),
+        (sum: number, line: any) => {
+          const lineContrib =
+            line.contribution != null && line.contribution !== undefined
+              ? Number(line.contribution)
+              : Number(line.total_amount_with_tax) ||
+                Number(line.total_amount) ||
+                0;
+          return sum + lineContrib;
+        },
         0
       );
 
@@ -1118,11 +1242,19 @@ export const useTurnoverCustomerDetails = () => {
       setSelectedTab(urlTab);
     }
   }, [urlTab, selectedTab]);
+  // Get current and next slab names for progress display
+  const slabNames = useMemo(() => {
+    if (customerSummaryDetails.slab) {
+      return getSlabNames(customerSummaryDetails.slab.slabName, workspaceSlabs);
+    }
+    return { currentSlab: 'Slab 1', nextSlab: 'Slab 2' };
+  }, [customerSummaryDetails.slab, workspaceSlabs]);
 
   return {
     customerSummaryDetails,
     customerSchemes,
     customerInvoices,
+    slabNames,
     // UI state
     selectedTab,
     handleTabChange,

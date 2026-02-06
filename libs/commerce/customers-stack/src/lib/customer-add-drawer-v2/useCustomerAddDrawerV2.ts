@@ -595,7 +595,7 @@ export const useCustomerAddDrawerV2 = ({
         ? data.allCfa.filter(
             (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
           )
-        : [];
+        : null;
       const customAttributes = customFields?.reduce(
         (acc, item) => {
           const id = item?.id || '';
@@ -731,8 +731,22 @@ export const useCustomerAddDrawerV2 = ({
         },
         priceListCode: data?.priceList?.code || undefined,
         priceListCriteria: data?.priceList?.criteria || undefined,
-        ...(filterCFAData &&
-          filterCFAData.length > 0 && { cfa: filterCFAData }),
+        cfa: Array.isArray(filterCFAData)
+          ? filterCFAData.length === 0
+            ? []
+            : filterCFAData
+          : formData?.cfas?.map((cfa) => {
+              return {
+                ...cfa,
+                divisionCodes:
+                  cfa?.divisions?.map((division) => {
+                    return {
+                      code: division?.code,
+                      isActive: division?.isActive,
+                    };
+                  }) || [],
+              };
+            }) || [],
         customAttributes: customAttributes,
         contacts: contactsDetails,
       };

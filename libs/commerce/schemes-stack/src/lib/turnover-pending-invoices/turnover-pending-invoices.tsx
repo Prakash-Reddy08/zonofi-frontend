@@ -23,6 +23,7 @@ import {
   ListInputItemOptions,
   ColumnKey,
   clearSearch,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -152,6 +153,8 @@ export const TurnoverPendingInvoices: React.FC<
     },
     []
   );
+
+  const schemeType = useAppSelector(getSchemeType);
 
   const toCapitalized = (text = '') =>
     text?.toLowerCase().replace(/\b\w/g, (char) => char?.toUpperCase());
@@ -328,7 +331,10 @@ export const TurnoverPendingInvoices: React.FC<
         cess: inv.cess !== null ? String(inv.cess) : '-',
         approved_rejected_by: inv.approved_rejected_by || '-',
         contributionSkus: inv.contributionSkus || '-',
-        contributionAmount: getFormattedAmount(inv.contributionAmount) || '-',
+        contributionAmount:
+          schemeType === 'POINTS'
+            ? inv.contributionAmount?.toString() || '-'
+            : getFormattedAmount(inv.contributionAmount) || '-',
       };
     });
   }, [invoices, navigate]);

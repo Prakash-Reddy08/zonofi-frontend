@@ -12,6 +12,15 @@ interface SlabProgressProps {
   tooltipContent?: React.ReactNode;
 }
 
+/** Abbreviate slab label for circle display (e.g. "Slab 1" → "S1") to match Figma and prevent text overflow */
+function getCircleLabel(name: string): string {
+  const trimmed = name.trim();
+  const match = trimmed.match(/Slab\s*(\d+)/i);
+  if (match) return `S${match[1]}`;
+  if (trimmed.toLowerCase() === 'completed') return '✓';
+  return trimmed.length > 3 ? trimmed.slice(0, 2) : trimmed;
+}
+
 export const SlabProgress: React.FC<SlabProgressProps> = ({
   sourceName,
   destName,
@@ -38,11 +47,10 @@ export const SlabProgress: React.FC<SlabProgressProps> = ({
   return (
     <Tooltip title={tooltipContent || defaultTooltip} arrow>
       <div className="slab-progress-container">
-        <div
-          className="slab-circle primary-font-semibold"
-          style={{ backgroundColor: sourceColor }}
-        >
-          {sourceName}
+        <div className="slab-circle" style={{ backgroundColor: sourceColor }}>
+          <span className="slab-circle-label">
+            {getCircleLabel(sourceName)}
+          </span>
         </div>
 
         <div className="progress-bar">
@@ -56,11 +64,8 @@ export const SlabProgress: React.FC<SlabProgressProps> = ({
           />
         </div>
 
-        <div
-          className="slab-circle primary-font-semibold"
-          style={{ backgroundColor: destColor }}
-        >
-          {destName}
+        <div className="slab-circle" style={{ backgroundColor: destColor }}>
+          <span className="slab-circle-label">{getCircleLabel(destName)}</span>
         </div>
       </div>
     </Tooltip>

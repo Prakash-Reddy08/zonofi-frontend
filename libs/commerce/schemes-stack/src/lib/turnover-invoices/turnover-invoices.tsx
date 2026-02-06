@@ -21,6 +21,7 @@ import {
   ListInputItemOptions,
   ColumnKey,
   clearSearch,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
@@ -89,6 +90,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
   const tableConfig = useAppSelector(
     getConfigByTableKey('turnoverInvoiceDetailsConfig')
   );
+  const schemeType = useAppSelector(getSchemeType);
 
   // Extract available columns from config (non-additional columns)
   const availableColumns = useMemo(() => {
@@ -195,6 +197,8 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
       </span>
     </div>
   );
+
+  console.log(schemeType, 'schemeType ============================>');
 
   const tableData = useMemo(() => {
     return invoices.map((inv: TurnOverPendingInvoiceListItem) => {
@@ -318,7 +322,10 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
         approved_rejected_by: inv.approved_rejected_by || '-',
         remarks: inv.remark || '-',
         contributionSkus: inv.contributionSkus || '-',
-        contributionAmount: getFormattedAmount(inv.contributionAmount) || '-',
+        contributionAmount:
+          schemeType === 'POINTS'
+            ? inv.contributionAmount?.toString() || '-'
+            : getFormattedAmount(inv.contributionAmount) || '-',
       };
     });
   }, [invoices, navigate]);
