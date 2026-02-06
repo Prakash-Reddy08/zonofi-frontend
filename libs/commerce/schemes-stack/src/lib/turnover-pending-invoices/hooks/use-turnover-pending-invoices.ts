@@ -298,7 +298,11 @@ export const useTurnoverPendingInvoices = (
         .filter((val) => val !== '');
 
       if (enumValues.length > 0) {
-        const validationCondition = { validationStatus: { _in: enumValues } };
+        const validationCondition = {
+          invoice_validation_status: {
+            validation_status: { _in: enumValues },
+          },
+        };
 
         if (where._and) {
           where._and.push(validationCondition);
@@ -476,7 +480,9 @@ export const useTurnoverPendingInvoices = (
         .filter((val) => val !== '');
 
       if (enumValues.length > 0) {
-        where.validationStatus = { _in: enumValues };
+        where.invoice_validation_status = {
+          validation_status: { _in: enumValues },
+        };
       }
     }
 
