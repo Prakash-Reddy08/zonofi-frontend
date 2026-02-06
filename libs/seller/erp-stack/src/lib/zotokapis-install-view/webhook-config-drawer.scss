@@ -1,0 +1,37 @@
+.zoapis-webhook-config-drawer {
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid #d9d9d9;
+    background-color: #ffffff;
+    &-title {
+      color: #262626;
+      font-size: 14px;
+    }
+    &-close-button {
+      cursor: pointer;
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
+  }
+  &-body {
+    flex: 1;
+    margin: 16px;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: 16px;
+  }
+  &-footer {
+    display: flex;
+    align-items: center;
+    background-color: #132c45;
+    padding: 16px;
+    gap: 16px;
+    justify-content: space-around;
+  }
+}

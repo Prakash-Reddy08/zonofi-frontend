@@ -22,6 +22,7 @@ import { SFTPCredentialsDrawer } from '../sftp-credentials-drawer/sftp-credentia
 import { RazorPayInstallView } from '../razorpay-install-view/razorpay-install-view';
 import { ZohoInstallView } from '../zoho-install-view/zoho-install-view';
 import { ZoTallyConfigModal } from '../zo-tally-config/zo-tally-config-modal';
+import { WebhookConfigDrawer } from '../zotokapis-install-view/webhook-config-drawer';
 
 interface MetadataItemProps {
   label: string;
@@ -106,6 +107,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     onOpenPdfPreview,
     openTallyConfigSettings,
     setOpenTallyConfigSettings,
+    webhookConfigDrawerState,
+    setWebhookConfigDrawerState,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -316,6 +319,14 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           // generatedPassword={
           //   generateSFTPPasswordAPIResponse?.data?.password || ''
           // }?pdfType=invoice
+        />
+      )}
+      {webhookConfigDrawerState.isOpen && (
+        <WebhookConfigDrawer
+          clientId={webhookConfigDrawerState.clientId}
+          onCloseDrawer={() =>
+            setWebhookConfigDrawerState({ isOpen: false, clientId: '' })
+          }
         />
       )}
     </>
