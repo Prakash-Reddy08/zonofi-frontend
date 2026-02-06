@@ -244,7 +244,7 @@ const getColumnConfig = (schemeType: 'POINTS' | 'VALUE') => ({
     sortField: 'contributionSKUs',
   },
   contributionAmount: {
-    name: schemeType === 'POINTS' ? 'Contribution' : 'Contribution Amount',
+    name: 'Contribution',
     sortField: 'contributionAmount',
   },
   actions: {

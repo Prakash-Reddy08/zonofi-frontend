@@ -18,7 +18,7 @@ export const turnOverCustomerConfig: Record<any, ColumnConfig> = {
     alignment: 'flex-end',
   },
   contributionAmount: {
-    name: 'contribution',
+    name: 'Contribution',
     alignment: 'flex-end',
   },
   appliedSchemes: {
