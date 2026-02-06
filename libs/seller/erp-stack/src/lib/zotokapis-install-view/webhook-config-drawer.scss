@@ -20,7 +20,6 @@
   &-body {
     flex: 1;
     margin: 16px;
-    padding: 16px 12px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -33,5 +32,19 @@
     padding: 16px;
     gap: 16px;
     justify-content: space-around;
+  }
+}
+
+.zotokapis-webhook-config-drawer-table {
+  background-color: #fff;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #d9d9d9;
+}
+.zoapi-webhook-entity-name {
+  cursor: pointer;
+  text-transform: capitalize;
+  &:hover {
+    text-decoration: underline;
   }
 }

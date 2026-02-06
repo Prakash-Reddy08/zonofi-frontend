@@ -1,10 +1,11 @@
 import { Drawer } from '@mui/material';
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import React from 'react';
 import './webhook-config-drawer.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { useWebhookConfigDrawer } from './use-webhook-config-drawer';
 import { WebhookConfigEntityView } from './webhook-config-entity-view';
+import { EmptyView } from '@zonofi/seller-design-system';
 interface WebhookConfigDrawerProps {
   clientId: string;
   onCloseDrawer: () => void;
@@ -13,7 +14,13 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
   clientId,
   onCloseDrawer,
 }) => {
-  const { selectedEntity, setSelectedEntity } = useWebhookConfigDrawer({
+  const {
+    selectedEntity,
+    setSelectedEntity,
+    getZoApiWebhookConfigEntitiesResponse,
+    columnsData,
+    columns,
+  } = useWebhookConfigDrawer({
     clientId,
   });
   return (
@@ -51,18 +58,34 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
         />
       </div>
       <div className="zoapis-webhook-config-drawer-body">
-        {!selectedEntity ? <></> : <WebhookConfigEntityView />}
+        {!selectedEntity ? (
+          getZoApiWebhookConfigEntitiesResponse?.isLoading ? (
+            <TableSkeleton columnCount={5} />
+          ) : columnsData?.length === 0 ? (
+            <EmptyView header="No Data Found" image={''} />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={columnsData}
+              wrapperClassName="zotokapis-webhook-config-drawer-table"
+            />
+          )
+        ) : (
+          <WebhookConfigEntityView />
+        )}
       </div>
-      <div className="zoapis-webhook-config-drawer-footer">
-        <ZoButton
-          label={'Cancel'}
-          variant="secondary"
-          onClick={() => {
-            onCloseDrawer();
-          }}
-        />
-        <ZoButton label={'Update'} onClick={() => {}} />
-      </div>
+      {selectedEntity && (
+        <div className="zoapis-webhook-config-drawer-footer">
+          <ZoButton
+            label={'Cancel'}
+            variant="secondaryDanger"
+            onClick={() => {
+              setSelectedEntity('');
+            }}
+          />
+          <ZoButton label={'Update'} onClick={() => {}} />
+        </div>
+      )}
     </Drawer>
   );
 };
