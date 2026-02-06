@@ -415,11 +415,17 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     } else if (currentStep === 'Settings') {
                       onClickPublish(
-                        campaignData.scheduleEnable || isEditFlow ? false : true
+                        campaignData.scheduleEnable ||
+                          isEditFlow ||
+                          campaignData?.scheduleCustomerLevel
+                          ? false
+                          : true
                       );
                       setPublishNow &&
                         setPublishNow(
-                          _.isEmpty(campaignData.startDate) && !isEditFlow
+                          _.isEmpty(campaignData.startDate) &&
+                            !isEditFlow &&
+                            !campaignData?.scheduleCustomerLevel
                             ? true
                             : false
                         );

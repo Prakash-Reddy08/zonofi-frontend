@@ -1,0 +1,124 @@
+.scheme-configuration-section {
+  background-color: white;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+
+  .scheme-configuration-section-header {
+    font-family: 'Segoe UI Variable', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #262626;
+  }
+
+  .scheme-configuration-section-content {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .scheme-configuration-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  // View mode styling
+  .scheme-configuration-view-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    span:first-child {
+      font-size: 12px;
+      line-height: 16px;
+      color: #8c8c8c;
+    }
+
+    span:last-child {
+      font-size: 14px;
+      line-height: 20px;
+      color: #262626;
+    }
+  }
+
+  // Edit mode styling
+  .scheme-configuration-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .scheme-configuration-label-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+
+    span {
+      font-size: 12px;
+      line-height: 16px;
+      color: #32a7e8;
+    }
+  }
+
+  .scheme-configuration-required {
+    color: #dd360c !important;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .scheme-configuration-select {
+    width: 100%;
+    height: 36px;
+    background-color: white;
+    border: 1px solid #32a7e8;
+    border-radius: 6px;
+    font-family: 'Segoe UI Variable', sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: #1e1e1e;
+    padding: 8px;
+
+    .MuiSelect-select {
+      padding: 0;
+      display: flex;
+      align-items: center;
+      min-height: 20px;
+      padding-right: 32px;
+    }
+
+    .MuiOutlinedInput-notchedOutline {
+      border: none;
+    }
+
+    &:hover {
+      .MuiOutlinedInput-notchedOutline {
+        border: none;
+      }
+    }
+
+    &.Mui-focused {
+      .MuiOutlinedInput-notchedOutline {
+        border: none;
+      }
+    }
+  }
+
+  // MenuItem styling for dropdown options with descriptions
+  .MuiMenuItem-root {
+    padding: 8px 16px;
+    min-height: auto;
+    white-space: normal;
+
+    &:hover {
+      background-color: #f5f5f5;
+    }
+  }
+}

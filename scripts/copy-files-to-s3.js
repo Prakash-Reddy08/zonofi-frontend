@@ -1,3 +1,4 @@
+const fs = require('fs');
 const { execSync } = require('child_process');
 const invalidationIds = require('./invalidationIds.json');
 
@@ -45,11 +46,14 @@ if (appName === 'seller-hub-app' && env === 'qa') {
   invalidationId = 'E3TYZII8GE4RBI';
 }
 
+const remoteEntryPath = `dist/apps/${appName}/remoteEntry.js`;
+
 // Define AWS CLI commands
 
 // Upload all files excluding index.html with caching
 let command1 = `aws s3 cp dist/apps/${appName}/ ${s3Bucket} \
   --exclude "index.html" \
+  --exclude "remoteEntry.js" \
   --cache-control "public,max-age=31536000,immutable" \
   --recursive \
   --region ${region}`;
@@ -57,6 +61,11 @@ let command1 = `aws s3 cp dist/apps/${appName}/ ${s3Bucket} \
 // Upload only index.html without caching
 let command2 = `aws s3 cp dist/apps/${appName}/index.html ${s3Bucket}/index.html \
   --cache-control "no-cache,no-store,must-revalidate" \
+  --region ${region}`;
+
+let commandRemoteEntry = `aws s3 cp dist/apps/${appName}/remoteEntry.js ${s3Bucket}/remoteEntry.js \
+  --cache-control "no-cache,no-store,must-revalidate" \
+  --content-type application/javascript \
   --region ${region}`;
 
 const command3 = `aws cloudfront create-invalidation \
@@ -110,6 +119,11 @@ try {
 
   // Execute the second command
   execSync(command2, { stdio: 'inherit' });
+
+  // Upload remoteEntry.js (remotes only)
+  if (fs.existsSync(remoteEntryPath)) {
+    execSync(commandRemoteEntry, { stdio: 'inherit' });
+  }
 
   // Execute the third command
   execSync(command3, { stdio: 'inherit' });

@@ -33,7 +33,7 @@ export const turnoverCustomerInvoicesConfig: Record<any, ColumnConfig> = {
     sortField: 'contributionSKUs',
   },
   contributionAmount: {
-    name: 'Contribution Amount',
+    name: 'Contribution',
     alignment: 'flex-end',
     sortField: 'contributionAmount',
   },

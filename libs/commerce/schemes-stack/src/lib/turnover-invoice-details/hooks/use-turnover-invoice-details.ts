@@ -743,25 +743,42 @@ export const useTurnoverInvoiceDetails = () => {
     );
   }, []);
 
+  // Normalize invoice_file to flat array of strings (schema supports single string or text[]; API expects suffix as string)
+  const invoiceFileList = useMemo(() => {
+    const raw = apiInvoice?.invoice_file;
+    if (!raw) return [];
+    const arr = Array.isArray(raw) ? raw : [raw];
+    return arr.flatMap((item) =>
+      Array.isArray(item)
+        ? item.filter((s): s is string => typeof s === 'string')
+        : typeof item === 'string'
+          ? [item]
+          : []
+    );
+  }, [apiInvoice?.invoice_file]);
+
   useEffect(() => {
-    if (!apiInvoice?.invoice_file) return;
+    if (invoiceFileList.length === 0) return;
     getWorkspaceDocumentAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        request: [
-          {
-            suffix: apiInvoice?.invoice_file,
-            action: 'view',
-            subType: 'turnover_invoices',
-            documentType: 'turnover_schemes',
-            type: 'file',
-          },
-        ],
+        request: invoiceFileList.map((suffix) => ({
+          suffix:
+            typeof suffix === 'string'
+              ? suffix
+              : Array.isArray(suffix)
+                ? suffix[0]
+                : String(suffix),
+          action: 'view',
+          subType: 'turnover_invoices',
+          documentType: 'turnover_schemes',
+          type: 'file',
+        })),
       },
     });
-  }, [apiInvoice]);
+  }, [invoiceFileList, workspaceId]);
   const invoiceObj: UiInvoiceObj = useMemo(() => {
     const name =
       apiInvoice?.invoice_number ||

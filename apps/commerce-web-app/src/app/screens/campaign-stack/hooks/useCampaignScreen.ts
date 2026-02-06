@@ -163,7 +163,7 @@ export const useCampaingScreen = () => {
     ''
   );
   const [campaignId, setCampaignId] = useState<string>();
-  const [template, setTemplate] = useState<any>();
+  const [botId, setBotId] = useState<string>('');
   // const [dateSelectionRange, setDateSelectionRange] = useState({
   //   startDate: new Date(moment().subtract(30, 'days').format()),
   //   endDate: new Date(moment().endOf('day').format()),
@@ -660,7 +660,7 @@ export const useCampaingScreen = () => {
     campaignDescription,
     setCampaignDescription,
     createJourneyCampaign,
-    template,
-    setTemplate,
+    botId,
+    setBotId,
   };
 };

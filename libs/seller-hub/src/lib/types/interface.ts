@@ -114,4 +114,5 @@ export enum CustomerListActionType {
 export enum SendSelectedType {
   DISPACH_NOTE = 'dispatchNote',
   PAYMENT = 'payment',
+  ORDER = 'order',
 }

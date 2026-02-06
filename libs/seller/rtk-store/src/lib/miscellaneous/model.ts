@@ -52,6 +52,7 @@ export interface Miscellaneous {
   isAssignTags: boolean;
   successOrderModal: SuccessOrderModal;
   turnoverInvoiceSuccessModal: TurnoverInvoiceSuccessModal;
+  schemeType: 'POINTS' | 'VALUE';
 }
 
 export interface AppParams {

@@ -53,7 +53,10 @@ export type TurnOverPendingInvoiceListItem = {
   submittedByName: string;
   submittedOn: string;
   status: TurnOverInvoiceStatus;
+  /** First/primary validation status (for backward compat and single display) */
   validationStatus: TurnOverInvoiceValidationStatus | null;
+  /** All validation statuses from invoice_validation_status table */
+  validationStatuses: TurnOverInvoiceValidationStatus[];
   distributorName: string;
   distributorContactName: string;
   buyerName: string;
@@ -531,6 +534,9 @@ export const useTurnoverPendingInvoices = (
             submittedby: true,
             status: true,
             validationStatus: true,
+            invoice_validation_status: {
+              validation_status: true,
+            },
             buyername: true,
             customerId: true,
             sellername: true,
@@ -804,41 +810,54 @@ export const useTurnoverPendingInvoices = (
             ? inv.invoice_amount
             : Number(inv.invoice_amount);
 
-        // Map validation status enum to display name
-        // Handle both enum values and direct string values
-        let validationStatusDisplay: TurnOverInvoiceValidationStatus | null =
-          null;
-        if (inv.validationStatus) {
-          if (VALIDATION_STATUS_MAP[inv.validationStatus]) {
-            validationStatusDisplay =
-              VALIDATION_STATUS_MAP[inv.validationStatus];
-          } else {
-            // If it's already a display name or an unmapped enum value, use it directly
-            const statusStr = inv.validationStatus as string;
-            if (
-              VALIDATION_STATUS_OPTIONS.includes(
-                statusStr as TurnOverInvoiceValidationStatus
-              )
-            ) {
-              validationStatusDisplay =
-                statusStr as TurnOverInvoiceValidationStatus;
-            } else {
-              // Try to convert enum-style to display name (e.g., "PARSING_FAILED" -> "Parsing Failed")
-              const normalized = statusStr
-                .toLowerCase()
-                .split('_')
-                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                .join(' ');
-              if (
-                VALIDATION_STATUS_OPTIONS.includes(
-                  normalized as TurnOverInvoiceValidationStatus
-                )
-              ) {
-                validationStatusDisplay =
-                  normalized as TurnOverInvoiceValidationStatus;
-              }
-            }
+        // Map a single validation status enum to display name
+        const mapOneValidationStatus = (
+          raw: string | null | undefined
+        ): TurnOverInvoiceValidationStatus | null => {
+          if (!raw) return null;
+          if (VALIDATION_STATUS_MAP[raw]) return VALIDATION_STATUS_MAP[raw];
+          if (
+            VALIDATION_STATUS_OPTIONS.includes(
+              raw as TurnOverInvoiceValidationStatus
+            )
+          ) {
+            return raw as TurnOverInvoiceValidationStatus;
           }
+          const normalized = (raw as string)
+            .toLowerCase()
+            .split('_')
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+          if (
+            VALIDATION_STATUS_OPTIONS.includes(
+              normalized as TurnOverInvoiceValidationStatus
+            )
+          ) {
+            return normalized as TurnOverInvoiceValidationStatus;
+          }
+          return null;
+        };
+
+        // Build validationStatuses from invoice_validation_status table (many per invoice)
+        const rawStatuses =
+          inv.invoice_validation_status?.map(
+            (s: { validation_status?: string }) => s.validation_status
+          ) ?? [];
+        const validationStatusesDisplay = rawStatuses
+          .map(mapOneValidationStatus)
+          .filter(
+            (s): s is TurnOverInvoiceValidationStatus => s != null
+          ) as TurnOverInvoiceValidationStatus[];
+        // Deduplicate while preserving order
+        const validationStatusesUnique = _.uniq(validationStatusesDisplay);
+
+        // Primary display status: first from new table, or fallback to legacy column
+        let validationStatusDisplay: TurnOverInvoiceValidationStatus | null =
+          validationStatusesUnique[0] ?? null;
+        if (validationStatusDisplay == null && inv.validationStatus) {
+          validationStatusDisplay = mapOneValidationStatus(
+            inv.validationStatus
+          );
         }
 
         // Map database enum status to display name
@@ -870,6 +889,7 @@ export const useTurnoverPendingInvoices = (
             : '-',
           status: statusDisplay,
           validationStatus: validationStatusDisplay,
+          validationStatuses: validationStatusesUnique,
           distributorName: inv.sellername ?? '-',
           distributorContactName: inv.submittedby ?? '-',
           buyerName: inv.buyername ?? '-',

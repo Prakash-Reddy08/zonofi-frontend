@@ -27,6 +27,7 @@ import Icon from 'react-native-easy-icon';
 import {
   SequenceSortOrderModal,
   TurnoverChipFilters,
+  TurnoverSchemeSettingsDrawer,
 } from '@zonofi/commerce-schemes-stack';
 import { ConfigSettingsDrawer } from '@zonofi/commerce-sales-settings-stack';
 import { useNavigate } from 'react-router-dom';
@@ -54,6 +55,7 @@ import {
   MultiToastType,
   clearSearch,
   Hierarchy,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -213,7 +215,7 @@ const transformSchemeForSortOrder = (
   });
 };
 
-const columnConfig: any = {
+const getColumnConfig = (schemeType: 'POINTS' | 'VALUE') => ({
   schemes: {
     name: 'Schemes',
   },
@@ -242,13 +244,13 @@ const columnConfig: any = {
     sortField: 'contributionSKUs',
   },
   contributionAmount: {
-    name: 'Contribution Amount',
+    name: schemeType === 'POINTS' ? 'Contribution' : 'Contribution Amount',
     sortField: 'contributionAmount',
   },
   actions: {
     name: 'Actions',
   },
-};
+});
 
 export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   selectedFilter,
@@ -260,6 +262,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
   const actionToastData = useAppSelector(getActionToastData);
+  const schemeType = useAppSelector(getSchemeType);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [pageNo, setPageNo] = useState(1);
@@ -270,6 +273,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     null
   );
   const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
+  const [openSettingsDrawer, setOpenSettingsDrawer] = useState(false);
   const [configDrawerOpen, setConfigDrawerOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -298,6 +302,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     return selectedIds;
   }, [appliedFilters]);
 
+  console.log(schemeType, 'schemeType ============================>');
   // Build GraphQL where clause based on filters
   const buildWhereClause = useCallback(() => {
     const where: Record<string, any> = {
@@ -645,7 +650,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const [openCalender, setOpenCalender] = useState(false);
 
   const columns = useReactTableCell(
-    columnConfig,
+    getColumnConfig(schemeType),
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -870,7 +875,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            {getFormattedAmount(item.contributionAmount)}
+            {schemeType === 'POINTS'
+              ? item.contributionAmount?.toString() || '0'
+              : getFormattedAmount(item.contributionAmount)}
           </span>
         ),
         actions: (
@@ -937,6 +944,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     'search',
     'filter',
     'calendar',
+    'settings',
     'customComponent',
     'break',
     'pagination',
@@ -1005,6 +1013,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         <CustomHeader
           left={['other']}
           right={customHeaderRightOptions}
+          settings={{
+            onSettingsOpen: () => setOpenSettingsDrawer(true),
+          }}
           customComponents={[
             <Tooltip key="sequence-change" title="Sequence Change" arrow>
               <span
@@ -1239,6 +1250,24 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           }}
           onOpenConfigSettings={() => {
             setOpenSortOrderModal(false);
+            setConfigDrawerOpen(true);
+          }}
+        />
+      )}
+      {openSettingsDrawer && (
+        <TurnoverSchemeSettingsDrawer
+          onCloseDrawer={() => setOpenSettingsDrawer(false)}
+          isLoading={isLoadingAllSchemes}
+          onSaveSuccess={() => {
+            // Refetch the main schemes list after successful save
+            fetchSchemesData(true);
+            setZoToast({
+              toastMessage: 'Scheme settings updated successfully',
+              displayToast: true,
+            });
+          }}
+          onOpenConfigSettings={() => {
+            setOpenSettingsDrawer(false);
             setConfigDrawerOpen(true);
           }}
         />

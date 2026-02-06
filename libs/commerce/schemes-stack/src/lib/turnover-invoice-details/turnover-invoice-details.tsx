@@ -2,6 +2,7 @@ import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
+  Tooltip,
 } from '@zonofi/shared';
 import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
@@ -25,6 +26,7 @@ import {
   updateColumnToggleState,
   ColumnKey,
   ListInputItemOptions,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -43,6 +45,7 @@ import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import moment from 'moment';
 import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
 import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
+import { mapValidationStatus } from '../constants/turnover-validation-status';
 
 // Helper to format currency with Rupee symbol and decimals
 const formatCurrency = (
@@ -58,6 +61,7 @@ const formatCurrency = (
 };
 
 export const TurnoverInvoiceDetails: React.FC = () => {
+  const schemeType = useAppSelector(getSchemeType);
   const {
     buyerDetails,
     closeRejectPopup,
@@ -114,6 +118,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [isCfaDetailsDrawerOpen, setIsCfaDetailsDrawerOpen] = useState(false);
+  const [invoiceMenuAnchor, setInvoiceMenuAnchor] =
+    useState<null | HTMLElement>(null);
+
+  const invoiceLinks =
+    (getWorkspaceDocumentAPIResponse?.data?.data as
+      | { fileName?: string; presignedUrl: string }[]
+      | undefined) ?? [];
+  const hasMultipleInvoices = invoiceLinks.length > 1;
 
   // Get table config from Redux for column visibility state
   const tableConfig = useAppSelector(
@@ -204,6 +216,22 @@ export const TurnoverInvoiceDetails: React.FC = () => {
       setIsCfaDetailsDrawerOpen(true);
     if (type === 'buyer' && buyerDetails?.id)
       setIsCustomerDetailsDrawerOpen(true);
+  };
+
+  const renderWithTruncation = (text?: string, maxLength = 12) => {
+    if (!text || text.length <= maxLength) {
+      return text || '-';
+    }
+
+    return (
+      <Tooltip title={text}>
+        <span>{`${text.substring(0, maxLength)}...`}</span>
+      </Tooltip>
+    );
+  };
+
+  const formatDate = (date?: string) => {
+    return date ? moment(date).format('DD/MM/YY') : '-';
   };
 
   const getColumnData = useMemo(() => {
@@ -513,6 +541,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
           </div>
           <InvoiceStatusChip status={invoiceObj?.status} />
+          <div className="invoice-details">
+            <span className="primary-font-regular validation-status-text">{`(${mapValidationStatus(invoiceObj?.validationStatus)})`}</span>
+          </div>
         </div>
         <div className="turnover-invoice-details-header-right">
           {invoiceObj?.status === 'APPROVED' ? (
@@ -522,11 +553,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   ✅ Approved by:
                 </span>
                 <span className="approved-by-name primary-font-regular">
-                  {invoiceObj?.approvedBy ?? '-'}
+                  {renderWithTruncation(invoiceObj?.approvedBy)}
                   {' on '}
-                  {invoiceObj?.approvedDate
-                    ? moment(invoiceObj?.approvedDate).format('DD/MM/YY')
-                    : '-'}
+                  {formatDate(invoiceObj?.approvedDate)}
                 </span>
               </div>
               <div className="header-right-separator" />
@@ -539,11 +568,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     ❌ Rejected by:
                   </span>
                   <span className="rejected-by-name primary-font-regular">
-                    {invoiceObj?.rejectedBy ?? '-'}
+                    {renderWithTruncation(invoiceObj?.rejectedBy)}
                     {' on '}
-                    {invoiceObj?.rejectedDate
-                      ? moment(invoiceObj?.rejectedDate).format('DD/MM/YY')
-                      : '-'}
+                    {formatDate(invoiceObj?.rejectedDate)}
                   </span>
                 </div>
                 <div className="header-right-separator" />
@@ -555,11 +582,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               Submitted by:
             </span>
             <span className="submitted-by-name primary-font-regular">
-              {invoiceObj?.submittedBy ?? '-'}
+              {renderWithTruncation(invoiceObj?.submittedBy)}
               {' on '}
-              {invoiceObj?.submittedDate
-                ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
-                : '-'}
+              {formatDate(invoiceObj?.submittedDate)}
             </span>
           </div>
           <div className="header-right-separator" />
@@ -571,39 +596,123 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <img src={SHARED_SVGS.ClockBlackIcon} alt="" />
               <span className="primary-font-semibold">Activity Log</span>
             </button>
-            <ZoTooltip
-              title={
-                <ul
-                  className="view-invoice-tooltip-list"
-                  style={{ padding: 0, paddingLeft: '20px', margin: 0 }}
-                >
-                  <li className="primary-font-regular">
-                    Opens in a new tab with a click.
-                  </li>
-                  <li className="primary-font-regular">
-                    Right-click and choose Split view to see pages side by side.
-                  </li>
-                </ul>
-              }
-              hideIcon={true}
-              arrowDirection="bottom"
-              theme="dark"
-              tooltipStyle={{ maxWidth: '400px' }}
-              buttonStyle={{ padding: '8px 16px' }}
-            >
-              <a
-                className="view-invoice-btn"
-                href={
-                  getWorkspaceDocumentAPIResponse?.data?.data?.[0]?.presignedUrl
-                }
-                target="_blank"
-              >
-                <span className="view-invoice-btn-text primary-font-regular">
-                  View Invoice
-                </span>
-                <img src={SHARED_SVGS.Navigation} alt="" />
-              </a>
-            </ZoTooltip>
+            {invoiceLinks.length > 0 && (
+              <>
+                {hasMultipleInvoices ? (
+                  <>
+                    <ZoTooltip
+                      title={
+                        <ul
+                          className="view-invoice-tooltip-list"
+                          style={{ padding: 0, paddingLeft: '20px', margin: 0 }}
+                        >
+                          <li className="primary-font-regular">
+                            Click to choose an invoice to view.
+                          </li>
+                          <li className="primary-font-regular">
+                            Each opens in a new tab.
+                          </li>
+                        </ul>
+                      }
+                      hideIcon={true}
+                      arrowDirection="bottom"
+                      theme="dark"
+                      tooltipStyle={{ maxWidth: '400px' }}
+                      buttonStyle={{ padding: '8px 16px' }}
+                    >
+                      <button
+                        type="button"
+                        className="view-invoice-btn"
+                        onClick={(e) => setInvoiceMenuAnchor(e.currentTarget)}
+                        aria-haspopup="listbox"
+                        aria-expanded={Boolean(invoiceMenuAnchor)}
+                      >
+                        <span className="view-invoice-btn-text primary-font-regular">
+                          View Invoices ({invoiceLinks.length})
+                        </span>
+                        <img
+                          src={SHARED_SVGS.Navigation}
+                          alt=""
+                          className="view-invoice-chevron"
+                        />
+                      </button>
+                    </ZoTooltip>
+                    <Menu
+                      open={Boolean(invoiceMenuAnchor)}
+                      anchorEl={invoiceMenuAnchor}
+                      onClose={() => setInvoiceMenuAnchor(null)}
+                      transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                      slotProps={{
+                        paper: {
+                          className: 'view-invoices-menu-paper',
+                        },
+                      }}
+                      MenuListProps={{
+                        className: 'view-invoices-menu-list',
+                        'aria-label': 'Invoices list',
+                      }}
+                    >
+                      {invoiceLinks.map((item, index) => (
+                        <div
+                          key={item.presignedUrl}
+                          className="view-invoices-menu-item-wrap"
+                        >
+                          <a
+                            href={item.presignedUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="view-invoices-menu-item"
+                            onClick={() => setInvoiceMenuAnchor(null)}
+                          >
+                            <span className="view-invoices-menu-item-icon">
+                              <img src={SHARED_SVGS.Navigation} alt="" />
+                            </span>
+                            <span className="view-invoices-menu-item-label primary-font-regular">
+                              {item.fileName || `Invoice ${index + 1}`}
+                            </span>
+                          </a>
+                        </div>
+                      ))}
+                    </Menu>
+                  </>
+                ) : (
+                  <ZoTooltip
+                    title={
+                      <ul
+                        className="view-invoice-tooltip-list"
+                        style={{ padding: 0, paddingLeft: '20px', margin: 0 }}
+                      >
+                        <li className="primary-font-regular">
+                          Opens in a new tab with a click.
+                        </li>
+                        <li className="primary-font-regular">
+                          Right-click and choose Split view to see pages side by
+                          side.
+                        </li>
+                      </ul>
+                    }
+                    hideIcon={true}
+                    arrowDirection="bottom"
+                    theme="dark"
+                    tooltipStyle={{ maxWidth: '400px' }}
+                    buttonStyle={{ padding: '8px 16px' }}
+                  >
+                    <a
+                      className="view-invoice-btn"
+                      href={invoiceLinks[0]?.presignedUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span className="view-invoice-btn-text primary-font-regular">
+                        View Invoice
+                      </span>
+                      <img src={SHARED_SVGS.Navigation} alt="" />
+                    </a>
+                  </ZoTooltip>
+                )}
+              </>
+            )}
           </div>
           {invoiceObj?.status === 'PENDING' && (
             <>
@@ -897,11 +1006,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </div>
           {invoiceObj?.status !== 'REJECTED' ? (
             <div className="contribution-amount">
-              <span className="c primary-font-semibold">
-                Contribution Amount
-              </span>
+              <span className="c primary-font-semibold">contribution</span>
               <div className="contribution-amount-content primary-font-bold">
-                <span className="contribution-rupee">₹</span>
+                {schemeType !== 'POINTS' && (
+                  <span className="contribution-rupee">₹</span>
+                )}
                 <span className="contribution-main">
                   {formatCurrency(summary?.contributedAmount).main}
                 </span>

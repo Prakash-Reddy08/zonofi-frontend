@@ -1,13 +1,14 @@
 import { ColumnConfig, PriceListColumnKey } from '../model';
 
 export const PriceListConfig: Record<PriceListColumnKey, ColumnConfig> = {
-  code: {
-    name: 'Code',
-    field: 'NavigateLink',
-  },
   name: {
     name: 'Name',
-    field: 'NavigateLink',
+    field: 'component',
+  },
+  code: {
+    name: 'Code',
+    // field: 'NavigateLink',
+    field: 'component',
   },
   createdOn: {
     name: 'Created On',
