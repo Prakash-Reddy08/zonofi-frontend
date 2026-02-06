@@ -97,7 +97,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
     handleKeyEnter,
     onClearSearch,
     handleCustomerView,
-  } = useTurnoverSchemeDetails();
+  } = useTurnoverSchemeDetails(schemeType);
   const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
     useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -579,7 +579,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 <GetString
                   text={`Reach ${
                     schemeType === 'POINTS'
-                      ? (slab.reachAmount * 100)?.toString() || '0'
+                      ? slab.reachAmount?.toString() || '0'
                       : getFormattedAmount(slab.reachAmount * 100)
                   }`}
                   fontSize="14px"
