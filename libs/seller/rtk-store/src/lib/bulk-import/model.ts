@@ -1392,3 +1392,25 @@ export type GetZoApiWebhookConfigResponse = {
   headers: Record<string, string>;
   parameters: Record<string, string>;
 }[];
+
+export type UpdateZoApiWebhookConfigRequest = {
+  workspaceId: string;
+  clientId: string;
+  entity: string;
+  webhookUrl: string;
+  headers: Record<string, string>;
+  parameters: Record<string, string>;
+  isSecured: boolean;
+};
+
+export type UpdateZoApiWebhookConfigResponse = {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  workspaceId: string;
+  entity: string;
+  webhookUrl: string;
+  clientId: string;
+  headers: Record<string, string>;
+  parameters: Record<string, string>;
+};

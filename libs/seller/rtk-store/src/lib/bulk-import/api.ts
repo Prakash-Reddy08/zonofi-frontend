@@ -643,7 +643,7 @@ export const bulkImportApi = Api.injectEndpoints({
       query(body) {
         return {
           url: `/mdm-integration/webhooks`,
-          method: 'PUT',
+          method: 'POST',
           body,
         };
       },

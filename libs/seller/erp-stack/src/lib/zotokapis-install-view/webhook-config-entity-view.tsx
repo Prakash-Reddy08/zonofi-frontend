@@ -1,49 +1,42 @@
-import {
-  getWorkspaceId,
-  GetZoApiWebhookConfigResponse,
-  useAppSelector,
-  useUpdateZoApiWebhookConfigMutation,
-} from '@zonofi/seller-rtk-store';
-import { useState, useEffect } from 'react';
+import { getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
 import './webhook-config-entity-view.scss';
 import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
-interface WebhookConfigEntityParas {
-  selectedEntity: string;
-  selectedEntityData: GetZoApiWebhookConfigResponse;
-  clientId: string;
-  clientSecret: string;
-}
-
-interface KeyValuePair {
+export interface KeyValuePair {
   key: string;
   value: string;
 }
 
+interface WebhookConfigEntityParas {
+  selectedModule: string;
+  setSelectedModule: (value: string) => void;
+  url: string;
+  setUrl: (value: string) => void;
+  parameters: KeyValuePair[];
+  setParameters: (value: KeyValuePair[]) => void;
+  headers: KeyValuePair[];
+  setHeaders: (value: KeyValuePair[]) => void;
+  jsonBody: string;
+  setJsonBody: (value: string) => void;
+  clientId: string;
+  clientSecret: string;
+}
+
 export const WebhookConfigEntityView = ({
-  selectedEntity,
-  selectedEntityData,
+  selectedModule,
+  setSelectedModule,
+  url,
+  setUrl,
+  parameters,
+  setParameters,
+  headers,
+  setHeaders,
+  jsonBody,
+  setJsonBody,
   clientId,
   clientSecret,
 }: WebhookConfigEntityParas) => {
-  const [selectedModule, setSelectedModule] = useState('');
-  const [httpMethod, setHttpMethod] = useState('Post');
-  const [jsonBody, setJsonBody] = useState(`{
-  "salesorder": {
-    "id": "...",
-    "orderDate": "...",
-    "...": "..."
-  }
-}`);
-  const [url, setUrl] = useState('');
-  const [parameters, setParameters] = useState<KeyValuePair[]>([
-    { key: '', value: '' },
-  ]);
-  const [headers, setHeaders] = useState<KeyValuePair[]>([
-    { key: '', value: '' },
-  ]);
-
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const moduleOptions = [
@@ -52,36 +45,6 @@ export const WebhookConfigEntityView = ({
     { label: 'Product', value: 'Product' },
     { label: 'Payment', value: 'Payment' },
   ];
-
-  useEffect(() => {
-    if (selectedEntityData && selectedEntityData.length > 0) {
-      const config = selectedEntityData[0];
-      setSelectedModule(config.entity || '');
-      setUrl(config.webhookUrl || '');
-
-      // Convert headers object to array
-      const headersArray = Object.entries(config.headers || {}).map(
-        ([key, value]) => ({ key, value })
-      );
-      setHeaders(
-        headersArray.length > 0 ? headersArray : [{ key: '', value: '' }]
-      );
-
-      // Convert parameters object to array
-      const parametersArray = Object.entries(config.parameters || {}).map(
-        ([key, value]) => ({ key, value })
-      );
-      setParameters(
-        parametersArray.length > 0 ? parametersArray : [{ key: '', value: '' }]
-      );
-    }
-  }, [selectedEntityData]);
-
-  useEffect(() => {
-    if (selectedEntity) {
-      setSelectedModule(selectedEntity);
-    }
-  }, [selectedEntity]);
 
   const generateUrlPreview = () => {
     if (!url) return 'URL preview appears here';
