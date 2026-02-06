@@ -184,6 +184,16 @@ const MessageTemplateView = forwardRef(
           }
           console.log('Create Order clicked from tag actions');
         },
+        createCustomer: () => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.CREATE_CUSTOMER,
+              messageText: envelope.message.text,
+              generateFileUrlPayload: generateFileUrlPayload?.('image'),
+            })
+          );
+        },
         dispatch: () => {
           dispatch(
             updateChatActionDrawer({

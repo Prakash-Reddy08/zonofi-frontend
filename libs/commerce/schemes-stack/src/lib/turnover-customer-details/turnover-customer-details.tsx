@@ -3,7 +3,9 @@ import './turnover-customer-details.scss';
 
 import {
   AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
   EmptyViewNew,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
@@ -16,6 +18,8 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   SiftScreenEnum,
   ListInputItemOptions,
+  clearSearch,
+  dispatch,
   getSchemeType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -33,6 +37,7 @@ import { turnoverCustomerSchemesConfig } from './configs/turnover-customer-schem
 import { turnoverCustomerInvoicesConfig } from './configs/turnover-customer-invoices';
 import { isEmpty } from 'lodash';
 import { SlabProgress } from '@zonofi/commerce-common';
+import { useNavigate } from 'react-router-dom';
 
 const getSchemeStatusTagClass = (status: TurnOverCustomerSchemeStatus) => {
   switch (status) {
@@ -96,6 +101,7 @@ const getSlabRingClass = (
 };
 
 export const TurnoverCustomerDetails: React.FC = () => {
+  const navigate = useNavigate();
   const schemeType = useAppSelector(getSchemeType);
   const {
     customerSummaryDetails,
@@ -193,6 +199,47 @@ export const TurnoverCustomerDetails: React.FC = () => {
           totalInvoices: String(scheme.totalInvoices),
           totalInvoicesAmount: getFormattedAmount(scheme.totalInvoicesAmount),
           contributionSKUs: String(scheme.contributionSKUs),
+          contributionAmount: getFormattedAmount(scheme.contributionAmount),
+          slab: (
+            <SlabProgress
+              sourceName={'S1'}
+              destName={'S2'}
+              progress={progress}
+              tooltipContent={
+                <div style={{ padding: '8px' }}>
+                  <p
+                    className="primary-font-regular"
+                    style={{ fontWeight: 500, marginBottom: 0.5 }}
+                  >
+                    {currentSlabName}{' '}
+                    {progress === 100 ? 'Completed' : 'In Progress'}
+                  </p>
+                  {remainingAmount > 0 ? (
+                    <p
+                      className="primary-font-semibold"
+                      style={{ marginBottom: 0.5 }}
+                    >
+                      Achieve {getFormattedAmount(remainingAmount)} to reach{' '}
+                      {nextSlabName}
+                    </p>
+                  ) : (
+                    <p
+                      className="primary-font-semiboold"
+                      style={{ marginBottom: 0.5 }}
+                    >
+                      Target achieved! 🎉
+                    </p>
+                  )}
+                  <p
+                    className="primary-font-bold"
+                    style={{ fontWeight: 600, marginBottom: 0.5 }}
+                  >
+                    Current: {getFormattedAmount(scheme.contributionAmount)}
+                  </p>
+                </div>
+              }
+            />
+          ),
           contributionAmount:
             schemeType === 'POINTS'
               ? scheme.contributionAmount?.toString() || '0'
@@ -234,11 +281,23 @@ export const TurnoverCustomerDetails: React.FC = () => {
           id: inv.id,
           invoiceNumber: (
             <div>
-              <GetString
-                text={inv.invoiceNumber}
-                fontSize="14px"
-                fontColor="#32A7E8"
-              />
+              <button
+                type="button"
+                className="turnover-pending-invoices-invoice-link"
+                onClick={() => {
+                  navigate(
+                    `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                      inv.id
+                    )}?fromCustomer=${customerSummaryDetails.customerCode}`
+                  );
+                }}
+              >
+                <GetString
+                  text={inv.invoiceNumber}
+                  fontSize="14px"
+                  fontColor="#32A7E8"
+                />
+              </button>
               <GetString
                 text={inv.invoiceDate}
                 fontSize="12px"
@@ -326,6 +385,11 @@ export const TurnoverCustomerDetails: React.FC = () => {
     [selectedTab, customerSummaryDetails.kpis.totalSchemes]
   );
 
+  const handleBack = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS);
+    dispatch(clearSearch());
+  };
+
   return (
     <div className="turnover-customer-details">
       <div className="turnover-customer-details-header">
@@ -333,7 +397,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
           <button
             type="button"
             className="turnover-customer-details-back-btn"
-            onClick={() => window.history.back()}
+            onClick={handleBack}
           >
             <img
               src={SHARED_SVGS.LeftArrow}

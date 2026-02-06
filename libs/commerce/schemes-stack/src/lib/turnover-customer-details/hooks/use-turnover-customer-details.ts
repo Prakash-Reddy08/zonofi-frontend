@@ -230,14 +230,18 @@ const getSlabNames = (
 };
 
 export const useTurnoverCustomerDetails = () => {
-  const { id: customerId } = useParams<{ id: string }>();
+  const { id: customerId, tab: urlTab } = useParams<{
+    id: string;
+    tab: TurnoverCustomerDetailsTab;
+  }>();
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey) || '';
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [appliedSearch, setAppliedSearch] = useState('');
 
-  const [selectedTab, setSelectedTab] =
-    useState<TurnoverCustomerDetailsTab>('schemes');
+  const [selectedTab, setSelectedTab] = useState<TurnoverCustomerDetailsTab>(
+    urlTab || 'schemes'
+  );
   const [invoiceFilter, setInvoiceFilter] =
     useState<TurnoverCustomerInvoiceFilter>('all');
   const [pageNo, setPageNo] = useState(1);
@@ -1233,6 +1237,11 @@ export const useTurnoverCustomerDetails = () => {
     }
   }, [searchText]);
 
+  useEffect(() => {
+    if (urlTab && urlTab !== selectedTab) {
+      setSelectedTab(urlTab);
+    }
+  }, [urlTab, selectedTab]);
   // Get current and next slab names for progress display
   const slabNames = useMemo(() => {
     if (customerSummaryDetails.slab) {
