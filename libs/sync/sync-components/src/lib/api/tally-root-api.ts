@@ -27,9 +27,9 @@ interface TallyAPIProductsCustomersProps {
     ipAddress: string;
     isSyncMaster: boolean;
     isSyncVoucher: boolean;
-    isCustomerMaster: boolean;
+    isSyncCustomerMaster: boolean;
     isProductMaster: boolean;
-    isVoucherProductMaster: boolean;
+    isSyncVoucherProductMaster: boolean;
     isVoucherCustomerMaster: boolean;
   };
   selectedCompany: string;
@@ -92,8 +92,8 @@ export const TallyAPIProductsCustomers = async ({
     let customerTrialBalanceResponse = null;
 
     const isSyncCustomers =
-      companySettings?.isCustomerMaster ??
-      preferences?.settings?.isCustomerMaster;
+      companySettings?.isSyncCustomerMaster ??
+      preferences?.settings?.isSyncCustomerMaster;
     if (isSyncCustomers) {
       if (Number(CUSTOMER_ALTERID) > 0) {
         const {
@@ -310,9 +310,9 @@ interface TallyAPIVoucherProductsCustomersProps {
     ipAddress: string;
     isSyncMaster: boolean;
     isSyncVoucher: boolean;
-    isCustomerMaster: boolean;
+    isSyncCustomerMaster: boolean;
     isProductMaster: boolean;
-    isVoucherProductMaster: boolean;
+    isSyncVoucherProductMaster: boolean;
     isVoucherCustomerMaster: boolean;
   };
   selectedCompany?: string;
@@ -413,8 +413,8 @@ export const TallyVouchersProductsCustomersAPI = async ({
 
     // Fetch Voucher Products
     if (
-      companySettings?.isVoucherProductMaster ??
-      preferences?.settings?.isVoucherProductMaster
+      companySettings?.isSyncVoucherProductMaster ??
+      preferences?.settings?.isSyncVoucherProductMaster
     ) {
       const voucherProductData = await TallyAPIVoucherProducts({
         VOUCHERS_PRODUCTS_ALTERID,
@@ -503,9 +503,9 @@ interface TallyTrialBalanceAPIWrapperProps {
     ipAddress: string;
     isSyncMaster: boolean;
     isSyncVoucher: boolean;
-    isCustomerMaster: boolean;
+    isSyncCustomerMaster: boolean;
     isProductMaster: boolean;
-    isVoucherProductMaster: boolean;
+    isSyncVoucherProductMaster: boolean;
     isVoucherCustomerMaster: boolean;
   };
   selectedCompany?: string;

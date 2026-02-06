@@ -1985,6 +1985,12 @@ export default class App {
 
         // Handle both cases: settings wrapper or flat structure
         const oldSettings = preferences.settings || preferences;
+        const getLegacySetting = (
+          source: any,
+          newKey: string,
+          oldKey: string
+        ) =>
+          source?.[newKey] !== undefined ? source[newKey] : source?.[oldKey];
         const oldCompanies = oldSettings.companies || [];
         const oldDisconnectedCompanies =
           oldSettings.disconnectedCompanies || [];
@@ -2142,21 +2148,39 @@ export default class App {
             startDate: isCurrentCompany
               ? oldSettings.startDate || '20250401'
               : oldCompany.startDate || '20250401',
-            isCustomerMaster: isCurrentCompany
-              ? (oldSettings.isCustomerMaster ?? false)
-              : (oldCompany.isCustomerMaster ?? false),
+            isSyncCustomerMaster: isCurrentCompany
+              ? (getLegacySetting(
+                  oldSettings,
+                  'isSyncCustomerMaster',
+                  'isCustomerMaster'
+                ) ?? false)
+              : (getLegacySetting(
+                  oldCompany,
+                  'isSyncCustomerMaster',
+                  'isCustomerMaster'
+                ) ?? false),
             isSyncVoucher: isCurrentCompany
               ? (oldSettings.isSyncVoucher ?? false)
               : (oldCompany.isSyncVoucher ?? false),
-            salesOrderDate: isCurrentCompany
-              ? oldSettings.salesOrderDate || null
-              : oldCompany.salesOrderDate || null,
+            soDate: isCurrentCompany
+              ? (getLegacySetting(oldSettings, 'soDate', 'salesOrderDate') ??
+                null)
+              : (getLegacySetting(oldCompany, 'soDate', 'salesOrderDate') ??
+                null),
             isSelected: isSelected,
             isRemoved: false,
             isCurrent: isCurrent,
-            isVoucherProductMaster: isCurrentCompany
-              ? (oldSettings.isVoucherProductMaster ?? false)
-              : (oldCompany.isVoucherProductMaster ?? false),
+            isSyncVoucherProductMaster: isCurrentCompany
+              ? (getLegacySetting(
+                  oldSettings,
+                  'isSyncVoucherProductMaster',
+                  'isVoucherProductMaster'
+                ) ?? false)
+              : (getLegacySetting(
+                  oldCompany,
+                  'isSyncVoucherProductMaster',
+                  'isVoucherProductMaster'
+                ) ?? false),
             isInvoicedDocuments: isCurrentCompany
               ? (oldSettings.isInvoicedDocuments ?? false)
               : (oldCompany.isInvoicedDocuments ?? false),
@@ -2166,9 +2190,17 @@ export default class App {
             invoicedFolderPath: isCurrentCompany
               ? oldSettings.invoicedFolderPath || ''
               : oldCompany.invoicedFolderPath || '',
-            latestAuditLogDate: isCurrentCompany
-              ? oldSettings.latestAuditLogDate || null
-              : oldCompany.latestAuditLogDate || null,
+            soLastSynctAt: isCurrentCompany
+              ? (getLegacySetting(
+                  oldSettings,
+                  'soLastSynctAt',
+                  'latestAuditLogDate'
+                ) ?? null)
+              : (getLegacySetting(
+                  oldCompany,
+                  'soLastSynctAt',
+                  'latestAuditLogDate'
+                ) ?? null),
             alterIds: {
               mapping: alterIdsMapping,
             },
@@ -2286,6 +2318,10 @@ export default class App {
               'masterFlagsInitialized',
               'isTrialBalanceSynced',
               'syncComplete',
+              'isCustomerMaster',
+              'isVoucherProductMaster',
+              'salesOrderDate',
+              'latestAuditLogDate',
             ];
 
             // If it's a CUSTOM-only setup, move ALL settings keys to the company
@@ -2303,6 +2339,36 @@ export default class App {
                   customCompanyObj[key] = oldSettings[key];
                 }
               });
+              if (
+                customCompanyObj.isSyncCustomerMaster === undefined &&
+                oldSettings.isCustomerMaster !== undefined
+              ) {
+                customCompanyObj.isSyncCustomerMaster =
+                  oldSettings.isCustomerMaster;
+              }
+              if (
+                customCompanyObj.isSyncVoucherProductMaster === undefined &&
+                oldSettings.isVoucherProductMaster !== undefined
+              ) {
+                customCompanyObj.isSyncVoucherProductMaster =
+                  oldSettings.isVoucherProductMaster;
+              }
+              if (
+                customCompanyObj.soDate === undefined &&
+                oldSettings.salesOrderDate !== undefined
+              ) {
+                customCompanyObj.soDate = oldSettings.salesOrderDate;
+              }
+              if (
+                customCompanyObj.soLastSynctAt === undefined &&
+                oldSettings.latestAuditLogDate !== undefined
+              ) {
+                customCompanyObj.soLastSynctAt = oldSettings.latestAuditLogDate;
+              }
+              delete customCompanyObj.isCustomerMaster;
+              delete customCompanyObj.isVoucherProductMaster;
+              delete customCompanyObj.salesOrderDate;
+              delete customCompanyObj.latestAuditLogDate;
               // Only add alterIds if there are actual values
               if (Object.keys(customAlterIdsMapping).length > 0) {
                 customCompanyObj.alterIds = {
@@ -2311,27 +2377,40 @@ export default class App {
               }
             } else {
               // For non-CUSTOM-only setups, use the standard structure
-              customCompanyObj.salesOrderDate =
-                oldSettings.salesOrderDate || null;
+              customCompanyObj.soDate =
+                getLegacySetting(oldSettings, 'soDate', 'salesOrderDate') ??
+                null;
               customCompanyObj.logRotation = oldSettings.logRotation ?? 15;
               customCompanyObj.isDisconnected = true;
               customCompanyObj.status = 'Disconnected';
               customCompanyObj.startDate = oldSettings.startDate || '20250401';
-              customCompanyObj.isCustomerMaster =
-                oldSettings.isCustomerMaster ?? false;
+              customCompanyObj.isSyncCustomerMaster =
+                getLegacySetting(
+                  oldSettings,
+                  'isSyncCustomerMaster',
+                  'isCustomerMaster'
+                ) ?? false;
               customCompanyObj.isSyncVoucher =
                 oldSettings.isSyncVoucher ?? false;
               customCompanyObj.isSelected = false;
               customCompanyObj.isCurrent = false;
-              customCompanyObj.isVoucherProductMaster =
-                oldSettings.isVoucherProductMaster ?? false;
+              customCompanyObj.isSyncVoucherProductMaster =
+                getLegacySetting(
+                  oldSettings,
+                  'isSyncVoucherProductMaster',
+                  'isVoucherProductMaster'
+                ) ?? false;
               customCompanyObj.isInvoicedDocuments =
                 oldSettings.isInvoicedDocuments ?? false;
               customCompanyObj.isSalesOrder = oldSettings.isSalesOrder ?? false;
               customCompanyObj.invoicedFolderPath =
                 oldSettings.invoicedFolderPath || '';
-              customCompanyObj.latestAuditLogDate =
-                oldSettings.latestAuditLogDate || null;
+              customCompanyObj.soLastSynctAt =
+                getLegacySetting(
+                  oldSettings,
+                  'soLastSynctAt',
+                  'latestAuditLogDate'
+                ) ?? null;
               // Only add alterIds if there are actual values
               if (Object.keys(customAlterIdsMapping).length > 0) {
                 customCompanyObj.alterIds = {
@@ -2339,6 +2418,37 @@ export default class App {
                 };
               }
             }
+
+            // Always copy CUSTOM-specific settings into the CUSTOM company
+            const customKeys = [
+              'folderPath',
+              'salesFolderPath',
+              'invoicedFolderPathCustom',
+              'isInvoicedDocumentCustom',
+              'isSyncCustomer',
+              'isSyncProducts',
+              'isSyncPriceList',
+              'isSyncInvoices',
+              'isSyncLedger',
+              'isSyncDivisions',
+              'isSyncTrialBalance',
+              'isSyncOrderInbound',
+              'isSyncDispatchInbound',
+              'isSyncCfa',
+              'syncType',
+              'frequency',
+              'port',
+              'logRotation',
+              'isSalesOrder',
+              'soDate',
+              'soLastSynctAt',
+            ];
+
+            customKeys.forEach((key) => {
+              if (oldSettings[key] !== undefined) {
+                customCompanyObj[key] = oldSettings[key];
+              }
+            });
 
             newCompanies.push(customCompanyObj);
           }
@@ -2407,6 +2517,34 @@ export default class App {
           newSettings.frequency = oldSettings.frequency || '5';
           newSettings.batchSize = oldSettings.batchSize || 2000;
           newSettings.isTallyConnected = oldSettings.isTallyConnected ?? true;
+          newSettings.isSyncCustomerMaster =
+            getLegacySetting(
+              oldSettings,
+              'isSyncCustomerMaster',
+              'isCustomerMaster'
+            ) ?? false;
+          newSettings.isSyncVoucherProductMaster =
+            getLegacySetting(
+              oldSettings,
+              'isSyncVoucherProductMaster',
+              'isVoucherProductMaster'
+            ) ?? false;
+          const legacySoDate = getLegacySetting(
+            oldSettings,
+            'soDate',
+            'salesOrderDate'
+          );
+          if (legacySoDate !== undefined) {
+            newSettings.soDate = legacySoDate;
+          }
+          const legacySoLastSynctAt = getLegacySetting(
+            oldSettings,
+            'soLastSynctAt',
+            'latestAuditLogDate'
+          );
+          if (legacySoLastSynctAt !== undefined) {
+            newSettings.soLastSynctAt = legacySoLastSynctAt;
+          }
         }
 
         // Preserve custom settings that should remain at settings level
@@ -2438,13 +2576,17 @@ export default class App {
             'companyGuidPrev',
             'companyNames',
             'companyType',
-            'isCustomerMaster',
+            'isSyncCustomerMaster',
             'isVoucherCustomerMaster',
             'isProductMaster',
-            'isVoucherProductMaster',
+            'isSyncVoucherProductMaster',
             'masterFlagsInitialized',
             'isInvoicedDocuments',
             'startDate',
+            'soLastSynctAt',
+            'soDate',
+            'isCustomerMaster',
+            'isVoucherProductMaster',
             'latestAuditLogDate',
             'salesOrderDate',
             'isSalesOrder',
@@ -3303,7 +3445,7 @@ export default class App {
         try {
           const savedPreferencesconfig = loadPreferences();
 
-          // Get latestAuditLogDate from current company in companies array
+          // Get soLastSynctAt from current company in companies array
           const currentCompanyName = getCurrentCompanyName(
             savedPreferencesconfig
           );
@@ -3315,13 +3457,11 @@ export default class App {
           const currentCompany = companies.find(
             (company: any) => company?.name === currentCompanyName
           );
-          const latestAuditLogDate = currentCompany?.latestAuditLogDate;
+          const soLastSynctAt = currentCompany?.soLastSynctAt;
 
-          const latestDateTimeStamp = latestAuditLogDate
+          const latestDateTimeStamp = soLastSynctAt
             ? new Date(
-                latestAuditLogDate > 1e12
-                  ? latestAuditLogDate
-                  : latestAuditLogDate * 1000
+                soLastSynctAt > 1e12 ? soLastSynctAt : soLastSynctAt * 1000
               )
                 .toISOString()
                 .replace('T', '_')
@@ -3385,7 +3525,7 @@ export default class App {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
 
-      // Get latestAuditLogDate from current company in companies array
+      // Get soLastSynctAt from current company in companies array
       const currentCompanyName = getCurrentCompanyName(savedPreferencesconfig);
       const companies = Array.isArray(
         savedPreferencesconfig?.settings?.companies
@@ -3395,7 +3535,7 @@ export default class App {
       const currentCompany = companies.find(
         (company: any) => company?.name === currentCompanyName
       );
-      const latestAuditLogDate = currentCompany?.latestAuditLogDate;
+      const soLastSynctAt = currentCompany?.soLastSynctAt;
 
       const selectedFolderPath =
         savedPreferencesconfig?.settings?.salesFolderPath;

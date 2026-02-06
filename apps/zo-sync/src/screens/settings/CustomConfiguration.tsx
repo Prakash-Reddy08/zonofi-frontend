@@ -494,7 +494,7 @@ const CustomConfiguration: React.FC<Props> = ({
                         const selectedDate = moment(date);
                         setSalesOrderDate(date);
                         onChangeVal(
-                          'salesOrderDate',
+                          'soDate',
                           selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
                         );
                         setOpenSalesOrder(false);
@@ -519,7 +519,7 @@ const CustomConfiguration: React.FC<Props> = ({
                       if (fullFormat.isValid()) {
                         setSalesOrderDate(fullFormat.toDate());
                         onChangeVal(
-                          'salesOrderDate',
+                          'soDate',
                           fullFormat.format('YYYY-MM-DD HH:mm:ss.SSS')
                         );
                       } else {
@@ -528,7 +528,7 @@ const CustomConfiguration: React.FC<Props> = ({
                           if (parsed.isValid()) {
                             setSalesOrderDate(parsed.toDate());
                             onChangeVal(
-                              'salesOrderDate',
+                              'soDate',
                               parsed.format('YYYY-MM-DD HH:mm:ss.SSS')
                             );
                             break;

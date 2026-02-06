@@ -32,10 +32,10 @@ export interface Company {
   isSyncDispatchInbound?: boolean;
   logRotation?: number;
   startDate?: string;
-  isCustomerMaster?: boolean;
+  isSyncCustomerMaster?: boolean;
   isVoucherCustomerMaster?: boolean;
   isProductMaster?: boolean;
-  isVoucherProductMaster?: boolean;
+  isSyncVoucherProductMaster?: boolean;
   isSalesOrder?: boolean;
   isInvoicedDocuments?: boolean;
   excludedProductCategories?: string;

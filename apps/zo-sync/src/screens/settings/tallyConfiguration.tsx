@@ -152,7 +152,7 @@ const TallyConfiguration: React.FC<Props> = ({
   }, [preferences?.settings?.companies]);
   const hasSavedStartDate = !!currentCompany?.startDate;
   const hasSavedSalesOrderDate = !!(
-    currentCompany?.salesOrderDate || currentCompany?.latestAuditLogDate
+    currentCompany?.soDate || currentCompany?.soLastSynctAt
   );
 
   useEffect(() => {
@@ -294,9 +294,9 @@ const TallyConfiguration: React.FC<Props> = ({
         setStartDate(dateObj);
       }
 
-      if (settingsToUpdate.salesOrderDate) {
+      if (settingsToUpdate.soDate) {
         const { dateObj } = formatSyncDateForPreferences(
-          settingsToUpdate.salesOrderDate
+          settingsToUpdate.soDate
         );
         setSalesOrderDate(dateObj);
       }
@@ -324,23 +324,23 @@ const TallyConfiguration: React.FC<Props> = ({
         };
       }
 
-      // Update salesOrderDate in preferences with salesOrderDate from syncSettings
-      // Use salesOrderDate as-is from API response (no formatting)
-      if (syncSettings?.salesOrderDate) {
-        const rawSalesOrderDate = syncSettings.salesOrderDate;
+      // Update soDate in preferences with soDate from syncSettings
+      // Use soDate as-is from API response (no formatting)
+      if (syncSettings?.soDate) {
+        const rawSalesOrderDate = syncSettings.soDate;
         // Convert to Date object for UI state if it's a timestamp
         const dateObj =
           typeof rawSalesOrderDate === 'number'
             ? new Date(rawSalesOrderDate)
             : moment(rawSalesOrderDate).toDate();
         setSalesOrderDate(dateObj);
-        onChangeVal('salesOrderDate', rawSalesOrderDate);
+        onChangeVal('soDate', rawSalesOrderDate);
 
         finalPreferences = {
           ...finalPreferences,
           settings: {
             ...finalPreferences.settings,
-            salesOrderDate: rawSalesOrderDate,
+            soDate: rawSalesOrderDate,
           },
         };
       }
@@ -691,7 +691,7 @@ const TallyConfiguration: React.FC<Props> = ({
               {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
-                    !config.isProductMaster || config?.isVoucherProductMaster
+                    !config.isProductMaster || config?.isSyncVoucherProductMaster
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -707,10 +707,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   value={config?.productAlterId}
                   onChange={handleAlterIdChange}
                   disabled={
-                    !config?.isProductMaster || config?.isVoucherProductMaster
+                    !config?.isProductMaster || config?.isSyncVoucherProductMaster
                   }
                   className={
-                    !config?.isProductMaster || config?.isVoucherProductMaster
+                    !config?.isProductMaster || config?.isSyncVoucherProductMaster
                       ? 'disabled-field'
                       : ''
                   }
@@ -733,9 +733,12 @@ const TallyConfiguration: React.FC<Props> = ({
                     <input
                       className="checkBoxInput"
                       type="checkbox"
-                      checked={config?.isVoucherProductMaster}
+                      checked={config?.isSyncVoucherProductMaster}
                       onChange={(e) =>
-                        onChangeVal('isVoucherProductMaster', e.target.checked)
+                        onChangeVal(
+                          'isSyncVoucherProductMaster',
+                          e.target.checked
+                        )
                       }
                       // disabled={!config?.isProductMaster}
                     />
@@ -746,10 +749,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   <input
                     className="checkBoxInput"
                     type="checkbox"
-                    checked={config.isCustomerMaster}
+                    checked={config.isSyncCustomerMaster}
                     onChange={(e) => {
                       const isChecked = e.target.checked;
-                      onChangeVal('isCustomerMaster', isChecked);
+                      onChangeVal('isSyncCustomerMaster', isChecked);
                     }}
                   />
                   Customers
@@ -771,7 +774,7 @@ const TallyConfiguration: React.FC<Props> = ({
               {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
-                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config.isSyncVoucherProductMaster ? 'disabled-field' : ''
                   }`}
                   htmlFor="voucherProductAlterID"
                 >
@@ -784,9 +787,9 @@ const TallyConfiguration: React.FC<Props> = ({
                   placeholder="Enter"
                   value={config?.voucherProductAlterID}
                   onChange={handleAlterIdChange}
-                  disabled={!config.isVoucherProductMaster}
+                  disabled={!config.isSyncVoucherProductMaster}
                   className={
-                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config.isSyncVoucherProductMaster ? 'disabled-field' : ''
                   }
                 />
               </div> */}
@@ -802,10 +805,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   <input
                     className="checkBoxInput"
                     type="checkbox"
-                    checked={config.isCustomerMaster}
+                    checked={config.isSyncCustomerMaster}
                     onChange={(e) => {
                       const isChecked = e.target.checked;
-                      onChangeVal('isCustomerMaster', isChecked);
+                      onChangeVal('isSyncCustomerMaster', isChecked);
                     }}
                   />
                   Customers
@@ -815,7 +818,8 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="masterAlter">
                 <label
                   className={`alterIds ${
-                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                    !config.isSyncCustomerMaster ||
+                    config?.isVoucherCustomerMaster
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -831,10 +835,12 @@ const TallyConfiguration: React.FC<Props> = ({
                   value={config?.customerAlterId}
                   onChange={handleAlterIdChange}
                   disabled={
-                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                    !config.isSyncCustomerMaster ||
+                    config?.isVoucherCustomerMaster
                   }
                   className={
-                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                    !config.isSyncCustomerMaster ||
+                    config?.isVoucherCustomerMaster
                       ? 'disabled-field'
                       : ''
                   }
@@ -847,7 +853,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 <div className="checkBox">
                   <label
                     className={`checkBoxSettings ${
-                      !config.isCustomerMaster ? 'disabled-field' : ''
+                      !config.isSyncCustomerMaster ? 'disabled-field' : ''
                     }`}
                   >
                     <input
@@ -857,7 +863,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChange={(e) =>
                         onChangeVal('isVoucherCustomerMaster', e.target.checked)
                       }
-                      disabled={!config.isCustomerMaster}
+                      disabled={!config.isSyncCustomerMaster}
                     />
                     <span>Voucher Customers</span>{' '}
                   </label>
@@ -1072,7 +1078,7 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(date: Date | null) => {
                     if (date && !hasSavedSalesOrderDate) {
                       setSalesOrderDate(date);
-                      onChangeVal('salesOrderDate', date.getTime());
+                      onChangeVal('soDate', date.getTime());
                       setOpenSalesOrder(false);
                     }
                   }}
@@ -1095,13 +1101,13 @@ const TallyConfiguration: React.FC<Props> = ({
 
                     if (fullDateFormat.isValid()) {
                       setSalesOrderDate(fullDateFormat.toDate());
-                      onChangeVal('salesOrderDate', fullDateFormat.valueOf());
+                      onChangeVal('soDate', fullDateFormat.valueOf());
                     } else {
                       for (const format of partialFormats) {
                         const parsed = moment(inputValue, format, true);
                         if (parsed.isValid()) {
                           setSalesOrderDate(parsed.toDate());
-                          onChangeVal('salesOrderDate', parsed.valueOf());
+                          onChangeVal('soDate', parsed.valueOf());
                           break;
                         }
                       }

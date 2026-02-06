@@ -162,11 +162,11 @@ export const useSettings = () => {
     invoicedFolderPath: '',
     invoicedFolderPathCustom: '',
     startDate: '',
-    salesOrderDate: '',
+    soDate: '',
     batchSize: 2000,
     isProductMaster: false,
-    isVoucherProductMaster: false,
-    isCustomerMaster: false,
+    isSyncVoucherProductMaster: false,
+    isSyncCustomerMaster: false,
     isVoucherCustomerMaster: false,
     isSyncVoucher: false,
     isInvoicedDocuments: false,
@@ -184,7 +184,7 @@ export const useSettings = () => {
     isSyncOrderInbound: false,
     isSyncDispatchInbound: false,
     isAll: false,
-    latestAuditLogDate: null,
+    soLastSynctAt: null,
     productAlterId: '0',
     voucherProductAlterID: '0',
     customerAlterId: '0',
@@ -223,6 +223,8 @@ export const useSettings = () => {
 
       console.log('Preferences Response:', pref);
 
+      const effectiveErpType =
+        pref?.userData?.selectedErpType ?? selectedErpType;
       const companies = Array.isArray(pref?.settings?.companies)
         ? pref.settings.companies
         : [];
@@ -238,12 +240,15 @@ export const useSettings = () => {
         companies.find((company: any) => company?.companyType === 'CUSTOM') ||
         {};
 
-      // Get values from companies array first, then fallback to root level
-      const salesOrderDate =
-        companySettings?.salesOrderDate ?? pref?.settings?.salesOrderDate;
-      const latestAuditLogDate =
-        companySettings?.latestAuditLogDate ??
-        pref?.settings?.latestAuditLogDate;
+      const soDate =
+        effectiveErpType === 'CUSTOM'
+          ? (customCompanySettings?.soDate ?? pref?.settings?.soDate)
+          : (companySettings?.soDate ?? pref?.settings?.soDate);
+      const soLastSynctAt =
+        effectiveErpType === 'CUSTOM'
+          ? (customCompanySettings?.soLastSynctAt ??
+            pref?.settings?.soLastSynctAt)
+          : (companySettings?.soLastSynctAt ?? pref?.settings?.soLastSynctAt);
 
       const productAlterIdValue =
         companySettings?.alterIds?.mapping?.product_alterid ??
@@ -278,9 +283,12 @@ export const useSettings = () => {
           port: pref?.settings?.port || '9000',
           companies,
           startDate: companySettings?.startDate || pref?.settings?.startDate,
-          salesOrderDate,
+          soDate,
           folderPath: pref?.settings?.folderPath,
-          syncType: pref?.settings?.syncType,
+          syncType:
+            effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.syncType ?? pref?.settings?.syncType)
+              : pref?.settings?.syncType,
           frequency:
             pref?.settings?.frequency ??
             (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
@@ -289,12 +297,12 @@ export const useSettings = () => {
             companySettings?.batchSize ?? pref?.settings?.batchSize ?? 2000,
           isProductMaster:
             companySettings?.isProductMaster ?? pref?.settings?.isProductMaster,
-          isVoucherProductMaster:
-            companySettings?.isVoucherProductMaster ??
-            pref?.settings?.isVoucherProductMaster,
-          isCustomerMaster:
-            companySettings?.isCustomerMaster ??
-            pref?.settings?.isCustomerMaster,
+          isSyncVoucherProductMaster:
+            companySettings?.isSyncVoucherProductMaster ??
+            pref?.settings?.isSyncVoucherProductMaster,
+          isSyncCustomerMaster:
+            companySettings?.isSyncCustomerMaster ??
+            pref?.settings?.isSyncCustomerMaster,
           isVoucherCustomerMaster:
             companySettings?.isVoucherCustomerMaster ??
             pref?.settings?.isVoucherCustomerMaster,
@@ -307,8 +315,11 @@ export const useSettings = () => {
             customCompanySettings?.isInvoicedDocumentCustom ??
             pref?.settings?.isInvoicedDocumentCustom,
           isSalesOrder:
-            companySettings?.isSalesOrder ?? pref?.settings?.isSalesOrder,
-          latestAuditLogDate,
+            effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.isSalesOrder ??
+                pref?.settings?.isSalesOrder)
+              : (companySettings?.isSalesOrder ?? pref?.settings?.isSalesOrder),
+          soLastSynctAt,
           totalBatches:
             companySettings?.totalBatches ?? pref?.settings?.totalBatches,
           uploadedBatches:
@@ -394,16 +405,15 @@ export const useSettings = () => {
           companies.find((company: any) => company?.isCurrent === true) ||
           companies.find((company: any) => company?.isSelected) ||
           companies[0];
-        const prefSalesOrderDate =
-          currentCompanyForCompare?.salesOrderDate ??
-          pref?.settings?.salesOrderDate;
-        if (config?.salesOrderDate !== prefSalesOrderDate) {
+        const prefSoDate =
+          currentCompanyForCompare?.soDate ?? pref?.settings?.soDate;
+        if (config?.soDate !== prefSoDate) {
           isSalesDateUpdated = true;
         }
-        const salesOrderDateValue = new Date(config.salesOrderDate).getTime();
-        const latestAuditLogDateValue = isSalesDateUpdated
-          ? salesOrderDateValue
-          : config?.latestAuditLogDate;
+        const soDateValue = new Date(config.soDate).getTime();
+        const soLastSynctAtValue = isSalesDateUpdated
+          ? soDateValue
+          : config?.soLastSynctAt;
         const configAny = config as any;
         const currentCompany =
           companies.find((company: any) => company?.isCurrent === true) ||
@@ -446,10 +456,10 @@ export const useSettings = () => {
           return {
             ...company,
             startDate: config?.startDate,
-            isCustomerMaster: config?.isCustomerMaster,
+            isSyncCustomerMaster: config?.isSyncCustomerMaster,
             isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
             isProductMaster: config?.isProductMaster,
-            isVoucherProductMaster: config?.isVoucherProductMaster,
+            isSyncVoucherProductMaster: config?.isSyncVoucherProductMaster,
             isInvoicedDocuments: config?.isInvoicedDocuments,
             isSalesOrder: config?.isSalesOrder,
             excludedProductCategories: configAny?.excludedProductCategories,
@@ -473,8 +483,8 @@ export const useSettings = () => {
               : {}),
             ...(company?.isSelected
               ? {
-                  salesOrderDate: salesOrderDateValue,
-                  latestAuditLogDate: latestAuditLogDateValue,
+                  soDate: soDateValue,
+                  soLastSynctAt: soLastSynctAtValue,
                 }
               : {}),
           };
@@ -503,8 +513,8 @@ export const useSettings = () => {
           isSyncOrderInbound: config?.isSyncOrderInbound,
           isSyncDispatchInbound: config?.isSyncDispatchInbound,
           isSalesOrder: config?.isSalesOrder,
-          salesOrderDate: salesOrderDateValue,
-          latestAuditLogDate: config?.latestAuditLogDate,
+          soDate: soDateValue,
+          soLastSynctAt: config?.soLastSynctAt,
           logRotation: config?.logRotation,
         };
 
@@ -556,21 +566,21 @@ export const useSettings = () => {
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,
-            salesOrderDate: new Date(config.salesOrderDate).getTime(),
+            soDate: new Date(config.soDate).getTime(),
             syncType: config?.syncType,
             frequency: config?.frequency,
             logRotation: config?.logRotation,
             batchSize: config?.batchSize,
             isProductMaster: config?.isProductMaster,
-            isVoucherProductMaster: config?.isVoucherProductMaster,
-            isCustomerMaster: config?.isCustomerMaster,
+            isSyncVoucherProductMaster: config?.isSyncVoucherProductMaster,
+            isSyncCustomerMaster: config?.isSyncCustomerMaster,
             isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
             isSyncVoucher: config?.isSyncVoucher,
             isInvoicedDocuments: config?.isInvoicedDocuments,
             isSalesOrder: config?.isSalesOrder,
-            latestAuditLogDate: isSalesDateUpdated
-              ? new Date(config?.salesOrderDate).getTime()
-              : config?.latestAuditLogDate,
+            soLastSynctAt: isSalesDateUpdated
+              ? new Date(config?.soDate).getTime()
+              : config?.soLastSynctAt,
             totalBatches: config?.totalBatches,
             uploadedBatches: config?.uploadedBatches,
             invoicedFolderPath: config?.invoicedFolderPath,
@@ -828,7 +838,7 @@ export const useSettings = () => {
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
-      salesOrderDate: getSettingsConfig?.salesOrderDate,
+      soDate: getSettingsConfig?.soDate,
       syncType: getSettingsConfig?.syncType,
       frequency:
         getSettingsConfig?.frequency ??
@@ -837,14 +847,14 @@ export const useSettings = () => {
       folderPath: getSettingsConfig?.folderPath,
       batchSize: getSettingsConfig?.batchSize || 2000,
       isProductMaster: getSettingsConfig?.isProductMaster,
-      isVoucherProductMaster: getSettingsConfig?.isVoucherProductMaster,
-      isCustomerMaster: getSettingsConfig?.isCustomerMaster,
+      isSyncVoucherProductMaster: getSettingsConfig?.isSyncVoucherProductMaster,
+      isSyncCustomerMaster: getSettingsConfig?.isSyncCustomerMaster,
       isVoucherCustomerMaster: getSettingsConfig?.isVoucherCustomerMaster,
       isSyncVoucher: getSettingsConfig?.isSyncVoucher,
       isInvoicedDocuments: getSettingsConfig?.isInvoicedDocuments,
       isInvoicedDocumentCustom: getSettingsConfig?.isInvoicedDocumentCustom,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
-      latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
+      soLastSynctAt: getSettingsConfig?.soLastSynctAt,
       totalBatches: getSettingsConfig?.totalBatches,
       uploadedBatches: getSettingsConfig?.uploadedBatches,
       salesFolderPath: getSettingsConfig?.salesFolderPath,
@@ -974,19 +984,19 @@ export const useSettings = () => {
   }, [workspaceId, location?.pathname]);
 
   // useEffect(() => {
-  //   if (!config.isCustomerMaster) {
+  //   if (!config.isSyncCustomerMaster) {
   //     setConfig((prev) => ({
   //       ...prev,
   //       isVoucherCustomerMaster: false,
   //     }));
   //   }
-  // }, [config?.isCustomerMaster]);
+  // }, [config?.isSyncCustomerMaster]);
 
   // useEffect(() => {
   //   if (!config.isProductMaster) {
   //     setConfig((prev) => ({
   //       ...prev,
-  //       isVoucherProductMaster: false,
+  //       isSyncVoucherProductMaster: false,
   //     }));
   //   }
   // }, [config?.isProductMaster]);
@@ -1001,20 +1011,20 @@ export const useSettings = () => {
   }, [config?.isSyncVoucher]);
 
   useEffect(() => {
-    if (config?.salesOrderDate) {
+    if (config?.soDate) {
       const dateObj =
-        typeof config.salesOrderDate === 'number'
-          ? new Date(config.salesOrderDate)
-          : moment(config.salesOrderDate).toDate();
+        typeof config.soDate === 'number'
+          ? new Date(config.soDate)
+          : moment(config.soDate).toDate();
       setSalesOrderDate(dateObj);
-    } else if (config?.latestAuditLogDate && !config?.salesOrderDate) {
+    } else if (config?.soLastSynctAt && !config?.soDate) {
       const dateObj =
-        typeof config.latestAuditLogDate === 'number'
-          ? new Date(config.latestAuditLogDate)
-          : moment(config.latestAuditLogDate).toDate();
+        typeof config.soLastSynctAt === 'number'
+          ? new Date(config.soLastSynctAt)
+          : moment(config.soLastSynctAt).toDate();
       setSalesOrderDate(dateObj);
     }
-  }, [config?.salesOrderDate, config?.latestAuditLogDate]);
+  }, [config?.soDate, config?.soLastSynctAt]);
 
   useEffect(() => {
     if (config?.startDate) {

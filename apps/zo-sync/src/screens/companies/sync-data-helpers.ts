@@ -489,9 +489,9 @@ export const handleProductsAndCustomers = async (
     workspaceId: mappedWorkspaceId,
     config: {
       ...config,
-      isVoucherProductMaster:
-        companySettings?.isVoucherProductMaster ??
-        pref?.settings?.isVoucherProductMaster,
+      isSyncVoucherProductMaster:
+        companySettings?.isSyncVoucherProductMaster ??
+        pref?.settings?.isSyncVoucherProductMaster,
       isVoucherCustomerMaster:
         companySettings?.isVoucherCustomerMaster ??
         pref?.settings?.isVoucherCustomerMaster,
@@ -507,12 +507,12 @@ export const handleProductsAndCustomers = async (
     Object.keys(validDataMap).length > 0 &&
     (((companySettings?.isProductMaster ?? pref?.settings?.isProductMaster) &&
       !(
-        companySettings?.isVoucherProductMaster ??
-        pref?.settings?.isVoucherProductMaster
+        companySettings?.isSyncVoucherProductMaster ??
+        pref?.settings?.isSyncVoucherProductMaster
       ) &&
       validDataMap.product) ||
-      ((companySettings?.isCustomerMaster ??
-        pref?.settings?.isCustomerMaster) &&
+      ((companySettings?.isSyncCustomerMaster ??
+        pref?.settings?.isSyncCustomerMaster) &&
         !(
           companySettings?.isVoucherCustomerMaster ??
           pref?.settings?.isVoucherCustomerMaster
@@ -584,8 +584,8 @@ export const handleVouchersWithProductsCustomers = async (
     (((companySettings?.isVoucherCustomerMaster ??
       pref?.settings?.isVoucherCustomerMaster) &&
       validDataMaps?.voucherCustomer) ||
-      ((companySettings?.isVoucherProductMaster ??
-        pref?.settings?.isVoucherProductMaster) &&
+      ((companySettings?.isSyncVoucherProductMaster ??
+        pref?.settings?.isSyncVoucherProductMaster) &&
         validDataMaps?.voucherProduct))
   ) {
     let successMessage = '';

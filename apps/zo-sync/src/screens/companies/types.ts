@@ -15,12 +15,12 @@ export interface Preferences {
     syncType?: string;
     isInvoicedDocuments?: boolean;
     isProductMaster?: boolean;
-    isCustomerMaster?: boolean;
-    isVoucherProductMaster?: boolean;
+    isSyncCustomerMaster?: boolean;
+    isSyncVoucherProductMaster?: boolean;
     isVoucherCustomerMaster?: boolean;
     isSalesOrder?: boolean;
-    latestAuditLogDate?: number;
-    salesOrderDate?: number;
+    soLastSynctAt?: number;
+    soDate?: number;
     companies?: Array<{
       name?: string;
       guid?: string;
@@ -49,17 +49,17 @@ export interface Preferences {
       isSyncDispatchInbound?: boolean;
       logRotation?: number;
       startDate?: string;
-      isCustomerMaster?: boolean;
+      isSyncCustomerMaster?: boolean;
       isVoucherCustomerMaster?: boolean;
       isProductMaster?: boolean;
-      isVoucherProductMaster?: boolean;
+      isSyncVoucherProductMaster?: boolean;
       isSalesOrder?: boolean;
       isInvoicedDocuments?: boolean;
       excludedProductCategories?: string;
       taxMapping?: any;
       isSyncVoucher?: boolean;
-      salesOrderDate?: number;
-      latestAuditLogDate?: number;
+      soDate?: number;
+      soLastSynctAt?: number;
       invoicedFolderPath?: string;
       totalBatches?: number;
       uploadedBatches?: number;

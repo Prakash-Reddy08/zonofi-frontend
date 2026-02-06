@@ -505,9 +505,9 @@ export const useSyncData = () => {
         orderCompaniesPref.find(
           (company: any) => company?.name === companyNameForOrders
         ) || {};
-      const latestAuditLogDate = companyOrderPrefs?.latestAuditLogDate;
-      const salesOrderDate = companyOrderPrefs?.salesOrderDate;
-      const epochTime = latestAuditLogDate || salesOrderDate;
+      const soLastSynctAt = companyOrderPrefs?.soLastSynctAt;
+      const soDate = companyOrderPrefs?.soDate;
+      const epochTime = soLastSynctAt || soDate;
 
       const ordersArray = await fetchSalesOrders(
         configOrder,

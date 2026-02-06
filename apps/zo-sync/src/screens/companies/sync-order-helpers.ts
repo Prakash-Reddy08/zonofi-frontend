@@ -183,7 +183,7 @@ export const updateLatestAuditLogDate = async (
       const updatedCompanies = hasCompanyEntry
         ? existingCompanies.map((company: any) =>
             company?.name === companyName
-              ? { ...company, latestAuditLogDate: latestTimestamp }
+              ? { ...company, soLastSynctAt: latestTimestamp }
               : company
           )
         : existingCompanies;
@@ -193,7 +193,7 @@ export const updateLatestAuditLogDate = async (
         ...prefs,
         settings: {
           ...prefs?.settings,
-          latestAuditLogDate: latestTimestamp,
+          soLastSynctAt: latestTimestamp,
           companies: updatedCompanies,
         },
       });

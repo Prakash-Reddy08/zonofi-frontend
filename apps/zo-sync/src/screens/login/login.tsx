@@ -227,13 +227,13 @@ export const Login: React.FC = () => {
         };
       }
 
-      if (syncSettings?.salesOrderDate) {
-        const rawSalesOrderDate = syncSettings.salesOrderDate;
+      if (syncSettings?.soDate) {
+        const rawSalesOrderDate = syncSettings.soDate;
         finalPreferences = {
           ...finalPreferences,
           settings: {
             ...finalPreferences.settings,
-            salesOrderDate: rawSalesOrderDate,
+            soDate: rawSalesOrderDate,
           },
         };
       }
