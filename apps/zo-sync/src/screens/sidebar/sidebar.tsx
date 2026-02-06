@@ -18,7 +18,6 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   const navigate = useNavigate();
   const userData = useAppSelector(getUserData);
-  const spaceName = useAppSelector(getWorkspace)?.spaceName;
   const location = useLocation();
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [version, setVersion] = useState('0.0.0');
@@ -110,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 : 'U'}
             </div>
           </div>
-          <h3 className="name">{spaceName || userData.firstName}</h3>
+          <h3 className="name">{userData.firstName || userData.lastName}</h3>
           <p className="email">{userData.email}</p>
           <p className="mobile">{userData.mobile?.replace(/^0/, '+')}</p>
         </div>

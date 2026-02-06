@@ -43,6 +43,10 @@ export const migrateRootSettingsToCompanies = async () => {
       'syncType',
       'isTallyConnected',
       'companies',
+      'selectedErpType',
+      'appVersion',
+      'defaultWorkspaceId',
+      'inviteId',
     ];
 
     // Get all root-level settings to migrate
@@ -284,15 +288,26 @@ export const useSettings = () => {
           companies,
           startDate: companySettings?.startDate || pref?.settings?.startDate,
           soDate,
-          folderPath: pref?.settings?.folderPath,
+          folderPath:
+            effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.folderPath ??
+                pref?.settings?.folderPath)
+              : pref?.settings?.folderPath,
           syncType:
             effectiveErpType === 'CUSTOM'
               ? (customCompanySettings?.syncType ?? pref?.settings?.syncType)
               : pref?.settings?.syncType,
           frequency:
-            pref?.settings?.frequency ??
+            (effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.frequency ?? pref?.settings?.frequency)
+              : (companySettings?.frequency ?? pref?.settings?.frequency)) ??
             (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
-          logRotation: pref?.settings?.logRotation || 15,
+          logRotation:
+            (effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.logRotation ??
+                pref?.settings?.logRotation)
+              : (companySettings?.logRotation ??
+                pref?.settings?.logRotation)) || 15,
           batchSize:
             companySettings?.batchSize ?? pref?.settings?.batchSize ?? 2000,
           isProductMaster:
@@ -466,6 +481,11 @@ export const useSettings = () => {
             taxMapping: config?.taxMapping || pref?.settings?.taxMapping,
             isSyncVoucher: config?.isSyncVoucher,
             invoicedFolderPath: config?.invoicedFolderPath,
+            batchSize:
+              config?.batchSize ??
+              company?.batchSize ??
+              pref?.settings?.batchSize ??
+              2000,
             ...(isTargetCompany
               ? {
                   alterIds: {
@@ -516,6 +536,7 @@ export const useSettings = () => {
           soDate: soDateValue,
           soLastSynctAt: config?.soLastSynctAt,
           logRotation: config?.logRotation,
+          batchSize: config?.batchSize ?? pref?.settings?.batchSize ?? 2000,
         };
 
         if (customCompanyIndex >= 0) {
@@ -551,9 +572,13 @@ export const useSettings = () => {
           isSyncTrialBalance: _isSyncTrialBalance,
           isSyncOrderInbound: _isSyncOrderInbound,
           isSyncDispatchInbound: _isSyncDispatchInbound,
+          batchSize: _batchSize,
           ...customSettings
         } = cleanedPref?.settings || {};
 
+        //@ts-ignore
+        const appVersion =
+          (await window.electron?.getAppVersion?.()) || '0.0.0';
         //@ts-ignore
         await window?.electron?.setPreferences({
           ...cleanedPref,
@@ -570,7 +595,10 @@ export const useSettings = () => {
             syncType: config?.syncType,
             frequency: config?.frequency,
             logRotation: config?.logRotation,
-            batchSize: config?.batchSize,
+            selectedErpType,
+            appVersion,
+            defaultWorkspaceId: pref?.userData?.defaultWorkspaceId,
+            inviteId: pref?.userData?.inviteId,
             isProductMaster: config?.isProductMaster,
             isSyncVoucherProductMaster: config?.isSyncVoucherProductMaster,
             isSyncCustomerMaster: config?.isSyncCustomerMaster,
