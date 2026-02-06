@@ -47,6 +47,10 @@ import { DistributorRemapDrawer } from './components/distributor-remap-drawer/di
 import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
 import { mapValidationStatus } from '../constants/turnover-validation-status';
 
+// Helper to format firm name as Title Case (capitalize first letter of each word)
+const toCapitalized = (text = '') =>
+  text?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+
 // Helper to format currency with Rupee symbol and decimals
 const formatCurrency = (
   amount: string | number
@@ -836,7 +840,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     handleFirmClick(distributorDetails?.name, 'distributor')
                   }
                 >
-                  {distributorDetails?.name?.toLowerCase() || '-'}
+                  {toCapitalized(distributorDetails?.name || '') || '-'}
                 </button>
                 {isDistributorNotFound && (
                   <span className="summary-card-not-found-tag">Not found</span>
@@ -909,7 +913,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   }`}
                   onClick={() => handleFirmClick(buyerDetails?.name, 'buyer')}
                 >
-                  {buyerDetails?.name?.toLowerCase() || '-'}
+                  {toCapitalized(buyerDetails?.name || '') || '-'}
                 </button>
                 {isBuyerNotFound && (
                   <span className="summary-card-not-found-tag">Not found</span>
