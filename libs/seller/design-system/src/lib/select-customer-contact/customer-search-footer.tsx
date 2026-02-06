@@ -29,11 +29,6 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
     getActiveCustomerContactDetails
   );
 
-  console.log(
-    activecustomerContactDetails,
-    'return theactiveCustomerContact',
-    selectedCustomer
-  );
   return (
     <div className="search-select-customer-drawer-footer">
       <div
@@ -78,14 +73,14 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
               mobileNo: selectedCustomer?.mobile,
             };
             dispatch(updateEditCustomersContact(updateObjCustomer));
-            // Defer opening the drawer so it runs after Redux updates and re-renders.
-            // Fixes intermittent "drawer not opening" in QA/slower environments.
-            queueMicrotask(() => {
+            // Defer to next macrotask so Redux subscribers run and React commits
+            // before opening the drawer. queueMicrotask was too early.
+            setTimeout(() => {
               setCustomerContactDrawer({
                 isOpen: true,
                 status: 'edit',
               });
-            });
+            }, 0);
           },
           backgroundColor: '#32A7E8',
           borderRadius: '4px',
