@@ -82,6 +82,11 @@
       }
     }
 
+    tr:hover td .product-title-with-image-name {
+      color: #32a7e8;
+      text-decoration: underline;
+    }
+
     tr:first-child {
       background-color: #f5f5f5;
       cursor: pointer;
