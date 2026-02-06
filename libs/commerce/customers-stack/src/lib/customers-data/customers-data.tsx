@@ -725,8 +725,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             dispatch(
               updateEditCustomersContact({
                 id: item?.inviteId,
-                name: item?.companyName ?? '',
+                displayName: item?.companyName ?? '',
                 email: item?.email ?? '',
+                profileName: item?.companyName,
+
                 new: false,
                 mobile: item?.mobile,
               })
