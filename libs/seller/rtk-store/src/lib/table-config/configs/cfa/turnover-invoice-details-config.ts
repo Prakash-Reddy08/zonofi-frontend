@@ -37,7 +37,7 @@ export const turnoverInvoiceDetailsConfig: Record<
     isComponent: true,
   },
   contributionAmount: {
-    name: 'Contribution Amount',
+    name: 'Contribution',
     alignment: 'flex-end',
     isComponent: true,
   },

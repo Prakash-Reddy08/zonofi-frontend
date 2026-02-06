@@ -405,9 +405,14 @@ export const TurnoverCustomerDetails: React.FC = () => {
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                customerSummaryDetails.kpis.ourProductsAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? customerSummaryDetails.kpis.ourProductsAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      customerSummaryDetails.kpis.ourProductsAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />

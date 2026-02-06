@@ -47,6 +47,10 @@ import { DistributorRemapDrawer } from './components/distributor-remap-drawer/di
 import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
 import { mapValidationStatus } from '../constants/turnover-validation-status';
 
+// Helper to format firm name as Title Case (capitalize first letter of each word)
+const toCapitalized = (text = '') =>
+  text?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+
 // Helper to format currency with Rupee symbol and decimals
 const formatCurrency = (
   amount: string | number
@@ -319,7 +323,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ),
         contributionAmount:
           item?.contribution != null && item?.contribution !== undefined
-            ? getFormattedAmount(item.contribution)
+            ? schemeType === 'POINTS'
+              ? item.contribution.toString()
+              : getFormattedAmount(item.contribution)
             : '-',
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
@@ -836,7 +842,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     handleFirmClick(distributorDetails?.name, 'distributor')
                   }
                 >
-                  {distributorDetails?.name?.toLowerCase() || '-'}
+                  {toCapitalized(distributorDetails?.name || '') || '-'}
                 </button>
                 {isDistributorNotFound && (
                   <span className="summary-card-not-found-tag">Not found</span>
@@ -909,7 +915,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   }`}
                   onClick={() => handleFirmClick(buyerDetails?.name, 'buyer')}
                 >
-                  {buyerDetails?.name?.toLowerCase() || '-'}
+                  {toCapitalized(buyerDetails?.name || '') || '-'}
                 </button>
                 {isBuyerNotFound && (
                   <span className="summary-card-not-found-tag">Not found</span>
@@ -1006,17 +1012,24 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </div>
           {invoiceObj?.status !== 'REJECTED' ? (
             <div className="contribution-amount">
-              <span className="c primary-font-semibold">contribution</span>
+              <span className="c primary-font-semibold">Contribution</span>
               <div className="contribution-amount-content primary-font-bold">
                 {schemeType !== 'POINTS' && (
                   <span className="contribution-rupee">₹</span>
                 )}
-                <span className="contribution-main">
-                  {formatCurrency(summary?.contributedAmount).main}
-                </span>
-                <span className="contribution-decimal primary-font-regular">
-                  {formatCurrency(summary?.contributedAmount).decimal}
-                </span>
+                {(() => {
+                  const contrib = formatCurrency(summary?.contributedAmount);
+                  return (
+                    <>
+                      <span className="contribution-main">{contrib.main}</span>
+                      {contrib.decimal !== '.00' && (
+                        <span className="contribution-decimal primary-font-regular">
+                          {contrib.decimal}
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           ) : (
