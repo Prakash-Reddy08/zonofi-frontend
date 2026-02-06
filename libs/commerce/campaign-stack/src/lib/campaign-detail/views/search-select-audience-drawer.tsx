@@ -64,10 +64,10 @@ export const SearchSelectAudienceDrawer: React.FC<
             }}
             selectedTab={
               audienceType === 'Segments'
-                ? 1
+                ? 2
                 : audienceType === 'Routes'
-                  ? 2
-                  : 3
+                  ? 3
+                  : 4
             }
             fromCreate={false}
             onClose={onClose}
