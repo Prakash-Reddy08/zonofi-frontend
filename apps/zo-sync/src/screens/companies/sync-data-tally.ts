@@ -16,7 +16,11 @@ import {
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
-import { callSyncWorkspace, getMappedWorkspaceId } from '../helper/utils';
+import {
+  callSyncWorkspace,
+  getMappedWorkspaceId,
+  getAllWorkspaceIdsFromCompanies,
+} from '../helper/utils';
 import { useNavigate } from 'react-router-dom';
 import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
@@ -103,12 +107,14 @@ export const useSyncData = () => {
     try {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
-      const workspaceId = pref?.userData?.workspaceId;
 
-      if (workspaceId) {
+      // Get all unique workspaceIds from companies array
+      const workspaceIds = getAllWorkspaceIdsFromCompanies(pref);
+
+      if (workspaceIds.length > 0) {
         const syncResponse = await getSyncWorkspace({
-          params: {
-            sellerWorkspaceId: workspaceId,
+          body: {
+            workspaceIds,
           },
         }).unwrap();
 

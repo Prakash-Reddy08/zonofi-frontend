@@ -31,7 +31,10 @@ import {
   CountryCode,
 } from '@zonofi/i18n';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
-import { processSyncSettingsAndUpdatePreferences } from '../helper/utils';
+import {
+  processSyncSettingsAndUpdatePreferences,
+  getAllWorkspaceIdsFromCompanies,
+} from '../helper/utils';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -190,11 +193,13 @@ export const Login: React.FC = () => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
-      const workspaceId = preferences?.userData?.workspaceId;
+
+      // Get all unique workspaceIds from companies array
+      const workspaceIds = getAllWorkspaceIdsFromCompanies(preferences);
 
       const response = await getSyncWorkspace({
-        params: {
-          sellerWorkspaceId: workspaceId || sellerWorkspaceId,
+        body: {
+          workspaceIds,
         },
       }).unwrap();
 
@@ -280,9 +285,15 @@ export const Login: React.FC = () => {
         } else if (workspaceId) {
           try {
             console.log('Fetching syncDate from API...');
+            // @ts-ignore
+            const pref = await window.electron?.getPreferences();
+
+            // Get all unique workspaceIds from companies array
+            const workspaceIds = getAllWorkspaceIdsFromCompanies(pref);
+
             const syncResponse = await getSyncWorkspace({
-              params: {
-                sellerWorkspaceId: workspaceId,
+              body: {
+                workspaceIds,
               },
             }).unwrap();
 

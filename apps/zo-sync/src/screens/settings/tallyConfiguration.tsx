@@ -14,7 +14,10 @@ import {
 } from '@zonofi/sync-store';
 import { toast } from 'react-toastify';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
-import { processSyncSettingsAndUpdatePreferences } from '../helper/utils';
+import {
+  processSyncSettingsAndUpdatePreferences,
+  getAllWorkspaceIdsFromCompanies,
+} from '../helper/utils';
 
 const AlterIdWarningTooltip: React.FC<{
   isVisible: boolean;
@@ -262,11 +265,13 @@ const TallyConfiguration: React.FC<Props> = ({
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
-      const workspaceId = preferences?.userData?.workspaceId;
+
+      // Get all unique workspaceIds from companies array
+      const workspaceIds = getAllWorkspaceIdsFromCompanies(preferences);
 
       const response = await getSyncWorkspace({
-        params: {
-          sellerWorkspaceId: workspaceId || sellerWorkspaceId,
+        body: {
+          workspaceIds,
         },
       }).unwrap();
 

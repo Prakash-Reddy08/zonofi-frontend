@@ -576,8 +576,8 @@ export const useSettings = () => {
           ...customSettings
         } = cleanedPref?.settings || {};
 
-        //@ts-ignore
         const appVersion =
+          //@ts-ignore
           (await window.electron?.getAppVersion?.()) || '0.0.0';
         //@ts-ignore
         await window?.electron?.setPreferences({

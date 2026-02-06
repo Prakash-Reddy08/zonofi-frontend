@@ -24,6 +24,19 @@ export const formatSyncDate = (date: string): string => {
   );
 };
 
+export const getAllWorkspaceIdsFromCompanies = (preferences: any): string[] => {
+  const companies = Array.isArray(preferences?.settings?.companies)
+    ? preferences.settings.companies
+    : [];
+  return Array.from(
+    new Set(
+      companies
+        .map((company: any) => company?.workSpaceId || company?.workspaceId)
+        .filter((id: string | undefined): id is string => !!id)
+    )
+  );
+};
+
 export const callSyncWorkspace = async (
   syncWorkspace: any,
   getCurrentTimestamp: () => string
@@ -53,14 +66,11 @@ export const callSyncWorkspace = async (
       };
 
       await syncWorkspace({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
         body: {
           syncDate,
           version,
           lastSyncedAt,
-          syncSettings,
+          settings: syncSettings,
         },
       }).unwrap();
 
@@ -74,31 +84,13 @@ export const callSyncWorkspace = async (
 export const processSyncSettingsAndUpdatePreferences = (
   syncSettings: any,
   preferences: any
-): { settingsToUpdate: any; alterIdUpdates: any; updatedPreferences: any } => {
-  const alterIdFields = [];
-
-  const ignoredFields = [
-    'VOUCHERS_PRODUCTS_ALTERID',
-    'TEMP_VOUCHERS_PRODUCTS_ALTERID',
-    'CUSTOMER_ALTERID',
-    'TEMP_CUSTOMER_ALTERID',
-    'VOUCHERS_ALTERID',
-    'TEMP_VOUCHERS_ALTERID',
-    'PRODUCT_ALTERID',
-    'TEMP_PRODUCT_ALTERID',
-    'VOUCHERS_CUSTOMERS_ALTERID',
-    'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
-  ];
-
-  const excludedFields = [...alterIdFields, ...ignoredFields, 'userData'];
+): { settingsToUpdate: any; updatedPreferences: any } => {
+  const excludedFields = ['userData'];
 
   const settingsToUpdate: any = {};
-  const alterIdUpdates: any = {};
 
   Object.keys(syncSettings).forEach((key) => {
-    if (alterIdFields.includes(key)) {
-      alterIdUpdates[key] = syncSettings[key];
-    } else if (!excludedFields.includes(key)) {
+    if (!excludedFields.includes(key)) {
       settingsToUpdate[key] = syncSettings[key];
     }
   });
@@ -110,12 +102,10 @@ export const processSyncSettingsAndUpdatePreferences = (
       ...preferences?.settings,
       ...settingsToUpdate,
     },
-    ...alterIdUpdates,
   };
 
   return {
     settingsToUpdate,
-    alterIdUpdates,
     updatedPreferences,
   };
 };
