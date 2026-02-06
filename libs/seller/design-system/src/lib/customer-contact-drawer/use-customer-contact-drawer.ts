@@ -155,10 +155,7 @@ export const useCustomerContactDrawer = ({
         case 'Name':
           return {
             ...field,
-            value:
-              activecustomerContactDetails.name ??
-              activecustomerContactDetails.companyName ??
-              '',
+            value: activecustomerContactDetails.name ?? '',
             error: false,
           };
         case 'Mobile Number':
