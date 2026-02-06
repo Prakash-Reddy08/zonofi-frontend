@@ -16,6 +16,11 @@
         background-color: #ebf6fd;
       }
     }
+    &-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
   }
   &-body {
     flex: 1;

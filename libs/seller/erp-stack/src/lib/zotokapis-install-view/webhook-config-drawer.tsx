@@ -48,14 +48,26 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
         <span className="zoapis-webhook-config-drawer-header-title primary-font-semibold">
           Webhooks
         </span>
-        <img
-          src={SHARED_SVGS.CloseIconNew}
-          className={`zoapis-webhook-config-drawer-header-close-button`}
-          onClick={() => {
-            onCloseDrawer();
-          }}
-          alt=""
-        />
+        <div className="zoapis-webhook-config-drawer-header-right">
+          {columnsData?.length === 0 && (
+            <ZoButton
+              label={'Add'}
+              size="small"
+              startIcon={<img src={SHARED_SVGS.IconPlus} />}
+              onClick={() => {
+                setSelectedEntity('order');
+              }}
+            />
+          )}
+          <img
+            src={SHARED_SVGS.CloseIconNew}
+            className={`zoapis-webhook-config-drawer-header-close-button`}
+            onClick={() => {
+              onCloseDrawer();
+            }}
+            alt=""
+          />
+        </div>
       </div>
       <div className="zoapis-webhook-config-drawer-body">
         {!selectedEntity ? (
