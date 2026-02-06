@@ -171,6 +171,14 @@ export const useGetChatActions = (
       disabled: isMember,
       eventType: TrackEventType.CLICKS_CREATE_ORDER,
     },
+    createCustomer: {
+      title: i18nService.t('chats:CREATE_CUSTOMER'),
+      icon: 'CreateCustomer',
+      onPress:
+        actionEvents?.createCustomer ||
+        (() => actionPress(ChatActionType.CREATE_CUSTOMER)),
+      color: colors.azureishWhite,
+    },
     uploadInvoice: {
       title: i18nService.t('chats:UPLOAD_INVOICE'),
       icon: 'UploadInvoice',

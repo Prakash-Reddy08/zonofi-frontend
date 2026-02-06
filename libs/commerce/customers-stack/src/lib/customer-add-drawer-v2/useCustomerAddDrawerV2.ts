@@ -179,7 +179,6 @@ export const useCustomerAddDrawerV2 = ({
             formData: formDataToSend,
             sellerWorkspaceId: workspaceId,
           }).unwrap();
-          console.log('response***', response);
 
           if (response) {
             setFormData((prev) => ({
@@ -224,7 +223,6 @@ export const useCustomerAddDrawerV2 = ({
         }
       }
     };
-
     callParseCustomerAPI();
   }, [
     isOpenDrawer.open,
