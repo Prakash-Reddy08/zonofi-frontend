@@ -1122,12 +1122,11 @@ export const useTurnoverInvoiceDetails = () => {
 
       if (userData) {
         updatePayload.lastUpdatedBy =
-          userData.email ||
           (userData.firstName
             ? userData.lastName
               ? `${userData.firstName} ${userData.lastName}`
               : userData.firstName
-            : null);
+            : null) || userData.email;
       }
 
       if (Object.keys(updatePayload).length === 0) return;
