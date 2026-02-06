@@ -29,6 +29,7 @@ import {
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSearchActiveScreen,
   getWorkspaceId,
   useAppSelector,
   useLazyGetCustomerListQuery,
@@ -156,6 +157,7 @@ const Customers: React.FC = () => {
     useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const loggedInUser = useGetLoggedInUserType();
   const cfaView = ['cfa', 'sales'].includes(loggedInUser);
@@ -390,6 +392,7 @@ const Customers: React.FC = () => {
 
   React.useEffect(() => {
     if (
+      activeSearchScreen === 'customersScreen' &&
       searchText.length === 0 &&
       // !getUserViewPreferenceResponse?.isUninitialized &&
       // !getUserViewPreferenceResponse?.isFetching &&
@@ -400,6 +403,7 @@ const Customers: React.FC = () => {
       buildData();
     }
   }, [
+    activeSearchScreen,
     searchText,
     // getUserViewPreferenceResponse,
     response?.data?.totalCount,
@@ -599,7 +603,7 @@ const Customers: React.FC = () => {
       };
     }
 
-    if (searchText?.length > 0) {
+    if (searchText?.length > 0 && activeSearchScreen === 'customersScreen') {
       payloadObj = { ...payloadObj, searchKey: searchText };
     }
     if (statusArray?.length > 0) {
@@ -704,6 +708,7 @@ const Customers: React.FC = () => {
   };
 
   React.useEffect(() => {
+    if (activeSearchScreen !== 'customersScreen') return;
     let timeout;
     if (searchText?.length > 2) {
       setShowSearchCard(true);
@@ -714,7 +719,7 @@ const Customers: React.FC = () => {
     return () => {
       if (timeout) clearTimeout(timeout);
     };
-  }, [searchText]);
+  }, [searchText, activeSearchScreen]);
 
   const renderSearchCard = (item: CustomerData, searchKey: string) => {
     return (
@@ -1366,6 +1371,7 @@ const Customers: React.FC = () => {
               showSearchCard: false,
               isLoading: customerSearchListRes?.isLoading,
               showEnterIcon: true,
+              searchActiveScreen: 'customersScreen',
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
