@@ -37,3 +37,25 @@
 .fixActionColumn.order-data-table .generic-table.table tr:hover td:last-child {
   background-color: #ebf6fd !important;
 }
+
+.fixActionColumn.order-data-table
+  .generic-table.table
+  tr
+  .order-no-container
+  .order-no-text {
+  color: #595959;
+  cursor: pointer;
+}
+
+.fixActionColumn.order-data-table
+  .generic-table.table
+  tr:hover
+  .order-no-container
+  .order-no-text {
+  color: #32a7e8;
+  text-decoration: underline;
+}
+.order-no-container {
+  display: flex;
+  align-items: center;
+}
