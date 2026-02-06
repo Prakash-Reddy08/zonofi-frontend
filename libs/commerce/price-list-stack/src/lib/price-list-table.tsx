@@ -120,99 +120,57 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
           }}
         >
           {/* Activate/Deactivate */}
-          <Hoverable>
-            {({ hovered }) => (
-              <div
-                onClick={() => {
-                  updatePriceListReq({
-                    sellerWorkspaceId: selectedPrincipal,
-                    priceListId,
-                    isDeactivate: isActive,
-                  });
-                  priceListApiCall();
-                }}
-                style={{
-                  backgroundColor: hovered
-                    ? isActive
-                      ? '#FCEBE7'
-                      : '#EBF6FD'
-                    : 'transparent',
-                  padding: '10px 16px',
-                  display: 'flex',
-                  flexDirection: 'row',
-                  gap: 8,
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  width: '100%',
-                  boxSizing: 'border-box',
-                  borderRadius: 4,
-                }}
-              >
-                <img
-                  src={
-                    !isActive
-                      ? SHARED_SVGS.ToggleOnActive
-                      : SHARED_SVGS.ToggleOffDeActive
-                  }
-                  alt="toggle-icon"
-                  width={20}
-                  height={20}
-                />
-                <span
-                  style={{
-                    fontSize: 16,
-                    color: !isActive ? '#414854' : '#DD360C',
-                    ...theme.fontConfig.regular,
-                  }}
-                >
-                  {!isActive ? 'Activate' : 'Deactivate'}
-                </span>
-              </div>
-            )}
-          </Hoverable>
+          <div
+            className={`price-list-menu-item ${
+              isActive ? 'danger' : 'primary'
+            }`}
+            onClick={() => {
+              updatePriceListReq({
+                sellerWorkspaceId: selectedPrincipal,
+                priceListId,
+                isDeactivate: isActive,
+              });
+              priceListApiCall();
+            }}
+          >
+            <img
+              src={
+                !isActive
+                  ? SHARED_SVGS.ToggleOnActive
+                  : SHARED_SVGS.ToggleOffDeActive
+              }
+              width={20}
+              height={20}
+            />
+            <span
+              className={`price-list-menu-text ${isActive ? 'danger' : ''}`}
+              style={{ ...theme.fontConfig.regular }}
+            >
+              {isActive ? 'Deactivate' : 'Activate'}
+            </span>
+          </div>
 
           {/* Delete */}
-          <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                style={{
-                  backgroundColor: hovered ? '#FCEBE7' : 'transparent',
-                  paddingVertical: 10,
-                  paddingHorizontal: 16,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  gap: 8,
-                  alignItems: 'center',
-                }}
-                onPress={() => {
-                  updatePriceListReq({
-                    sellerWorkspaceId: selectedPrincipal,
-                    priceListId: priceListId,
-                    isDelete: true,
-                  });
-                  priceListApiCall();
-                }}
-              >
-                <img
-                  width={20}
-                  height={20}
-                  alt="trash"
-                  src={SHARED_SVGS.DeleteIconNew}
-                />
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: '#DD360C',
-                    ...theme.fontConfig.regular,
-                    fontWeight: 400,
-                  }}
-                  // nativeID="generic-table-cell-text"
-                >
-                  Delete
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
+
+          <div
+            className="price-list-menu-item danger"
+            onClick={() => {
+              updatePriceListReq({
+                sellerWorkspaceId: selectedPrincipal,
+                priceListId,
+                isDelete: true,
+              });
+              priceListApiCall();
+            }}
+          >
+            <img src={SHARED_SVGS.DeleteIconNew} width={20} height={20} />
+            <span
+              className="price-list-menu-text danger"
+              style={{ ...theme.fontConfig.regular }}
+            >
+              Delete
+            </span>
+          </div>
         </View>
       </Popup>
     </div>
