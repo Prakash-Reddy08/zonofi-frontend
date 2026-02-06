@@ -249,8 +249,15 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
         validationStatus: (
           <div className="turnover-invoices-validation-status-cell">
             {inv.validationStatuses.length === 0 ? (
-              <span className={getValidationStatusClass(inv.validationStatus)}>
-                <GetString text={inv.validationStatus || '-'} fontSize="12px" />
+              <span
+                className={getValidationStatusClass(
+                  inv.validationStatus || 'Successful'
+                )}
+              >
+                <GetString
+                  text={inv.validationStatus || 'Successful'}
+                  fontSize="12px"
+                />
               </span>
             ) : (
               <>

@@ -28,21 +28,19 @@ export const CustomerContact: React.FC = () => {
         <span className="customer-contact-container-header-title primary-font-semibold">
           Contact ({contactsList?.length})
         </span>
-        {contactsList?.length > 0 && (
-          <ZoButton
-            label={'Add Contact'}
-            onClick={() => {
-              setCustomerContactDrawer({
-                isOpen: true,
-                status: 'new',
-              });
-            }}
-            startIcon={
-              <img src={SHARED_SVGS.AddCircle} width={20} height={20} />
-            }
-            className="customer-contact-container-header-button primary-font-semibold"
-          />
-        )}
+        {/* {contactsList?.length > 0 && ( */}
+        <ZoButton
+          label={'Add Contact'}
+          onClick={() => {
+            setCustomerContactDrawer({
+              isOpen: true,
+              status: 'new',
+            });
+          }}
+          startIcon={<img src={SHARED_SVGS.AddCircle} width={20} height={20} />}
+          className="customer-contact-container-header-button primary-font-semibold"
+        />
+        {/* )} */}
       </div>
       {contactsList?.length === 0 ? (
         <div className="customer-contact-container-card">

@@ -1047,7 +1047,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {!evaluationStatus && (
+      {/* {!evaluationStatus && (
         <div className="turnover-invoice-details-footer">
           <span className="turnover-invoice-details-footer-text primary-font-regular">
             <img src={SHARED_SVGS.InfoNew} alt="" />
@@ -1062,7 +1062,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             className="evaluate-btn"
           />
         </div>
-      )}
+      )} */}
 
       {/* Approve Confirmation Dialog */}
       <Dialog
