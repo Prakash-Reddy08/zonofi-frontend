@@ -843,37 +843,11 @@ export const customersApi = Api.injectEndpoints({
         sellerWorkspaceId: string;
       }
     >({
-      queryFn: async (args) => {
-        try {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-
-          const text = args.formData.get('text')?.toString() || '';
-          const file = args.formData.get('file');
-
-          return {
-            data: {
-              companyName: 'ERCON PLASTIC INDUSTRIES',
-              name: 'Nathu Singh',
-              mobile_number_1: 9166501113,
-              mobile_number_2: 2912433737,
-              email: 'erconpallets@outlook.com',
-              address: 'P-7 & 8, Industrial Estate, Jodhpur - 342 003 (Raj)',
-            },
-          };
-        } catch (error) {
-          return {
-            error: {
-              status: 400,
-              data: { message: 'Failed to parse customer details' },
-            },
-          };
-        }
-      },
-      // query: (args) => ({
-      //   url: `parse/customer?sellerWorkspaceId=${args.sellerWorkspaceId}`,
-      //   method: 'POST',
-      //   body: args.formData,
-      // }),
+      query: (args) => ({
+        url: `parse/customer?sellerWorkspaceId=${args.sellerWorkspaceId}`,
+        method: 'POST',
+        body: args.formData,
+      }),
     }),
   }),
 });

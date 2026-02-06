@@ -178,6 +178,8 @@ export const useGetChatActions = (
         actionEvents?.createCustomer ||
         (() => actionPress(ChatActionType.CREATE_CUSTOMER)),
       color: colors.azureishWhite,
+      hideInWeb: true,
+      hideInMobile: true,
     },
     uploadInvoice: {
       title: i18nService.t('chats:UPLOAD_INVOICE'),

@@ -13,6 +13,7 @@ interface TagsActionsProps {
   icon?: string;
   onPress?: () => void;
   getTitle?: boolean;
+  hideInWeb?: boolean;
 }
 
 const OrderTagActions: TagsActionsProps[] = [
@@ -32,6 +33,7 @@ const OrderTagActions: TagsActionsProps[] = [
   {
     icon: 'SendComponent',
     chatActionId: 'createCustomer',
+    hideInWeb: false,
   },
   { chatActionId: 'campaign' },
   { chatActionId: 'template' },

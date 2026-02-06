@@ -38,7 +38,7 @@ import {
 import _ from 'lodash';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
 import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
-import { useGetChannelDetails } from '@zonofi/chats-common';
+import { getFileFromMessage, useGetChannelDetails } from '@zonofi/chats-common';
 import { COUNTRIES_DATA, CountryObject, i18nService } from '@zonofi/i18n';
 
 export interface CustomerAddDrawerV2Props {
@@ -86,6 +86,7 @@ export const useCustomerAddDrawerV2 = ({
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { generateFileUrlPayload, messageText } = actionDrawer;
+  const { file, error } = getFileFromMessage();
 
   // Country selection state - separate for each mobile number
   const [selectedCountryMobile1, setSelectedCountryMobile1] =
@@ -160,7 +161,7 @@ export const useCustomerAddDrawerV2 = ({
       if (
         isOpenDrawer.open &&
         isOpenDrawer.type === 'new' &&
-        (messageText || generateFileUrlPayload)
+        (messageText || file)
       ) {
         setIsParsingCustomer(true);
 
@@ -171,9 +172,9 @@ export const useCustomerAddDrawerV2 = ({
             formDataToSend.append('text', messageText);
           }
 
-          // if (generateFileUrlPayload) {
-          //   formDataToSend.append('file', generateFileUrlPayload);
-          // }
+          if (file) {
+            formDataToSend.append('file', file);
+          }
 
           const response = await parseCustomerAPI({
             formData: formDataToSend,
@@ -228,9 +229,9 @@ export const useCustomerAddDrawerV2 = ({
     isOpenDrawer.open,
     isOpenDrawer.type,
     messageText,
-    generateFileUrlPayload,
     parseCustomerAPI,
     workspaceId,
+    file,
   ]);
 
   // Initialize countries on drawer open/edit - separate for each mobile
