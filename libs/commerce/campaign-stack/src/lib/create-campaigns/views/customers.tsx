@@ -162,6 +162,11 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     dispatch(clearAppliedFilter());
   }, []);
 
+  console.log(
+    'customerLevelCampaignFrequency',
+    campaignData?.customerLevelCampaignFrequency
+  );
+
   const getCustomerData = (customerList: CampaignCustomer[]) => {
     return customerList?.map((item, index) => {
       const segmentsChips: ChipsListItem[] =

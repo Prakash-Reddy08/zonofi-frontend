@@ -653,8 +653,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : !_.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
             !_.isNull(data_?.schedules?.[0]?.startDate),
         customerLevelCampaignFrequency: data_?.schedules?.map((x, index) => ({
-          startDate: dayjs(moment(data_.startDate).tz('Asia/Kolkata').toDate()),
-          startTime: dayjs(moment(data_.startDate).tz('Asia/Kolkata').toDate()),
+          startDate: moment
+            .utc(data_.startDate)
+            .tz('Asia/Kolkata')
+            .format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
+          startTime: moment
+            .utc(data_.startDate)
+            .tz('Asia/Kolkata')
+            .format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
           repeatFrequency: x?.repeatFrequency?.toString(),
           repeatType: x?.repeatType as RepeatTypeEnum,
           endDate: x?.endDate,
