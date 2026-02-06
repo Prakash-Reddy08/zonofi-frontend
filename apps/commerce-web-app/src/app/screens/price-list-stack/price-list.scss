@@ -182,3 +182,36 @@
   color: #33a7e8;
   text-decoration: underline;
 }
+
+.price-list-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-radius: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease;
+
+  &.primary:hover {
+    background-color: #ebf6fd;
+  }
+
+  &.danger:hover {
+    background-color: #fcebe7;
+  }
+
+  &.danger .price-list-menu-text {
+    color: #dd360c;
+  }
+
+  &.primary .price-list-menu-text {
+    color: #414854;
+  }
+}
+
+.price-list-menu-text {
+  font-size: 16px;
+  font-weight: 400;
+}

@@ -24,6 +24,18 @@
   padding-left: 0 !important;
 }
 
+.fixActionColumn.customer-data-table
+  .generic-table.table
+  tr:hover
+  .customer-details_sec
+  .customer_informaion
+  .custmerdata
+  .top_sec
+  .company_name {
+  color: #32a7e8 !important;
+  text-decoration: underline;
+}
+
 @media screen and (max-width: 1440px) {
   .fixActionColumn.customer-data-table
     .customer-details_sec
