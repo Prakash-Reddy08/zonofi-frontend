@@ -654,11 +654,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             !_.isNull(data_?.schedules?.[0]?.startDate),
         customerLevelCampaignFrequency: data_?.schedules?.map((x, index) => ({
           startDate: moment
-            .utc(data_.startDate)
+            .utc(x?.startDate)
             .tz('Asia/Kolkata')
             .format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
           startTime: moment
-            .utc(data_.startDate)
+            .utc(x?.startDate)
             .tz('Asia/Kolkata')
             .format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
           repeatFrequency: x?.repeatFrequency?.toString(),
