@@ -310,16 +310,20 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
                                 <div>
                                   <span
                                     className={`status-pill primary-font-regular seller-font-size-regular ${
-                                      scheme.status === 'Active'
-                                        ? 'active'
-                                        : scheme.status === 'Upcoming'
-                                          ? 'coming'
-                                          : scheme.status === 'Expired'
-                                            ? 'expired'
-                                            : 'coming'
+                                      scheme.is_disabled
+                                        ? 'disabled'
+                                        : scheme.status === 'Active'
+                                          ? 'active'
+                                          : scheme.status === 'Upcoming'
+                                            ? 'coming'
+                                            : scheme.status === 'Expired'
+                                              ? 'expired'
+                                              : 'coming'
                                     }`}
                                   >
-                                    {scheme.status}
+                                    {scheme.is_disabled
+                                      ? 'Disabled'
+                                      : scheme.status}
                                   </span>
                                 </div>
                               </div>
