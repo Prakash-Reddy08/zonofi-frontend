@@ -1022,6 +1022,20 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append('template', JSON.stringify(template));
         formData.append('type', campaignData?.campaignType);
       }
+      if (
+        campaignData?.selectedCampaignId ||
+        !_.isEmpty(campaignId) ||
+        journeyId
+      ) {
+        const idToAppend = String(
+          campaignData?.selectedCampaignId || journeyId || campaignId || ''
+        );
+        formData.append('id', idToAppend);
+      } else if (campId && !_.isEmpty(campId)) {
+        formData.append('id', campId);
+      }
+
+      formData.append('type', campaignData?.campaignType);
 
       formData.append(
         'imagePreview',
@@ -1066,6 +1080,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     } else if (campId && !_.isEmpty(campId)) {
       requestBody = { ...requestBody, id: campId };
     }
+
     if (currentStep === 'Audience') {
       if (campaignData?.audienceType === 'ctwa') {
         requestBody = {
