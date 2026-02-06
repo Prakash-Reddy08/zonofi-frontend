@@ -323,7 +323,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ),
         contributionAmount:
           item?.contribution != null && item?.contribution !== undefined
-            ? getFormattedAmount(item.contribution)
+            ? schemeType === 'POINTS'
+              ? item.contribution.toString()
+              : getFormattedAmount(item.contribution)
             : '-',
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
@@ -1010,17 +1012,24 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </div>
           {invoiceObj?.status !== 'REJECTED' ? (
             <div className="contribution-amount">
-              <span className="c primary-font-semibold">contribution</span>
+              <span className="c primary-font-semibold">Contribution</span>
               <div className="contribution-amount-content primary-font-bold">
                 {schemeType !== 'POINTS' && (
                   <span className="contribution-rupee">₹</span>
                 )}
-                <span className="contribution-main">
-                  {formatCurrency(summary?.contributedAmount).main}
-                </span>
-                <span className="contribution-decimal primary-font-regular">
-                  {formatCurrency(summary?.contributedAmount).decimal}
-                </span>
+                {(() => {
+                  const contrib = formatCurrency(summary?.contributedAmount);
+                  return (
+                    <>
+                      <span className="contribution-main">{contrib.main}</span>
+                      {contrib.decimal !== '.00' && (
+                        <span className="contribution-decimal primary-font-regular">
+                          {contrib.decimal}
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           ) : (

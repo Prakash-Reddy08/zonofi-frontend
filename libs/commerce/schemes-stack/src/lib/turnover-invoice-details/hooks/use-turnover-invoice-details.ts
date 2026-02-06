@@ -4,6 +4,7 @@ import {
   getWorkspaceId,
   getSearchKey,
   getUserData,
+  getSchemeType,
   useLazyGetWorkspaceDocumentQuery,
   useUpdateTurnoverInvoiceStatusMutation,
   dispatch,
@@ -101,6 +102,7 @@ export const useTurnoverInvoiceDetails = () => {
     useEvaluateTurnoverInvoiceMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const schemeType = useAppSelector(getSchemeType);
 
   // When remap drawer search is active, ignore searchKey changes so the page doesn't re-render on every keystroke (avoids input delay)
   const searchText = useAppSelector((state) => {
@@ -940,12 +942,24 @@ export const useTurnoverInvoiceDetails = () => {
         : (summarySumAgg?.total_amount_with_tax ??
           summarySumAgg?.total_amount)) ?? 0;
 
+    // For POINTS scheme, amounts are raw points (e.g. 40) - do not convert.
+    // For value-based schemes, amounts are in paise - convert to rupees.
+    const isPointsScheme = schemeType === 'POINTS';
+    const formatAmount = (val: number) =>
+      isPointsScheme ? String(val) : String(toMajorCurrency(val));
+
     return {
       totalAmount: String(invoiceAmount),
-      productsAmount: String(toMajorCurrency(productsAmount)),
-      contributedAmount: String(toMajorCurrency(contributedAmount)),
+      productsAmount: formatAmount(Number(productsAmount)),
+      contributedAmount: formatAmount(contributedAmount),
     };
-  }, [apiInvoice, apiLines, getProductsAmountRes, getContributionAmountRes]);
+  }, [
+    apiInvoice,
+    apiLines,
+    getProductsAmountRes,
+    getContributionAmountRes,
+    schemeType,
+  ]);
 
   const currentInvoicedItems = useMemo(() => {
     const items = invoicedItems?.map((item) => ({

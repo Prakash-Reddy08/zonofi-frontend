@@ -499,9 +499,14 @@ export const TurnoverSchemeDetails: React.FC = () => {
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                turnOverSchemeSummaryDetails.kpis.ourProductsAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? turnOverSchemeSummaryDetails.kpis.ourProductsAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      turnOverSchemeSummaryDetails.kpis.ourProductsAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />
