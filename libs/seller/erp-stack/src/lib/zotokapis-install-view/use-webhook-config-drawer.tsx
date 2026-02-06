@@ -3,6 +3,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetZoApiWebhookConfigQuery,
+  useUpdateZoApiWebhookConfigMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
@@ -36,6 +37,8 @@ export const useWebhookConfigDrawer = ({
     });
   }, []);
   const columns = useReactTableCell(tableConfig);
+  const [updateWebhookConfig, { isLoading: isUpdating }] =
+    useUpdateZoApiWebhookConfigMutation();
 
   const columnsData = useMemo(() => {
     return (
@@ -60,5 +63,7 @@ export const useWebhookConfigDrawer = ({
     setSelectedEntity,
     columnsData,
     getZoApiWebhookConfigEntitiesResponse,
+    updateWebhookConfig,
+    isUpdating,
   };
 };

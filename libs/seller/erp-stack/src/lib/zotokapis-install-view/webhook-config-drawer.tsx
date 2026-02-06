@@ -22,6 +22,8 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
     getZoApiWebhookConfigEntitiesResponse,
     columnsData,
     columns,
+    updateWebhookConfig,
+    isUpdating,
   } = useWebhookConfigDrawer({
     clientId,
   });
@@ -88,7 +90,9 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
         ) : (
           <WebhookConfigEntityView
             selectedEntity={selectedEntity}
-            selectedEntityData={getZoApiWebhookConfigEntitiesResponse}
+            selectedEntityData={
+              getZoApiWebhookConfigEntitiesResponse.data || []
+            }
             clientId={clientId}
             clientSecret={clientSecret}
           />
@@ -103,7 +107,7 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
               setSelectedEntity('');
             }}
           />
-          <ZoButton label={'Update'} onClick={() => {}} />
+          <ZoButton label={'Update'} disabled={isUpdating} onClick={() => {}} />
         </div>
       )}
     </Drawer>

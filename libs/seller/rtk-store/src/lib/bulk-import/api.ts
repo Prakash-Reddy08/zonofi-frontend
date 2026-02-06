@@ -47,6 +47,8 @@ import {
   UpdateZosyncSettingsRequest,
   GetZoApiWebhookConfigRequest,
   GetZoApiWebhookConfigResponse,
+  UpdateZoApiWebhookConfigResponse,
+  UpdateZoApiWebhookConfigRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -634,6 +636,18 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    updateZoApiWebhookConfig: builder.mutation<
+      UpdateZoApiWebhookConfigResponse,
+      UpdateZoApiWebhookConfigRequest
+    >({
+      query(body) {
+        return {
+          url: `/mdm-integration/webhooks`,
+          method: 'PUT',
+          body,
+        };
+      },
+    }),
   }),
 });
 
@@ -673,4 +687,5 @@ export const {
   useLazyGetZosyncSettingsQuery,
   useUpdateZosyncSettingsMutation,
   useLazyGetZoApiWebhookConfigQuery,
+  useUpdateZoApiWebhookConfigMutation,
 } = bulkImportApi;

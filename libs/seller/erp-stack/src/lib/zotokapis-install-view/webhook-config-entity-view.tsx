@@ -1,4 +1,9 @@
-import { GetZoApiWebhookConfigResponse } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspaceId,
+  GetZoApiWebhookConfigResponse,
+  useAppSelector,
+  useUpdateZoApiWebhookConfigMutation,
+} from '@zonofi/seller-rtk-store';
 import { useState, useEffect } from 'react';
 import './webhook-config-entity-view.scss';
 import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
@@ -24,6 +29,13 @@ export const WebhookConfigEntityView = ({
 }: WebhookConfigEntityParas) => {
   const [selectedModule, setSelectedModule] = useState('');
   const [httpMethod, setHttpMethod] = useState('Post');
+  const [jsonBody, setJsonBody] = useState(`{
+  "salesorder": {
+    "id": "...",
+    "orderDate": "...",
+    "...": "..."
+  }
+}`);
   const [url, setUrl] = useState('');
   const [parameters, setParameters] = useState<KeyValuePair[]>([
     { key: '', value: '' },
@@ -32,13 +44,7 @@ export const WebhookConfigEntityView = ({
     { key: '', value: '' },
   ]);
 
-  const httpMethodOptions = [
-    { label: 'GET', value: 'GET' },
-    { label: 'POST', value: 'POST' },
-    { label: 'PUT', value: 'PUT' },
-    { label: 'DELETE', value: 'DELETE' },
-    { label: 'PATCH', value: 'PATCH' },
-  ];
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const moduleOptions = [
     { label: 'Order', value: 'Order' },
@@ -70,6 +76,12 @@ export const WebhookConfigEntityView = ({
       );
     }
   }, [selectedEntityData]);
+
+  useEffect(() => {
+    if (selectedEntity) {
+      setSelectedModule(selectedEntity);
+    }
+  }, [selectedEntity]);
 
   const generateUrlPreview = () => {
     if (!url) return 'URL preview appears here';
@@ -248,11 +260,11 @@ export const WebhookConfigEntityView = ({
         <div className="webhook-details-div">
           <span className="webhook-heading">Workspace</span>
           <div className="webhook-content-wrapper">
-            <span className="webhook-content">Zotok New</span>
+            <span className="webhook-content">{workspaceId}</span>
             <button
               className="copy-btn"
               onClick={() => {
-                navigator.clipboard.writeText('Zotok New');
+                navigator.clipboard.writeText(workspaceId);
               }}
               aria-label="Copy workspace"
             >
@@ -291,6 +303,41 @@ export const WebhookConfigEntityView = ({
               <img src={SHARED_SVGS.Copy} alt="Copy" />
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Body Section */}
+      <div className="config-section">
+        <h3 className="section-title primary-font-semibold">Body</h3>
+
+        <div className="body-header">
+          <div className="body-header-item">
+            <span className="body-label">Content Type</span>
+            <span className="body-value">Application/json/charset,UTF8</span>
+          </div>
+          <div className="body-header-item">
+            <span className="body-label">X zoho webhook Signature</span>
+            <span className="body-value">
+              Generated Hash Value
+              <button
+                className="info-btn"
+                aria-label="Information"
+                title="This is a generated hash value for webhook signature verification"
+              >
+                <img src={SHARED_SVGS.InfoIcon} alt="Info" />
+              </button>
+            </span>
+          </div>
+        </div>
+
+        <div className="json-editor-container">
+          <textarea
+            className="json-editor primary-font-regular"
+            value={jsonBody}
+            onChange={(e) => setJsonBody(e.target.value)}
+            placeholder='{\n  "salesorder": {\n    "id": "...",\n    "orderDate": "...",\n    "...": "..."\n  }\n}'
+            spellCheck={false}
+          />
         </div>
       </div>
     </div>
