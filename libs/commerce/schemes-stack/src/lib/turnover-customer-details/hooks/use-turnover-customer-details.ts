@@ -230,14 +230,18 @@ const getSlabNames = (
 };
 
 export const useTurnoverCustomerDetails = () => {
-  const { id: customerId } = useParams<{ id: string }>();
+  const { id: customerId, tab: urlTab } = useParams<{
+    id: string;
+    tab: TurnoverCustomerDetailsTab;
+  }>();
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey) || '';
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [appliedSearch, setAppliedSearch] = useState('');
 
-  const [selectedTab, setSelectedTab] =
-    useState<TurnoverCustomerDetailsTab>('schemes');
+  const [selectedTab, setSelectedTab] = useState<TurnoverCustomerDetailsTab>(
+    urlTab || 'schemes'
+  );
   const [invoiceFilter, setInvoiceFilter] =
     useState<TurnoverCustomerInvoiceFilter>('all');
   const [pageNo, setPageNo] = useState(1);
@@ -498,6 +502,10 @@ export const useTurnoverCustomerDetails = () => {
         } else if (status === 'COMING_SOON' || status === 'UPCOMING') {
           statusConditions.push({
             start_date: { _gt: now },
+          });
+        } else if (status === 'DISABLED') {
+          statusConditions.push({
+            is_disabled: { _eq: true },
           });
         }
       });
@@ -815,6 +823,9 @@ export const useTurnoverCustomerDetails = () => {
             id: true,
             scheme_id: true,
             total_amount: true,
+            total_amount_with_tax: true,
+            contribution: true,
+            status: true,
             turnover_scheme: {
               id: true,
               code: true,
@@ -1073,12 +1084,21 @@ export const useTurnoverCustomerDetails = () => {
       }
 
       // Calculate contribution SKUs (lines with scheme_id) and contribution amount
+      // Match invoice details: use contribution (custom) when available, else line total
       const contributionLines = invoiceLines.filter(
-        (line: any) => line.scheme_id
+        (line: any) => line.scheme_id && line.status === 'MAPPED'
       );
       const contributionSKUs = contributionLines.length;
       const contributionAmount = contributionLines.reduce(
-        (sum: number, line: any) => sum + (Number(line.total_amount) || 0),
+        (sum: number, line: any) => {
+          const lineContrib =
+            line.contribution != null && line.contribution !== undefined
+              ? Number(line.contribution)
+              : Number(line.total_amount_with_tax) ||
+                Number(line.total_amount) ||
+                0;
+          return sum + lineContrib;
+        },
         0
       );
 
@@ -1217,6 +1237,11 @@ export const useTurnoverCustomerDetails = () => {
     }
   }, [searchText]);
 
+  useEffect(() => {
+    if (urlTab && urlTab !== selectedTab) {
+      setSelectedTab(urlTab);
+    }
+  }, [urlTab, selectedTab]);
   // Get current and next slab names for progress display
   const slabNames = useMemo(() => {
     if (customerSummaryDetails.slab) {

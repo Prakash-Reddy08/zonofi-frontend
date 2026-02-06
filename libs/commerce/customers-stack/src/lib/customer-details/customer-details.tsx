@@ -1256,7 +1256,7 @@ export const CustomerDetailsEmptySection = <T,>({
 
 const styles = StyleSheet.create({
   container: {
-    height: '85vh',
+    height: '87vh',
     paddingHorizontal: 10,
     paddingVertical: 20,
   },

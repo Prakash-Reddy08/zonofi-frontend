@@ -58,6 +58,7 @@ export const useFooter = (props: FooterProps) => {
     });
 
   const primaryButtonStatus = useMemo(() => {
+    console.log('campaignData', campaignData);
     switch (currentStep) {
       case 'Templates':
         return isJourneyFlow ? !_.isEmpty(campaignData?.botLibraryId) : true;

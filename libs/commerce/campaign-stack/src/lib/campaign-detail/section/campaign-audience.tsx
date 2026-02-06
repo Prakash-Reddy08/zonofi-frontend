@@ -272,6 +272,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
     );
   };
 
+  console.log('audienceType', audienceType);
+
   return (
     <div className="customer-products-list">
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>

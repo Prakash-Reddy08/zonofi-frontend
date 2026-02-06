@@ -31,8 +31,8 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
     <View
       style={[
         {
-          margin: 16,
-          marginBottom: 0,
+          margin: 0,
+          marginBottom: 8,
           marginTop: 0,
           backgroundColor: '#fff',
           borderRadius: 12,

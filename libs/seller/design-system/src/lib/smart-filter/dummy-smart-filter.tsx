@@ -447,6 +447,12 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                     eitherOr: false,
                   },
+                  {
+                    id: 'DISABLED',
+                    value: 'Disabled',
+                    selected: false,
+                    eitherOr: false,
+                  },
                 ],
               })
             );

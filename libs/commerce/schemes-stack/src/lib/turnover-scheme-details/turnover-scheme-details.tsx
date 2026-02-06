@@ -213,20 +213,19 @@ export const TurnoverSchemeDetails: React.FC = () => {
             : getFormattedAmount(cust.contributionAmount),
         slab: (
           <SlabProgress
-            sourceName={cust.slab.slabName || 'Current'}
-            destName={nextSlabName}
+            sourceName={'S1'}
+            destName={'S2'}
             progress={progress}
             destColor={isLastSlab ? '#52c41a' : undefined}
             tooltipContent={
               <div style={{ padding: '8px' }}>
-                <Typography
+                <p
                   className="primary-font-regular"
-                  variant="body2"
-                  sx={{ fontWeight: 500, mb: 0.5 }}
+                  style={{ fontWeight: 500, marginBottom: 0.5 }}
                 >
                   {currentSlabName}{' '}
-                  {progress === 100 ? 'Completed' : 'In Progress'}
-                </Typography>
+                  {progress === 100 ? 'Completed' : 'In Progress'}{' '}
+                </p>
                 {isLastSlab ? (
                   <Typography
                     className="primary-font-regular"
@@ -248,24 +247,22 @@ export const TurnoverSchemeDetails: React.FC = () => {
                     to reach {nextSlabName}
                   </Typography>
                 ) : (
-                  <Typography
-                    className="primary-font-regular"
-                    variant="body2"
-                    sx={{ mb: 0.5 }}
+                  <p
+                    className="primary-font-semibold"
+                    style={{ marginBottom: 0.5 }}
                   >
                     Target achieved! 🎉
-                  </Typography>
+                  </p>
                 )}
-                <Typography
-                  className="primary-font-semibold"
-                  variant="body2"
-                  sx={{ fontWeight: 600 }}
+                <p
+                  className="primary-font-bold"
+                  style={{ fontWeight: 600, marginBottom: 0.5 }}
                 >
                   Current:{' '}
                   {schemeType === 'POINTS'
                     ? cust.contributionAmount?.toString() || '0'
                     : getFormattedAmount(cust.contributionAmount)}
-                </Typography>
+                </p>
               </div>
             }
           />
@@ -520,9 +517,14 @@ export const TurnoverSchemeDetails: React.FC = () => {
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                turnOverSchemeSummaryDetails.kpis.ourProductsAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? turnOverSchemeSummaryDetails.kpis.ourProductsAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      turnOverSchemeSummaryDetails.kpis.ourProductsAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />

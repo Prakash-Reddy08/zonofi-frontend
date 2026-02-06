@@ -244,7 +244,7 @@ const getColumnConfig = (schemeType: 'POINTS' | 'VALUE') => ({
     sortField: 'contributionSKUs',
   },
   contributionAmount: {
-    name: schemeType === 'POINTS' ? 'Contribution' : 'Contribution Amount',
+    name: 'Contribution',
     sortField: 'contributionAmount',
   },
   actions: {
@@ -346,6 +346,11 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           // Upcoming: start_date > now
           statusConditions.push({
             start_date: { _gt: now },
+          });
+        } else if (status === 'DISABLED') {
+          // Disabled: is_disabled = true
+          statusConditions.push({
+            is_disabled: { _eq: true },
           });
         }
       });
@@ -578,6 +583,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           sort_order: true,
           created_at: true,
           updated_at: true,
+          is_disabled: true,
         },
       },
     });

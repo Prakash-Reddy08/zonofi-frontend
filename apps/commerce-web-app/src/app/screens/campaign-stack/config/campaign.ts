@@ -8,10 +8,10 @@ export const campaignConfig: Record<any, ColumnConfig> = {
   type: {
     name: 'Audience Type',
   },
-  assignedBot: {
-    name: 'Assigned Bot',
-    isComponent: true,
-  },
+  // assignedBot: {
+  //   name: 'Assigned Bot',
+  //   isComponent: true,
+  // },
   target: {
     name: 'Target',
     alignment: 'flex-end',

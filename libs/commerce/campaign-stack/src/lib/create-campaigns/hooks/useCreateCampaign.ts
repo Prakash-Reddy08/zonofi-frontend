@@ -119,6 +119,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
   const [params, setSearchParams] = useSearchParams();
   const journeyId = params?.get('journeyId');
+  const isJouneyEdit = params?.get('details');
   const step = params?.get('step');
   const botName = params?.get('botName');
   const botId = params?.get('botId');
@@ -169,7 +170,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const steps = React.useMemo(
     () =>
       journeyId
-        ? ['Templates', 'Designer', 'Audience', 'Settings']
+        ? isJouneyEdit
+          ? ['Designer', 'Audience', 'Settings']
+          : ['Templates', 'Designer', 'Audience', 'Settings']
         : ['Templates', 'Details', 'Products', 'Audience', 'Settings'],
     [journeyId]
   );
@@ -640,14 +643,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           triggerOnWeekDay: data_?.schedules?.[0]?.triggerOnWeekDay ?? '',
         },
         scheduleEnable:
-          data_?.scheduleScope === 'CUSTOMER'
+          data_?.scheduleScope === 'CUSTOMER' || _.isEmpty(data_?.schedules)
             ? false
             : _.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
               !_.isNull(data_?.schedules?.[0]?.startDate) &&
               !_.isEmpty(data_?.schedules?.[0]?.startDate),
-        campaignFrequencyEnable:
-          !_.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
-          !_.isNull(data_?.schedules?.[0]?.startDate),
+        campaignFrequencyEnable: _.isEmpty(data_?.schedules)
+          ? false
+          : !_.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
+            !_.isNull(data_?.schedules?.[0]?.startDate),
         customerLevelCampaignFrequency: data_?.schedules?.map((x, index) => ({
           startDate: dayjs(moment(data_.startDate).tz('Asia/Kolkata').toDate()),
           startTime: dayjs(moment(data_.startDate).tz('Asia/Kolkata').toDate()),
@@ -1060,7 +1064,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (campaignData?.audienceType === 'ctwa') {
         requestBody = {
           ...requestBody,
-          isCTWAEnabled: true,
+          isCTWAEnabled: 'true',
           adSource: campaignData?.adSource ?? '',
         };
         if (campaignData?.adSource !== AdSource.INDIAMART) {
@@ -1075,7 +1079,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           requestBody = {
             ...requestBody,
             audienceType: campaignData?.audienceType,
-            isCTWAEnabled: false,
+            isCTWAEnabled: 'false',
             scheduleScope: campaignData?.scheduleCustomerLevel
               ? 'CUSTOMER'
               : 'CAMPAIGN',
@@ -1103,7 +1107,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             ...requestBody,
             audienceType:
               campaignData?.selectedTab === 1 ? 'dynamic_algo' : 'dynamic_rule',
-            isCTWAEnabled: false,
+            isCTWAEnabled: 'false',
             ...(campaignData?.selectedTab === 0 ||
             campaignData?.selectedTab === 1
               ? {
@@ -1112,7 +1116,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               : {}),
             ...(campaignData?.selectedTab === 2
               ? {
-                  customerSegmentIds: campaignData?.customerSegmentIds?.map(
+                  customerGroups: campaignData?.customerSegmentIds?.map(
                     (x) => ({ id: x, type: 'segments' })
                   ),
                 }
