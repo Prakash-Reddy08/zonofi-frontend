@@ -61,7 +61,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '40%',
+          width: '50%',
           overflowX: 'hidden',
           zIndex: 999999,
           display: 'flex',
