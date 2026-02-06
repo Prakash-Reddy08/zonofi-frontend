@@ -11,8 +11,7 @@ export interface CustomerContactDetailsProps {
   id?: string;
   mobile?: string;
   email?: string;
-  displayName?: string;
-  profileName?: string;
+  name?: string;
   communicationPreferences?: string[];
   isPlatForm?: boolean;
   new?: boolean;
@@ -37,8 +36,7 @@ const initialState: customerContactState = {
     id: '',
     mobile: '',
     email: '',
-    displayName: '',
-    profileName: '',
+    name: '',
     communicationPreferences: [],
     isPlatForm: false,
     customerId: '',
@@ -86,8 +84,7 @@ export const customerContactSlice = createSlice({
         id: '',
         mobile: '',
         email: '',
-        displayName: '',
-        profileName: '',
+        name: '',
         communicationPreferences: [],
         isPlatForm: false,
         customerId: '',

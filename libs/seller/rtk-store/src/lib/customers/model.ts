@@ -1435,8 +1435,7 @@ export interface createCustomerContactRequest {
     mobile: string;
     workspaceId: string;
     email?: string;
-    displayName: string;
-    profileName: string;
+    name: string;
     communicationPreferences: string[];
     inviteId: string;
   };
