@@ -161,7 +161,10 @@ export const SchemeConfigurationSection: React.FC<
                         text={option.description}
                         fontSize="12px"
                         fontColor="#595959"
-                        lineHeight="16px"
+                        style={{
+                          whiteSpace: 'normal',
+                          wordWrap: 'break-word',
+                        }}
                       />
                     </div>
                   </MenuItem>
