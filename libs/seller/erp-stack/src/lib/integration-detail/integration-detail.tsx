@@ -324,8 +324,13 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
       {webhookConfigDrawerState.isOpen && (
         <WebhookConfigDrawer
           clientId={webhookConfigDrawerState.clientId}
+          clientSecret={webhookConfigDrawerState.clientSecret}
           onCloseDrawer={() =>
-            setWebhookConfigDrawerState({ isOpen: false, clientId: '' })
+            setWebhookConfigDrawerState({
+              isOpen: false,
+              clientId: '',
+              clientSecret: '',
+            })
           }
         />
       )}

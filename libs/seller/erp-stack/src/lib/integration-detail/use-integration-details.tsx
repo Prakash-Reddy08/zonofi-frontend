@@ -47,6 +47,7 @@ interface UseIntegrationDetailProps {
 interface WebhookConfigDrawerState {
   isOpen: boolean;
   clientId: string;
+  clientSecret: string;
 }
 
 export const useIntegrationDetail = ({
@@ -94,6 +95,7 @@ export const useIntegrationDetail = ({
     useState<WebhookConfigDrawerState>({
       isOpen: false,
       clientId: '',
+      clientSecret: '',
     });
   const integration = availableIntegrations.find((item) => item?.id === id);
 
@@ -496,6 +498,7 @@ export const useIntegrationDetail = ({
                     setWebhookConfigDrawerState({
                       clientId: item?.clientId,
                       isOpen: true,
+                      clientSecret: item?.clientSecret,
                     }),
                 },
                 {

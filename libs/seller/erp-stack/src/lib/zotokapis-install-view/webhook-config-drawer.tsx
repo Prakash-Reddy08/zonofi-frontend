@@ -8,11 +8,13 @@ import { WebhookConfigEntityView } from './webhook-config-entity-view';
 import { EmptyView } from '@zonofi/seller-design-system';
 interface WebhookConfigDrawerProps {
   clientId: string;
+  clientSecret: string;
   onCloseDrawer: () => void;
 }
 export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
   clientId,
   onCloseDrawer,
+  clientSecret,
 }) => {
   const {
     selectedEntity,
