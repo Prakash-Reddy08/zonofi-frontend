@@ -38,7 +38,10 @@ export const SlabProgress: React.FC<SlabProgressProps> = ({
   return (
     <Tooltip title={tooltipContent || defaultTooltip} arrow>
       <div className="slab-progress-container">
-        <div className="slab-circle" style={{ backgroundColor: sourceColor }}>
+        <div
+          className="slab-circle primary-font-semibold"
+          style={{ backgroundColor: sourceColor }}
+        >
           {sourceName}
         </div>
 
@@ -53,7 +56,10 @@ export const SlabProgress: React.FC<SlabProgressProps> = ({
           />
         </div>
 
-        <div className="slab-circle" style={{ backgroundColor: destColor }}>
+        <div
+          className="slab-circle primary-font-semibold"
+          style={{ backgroundColor: destColor }}
+        >
           {destName}
         </div>
       </div>

@@ -202,36 +202,36 @@ export const TurnoverCustomerDetails: React.FC = () => {
               destName={'S2'}
               progress={progress}
               tooltipContent={
-                <div style={{ padding: 'px' }}>
-                  <span
+                <div style={{ padding: '8px' }}>
+                  <p
                     className="primary-font-regular"
                     style={{ fontWeight: 500, marginBottom: 0.5 }}
                   >
                     {currentSlabName}{' '}
                     {progress === 100 ? 'Completed' : 'In Progress'}
-                  </span>
+                  </p>
                   {remainingAmount > 0 ? (
-                    <span
+                    <p
                       className="primary-font-semibold"
                       style={{ marginBottom: 0.5 }}
                     >
                       Achieve {getFormattedAmount(remainingAmount)} to reach{' '}
                       {nextSlabName}
-                    </span>
+                    </p>
                   ) : (
-                    <span
+                    <p
                       className="primary-font-semiboold"
                       style={{ marginBottom: 0.5 }}
                     >
                       Target achieved! 🎉
-                    </span>
+                    </p>
                   )}
-                  <span
+                  <p
                     className="primary-font-bold"
                     style={{ fontWeight: 600, marginBottom: 0.5 }}
                   >
                     Current: {getFormattedAmount(scheme.contributionAmount)}
-                  </span>
+                  </p>
                 </div>
               }
             />
