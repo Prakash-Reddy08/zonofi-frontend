@@ -7,6 +7,7 @@ import {
 import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
 import {
+  GetString,
   ZoButton,
   ZoInputText,
   ZoInputTextArea,
@@ -45,6 +46,7 @@ import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import moment from 'moment';
 import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
 import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
+import { getValidationStatusClass } from '../constants/turnover-validation-status';
 
 // Helper to format firm name as Title Case (capitalize first letter of each word)
 const toCapitalized = (text = '') =>
@@ -572,6 +574,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
           </div>
           <InvoiceStatusChip status={invoiceObj?.status} />
+          {(invoiceObj?.validationStatus === 'DUPLICATE_INVOICE' ||
+            invoiceObj?.validationStatus === 'Duplicate Invoice') && (
+            <span
+              className={getValidationStatusClass('Duplicate Invoice')}
+              style={{ marginLeft: 8 }}
+            >
+              <GetString text="Duplicate Invoice" fontSize="12px" />
+            </span>
+          )}
         </div>
         <div className="turnover-invoice-details-header-right">
           {invoiceObj?.status === 'APPROVED' ? (

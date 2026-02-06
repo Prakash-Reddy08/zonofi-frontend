@@ -197,6 +197,9 @@ export const useTurnoverInvoiceDetails = () => {
             sellername: true,
             status: true,
             validationStatus: true,
+            invoice_validation_status: {
+              validation_status: true,
+            },
             cfa_id: true,
             submittedby: true,
             invoice_file: true,
@@ -782,6 +785,18 @@ export const useTurnoverInvoiceDetails = () => {
       },
     });
   }, [invoiceFileList, workspaceId]);
+  const isDuplicateInvoice = useMemo(() => {
+    const direct = apiInvoice?.validationStatus === 'DUPLICATE_INVOICE';
+    const fromRelation = (
+      apiInvoice as {
+        invoice_validation_status?: Array<{ validation_status?: string }>;
+      }
+    )?.invoice_validation_status?.some(
+      (s) => (s?.validation_status ?? '').toUpperCase() === 'DUPLICATE_INVOICE'
+    );
+    return direct || fromRelation === true;
+  }, [apiInvoice]);
+
   const invoiceObj: UiInvoiceObj = useMemo(() => {
     const name =
       apiInvoice?.invoice_number ||
@@ -789,7 +804,9 @@ export const useTurnoverInvoiceDetails = () => {
       (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
 
     const status = apiInvoice?.status || 'PENDING';
-    const validationStatus = apiInvoice?.validationStatus;
+    const validationStatus = isDuplicateInvoice
+      ? 'DUPLICATE_INVOICE'
+      : apiInvoice?.validationStatus;
     const submittedBy = apiInvoice?.submittedby ?? '-';
     const submittedDate = apiInvoice?.created_at ?? '-';
 
@@ -836,14 +853,11 @@ export const useTurnoverInvoiceDetails = () => {
       invoiceDate,
       remarks,
     };
-  }, [apiInvoice, invoiceId]);
+  }, [apiInvoice, invoiceId, isDuplicateInvoice]);
 
   const isEditable = useMemo(() => {
-    return (
-      apiInvoice?.status === 'PENDING' &&
-      apiInvoice?.validationStatus !== 'DUPLICATE_INVOICE'
-    );
-  }, [apiInvoice]);
+    return apiInvoice?.status === 'PENDING' && !isDuplicateInvoice;
+  }, [apiInvoice, isDuplicateInvoice]);
 
   const navigateBack = () => {
     let routeUrl: string;
