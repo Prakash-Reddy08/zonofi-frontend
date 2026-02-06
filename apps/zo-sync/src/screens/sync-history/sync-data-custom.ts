@@ -11,6 +11,8 @@ import {
   useGetErpColumnMappingMutation,
   useGetSalesOrdersMutation,
   useSyncWorkspaceMutation,
+  updatePreferences,
+  dispatch,
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
 import { convertToString, callSyncWorkspace } from '../helper/utils';
@@ -279,7 +281,7 @@ export const useSyncNowCustom = () => {
             }[];
           }) => {
             console.log('Raw API Response:', response);
-            if (configData?.settings?.isInvoicedDocumentCustom) {
+            if (customSettings?.isInvoicedDocumentCustom) {
               await fetchAndUploadLocalFiles('INVOICE_INBOUND', true);
             }
             if (missingMasters.length > 0) {
@@ -353,8 +355,9 @@ export const useSyncNowCustom = () => {
   const SyncOrderCustom = async (isManual?: boolean) => {
     // @ts-ignore
     const configDataOrder = await window.electron?.getPreferences();
+    const customSettingsOrder = getCustomSettings(configDataOrder);
     try {
-      if (!configDataOrder?.settings?.isSalesOrder) {
+      if (!customSettingsOrder?.isSalesOrder) {
         toast.warning(
           'Please select a sales order to export data on the settings!',
           {
@@ -366,8 +369,8 @@ export const useSyncNowCustom = () => {
       setIsOrder(true);
 
       console.log('Starting order synchronization...');
-      const soLastSynctAt = configDataOrder?.settings?.soLastSynctAt;
-      const soDate = configDataOrder?.settings?.soDate;
+      const soLastSynctAt = customSettingsOrder?.soLastSynctAt;
+      const soDate = customSettingsOrder?.soDate;
       const sellerWorkspaceIdUserData = configDataOrder?.userData?.workspaceId;
       const epochTime = soLastSynctAt || soDate;
 
@@ -390,14 +393,41 @@ export const useSyncNowCustom = () => {
 
         // @ts-ignore
         window.electron?.getPreferences()?.then((pref) => {
+          // Update soLastSynctAt in the CUSTOM company object, not at settings root level
+          const companies = Array.isArray(pref?.settings?.companies)
+            ? pref.settings.companies
+            : [];
+          const customCompanyIndex = companies.findIndex(
+            (company: any) => company?.companyType === 'CUSTOM'
+          );
+
+          if (customCompanyIndex !== -1) {
+            companies[customCompanyIndex] = {
+              ...companies[customCompanyIndex],
+              soLastSynctAt: latestTimestamp,
+            };
+          }
+
           // @ts-ignore
           window.electron.setPreferences({
             ...pref,
             settings: {
               ...pref?.settings,
-              soLastSynctAt: latestTimestamp,
+              companies,
             },
           });
+
+          // Update Redux store to refresh UI with the new soLastSynctAt value
+          const customCompanySettings =
+            companies.find(
+              (company: any) => company?.companyType === 'CUSTOM'
+            ) || {};
+          dispatch(
+            updatePreferences({
+              ...config,
+              soLastSynctAt: latestTimestamp,
+            })
+          );
         });
       } else {
         console.log('No valid audit timestamps found in response');

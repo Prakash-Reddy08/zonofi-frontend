@@ -2339,32 +2339,31 @@ export default class App {
                   customCompanyObj[key] = oldSettings[key];
                 }
               });
-              if (
-                customCompanyObj.isSyncCustomerMaster === undefined &&
-                oldSettings.isCustomerMaster !== undefined
-              ) {
-                customCompanyObj.isSyncCustomerMaster =
-                  oldSettings.isCustomerMaster;
-              }
-              if (
-                customCompanyObj.isSyncVoucherProductMaster === undefined &&
-                oldSettings.isVoucherProductMaster !== undefined
-              ) {
-                customCompanyObj.isSyncVoucherProductMaster =
-                  oldSettings.isVoucherProductMaster;
-              }
-              if (
-                customCompanyObj.soDate === undefined &&
-                oldSettings.salesOrderDate !== undefined
-              ) {
-                customCompanyObj.soDate = oldSettings.salesOrderDate;
-              }
-              if (
-                customCompanyObj.soLastSynctAt === undefined &&
-                oldSettings.latestAuditLogDate !== undefined
-              ) {
-                customCompanyObj.soLastSynctAt = oldSettings.latestAuditLogDate;
-              }
+              // Migrate old keys to new keys using getLegacySetting
+              // This ensures old keys (isCustomerMaster, salesOrderDate, etc.) are migrated to new keys
+              // getLegacySetting prioritizes new keys if they exist, otherwise uses old keys
+              customCompanyObj.isSyncCustomerMaster =
+                getLegacySetting(
+                  oldSettings,
+                  'isSyncCustomerMaster',
+                  'isCustomerMaster'
+                ) ?? false;
+              customCompanyObj.isSyncVoucherProductMaster =
+                getLegacySetting(
+                  oldSettings,
+                  'isSyncVoucherProductMaster',
+                  'isVoucherProductMaster'
+                ) ?? false;
+              customCompanyObj.soDate =
+                getLegacySetting(oldSettings, 'soDate', 'salesOrderDate') ??
+                null;
+              customCompanyObj.soLastSynctAt =
+                getLegacySetting(
+                  oldSettings,
+                  'soLastSynctAt',
+                  'latestAuditLogDate'
+                ) ?? null;
+              // Delete old legacy keys after migration to new keys
               delete customCompanyObj.isCustomerMaster;
               delete customCompanyObj.isVoucherProductMaster;
               delete customCompanyObj.salesOrderDate;
@@ -2420,6 +2419,7 @@ export default class App {
             }
 
             // Always copy CUSTOM-specific settings into the CUSTOM company
+            // Note: soDate and soLastSynctAt are handled above with getLegacySetting
             const customKeys = [
               'folderPath',
               'salesFolderPath',
@@ -2440,8 +2440,6 @@ export default class App {
               'port',
               'logRotation',
               'isSalesOrder',
-              'soDate',
-              'soLastSynctAt',
             ];
 
             customKeys.forEach((key) => {
@@ -3445,7 +3443,6 @@ export default class App {
         try {
           const savedPreferencesconfig = loadPreferences();
 
-          // Get soLastSynctAt from current company in companies array
           const currentCompanyName = getCurrentCompanyName(
             savedPreferencesconfig
           );
@@ -3457,7 +3454,10 @@ export default class App {
           const currentCompany = companies.find(
             (company: any) => company?.name === currentCompanyName
           );
-          const soLastSynctAt = currentCompany?.soLastSynctAt;
+          // Get soLastSynctAt from current company, or fallback to CUSTOM company if it's a CUSTOM setup
+          const customSettings = getCustomSettings(savedPreferencesconfig);
+          const soLastSynctAt =
+            currentCompany?.soLastSynctAt || customSettings?.soLastSynctAt;
 
           const latestDateTimeStamp = soLastSynctAt
             ? new Date(
@@ -3537,7 +3537,10 @@ export default class App {
       );
       const soLastSynctAt = currentCompany?.soLastSynctAt;
 
+      // Get salesFolderPath from CUSTOM company if it exists, otherwise from settings root level
+      const customSettings = getCustomSettings(savedPreferencesconfig);
       const selectedFolderPath =
+        customSettings?.salesFolderPath ||
         savedPreferencesconfig?.settings?.salesFolderPath;
       console.log('SalesselectedFolderPath', selectedFolderPath);
 

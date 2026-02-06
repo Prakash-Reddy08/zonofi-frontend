@@ -73,6 +73,8 @@ const CustomConfiguration: React.FC<Props> = ({
     },
   ];
 
+  const hasSavedSalesOrderDate = !!(config?.soDate || config?.soLastSynctAt);
+
   useEffect(() => {
     if (!salesOrderDate && latestAuditLogDate) {
       setSalesOrderDate(moment(latestAuditLogDate).toDate());
@@ -481,16 +483,25 @@ const CustomConfiguration: React.FC<Props> = ({
               {/* Sales Order Date Picker */}
               <div className="form-group">
                 <label htmlFor="salesOrderDate">Sales Order Date:</label>
-                <div className="my-date-container">
+                <div
+                  className={`my-date-container ${
+                    hasSavedSalesOrderDate ? 'disabled-field' : ''
+                  }`}
+                >
                   <DatePicker
                     showMonthDropdown
                     showYearDropdown
                     maxDate={new Date()}
                     minDate={lastYear}
                     dropdownMode="select"
-                    selected={salesOrderDate}
+                    selected={
+                      latestAuditLogDate
+                        ? new Date(latestAuditLogDate)
+                        : salesOrderDate
+                    }
+                    disabled={hasSavedSalesOrderDate}
                     onChange={(date: Date | null) => {
-                      if (date) {
+                      if (date && !hasSavedSalesOrderDate) {
                         const selectedDate = moment(date);
                         setSalesOrderDate(date);
                         onChangeVal(
@@ -501,6 +512,7 @@ const CustomConfiguration: React.FC<Props> = ({
                       }
                     }}
                     onChangeRaw={(e) => {
+                      if (hasSavedSalesOrderDate) return;
                       const inputValue = (e.target as HTMLInputElement).value;
                       const fullFormat = moment(
                         inputValue,
@@ -541,12 +553,27 @@ const CustomConfiguration: React.FC<Props> = ({
                     timeIntervals={1}
                     dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
                     placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-                    open={openSalesOrder}
-                    onInputClick={() => setOpenSalesOrder(!openSalesOrder)}
-                    onClickOutside={() => setOpenSalesOrder(false)}
+                    open={hasSavedSalesOrderDate ? false : openSalesOrder}
+                    onInputClick={() => {
+                      if (!hasSavedSalesOrderDate) {
+                        setOpenSalesOrder(!openSalesOrder);
+                      }
+                    }}
+                    onClickOutside={() => {
+                      if (!hasSavedSalesOrderDate) {
+                        setOpenSalesOrder(false);
+                      }
+                    }}
                   />
 
-                  <div onClick={() => setOpenSalesOrder(!openSalesOrder)}>
+                  <div
+                    onClick={() => {
+                      if (!hasSavedSalesOrderDate) {
+                        setOpenSalesOrder(!openSalesOrder);
+                      }
+                    }}
+                    className={hasSavedSalesOrderDate ? 'disabled-field' : ''}
+                  >
                     <img
                       src={ZO_SVGS.Calendar}
                       alt="Calendar Icon"
