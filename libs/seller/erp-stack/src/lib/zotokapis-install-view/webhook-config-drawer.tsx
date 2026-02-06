@@ -25,6 +25,7 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
   } = useWebhookConfigDrawer({
     clientId,
   });
+
   return (
     <Drawer
       open={true}
@@ -85,7 +86,12 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
             />
           )
         ) : (
-          <WebhookConfigEntityView />
+          <WebhookConfigEntityView
+            selectedEntity={selectedEntity}
+            selectedEntityData={getZoApiWebhookConfigEntitiesResponse}
+            clientId={clientId}
+            clientSecret={clientSecret}
+          />
         )}
       </div>
       {selectedEntity && (
