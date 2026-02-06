@@ -8,6 +8,7 @@ import {
   getWorkspaceId,
   getSelectedPrincipalAccount,
   IssueStatus,
+  getGrowQueryConversationThread,
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
 import { isEmpty, isNull } from 'lodash';
@@ -16,6 +17,9 @@ import { i18nService } from '@zonofi/i18n';
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const growQueryConversationThread = useAppSelector(
+    getGrowQueryConversationThread
+  );
 
   const uuid = getUserId(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
@@ -86,6 +90,10 @@ export const useGetCurrentChannelData = () => {
     [channelId, isClosedThread, type]
   );
 
+  const hideKeyboardIcon = useMemo(() => {
+    return growQueryConversationThread?.isGrowConversation;
+  }, [growQueryConversationThread]);
+
   return {
     channelId,
     type,
@@ -123,5 +131,6 @@ export const useGetCurrentChannelData = () => {
     channelType,
     channelSubType,
     isGroupThread,
+    hideKeyboardIcon,
   };
 };
