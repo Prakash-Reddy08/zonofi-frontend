@@ -319,20 +319,51 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
                                             : 'coming'
                                     }`}
                                   >
-                                    {scheme.status}
-                                  </span>
-                                </div>
-                              </div>
-                            )}
-                          </Draggable>
-                        );
-                      })}
-                      {provided.placeholder}
-                    </div>
-                  )}
-                </Droppable>
-              </DragDropContext>
-            </div>
+                                    <div className="sequence-row-name primary-font-regular seller-font-size-regular">
+                                      {isEditMode && (
+                                        <img
+                                          {...provided.dragHandleProps}
+                                          className="drag-handle"
+                                          src={SHARED_SVGS.GroupIcon}
+                                        />
+                                      )}
+                                      {scheme.name}
+                                    </div>
+                                    <div className="primary-font-regular seller-font-size-regular">
+                                      {scheme.validity}
+                                    </div>
+                                    <div>
+                                      <span
+                                        className={`status-pill primary-font-regular seller-font-size-regular ${
+                                          scheme.is_disabled
+                                            ? 'disabled'
+                                            : scheme.status === 'Active'
+                                              ? 'active'
+                                              : scheme.status === 'Upcoming'
+                                                ? 'coming'
+                                                : scheme.status === 'Expired'
+                                                  ? 'expired'
+                                                  : 'coming'
+                                        }`}
+                                      >
+                                        {scheme.is_disabled
+                                          ? 'Disabled'
+                                          : scheme.status}
+                                      </span>
+                                    </div>
+                                  </div>
+                                )}
+                              </Draggable>
+                            );
+                          })}
+                          {provided.placeholder}
+                        </div>
+                      )}
+                    </Droppable>
+                  </DragDropContext>
+                </div>
+              </>
+            )}
           </>
         )}
       </div>
