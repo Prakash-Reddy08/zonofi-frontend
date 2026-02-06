@@ -1014,6 +1014,61 @@ export const useTurnoverInvoiceDetails = () => {
         return Number.isFinite(v) ? toMinorCurrency(v) : null;
       }
 
+      case 'unit_price_with_tax': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'gst_amount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'total_amount_with_tax': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'taxable_value': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'header_discount_amount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'cgst': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'sgst': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'igst': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'secondary_discount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'cumulative_discount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'discount_amount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
       default:
         return value;
     }

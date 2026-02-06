@@ -160,6 +160,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
   };
 
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
+    // Sort slabs by reachAmount to determine slab hierarchy
+    const sortedSlabs = [...(turnOverSchemeSummaryDetails?.slabs || [])].sort(
+      (a, b) => a.reachAmount - b.reachAmount
+    );
+
     return customers.map((cust) => {
       const slabTarget = cust.slab.slabTargetAmount || 1;
       const progress = Math.min(
@@ -169,7 +174,14 @@ export const TurnoverSchemeDetails: React.FC = () => {
 
       const remainingAmount = Math.max(0, slabTarget - cust.contributionAmount);
       const currentSlabName = cust.slab.slabName || 'Current Slab';
-      const nextSlabName = 'Next Slab';
+
+      // Check if current slab is the last slab
+      const currentSlabIndex = sortedSlabs.findIndex(
+        (slab) => slab.slabName === cust.slab.slabName
+      );
+      const isLastSlab = currentSlabIndex === sortedSlabs.length - 1;
+
+      const nextSlabName = isLastSlab ? '✓' : 'Next Slab';
 
       return {
         id: cust.id,
@@ -204,6 +216,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
             sourceName={cust.slab.slabName || 'Current'}
             destName={nextSlabName}
             progress={progress}
+            destColor={isLastSlab ? '#52c41a' : undefined}
             tooltipContent={
               <div style={{ padding: '8px' }}>
                 <Typography
@@ -214,7 +227,15 @@ export const TurnoverSchemeDetails: React.FC = () => {
                   {currentSlabName}{' '}
                   {progress === 100 ? 'Completed' : 'In Progress'}
                 </Typography>
-                {remainingAmount > 0 ? (
+                {isLastSlab ? (
+                  <Typography
+                    className="primary-font-regular"
+                    variant="body2"
+                    sx={{ mb: 0.5 }}
+                  >
+                    All targets achieved!
+                  </Typography>
+                ) : remainingAmount > 0 ? (
                   <Typography
                     className="primary-font-regular"
                     variant="body2"

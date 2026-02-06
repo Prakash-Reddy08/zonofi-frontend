@@ -325,12 +325,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'cgst'}
-            value={item?.cgst}
+            value={item?.cgst ? item?.cgst / 100 : 0}
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.cgst !== null && item?.cgst !== undefined ? (
-          getFormattedAmount(item.cgst)
+          getFormattedAmount(item.cgst ? item?.cgst / 100 : 0)
         ) : (
           '-'
         ),
@@ -338,12 +338,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'sgst'}
-            value={item?.sgst}
+            value={item?.sgst ? item?.sgst / 100 : 0}
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.sgst !== null && item?.sgst !== undefined ? (
-          getFormattedAmount(item.sgst)
+          getFormattedAmount(item.sgst ? item?.sgst / 100 : 0)
         ) : (
           '-'
         ),
@@ -351,12 +351,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'igst'}
-            value={item?.igst}
+            value={item?.igst ? item?.igst / 100 : 0}
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.igst !== null && item?.igst !== undefined ? (
-          getFormattedAmount(item.igst)
+          getFormattedAmount(item.igst ? item?.igst / 100 : 0)
         ) : (
           '-'
         ),
@@ -375,13 +375,17 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'unit_price_with_tax'}
-            value={item?.unit_price_with_tax}
+            value={
+              item?.unit_price_with_tax ? item?.unit_price_with_tax / 100 : 0
+            }
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.unit_price_with_tax !== null &&
           item?.unit_price_with_tax !== undefined ? (
-          getFormattedAmount(item.unit_price_with_tax)
+          getFormattedAmount(
+            item.unit_price_with_tax ? item?.unit_price_with_tax / 100 : 0
+          )
         ) : (
           '-'
         ),
@@ -389,13 +393,17 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'secondary_discount'}
-            value={item?.secondary_discount}
+            value={
+              item?.secondary_discount ? item?.secondary_discount / 100 : 0
+            }
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.secondary_discount !== null &&
           item?.secondary_discount !== undefined ? (
-          getFormattedAmount(item.secondary_discount)
+          getFormattedAmount(
+            item.secondary_discount ? item?.secondary_discount / 100 : 0
+          )
         ) : (
           '-'
         ),
@@ -403,13 +411,17 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'cumulative_discount'}
-            value={item?.cumulative_discount}
+            value={
+              item?.cumulative_discount ? item?.cumulative_discount / 100 : 0
+            }
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.cumulative_discount !== null &&
           item?.cumulative_discount !== undefined ? (
-          getFormattedAmount(item.cumulative_discount)
+          getFormattedAmount(
+            item.cumulative_discount ? item?.cumulative_discount / 100 : 0
+          )
         ) : (
           '-'
         ),
@@ -417,13 +429,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'discount_amount'}
-            value={item?.discount_amount}
+            value={item?.discount_amount ? item?.discount_amount / 100 : 0}
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.discount_amount !== null &&
           item?.discount_amount !== undefined ? (
-          getFormattedAmount(item.discount_amount)
+          getFormattedAmount(
+            item.discount_amount ? item?.discount_amount / 100 : 0
+          )
         ) : (
           '-'
         ),
@@ -445,12 +459,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'gst_amount'}
-            value={item?.gst_amount}
+            value={item?.gst_amount ? item?.gst_amount / 100 : 0}
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.gst_amount !== null && item?.gst_amount !== undefined ? (
-          getFormattedAmount(item.gst_amount)
+          getFormattedAmount(item.gst_amount ? item?.gst_amount / 100 : 0)
         ) : (
           '-'
         ),
@@ -458,13 +472,19 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'total_amount_with_tax'}
-            value={item?.total_amount_with_tax}
+            value={
+              item?.total_amount_with_tax
+                ? item?.total_amount_with_tax / 100
+                : 0
+            }
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.total_amount_with_tax !== null &&
           item?.total_amount_with_tax !== undefined ? (
-          getFormattedAmount(item.total_amount_with_tax)
+          getFormattedAmount(
+            item.total_amount_with_tax ? item?.total_amount_with_tax / 100 : 0
+          )
         ) : (
           '-'
         ),
@@ -472,13 +492,13 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'taxable_value'}
-            value={item?.taxable_value}
+            value={item?.taxable_value ? item?.taxable_value / 100 : 0}
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.taxable_value !== null &&
           item?.taxable_value !== undefined ? (
-          getFormattedAmount(item.taxable_value)
+          getFormattedAmount(item.taxable_value ? item?.taxable_value / 100 : 0)
         ) : (
           '-'
         ),
@@ -500,13 +520,19 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'header_discount_amount'}
-            value={item?.header_discount_amount}
+            value={
+              item?.header_discount_amount
+                ? item?.header_discount_amount / 100
+                : 0
+            }
             updateItem={updateItem}
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.header_discount_amount !== null &&
           item?.header_discount_amount !== undefined ? (
-          getFormattedAmount(item.header_discount_amount)
+          getFormattedAmount(
+            item.header_discount_amount ? item?.header_discount_amount / 100 : 0
+          )
         ) : (
           '-'
         ),
