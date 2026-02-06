@@ -134,7 +134,8 @@ export const SearchSelectCustomersDrawer: React.FC<
               if (activecustomerContactDetails?.id !== item?.id) {
                 setSelectedCustomer({
                   id: item?.id,
-                  name: item?.spaceName ?? '',
+                  name:
+                    item?.name ?? item?.spaceName ?? item?.companyName ?? '',
                   companyName: item?.companyName ?? '',
                   mobile: item?.mobile ?? '',
                 });
@@ -209,7 +210,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               fontSize: 16,
             }}
             subHeading={{
-              text: activecustomerContactDetails?.displayName ?? '',
+              text: activecustomerContactDetails?.name ?? '',
               fontSize: 12,
               textColor: '#8c8c8c8c',
             }}

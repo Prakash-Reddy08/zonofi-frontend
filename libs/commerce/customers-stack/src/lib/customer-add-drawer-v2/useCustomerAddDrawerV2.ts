@@ -667,8 +667,7 @@ export const useCustomerAddDrawerV2 = ({
           ...(!each?.new ? { id: each?.id } : {}),
           email: each?.email,
           mobile: each?.mobile,
-          displayName: each?.displayName,
-          profileName: each?.profileName,
+          name: each?.name,
           communicationPreferences: each?.communicationPreferences,
         };
       });
@@ -975,17 +974,34 @@ export const useCustomerAddDrawerV2 = ({
       });
 
       const customerContactList = customerDetailsResponse?.contacts
-        .filter((item) => customerDetailsResponse?.telephone !== item?.mobile)
-        .map((item) => ({
-          id: item.id,
-          email: item.email,
-          mobile: item.mobile,
-          displayName: item.displayName,
-          profileName: item.profileName,
-          communicationPreferences: item.communicationPreferences ?? [],
-          isPlatForm: false,
-          new: false,
-        }));
+        .filter(
+          (item: {
+            mobile?: string;
+            id?: string;
+            name?: string;
+            displayName?: string;
+            profileName?: string;
+          }) => customerDetailsResponse?.telephone !== item?.mobile
+        )
+        .map(
+          (item: {
+            id?: string;
+            email?: string;
+            mobile?: string;
+            name?: string;
+            displayName?: string;
+            profileName?: string;
+            communicationPreferences?: string[];
+          }) => ({
+            id: item.id,
+            email: item.email,
+            mobile: item.mobile,
+            name: item.name ?? item.displayName ?? item.profileName ?? '',
+            communicationPreferences: item.communicationPreferences ?? [],
+            isPlatForm: false,
+            new: false,
+          })
+        );
       dispatch(addAllCustomerContacts(customerContactList));
 
       setFormData({

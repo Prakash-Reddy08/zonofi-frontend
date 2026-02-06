@@ -82,10 +82,10 @@ export const CustomerContact: React.FC = () => {
           {contactsList?.map((each: CustomerContactDetailsProps, index) => (
             <div key={each?.id} className="customer-contact-list-each">
               <div className="customer-contact-list-each-left">
-                <ZoAvatar title={each.profileName} />
+                <ZoAvatar title={each.name ?? ''} />
                 <div className="customer-contact-list-each-left-details">
                   <span className="customer-contact-list-each-left-details-name primary-font-regular">
-                    {each?.displayName}
+                    {each?.name}
                   </span>
                   <span className="customer-contact-list-each-left-details-mobile primary-font-regular">
                     {splitPhoneNumber(each?.mobile ?? '')?.dialCode}{' '}
