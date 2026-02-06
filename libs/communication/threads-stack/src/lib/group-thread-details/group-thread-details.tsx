@@ -191,7 +191,8 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             id: id ?? '',
             mobile: phoneNumber ?? '',
             email: '',
-            name: displayName ?? '',
+            displayName: displayName ?? '',
+            profileName: '',
             communicationPreferences: [],
           })
         ),

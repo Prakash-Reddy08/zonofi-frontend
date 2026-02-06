@@ -101,10 +101,10 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
               style={{ margin: module === 'customerDetails' ? 8 : 0 }}
             >
               <div className="grow-customer-contact-list-each-left">
-                <ZoAvatar title={each.name ?? ''} />
+                <ZoAvatar title={each.profileName} />
                 <div className="grow-customer-contact-list-each-left-details">
                   <span className="grow-customer-contact-list-each-left-details-name primary-font-regular">
-                    {each?.name || ''}
+                    {each?.displayName || each?.profileName || ''}
                   </span>
                   <span className="grow-customer-contact-list-each-left-details-mobile primary-font-regular">
                     {splitPhoneNumber(each?.mobile ?? '')?.dialCode}{' '}

@@ -193,7 +193,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                     }}
                     showIcon={true}
                     inputFieldProps={{
-                      name: each?.label,
+                      name: 'Name',
                       ...(each?.inputVariant !== 'phone'
                         ? {
                             value: each.value,
