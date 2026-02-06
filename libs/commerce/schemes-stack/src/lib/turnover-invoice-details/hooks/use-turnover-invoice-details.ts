@@ -964,16 +964,16 @@ export const useTurnoverInvoiceDetails = () => {
         : (summarySumAgg?.total_amount_with_tax ??
           summarySumAgg?.total_amount)) ?? 0;
 
-    // For POINTS scheme, amounts are raw points (e.g. 40) - do not convert.
-    // For value-based schemes, amounts are in paise - convert to rupees.
+    // For POINTS scheme, contribution is raw points (e.g. 40) - do not convert.
+    // Our Products Amount and value-based amounts are in paise - convert to rupees (÷100).
     const isPointsScheme = schemeType === 'POINTS';
-    const formatAmount = (val: number) =>
+    const formatContribution = (val: number) =>
       isPointsScheme ? String(val) : String(toMajorCurrency(val));
 
     return {
       totalAmount: String(invoiceAmount),
-      productsAmount: formatAmount(Number(productsAmount)),
-      contributedAmount: formatAmount(contributedAmount),
+      productsAmount: String(toMajorCurrency(Number(productsAmount))),
+      contributedAmount: formatContribution(contributedAmount),
     };
   }, [
     apiInvoice,
