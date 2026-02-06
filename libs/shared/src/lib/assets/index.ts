@@ -960,7 +960,7 @@ import SaveIconWhite from './svgs/save-icon-white.svg';
 import CalenderScheduleIcon from './svgs/calendar-schedule.svg?component';
 import CampaignImpressionIcon from './svgs/campaign-view.svg';
 import CampaignEngagementIcon from './svgs/campaign-engage.svg';
-
+import ConfigIcon from './svgs/config-icon.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1911,6 +1911,7 @@ export const SHARED_SVGS = {
   SaveIconWhite,
   CampaignImpressionIcon,
   CampaignEngagementIcon,
+  ConfigIcon,
 };
 
 export * from './svgs/sidebar-icons';

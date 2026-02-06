@@ -44,6 +44,12 @@ interface UseIntegrationDetailProps {
   appListData?: AppTabList[];
 }
 
+interface WebhookConfigDrawerState {
+  isOpen: boolean;
+  clientId: string;
+  clientSecret: string;
+}
+
 export const useIntegrationDetail = ({
   availableIntegrations,
   id,
@@ -85,6 +91,12 @@ export const useIntegrationDetail = ({
     useLazyGetSFTPCredentialsQuery();
   const [generateSFTPPasswordAPI, generateSFTPPasswordAPIResponse] =
     useGenerateSFTPPasswordMutation();
+  const [webhookConfigDrawerState, setWebhookConfigDrawerState] =
+    useState<WebhookConfigDrawerState>({
+      isOpen: false,
+      clientId: '',
+      clientSecret: '',
+    });
   const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
@@ -480,6 +492,16 @@ export const useIntegrationDetail = ({
                   onClick: () => onCopyToClipboard(item?.clientSecret),
                 },
                 {
+                  icon: SHARED_SVGS.ConfigIcon,
+                  text: 'Configure Web hook',
+                  onClick: () =>
+                    setWebhookConfigDrawerState({
+                      clientId: item?.clientId,
+                      isOpen: true,
+                      clientSecret: item?.clientSecret,
+                    }),
+                },
+                {
                   // icon: SHARED_SVGS.DeactivateIconRed,
                   // text: item?.isActive ? 'Deactivate' : 'Activate',
                   icon: item?.isActive
@@ -678,5 +700,7 @@ export const useIntegrationDetail = ({
     onOpenPdfPreview,
     openTallyConfigSettings,
     setOpenTallyConfigSettings,
+    webhookConfigDrawerState,
+    setWebhookConfigDrawerState,
   };
 };
