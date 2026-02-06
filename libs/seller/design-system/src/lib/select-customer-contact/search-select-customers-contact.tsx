@@ -4,6 +4,7 @@ import {
   EmptyView,
 } from '@zonofi/seller-design-system';
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AllInclusiveTable,
   Avatar,
@@ -292,19 +293,21 @@ export const SearchSelectCustomersDrawer: React.FC<
             setCustomerContactDrawer={setCustomerContactDrawer}
           />
         )}
-        {
-          <CustomerContactDrawer
-            module="CustomerasContact"
-            open={customerContactDrawer}
-            onClose={() => {
-              setCustomerContactDrawer({
-                isOpen: false,
-                status: 'new',
-              });
-              onClose();
-            }}
-          />
-        }
+        {customerContactDrawer.isOpen &&
+          createPortal(
+            <CustomerContactDrawer
+              module="CustomerasContact"
+              open={customerContactDrawer}
+              onClose={() => {
+                setCustomerContactDrawer({
+                  isOpen: false,
+                  status: 'new',
+                });
+                onClose();
+              }}
+            />,
+            document.body
+          )}
       </div>
     </DrawerWrapperNew>
   );
