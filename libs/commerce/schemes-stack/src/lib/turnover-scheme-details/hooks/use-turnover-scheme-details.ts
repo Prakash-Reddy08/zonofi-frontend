@@ -128,7 +128,8 @@ const getDurationLabel = (
 // Helper to determine which slab a customer belongs to based on contribution amount
 const getCustomerSlab = (
   contributionAmount: number,
-  slabs: TurnOverSchemeSlab[]
+  slabs: TurnOverSchemeSlab[],
+  schemeType?: string
 ): { slabName: string; slabTargetAmount: number } => {
   if (!slabs || slabs.length === 0) {
     return { slabName: 'Slab 1', slabTargetAmount: 0 };
@@ -137,10 +138,13 @@ const getCustomerSlab = (
   // Sort slabs by reachAmount in ascending order
   const sortedSlabs = [...slabs].sort((a, b) => a.reachAmount - b.reachAmount);
 
+  // For POINTS schemes, reachAmount is already in display units
+  // For other schemes, multiply by 100 to get display units
+  const multiplier = schemeType === 'POINTS' ? 1 : 100;
+
   // Find the highest slab the customer has reached
-  // Slab target amount is reachAmount * 100 (as seen in the component)
   for (let i = sortedSlabs.length - 1; i >= 0; i--) {
-    const slabTargetAmount = sortedSlabs[i].reachAmount * 100;
+    const slabTargetAmount = sortedSlabs[i].reachAmount * multiplier;
     if (contributionAmount >= slabTargetAmount) {
       return {
         slabName: sortedSlabs[i].slabName,
@@ -153,7 +157,7 @@ const getCustomerSlab = (
   const firstSlab = sortedSlabs[0];
   return {
     slabName: firstSlab.slabName,
-    slabTargetAmount: firstSlab.reachAmount * 100,
+    slabTargetAmount: firstSlab.reachAmount * multiplier,
   };
 };
 
@@ -194,7 +198,7 @@ const transformToSummaryDetails = (
   };
 };
 
-export const useTurnoverSchemeDetails = () => {
+export const useTurnoverSchemeDetails = (schemeType?: string) => {
   const { id: schemeId } = useParams<{ id: string }>();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -627,7 +631,8 @@ export const useTurnoverSchemeDetails = () => {
           const slabIndex = parseInt(slabId.replace('slab-', '')) - 1;
           if (slabIndex >= 0 && slabIndex < sortedSlabs.length) {
             const slab = sortedSlabs[slabIndex];
-            const slabTargetAmount = slab.reachAmount * 100;
+            const multiplier = schemeType === 'POINTS' ? 1 : 100;
+            const slabTargetAmount = slab.reachAmount * multiplier;
 
             if (slabIndex === sortedSlabs.length - 1) {
               // Last slab: >= target amount
@@ -635,7 +640,7 @@ export const useTurnoverSchemeDetails = () => {
             } else {
               // Intermediate slab: >= current target and < next target
               const nextSlab = sortedSlabs[slabIndex + 1];
-              const nextTargetAmount = nextSlab.reachAmount * 100;
+              const nextTargetAmount = nextSlab.reachAmount * multiplier;
               contributionRanges.push({
                 _gte: slabTargetAmount,
                 _lt: nextTargetAmount,
@@ -1154,7 +1159,7 @@ export const useTurnoverSchemeDetails = () => {
 
     const transformed = customers.map((customer: any) => {
       const contributionAmount = Number(customer.contribution_amount) || 0;
-      const slab = getCustomerSlab(contributionAmount, slabs);
+      const slab = getCustomerSlab(contributionAmount, slabs, schemeType);
 
       return {
         id: customer.id || customer.customer_id || '',
