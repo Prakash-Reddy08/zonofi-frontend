@@ -1088,6 +1088,36 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                   if (campaignData?.scheduleCustomerLevel) {
                     setPopup(false);
                   } else {
+                    const ids =
+                      campaignData?.customerLevelCampaignFrequency
+                        ?.map((x) => x?.inviteId)
+                        ?.filter((y) => !_.isUndefined(y)) ?? [];
+                    const newData = customersData
+                      ?.filter(
+                        (invite, index, self) =>
+                          index ===
+                            self.findIndex(
+                              (i) => i.inviteId === invite.inviteId
+                            ) && !ids?.includes(invite.inviteId)
+                      )
+                      ?.map((x, index) => ({
+                        startDate: campaignData?.startDate,
+                        startTime: campaignData?.startTime,
+                        repeatFrequency: '',
+                        repeatType: '',
+                        endDate: '',
+                        weekDays: '',
+                        triggerOnDay: '',
+                        triggerOnWeekDay: '',
+                        isTriggerOnDay: false,
+                        inviteId: x?.inviteId,
+                        index: index,
+                      }));
+
+                    onChange('customerLevelCampaignFrequency', [
+                      ...(campaignData?.customerLevelCampaignFrequency ?? []),
+                      ...newData,
+                    ]);
                     setPopup(true);
                   }
                 }}

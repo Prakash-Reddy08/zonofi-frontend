@@ -643,14 +643,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           triggerOnWeekDay: data_?.schedules?.[0]?.triggerOnWeekDay ?? '',
         },
         scheduleEnable:
-          data_?.scheduleScope === 'CUSTOMER'
+          data_?.scheduleScope === 'CUSTOMER' || _.isEmpty(data_?.schedules)
             ? false
             : _.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
               !_.isNull(data_?.schedules?.[0]?.startDate) &&
               !_.isEmpty(data_?.schedules?.[0]?.startDate),
-        campaignFrequencyEnable:
-          !_.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
-          !_.isNull(data_?.schedules?.[0]?.startDate),
+        campaignFrequencyEnable: _.isEmpty(data_?.schedules)
+          ? false
+          : !_.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
+            !_.isNull(data_?.schedules?.[0]?.startDate),
         customerLevelCampaignFrequency: data_?.schedules?.map((x, index) => ({
           startDate: dayjs(moment(data_.startDate).tz('Asia/Kolkata').toDate()),
           startTime: dayjs(moment(data_.startDate).tz('Asia/Kolkata').toDate()),
