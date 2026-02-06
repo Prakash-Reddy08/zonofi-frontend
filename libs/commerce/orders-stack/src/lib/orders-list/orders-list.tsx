@@ -221,7 +221,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         // },
         orderNo: (
           <div
-            className="order-no-container"
+            className="order-no-container primary-font-regular"
             onClick={() =>
               handleNavigate(
                 item.id,
@@ -273,7 +273,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 
             {/* Order Number */}
             <span
-              className="order-no-text"
+              className="order-no-text primary-font-regular"
               title={item?.orderMetaData?.refOrderNumber || 'N/A'}
             >
               {item?.orderMetaData?.refOrderNumber || 'N/A'}
