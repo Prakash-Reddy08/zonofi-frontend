@@ -6,6 +6,7 @@ import {
   CustomerSearchResponse,
   MultiToastType,
   addAllCustomerContacts,
+  clearCustomerContacts,
   dispatch,
   getCustomerContactData,
   getSaveTrigger,
@@ -97,6 +98,7 @@ export const useGrowCustomerDetailsScreen = () => {
         ...(!each?.new ? { id: each?.id } : {}),
         email: each?.email,
         mobile: each?.mobile,
+        name: each?.name ?? each?.displayName ?? each?.profileName,
         displayName: each?.displayName,
         profileName: each?.profileName,
         communicationPreferences: each?.communicationPreferences,
@@ -282,35 +284,39 @@ export const useGrowCustomerDetailsScreen = () => {
 
   useEffect(() => {
     if (customerId) {
+      // Clear previous lead's contacts so we don't show them while loading the new lead
+      dispatch(clearCustomerContacts());
       callCustomerDetails();
-      // getCustomerDetailsAPI({
-      //   workspaceId: workspaceId,
-      //   inviteId: customerId,
-      //   includeInactive: true,
-      //   includeCFA: false,
-      //   includeTeamMembers: true,
-      // });
     }
   }, [customerId]);
 
   useEffect(() => {
-    if (getCustomerDetailsAPIResponse?.isSuccess) {
-      const customerContactList = getCustomerDetailsAPIResponse?.data?.contacts
-        ?.filter(
-          (item) =>
-            item?.mobile !== getCustomerDetailsAPIResponse?.data?.telephone
-        )
-        .map((item) => ({
-          id: item.id,
-          email: item.email,
-          mobile: item.mobile,
-          name: item.name ?? item.displayName ?? item.profileName ?? '',
-          displayName: item.displayName,
-          profileName: item.profileName,
-          communicationPreferences: item.communicationPreferences ?? [],
-          new: false,
-        }));
-      dispatch(addAllCustomerContacts(customerContactList));
+    if (
+      getCustomerDetailsAPIResponse?.isSuccess &&
+      getCustomerDetailsAPIResponse?.data?.inviteId === customerId
+    ) {
+      const customerContactList =
+        getCustomerDetailsAPIResponse?.data?.contacts
+          ?.filter(
+            (item) =>
+              item?.mobile !== getCustomerDetailsAPIResponse?.data?.telephone
+          )
+          ?.map((item) => ({
+            id: item.id,
+            email: item.email,
+            mobile: item.mobile,
+            name: item.name ?? item.displayName ?? item.profileName ?? '',
+            displayName: item.displayName,
+            profileName: item.profileName,
+            communicationPreferences: item.communicationPreferences ?? [],
+            new: false,
+          })) ?? [];
+      // Preserve contacts added locally (new: true) so they stay visible until refetch after save returns them
+      const newContacts =
+        getCustomerContactsDetails?.filter((c) => c?.new === true) ?? [];
+      dispatch(
+        addAllCustomerContacts([...customerContactList, ...newContacts])
+      );
       setCustomerData({
         ...getCustomerDetailsAPIResponse?.data,
         stateDetails: {

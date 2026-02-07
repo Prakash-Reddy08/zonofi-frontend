@@ -12,6 +12,8 @@ export interface CustomerContactDetailsProps {
   mobile?: string;
   email?: string;
   name?: string;
+  displayName?: string;
+  profileName?: string;
   communicationPreferences?: string[];
   isPlatForm?: boolean;
   new?: boolean;
