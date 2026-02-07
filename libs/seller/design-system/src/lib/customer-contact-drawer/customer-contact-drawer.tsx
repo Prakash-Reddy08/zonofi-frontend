@@ -141,6 +141,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                   title="To which customer would you like to tag this contact?"
                   value={customerSelection.name}
                   placeholder="Select Customer"
+                  menuZIndex={drawerZIndex + 1}
                   onSelectValue={(val: string) => {
                     const findOption = options?.find(
                       (each) => each?.title === val
