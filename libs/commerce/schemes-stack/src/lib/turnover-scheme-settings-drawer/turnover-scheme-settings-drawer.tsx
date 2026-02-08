@@ -1,4 +1,4 @@
-import { Drawer } from '@mui/material';
+import { Drawer, Dialog, Button } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useState, useEffect } from 'react';
 import { ZoButton } from '@zonofi/zo-components';
@@ -36,6 +36,11 @@ export const TurnoverSchemeSettingsDrawer: React.FC<Props> = ({
 }) => {
   const [isSavingSlabs, setIsSavingSlabs] = useState(false);
   const [isSlabEditMode, setIsSlabEditMode] = useState(false);
+  const [slabTypeChangeDialogOpen, setSlabTypeChangeDialogOpen] =
+    useState(false);
+  const [pendingSlabType, setPendingSlabType] = useState<
+    'POINTS' | 'VALUE' | null
+  >(null);
   const slabSettingsTabRef = React.useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const schemeType = useAppSelector(getSchemeType);
@@ -59,10 +64,32 @@ export const TurnoverSchemeSettingsDrawer: React.FC<Props> = ({
     }
   }, [schemeType]);
 
-  // Handle slab type change and update redux
+  // Handle slab type change - show confirmation modal first
   const handleSlabTypeChange = (value: 'POINTS' | 'VALUE') => {
-    setLocalSlabType(value);
-    dispatch(updateSchemeType(value));
+    // Show confirmation modal when changing slab type as it will delete existing slabs
+    if (value !== localSlabType) {
+      setPendingSlabType(value);
+      setSlabTypeChangeDialogOpen(true);
+    } else {
+      setLocalSlabType(value);
+      dispatch(updateSchemeType(value));
+    }
+  };
+
+  // Handle confirmation of slab type change
+  const handleSlabTypeChangeConfirm = () => {
+    if (pendingSlabType) {
+      setLocalSlabType(pendingSlabType);
+      dispatch(updateSchemeType(pendingSlabType));
+      setPendingSlabType(null);
+    }
+    setSlabTypeChangeDialogOpen(false);
+  };
+
+  // Handle cancellation of slab type change
+  const handleSlabTypeChangeCancel = () => {
+    setPendingSlabType(null);
+    setSlabTypeChangeDialogOpen(false);
   };
 
   // Handle edit mode change from slab settings tab
@@ -175,6 +202,89 @@ export const TurnoverSchemeSettingsDrawer: React.FC<Props> = ({
           />
         </div>
       )}
+
+      {/* Slab Type Change Confirmation Dialog */}
+      <Dialog
+        open={slabTypeChangeDialogOpen}
+        onClose={handleSlabTypeChangeCancel}
+        PaperProps={{
+          sx: {
+            borderRadius: '8px',
+            padding: '24px',
+            minWidth: '400px',
+          },
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '18px',
+              fontFamily: 'Segoe-UI-SemiBold',
+              color: '#101828',
+            }}
+            className="primary-font-semibold"
+          >
+            Change Slab Type
+          </div>
+          <div
+            style={{
+              fontSize: '14px',
+              fontFamily: 'Segoe-UI-Regular',
+              color: '#667085',
+            }}
+            className="primary-font-regular"
+          >
+            Changing the slab type from{' '}
+            <span style={{ fontFamily: 'Segoe-UI-SemiBold' }}>
+              {localSlabType === 'POINTS' ? 'Points Based' : 'Value Based'}
+            </span>{' '}
+            to{' '}
+            <span style={{ fontFamily: 'Segoe-UI-SemiBold' }}>
+              {pendingSlabType === 'POINTS' ? 'Points Based' : 'Value Based'}
+            </span>{' '}
+            will delete all existing slabs. This action cannot be undone.
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              marginTop: '8px',
+            }}
+          >
+            <Button
+              onClick={handleSlabTypeChangeCancel}
+              sx={{
+                textTransform: 'none',
+                color: '#667085',
+                fontFamily: 'Segoe-UI-Regular',
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSlabTypeChangeConfirm}
+              variant="contained"
+              sx={{
+                textTransform: 'none',
+                backgroundColor: '#DD360C',
+                fontFamily: 'Segoe-UI-SemiBold',
+                '&:hover': {
+                  backgroundColor: '#C02E0A',
+                },
+              }}
+            >
+              Change Type
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </Drawer>
   );
 };

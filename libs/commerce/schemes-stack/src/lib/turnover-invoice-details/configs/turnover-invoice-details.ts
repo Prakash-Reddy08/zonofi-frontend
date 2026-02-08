@@ -66,6 +66,24 @@ export const turnoverInvoiceDetailsConfig: Record<string, ColumnConfig> = {
     isVisible: false,
     isAdditional: true,
   },
+  cgst_percentage: {
+    name: 'CGST %',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  sgst_percentage: {
+    name: 'SGST %',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  igst_percentage: {
+    name: 'IGST %',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
   uom: {
     name: 'UOM',
     isVisible: false,

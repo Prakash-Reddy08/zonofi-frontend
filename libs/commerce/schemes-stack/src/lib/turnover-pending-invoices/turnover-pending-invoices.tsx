@@ -319,8 +319,7 @@ export const TurnoverPendingInvoices: React.FC<
           inv.gst_percentage !== null ? `${inv.gst_percentage}%` : '-',
         gst_amount:
           inv.gst_amount !== null ? getFormattedAmount(inv.gst_amount) : '-',
-        discount:
-          inv.discount !== null ? getFormattedAmount(inv.discount) : '-',
+        discount: inv.discount !== null ? `${inv.discount} %` : '-',
         secondary_discount:
           inv.secondary_discount !== null
             ? getFormattedAmount(inv.secondary_discount)

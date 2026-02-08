@@ -328,7 +328,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               ? item.contribution.toString()
               : getFormattedAmount(item.contribution)
             : '-',
-        remarks: item?.remarks,
+        remarks:
+          item?.parsingStatus !== 'MAPPED'
+            ? 'Product Not Found'
+            : item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
         cgst: isEditable ? (
           <EditableCell
@@ -369,6 +372,30 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : (
           '-'
         ),
+        cgst_percentage:
+          item?.cgst !== null &&
+          item?.cgst !== undefined &&
+          item?.taxable_value !== null &&
+          item?.taxable_value !== undefined &&
+          item?.taxable_value !== 0
+            ? `${((item.cgst / item.taxable_value) * 100).toFixed(2)}%`
+            : '-',
+        sgst_percentage:
+          item?.sgst !== null &&
+          item?.sgst !== undefined &&
+          item?.taxable_value !== null &&
+          item?.taxable_value !== undefined &&
+          item?.taxable_value !== 0
+            ? `${((item.sgst / item.taxable_value) * 100).toFixed(2)}%`
+            : '-',
+        igst_percentage:
+          item?.igst !== null &&
+          item?.igst !== undefined &&
+          item?.taxable_value !== null &&
+          item?.taxable_value !== undefined &&
+          item?.taxable_value !== 0
+            ? `${((item.igst / item.taxable_value) * 100).toFixed(2)}%`
+            : '-',
         uom: isEditable ? (
           <EditableCell
             rowId={item?.rowId}

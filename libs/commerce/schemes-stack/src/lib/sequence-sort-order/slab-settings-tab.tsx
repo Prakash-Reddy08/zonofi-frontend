@@ -38,6 +38,7 @@ interface Slab {
   points?: string;
   reward: string;
   rewardType?: string;
+  emoji?: string;
   isRewardDropdownOpen?: boolean;
 }
 
@@ -122,15 +123,29 @@ export const SlabSettingsTab = forwardRef<
       if (isEditMode) return; // Don't overwrite slabs while editing
 
       if (workspaceSlabs && workspaceSlabs.length > 0) {
-        const convertedSlabs: Slab[] = workspaceSlabs.map((ws, index) => ({
-          id: ws.id,
-          name: `Slab ${index + 1}`,
-          amount: isPointBased ? undefined : String(ws.contribution),
-          points: isPointBased ? String(ws.contribution) : undefined,
-          reward: ws.reward || '',
-          rewardType: '',
-          isRewardDropdownOpen: false,
-        }));
+        const convertedSlabs: Slab[] = workspaceSlabs.map((ws, index) => {
+          // Derive rewardType from emoji if available
+          let rewardType = '';
+          if (ws.emoji) {
+            const matchingOption = ALL_REWARD_OPTIONS.find(
+              (opt) => opt.emoji === ws.emoji
+            );
+            if (matchingOption) {
+              rewardType = matchingOption.value;
+            }
+          }
+
+          return {
+            id: ws.id,
+            name: `Slab ${index + 1}`,
+            amount: isPointBased ? undefined : String(ws.contribution),
+            points: isPointBased ? String(ws.contribution) : undefined,
+            reward: ws.reward || '',
+            rewardType,
+            emoji: ws.emoji || undefined,
+            isRewardDropdownOpen: false,
+          };
+        });
         setSlabs(convertedSlabs);
       } else if (!isLoadingSlabs) {
         // If no slabs exist, initialize with empty array
@@ -181,9 +196,17 @@ export const SlabSettingsTab = forwardRef<
               ? parseFloat(slab.points || '0')
               : parseFloat(slab.amount?.replace(/[^0-9.]/g, '') || '0');
 
+            // Get the emoji value from the selected reward option
+            const selectedOption = ALL_REWARD_OPTIONS.find(
+              (opt) => opt.value === slab.rewardType
+            );
+            const emojiValue =
+              selectedOption?.type === 'emoji' ? selectedOption.emoji : null;
+
             return {
               contribution,
               reward: slab.reward || null,
+              emoji: emojiValue,
             };
           });
 
@@ -237,6 +260,7 @@ export const SlabSettingsTab = forwardRef<
           points: isPointBased ? '' : undefined,
           reward: '',
           rewardType: '',
+          emoji: undefined,
           isRewardDropdownOpen: false,
         },
       ];
@@ -629,11 +653,35 @@ export const SlabSettingsTab = forwardRef<
                           )}
                       </div>
                     ) : (
-                      <GetString
-                        text={slab.reward}
-                        fontSize="14px"
-                        fontColor="#454545"
-                      />
+                      <div className="slab-settings-tab-reward-display">
+                        {getSelectedRewardOption(slab) &&
+                        getSelectedRewardOption(slab)!.type === 'emoji' ? (
+                          <span
+                            style={{
+                              fontSize: '20px',
+                              lineHeight: '20px',
+                            }}
+                          >
+                            {getSelectedRewardOption(slab)!.emoji}
+                          </span>
+                        ) : getSelectedRewardOption(slab) &&
+                          getSelectedRewardOption(slab)!.type === 'icon' ? (
+                          <img
+                            src={
+                              getSelectedRewardOption(slab)!.icon ||
+                              SHARED_SVGS.ZoCoinIcon
+                            }
+                            alt="icon"
+                            width={20}
+                            height={20}
+                          />
+                        ) : null}
+                        <GetString
+                          text={slab.reward}
+                          fontSize="14px"
+                          fontColor="#454545"
+                        />
+                      </div>
                     )}
                   </div>
                 </div>
