@@ -200,8 +200,6 @@ export const TallyVoucherAPI = async ({
                 companyGuid || preferences?.settings?.companyGuidPrev,
             });
             if (vouchersResponse) {
-              vouchersResponse =
-                await replaceXmlSpecialCharacters(vouchersResponse);
               vouchersResponse = addVoucherTags(vouchersResponse);
             }
             console.log('vouchersResponse: ', vouchersResponse);
@@ -481,15 +479,10 @@ export const TallyVoucherAPI = async ({
     }
 
     if (vouchersResponse) {
-      vouchersResponse = await replaceXmlSpecialCharacters(vouchersResponse);
       vouchersResponse = addVoucherTags(vouchersResponse);
-      console.log('vouchersResponseAfterReplacement', vouchersResponse);
     }
 
     if (voucherGroupsResponse) {
-      voucherGroupsResponse = await replaceXmlSpecialCharacters(
-        voucherGroupsResponse
-      );
       console.log(
         'voucherGroupsResponseAfterReplacement',
         voucherGroupsResponse
