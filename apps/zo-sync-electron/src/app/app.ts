@@ -2458,6 +2458,7 @@ export default class App {
             existingUserData.workSpaceId || existingUserData.workspaceId;
           const spaceName = existingUserData.spaceName;
           const companyCode = existingUserData.code;
+          const companyInviteId = existingUserData.inviteId;
 
           newCompanies.forEach((company: any) => {
             // Auto-select connected companies: prefer companyNamePrev if available,
@@ -2483,6 +2484,8 @@ export default class App {
               if (companyCode && !company.companyCode) {
                 company.companyCode = companyCode;
               }
+              if (companyInviteId && !company.companyInviteId)
+                company.companyInviteId = companyInviteId;
             }
           });
         }
