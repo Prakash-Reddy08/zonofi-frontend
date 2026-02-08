@@ -64,6 +64,7 @@ export const callSyncWorkspace = async (
       const syncSettings = {
         ...(pref?.settings || {}),
       };
+      console.log('syncSettings', syncSettings);
 
       await syncWorkspace({
         body: {

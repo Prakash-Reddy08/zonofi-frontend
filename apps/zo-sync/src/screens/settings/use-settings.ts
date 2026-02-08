@@ -634,7 +634,7 @@ export const useSettings = () => {
 
       if (
         savedPref?.userData?.selectedErpType === 'TALLY' &&
-        (!config?.startDate || !savedStartDate)
+        !config?.startDate
       ) {
         toast.error('Sync date is required', {
           position: 'top-right',

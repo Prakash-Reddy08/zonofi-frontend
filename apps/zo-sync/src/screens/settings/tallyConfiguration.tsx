@@ -276,7 +276,7 @@ const TallyConfiguration: React.FC<Props> = ({
       }).unwrap();
 
       const responseWithAny = response as any;
-      const syncSettings = responseWithAny?.syncSettings;
+      const syncSettings = responseWithAny?.settings;
 
       if (!syncSettings) {
         console.log('empty sync settings');
