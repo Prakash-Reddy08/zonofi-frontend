@@ -174,11 +174,33 @@ export const SchemeConfigurationSection: React.FC<
           ) : (
             <div className="scheme-configuration-view-field">
               <GetString text="Slab Type" fontSize="12px" fontColor="#8C8C8C" />
-              <GetString
-                text={getSlabTypeLabel(slabType)}
-                fontSize="14px"
-                fontColor="#262626"
-              />
+              <div
+                style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+              >
+                <GetString
+                  text={getSlabTypeLabel(slabType)}
+                  fontSize="14px"
+                  fontColor="#262626"
+                />
+                <ZoTooltip
+                  title={
+                    slabType === 'POINTS'
+                      ? 'Rewards are calculated using points per product or unit. Use this when incentives are earned based on quantity sold.'
+                      : 'Rewards are calculated based on the total purchase value of a product/SKU. Use this when slabs and incentives depend on the invoice amount.'
+                  }
+                  theme="light"
+                  arrowDirection="top"
+                  hideIcon={false}
+                >
+                  <img
+                    src={SHARED_SVGS.InfoIcon as string}
+                    alt="info"
+                    width={14}
+                    height={14}
+                    style={{ cursor: 'pointer' }}
+                  />
+                </ZoTooltip>
+              </div>
             </div>
           )}
         </div>

@@ -29,6 +29,7 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
               id: true,
               contribution: true,
               rewards: true,
+              emoji: true,
               workspace_id: true,
             },
           },
@@ -38,6 +39,7 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
             id: string;
             contribution: number;
             rewards: string | null;
+            emoji: string | null;
             workspace_id: string;
           }>;
         }) => {
@@ -45,6 +47,7 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
             id: slab.id,
             contribution: slab.contribution,
             reward: slab.rewards,
+            emoji: slab.emoji,
             workspaceId: slab.workspace_id,
           }));
         },
@@ -75,6 +78,7 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
                   },
                 },
                 id: true,
+                emoji: true,
               },
             },
           },
@@ -114,6 +118,7 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
               objects: arg.slabs.map((slab) => ({
                 contribution: slab.contribution, // Database column: contribution
                 rewards: slab.reward, // Database column: rewards (plural)
+                emoji: slab.emoji, // Database column: emoji
                 workspace_id: arg.workspaceId, // Database column: workspace_id (snake_case)
               })),
             },
@@ -121,6 +126,7 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
               id: true,
               contribution: true, // Use database column name 'contribution'
               rewards: true, // Use database column name 'rewards' (plural)
+              emoji: true, // Use database column name 'emoji'
               workspace_id: true, // Use database column name 'workspace_id' (snake_case)
             },
           };
@@ -147,6 +153,7 @@ export const WorkspaceSlabsApi = Api.injectEndpoints({
                 id: slab.id,
                 contribution: slab.contribution, // Already correct
                 reward: slab.rewards || slab.reward, // Map 'rewards' (plural) to 'reward' (singular)
+                emoji: slab.emoji, // Map emoji field
                 workspaceId: slab.workspace_id || slab.workspaceId, // Map 'workspace_id' to 'workspaceId'
               }));
           }

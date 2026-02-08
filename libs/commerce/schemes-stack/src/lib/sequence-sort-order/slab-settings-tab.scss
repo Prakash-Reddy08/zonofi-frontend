@@ -191,6 +191,17 @@
     }
   }
 
+  &-reward-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+
+    > span, > img {
+      flex-shrink: 0;
+    }
+  }
+
   &-points-input {
     width: 100%;
     max-width: 73px;
