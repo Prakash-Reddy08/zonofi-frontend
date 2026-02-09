@@ -54,6 +54,7 @@ export interface ContinueChatRequest {
   body: {
     prefilledVariables: {
       formAnswerId?: string;
+      answers?: Record<any, any>;
       Order?: {
         id: number;
         status: string;

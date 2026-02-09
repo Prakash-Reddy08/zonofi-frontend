@@ -152,7 +152,7 @@ export const SurveyFormScreen: React.FC = () => {
           body: {
             prefilledVariables: {
               formAnswerId: submitSurveyFormAPIResponse?.data?.id,
-              ...submitSurveyFormAPIResponse?.originalArgs?.body?.answers,
+              answers: submitSurveyFormAPIResponse?.originalArgs?.body?.answers,
             },
           },
         });
@@ -168,8 +168,10 @@ export const SurveyFormScreen: React.FC = () => {
             workspaceId,
             waConfigId,
             bot: {
-              prefilledVariables:
-                submitSurveyFormAPIResponse?.originalArgs?.body?.answers,
+              prefilledVariables: {
+                answers:
+                  submitSurveyFormAPIResponse?.originalArgs?.body?.answers,
+              },
             },
           },
         });
