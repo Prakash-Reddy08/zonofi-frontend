@@ -167,7 +167,7 @@ export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
             </div>
           </div>
 
-          <img
+          {/* <img
             src={SHARED_SVGS.TrashIcon}
             style={{ height: 16, width: 16, cursor: 'pointer' }}
             onClick={() => {
@@ -178,7 +178,7 @@ export const BotList: React.FC<BotListProps> = ({ campaignData, onChange }) => {
                 botId: '',
               });
             }}
-          />
+          /> */}
         </div>
       )}
       <SearchSelectBotDrawer
