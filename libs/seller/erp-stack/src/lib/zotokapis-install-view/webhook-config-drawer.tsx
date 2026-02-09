@@ -32,6 +32,10 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
     columns,
     updateWebhookConfig,
     isUpdating,
+    mode,
+    setMode,
+    openCreate,
+    resetDrawer,
   } = useWebhookConfigDrawer({
     clientId,
   });
@@ -133,19 +137,21 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
     >
       <div className="zoapis-webhook-config-drawer-header">
         <span className="zoapis-webhook-config-drawer-header-title primary-font-semibold">
-          Webhooks
+          {mode === 'list' && 'Webhooks'}
+          {mode === 'create' && 'Create Webhook'}
+          {mode === 'update' && 'Update Webhook'}
         </span>
+
         <div className="zoapis-webhook-config-drawer-header-right">
-          {columnsData?.length === 0 && (
+          {mode === 'list' && (
             <ZoButton
               label={'Add'}
               size="small"
               startIcon={<img src={SHARED_SVGS.IconPlus} />}
-              onClick={() => {
-                setSelectedEntity('order');
-              }}
+              onClick={openCreate}
             />
           )}
+
           <img
             src={SHARED_SVGS.CloseIconNew}
             className={`zoapis-webhook-config-drawer-header-close-button`}
@@ -157,7 +163,7 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
         </div>
       </div>
       <div className="zoapis-webhook-config-drawer-body">
-        {!selectedEntity ? (
+        {mode === 'list' ? (
           getZoApiWebhookConfigEntitiesResponse?.isLoading ? (
             <TableSkeleton columnCount={5} />
           ) : columnsData?.length === 0 ? (
@@ -186,17 +192,15 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
           />
         )}
       </div>
-      {selectedEntity && (
+      {mode !== 'list' && (
         <div className="zoapis-webhook-config-drawer-footer">
           <ZoButton
             label={'Cancel'}
             variant="secondaryDanger"
-            onClick={() => {
-              setSelectedEntity('');
-            }}
+            onClick={resetDrawer}
           />
           <ZoButton
-            label={'Update'}
+            label={mode === 'create' ? 'Create' : 'Update'}
             disabled={isUpdating}
             onClick={handleUpdate}
           />
