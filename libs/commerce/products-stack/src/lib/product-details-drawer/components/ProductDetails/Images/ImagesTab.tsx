@@ -10,6 +10,7 @@ import {
   getPrincipalWorkspaceDetails,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  CreateProductRequest,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync, SHARED_SVGS, useOuterClick } from '@zonofi/shared';
@@ -268,8 +269,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         condition: productVariant.condition,
         facets: (productVariant.facets || []).map(({ values, ...rest }) => ({
           ...rest,
-          values: values,
-          facetValues: values,
+          facetValues: values ?? [],
         })),
         MRP: productVariant.MRP,
         PTR: productVariant.PTR || 0,
@@ -309,7 +309,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       // Update product
       await updateProduct({
         workspaceId: selectedPrincipal?.sellerId,
-        body: updateBody,
+        body: updateBody as CreateProductRequest,
       })
         .unwrap()
         .then(() => {

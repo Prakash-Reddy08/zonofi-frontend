@@ -22,6 +22,7 @@ import {
   AdSource,
   CampaignItem,
   CampaignDetails,
+  getNextHalfHourTime,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -45,6 +46,7 @@ interface CreateCampaignProps {
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
+  setTemplate?: React.Dispatch<React.SetStateAction<any>>;
   productsData?: Product[];
   selectedDraftCampaign?: CampaignItem;
 }
@@ -71,6 +73,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     selectedDraftCampaign,
     successModal,
     setCampaignId,
+    setTemplate,
     productsData,
   } = props;
   const location = useLocation();
@@ -213,7 +216,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     isNoRecords,
     getTemplates,
     botLibraryData,
-  } = useTemplates(actionType);
+  } = useTemplates(actionType, currentStep);
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
@@ -346,6 +349,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [uploadedFileDetails]);
 
   useEffect(() => {
+    console.log(
+      'triggered',
+      actionType,
+      location?.pathname?.split('/')?.at(-1) === 'campaigns',
+      campaignId
+    );
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       if (journeyId) {
         getCampaignDetails();
@@ -366,7 +375,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       getCampaignDetails();
       setCurrentStep(steps[2]);
     }
-  }, [actionType, selectedDraftCampaign, campaignId]);
+  }, [actionType, selectedDraftCampaign]);
 
   useEffect(() => {
     if (
@@ -552,14 +561,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
+        //@ts-ignore
         audienceType: data_.isCTWAEnabled
           ? 'ctwa'
           : !_.isNull(data_.eventTriggers)
             ? 'events'
-            : data_.audienceType === 'static'
+            : _.isNull(data_.audienceType)
               ? 'static'
-              : 'dynamic',
-        ...(data_.audienceType === 'dynamic'
+              : data_.audienceType,
+        ...(data_.audienceType === 'dynamic_algo' ||
+        data_.audienceType === 'dynamic_rule'
           ? {
               selectedTab:
                 data_?.customerGroups?.[0]?.customerGroupType === 'routes'
@@ -569,9 +580,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
                     : data_?.customerGroups?.[0]?.customerGroupType ===
                         'life_cycle'
                       ? 4
-                      : 0,
+                      : data_.audienceType === 'dynamic_algo'
+                        ? 1
+                        : 0,
             }
-          : {}),
+          : {
+              selectedTab: 0,
+            }),
         dynamicSegmentIds,
         customerSegmentIds,
         routeIds,
@@ -594,11 +609,21 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaignFrequency: {
           ...(!_.isEmpty(data_.startDate)
             ? { startDate: start }
-            : { startDate: '' }),
+            : { startDate: moment().tz('Asia/Kolkata').format('YYYY-MM-DD') }),
           ...(!_.isEmpty(data_.startDate)
             ? { startTime: start }
-            : { startTime: '' }),
-          ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
+            : { startTime: getNextHalfHourTime() }),
+          ...(!_.isEmpty(data_.endDate)
+            ? { endDate: end }
+            : {
+                endDate:
+                  data_.audienceType === 'dynamic_algo'
+                    ? moment()
+                        .tz('Asia/Kolkata')
+                        .add(100, 'years')
+                        .format('YYYY-MM-DD')
+                    : '',
+              }),
           repeatFrequency: data_?.schedule?.repeatFrequency
             ? data_?.schedule?.repeatFrequency?.toString()
             : '1',
@@ -625,7 +650,17 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         ...(!_.isEmpty(data_?.startDate)
           ? { startDate: start }
           : { startDate: '' }),
-        ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
+        ...(!_.isEmpty(data_.endDate)
+          ? { endDate: end }
+          : {
+              endDate:
+                data_.audienceType === 'dynamic_algo'
+                  ? moment()
+                      .tz('Asia/Kolkata')
+                      .add(100, 'years')
+                      .format('YYYY-MM-DD')
+                  : '',
+            }),
         ...(!_.isEmpty(data_.startDate)
           ? { startTime: start }
           : { startTime: '' }),
@@ -862,6 +897,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileName: '',
       });
       setCampaignId && setCampaignId(data_.id);
+      setTemplate && setTemplate(data_.template);
       setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
     }
   }, [selectedDraftCampaign]);
@@ -1034,15 +1070,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           formData.append('isCTWAEnabled', false);
         }
 
-        if (campaignData?.audienceType === 'dynamic') {
+        if (
+          campaignData?.audienceType === 'dynamic_algo' ||
+          campaignData?.audienceType === 'dynamic_rule'
+        ) {
           campaignData?.audienceType &&
             formData.append(
               'audienceType',
-              campaignData?.selectedTab === 0
-                ? 'dynamic_rule'
-                : campaignData?.selectedTab === 1
-                  ? 'dynamic_algo'
-                  : campaignData?.audienceType
+              campaignData?.selectedTab === 1 ? 'dynamic_algo' : 'dynamic_rule'
             );
           //@ts-ignore
           formData.append('isCTWAEnabled', false);
@@ -1121,14 +1156,23 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           );
         }
       } else {
-        if (!campaignData?.campaignFrequencyEnable) {
+        if (
+          !campaignData?.campaignFrequencyEnable &&
+          campaignData?.selectedTab !== 1
+        ) {
           //@ts-ignore
           formData.append('isRecurring', false);
         }
       }
     }
 
-    if (campaignData?.campaignFrequencyEnable) {
+    if (
+      currentStep === 'Settings' &&
+      (campaignData?.campaignFrequencyEnable ||
+        ((campaignData?.audienceType === 'dynamic_rule' ||
+          campaignData?.audienceType === 'dynamic_algo') &&
+          campaignData?.selectedTab === 1))
+    ) {
       //@ts-ignore
       formData.append('isRecurring', true);
       if (campaignData?.campaignFrequency?.startDate) {
@@ -1158,7 +1202,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
       formData.append(
         'repeatType',
-        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? ''
+        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? 'DAY'
       );
 
       if (campaignData?.scheduleId && !_.isEmpty(campaignData?.scheduleId)) {

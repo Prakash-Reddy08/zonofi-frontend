@@ -184,6 +184,7 @@ import SquareCheckboxBlack from './svgs/square-checkbox-black.svg';
 import SquareCheckboxDisabled from './svgs/square-checkbox-disabled.svg';
 import AddIconBlue from './svgs/add-icon-blue.svg';
 import MinuxIconBlue from './svgs/minus-icon-blue.svg';
+import InfoIconBlack from './svgs/InfoIcon-black.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -354,6 +355,7 @@ export const SVGS = {
   SquareCheckboxUnchecked,
   AddIconBlue,
   MinuxIconBlue,
+  InfoIconBlack,
 };
 
 export const PNGS = {

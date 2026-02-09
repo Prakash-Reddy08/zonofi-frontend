@@ -8,8 +8,12 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   SHARED_PNGS,
   EmptyViewNew,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import {
   SiftScreenEnum,
@@ -18,6 +22,7 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
@@ -83,6 +88,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
     columns,
     handleKeyEnter,
     onClearSearch,
+    handleCustomerView,
   } = useTurnoverSchemeDetails();
   const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
     useState(false);
@@ -138,6 +144,10 @@ export const TurnoverSchemeDetails: React.FC = () => {
         })
       );
     }
+  };
+
+  const handleBack = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST);
   };
 
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
@@ -204,7 +214,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
           </div>
         ),
         action: (
-          <button type="button" className="turnover-scheme-details-action-link">
+          <button
+            type="button"
+            className="turnover-scheme-details-action-link"
+            onClick={() => handleCustomerView(cust.customerName)}
+          >
             <GetString
               text={cust.actionLabel}
               fontSize="14px"
@@ -223,11 +237,23 @@ export const TurnoverSchemeDetails: React.FC = () => {
         id: inv.id,
         invoiceNumber: (
           <div>
-            <GetString
-              text={inv.invoiceNumber}
-              fontSize="14px"
-              fontColor="#32A7E8"
-            />
+            <button
+              type="button"
+              className="turnover-pending-invoices-invoice-link"
+              onClick={() => {
+                navigate(
+                  `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                    inv.id
+                  )}?type=customer_invoices&fromScheme=${schemeId}`
+                );
+              }}
+            >
+              <GetString
+                text={inv.invoiceNumber}
+                fontSize="14px"
+                fontColor="#32A7E8"
+              />
+            </button>
             <GetString
               text={inv.invoiceDate}
               fontSize="12px"
@@ -279,7 +305,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
     <div className="turnover-scheme-details">
       <TurnoverSchemeDetailsHeader
         summaryDetails={turnOverSchemeSummaryDetails}
-        onBack={() => window.history.back()}
+        onBack={handleBack}
         onSchemeDetailsClick={() => setIsSchemeDetailsDrawerOpen(true)}
       />
 
@@ -307,9 +333,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
           style={{
             display: 'flex',
             flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
             gap: '16px',
           }}
         >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <img src={SHARED_PNGS.DeleteSchemeIcon} width={80} />
+          </div>
           <div
             style={{
               fontSize: '18px',
@@ -322,7 +359,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
           <div
             style={{
               fontSize: '14px',
-              fontFamily: 'Segoe-UI-Regular',
+              fontFamily: 'Segoe-UI-VF',
               color: '#667085',
             }}
           >
@@ -343,10 +380,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
             <Button
               onClick={handleDeleteCancel}
               disabled={isDeleting}
+              variant="outlined"
               sx={{
                 textTransform: 'none',
                 color: '#667085',
-                fontFamily: 'Segoe-UI-Regular',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               Cancel
@@ -623,7 +661,13 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 }}
                 SiftScreenType={SiftScreenEnum.TURNOVER_SCHEME_DETAILS}
                 filter={{
-                  listInputItemOptions: [],
+                  listInputItemOptions:
+                    selectedTab === 'customers'
+                      ? [ListInputItemOptions.slab]
+                      : [
+                          ListInputItemOptions.cfa,
+                          ListInputItemOptions.customers,
+                        ],
                 }}
                 calendar={{
                   dateSelectionRange: {
@@ -652,6 +696,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 }}
               />
             </div>
+            <AppliedSmartFilterView />
             <div className="turnover-scheme-details-table-wrapper">
               <AllInclusiveTable
                 columns={columns}

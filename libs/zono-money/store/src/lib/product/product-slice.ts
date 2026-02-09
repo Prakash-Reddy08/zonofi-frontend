@@ -3,6 +3,7 @@ import {
   ProductRootState,
   ProductVariant,
   SelectedTemplateType,
+  AddLineItems,
 } from './product-model';
 
 export const PRODUCT_FEATURE_KEY = 'productData';
@@ -11,12 +12,7 @@ export interface ProductState {
   selectedProducts: ProductVariant[];
   selectedProductsIds: number[];
   selectedTemplate: SelectedTemplateType;
-  productLineItems: {
-    productVariantId: number;
-    quantity: number;
-    productMOQ: number;
-    replaceProductVariantId?: number;
-  }[];
+  productLineItems: AddLineItems[];
   catalogDownloadStatus: Record<string, { catalog: boolean; profile: boolean }>;
   allCustomerProfileSynced: boolean;
   allCustomerGroupProfileSynced: boolean;

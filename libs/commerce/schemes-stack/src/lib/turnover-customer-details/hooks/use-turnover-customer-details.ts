@@ -52,10 +52,10 @@ export type TurnOverCustomerScheme = {
 };
 
 export type TurnOverCustomerInvoiceStatus =
-  | 'Pending'
-  | 'Approved'
-  | 'Rejected'
-  | 'Duplicate';
+  | 'PENDING'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'DUPLICATE';
 
 export type TurnOverCustomerInvoice = {
   id: string;
@@ -206,6 +206,7 @@ export const useTurnoverCustomerDetails = () => {
           company_name: true,
           total_invoice: true,
           total_invoice_amount: true,
+          mapped_amount: true,
           scheme_sku_count: true,
           contribution_amount: true,
           scheme_count: true,
@@ -354,9 +355,9 @@ export const useTurnoverCustomerDetails = () => {
     // Add status filter
     if (invoiceFilter !== 'all') {
       const statusMap: Record<string, string[]> = {
-        pending: ['Pending', 'Duplicate'],
-        approved: ['Approved'],
-        rejected: ['Rejected'],
+        pending: ['PENDING', 'Duplicate'],
+        approved: ['APPROVED'],
+        rejected: ['REJECTED'],
       };
       where.status = { _in: statusMap[invoiceFilter] };
     }
@@ -370,7 +371,7 @@ export const useTurnoverCustomerDetails = () => {
     if (dateRange.startDate && dateRange.endDate) {
       const startDate = moment(dateRange.startDate).format('YYYY-MM-DD');
       const endDate = moment(dateRange.endDate).format('YYYY-MM-DD');
-      where.invoice_date = {
+      where.created_at = {
         _gte: startDate,
         _lte: endDate,
       };
@@ -614,7 +615,7 @@ export const useTurnoverCustomerDetails = () => {
           schemeDetailsData?.turnover_scheme_aggregate?.aggregate?.count || 0,
         totalInvoices: customer.total_invoice || 0,
         totalInvoicesAmount: customer.total_invoice_amount || 0,
-        ourProductsAmount: customer.total_invoice_amount || 0, // Assuming same for now
+        ourProductsAmount: Number(customer.mapped_amount) || 0,
         contributionSKUs: customer.scheme_sku_count || 0,
         contributionAmount: Number(customer.contribution_amount) || 0,
       },
@@ -751,19 +752,16 @@ export const useTurnoverCustomerDetails = () => {
       const upperStatus = (inv.status || '').toUpperCase();
       const upperValidationStatus = (inv.validationStatus || '').toUpperCase();
 
-      let invoiceStatus: TurnOverCustomerInvoiceStatus = 'Pending';
-      if (
-        upperValidationStatus === 'SUCCESSFUL' ||
-        upperStatus === 'APPROVED'
-      ) {
-        invoiceStatus = 'Approved';
+      let invoiceStatus: TurnOverCustomerInvoiceStatus = 'PENDING';
+      if (upperStatus === 'APPROVED') {
+        invoiceStatus = 'APPROVED';
       } else if (upperStatus === 'REJECTED') {
-        invoiceStatus = 'Rejected';
+        invoiceStatus = 'REJECTED';
       } else if (
         upperStatus.includes('DUPLICATE') ||
         upperValidationStatus === 'DUPLICATE_INVOICE'
       ) {
-        invoiceStatus = 'Duplicate';
+        invoiceStatus = 'DUPLICATE';
       }
 
       // Calculate contribution SKUs (lines with scheme_id) and contribution amount

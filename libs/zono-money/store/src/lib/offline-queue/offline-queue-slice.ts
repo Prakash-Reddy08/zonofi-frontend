@@ -8,10 +8,12 @@ interface OfflineQueueState {
   syncing: boolean;
   error?: string;
   currentCustomer?: OfflineCurrentCustomerMetadata;
+  isSynced: boolean;
 }
 
 const initialState: OfflineQueueState = {
   syncing: false,
+  isSynced: false,
 };
 
 export const offlineQueueSlice = createSlice({
@@ -24,10 +26,12 @@ export const offlineQueueSlice = createSlice({
     },
     syncSuccess(state) {
       state.syncing = false;
+      state.isSynced = true;
     },
     syncError(state, action: PayloadAction<string>) {
       state.syncing = false;
       state.error = action.payload;
+      state.isSynced = false;
     },
     updateCurrentCustomer(
       state,
@@ -59,4 +63,9 @@ export const getSyncingStatus = createSelector(
 export const getSyncError = createSelector(
   getOfflineQueueState,
   (state) => state.error
+);
+
+export const getIsSynced = createSelector(
+  getOfflineQueueState,
+  (state) => state.isSynced
 );

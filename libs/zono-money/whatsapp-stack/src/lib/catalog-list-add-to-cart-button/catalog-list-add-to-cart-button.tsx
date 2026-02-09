@@ -134,7 +134,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <img
-          src={SVGS.MinusIconWhite}
+          src={SVGS.MinuxIconBlue}
           alt="semi-quantity-selector"
           onClick={(e) => {
             e.stopPropagation();
@@ -149,7 +149,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
           <input
             className={`catalog-list-item${
               listView ? '-grid-' : '-'
-            }qty-selector-input font-primary`}
+            }qty-selector-input font-primary-semibold`}
             type="text"
             inputMode="numeric"
             pattern="[0-9]*[.,]?[0-9]+"
@@ -186,7 +186,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
           />
         )}
         <img
-          src={SVGS.PlusIconWhite}
+          src={SVGS.AddIconBlue}
           alt="add-quantity"
           onClick={(e) => {
             e.stopPropagation();

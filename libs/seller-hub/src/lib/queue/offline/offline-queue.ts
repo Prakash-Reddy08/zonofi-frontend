@@ -101,13 +101,24 @@ class OfflineQueue {
         await this.persist();
         const delay = Math.min(1000 * 2 ** task.retries, 5000);
         await sleep(delay);
-      } catch (e) {
+      } catch (e: any) {
+        console.error('[OfflineQueue.sync] Task failed, stopping sync', {
+          task,
+          e,
+        });
         task.retries += 1;
         await this.persist();
-
         this.running = false;
-
-        throw e;
+        let errorMessage =
+          typeof e === 'string'
+            ? e
+            : typeof e.message === 'string'
+              ? e.message
+              : typeof e.data.message === 'string'
+                ? e.data.message
+                : 'Something went wrong during sync!!!';
+        const error = `Task failed, stopping sync\ntask:${task.type}\nerror:${errorMessage}`;
+        throw new Error(error);
       }
     }
 

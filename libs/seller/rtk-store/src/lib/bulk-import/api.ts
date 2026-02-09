@@ -43,6 +43,8 @@ import {
   GetPdfTemplateResponse,
   GetPdfTemplateRequest,
   UpdatePdfTemplateMappingRequest,
+  GetZosyncSettingsResponse,
+  UpdateZosyncSettingsRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -592,6 +594,32 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getZosyncSettings: builder.query<
+      GetZosyncSettingsResponse,
+      {
+        sellerWorkspaceId: string;
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/zosync-settings/${arg.sellerWorkspaceId}`,
+          params: {
+            sellerWorkspaceId: arg.sellerWorkspaceId,
+          },
+          method: 'GET',
+        };
+      },
+    }),
+    updateZosyncSettings: builder.mutation<any, UpdateZosyncSettingsRequest>({
+      query(arg) {
+        return {
+          url: `/mdm-integration/zosync-settings/${arg.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -628,4 +656,6 @@ export const {
   useAddOrgIdMutation,
   useGetZohoAuthStateMutation,
   useLazyGetZohoAuthUrlQuery,
+  useLazyGetZosyncSettingsQuery,
+  useUpdateZosyncSettingsMutation,
 } = bulkImportApi;

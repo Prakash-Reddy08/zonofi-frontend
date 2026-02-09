@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
+import { colors } from '@zonofi/shared';
 
 import {
   CustomSvg,
@@ -49,14 +50,20 @@ const ValueChip: React.FC<{
   variant?: 'default' | 'plus';
   ellipsis?: boolean;
 }> = ({ text, variant = 'default', ellipsis = false }) => {
+  const backGrounds = colors.productTagColors;
+  const bgColor = backGrounds[text.length % backGrounds.length];
+
   return (
     <span
-      className={`turnover-scheme-details-drawer__value-chip turnover-scheme-details-drawer__value-chip--${variant} ${
+      className={`turnover-scheme-details-drawer__value-chip primary-font-regular turnover-scheme-details-drawer__value-chip--${variant} ${
         ellipsis ? 'turnover-scheme-details-drawer__value-chip--ellipsis' : ''
       }`}
+      style={{
+        backgroundColor: variant !== 'plus' ? bgColor.background : '',
+      }}
       title={text}
     >
-      <GetString text={text} fontSize="12px" fontStyle="regular" />
+      {text}
     </span>
   );
 };

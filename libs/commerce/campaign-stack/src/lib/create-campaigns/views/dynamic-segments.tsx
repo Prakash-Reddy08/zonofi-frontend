@@ -40,6 +40,7 @@ interface DynamicSegmentsScreenProps {
   dynamicSegmentIds?: string[];
   selectedTab?: number;
   onClose?: () => void;
+  showFooter?: boolean;
 }
 
 export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
@@ -47,6 +48,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   onChange,
   selectedTab,
   onClose,
+  showFooter,
 }) => {
   const {
     tabs,
@@ -88,23 +90,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   const getSegmentTitle = (name: string, id: string) => (
     <Hoverable>
       {(hovered) => (
-        <GetString
-          text={titleTruncate(name, 35)}
-          fontSize={'14px'}
-          onClick={() => {
-            navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
-          }}
-          style={{
-            cursor: 'pointer',
-            ...(hovered
-              ? {
-                  color: '#32A7E8',
-                  textDecoration: 'underline',
-                  textDecorationColor: '#32A7E8',
-                }
-              : {}),
-          }}
-        />
+        <GetString text={titleTruncate(name, 35)} fontSize={'14px'} />
       )}
     </Hoverable>
   );
@@ -323,7 +309,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
           />
         )}
       </div>
-      {dynamicSegmentIds && dynamicSegmentIds?.length > 0 && (
+      {showFooter && dynamicSegmentIds && dynamicSegmentIds?.length > 0 && (
         <CustomFooter
           customInnerStyles={{
             paddingLeft: 16,
@@ -360,20 +346,6 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
             </div>
           }
           right={<div />}
-        />
-      )}
-      {actionToastData.visibility && (
-        <SuccessModal
-          open={actionToastData.visibility}
-          onClose={() => dispatch(updateActionToastDataVisibility(false))}
-          heading={actionToastData.title}
-          content={actionToastData.description}
-          primaryButton={{
-            text: 'Done',
-            onPress: () => {
-              dispatch(updateActionToastDataVisibility(false));
-            },
-          }}
         />
       )}
 

@@ -4,7 +4,7 @@
     border-top-right-radius: 16px;
     margin: 0 auto;
     padding: 56px 44px;
-    gap: 80px;
+    gap: 50px;
   }
 
   &-container {
@@ -30,6 +30,7 @@
     .description {
       color: #44546f;
       font-size: 14px;
+      white-space: pre-line;
     }
   }
 

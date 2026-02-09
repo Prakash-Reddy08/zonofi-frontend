@@ -152,8 +152,10 @@ import minusBlueIcon from './minusblue.svg';
 import NoAssignRoutes from './no-assign-routes.svg';
 import PriceListIcon from './price-list.svg';
 import PendingActivity from './pending-activity.svg';
+import ConfirmCheckMark from './confirm-check-mark.svg';
 
 export const SVGS = {
+  ConfirmCheckMark,
   PendingActivity,
   ArrowRightBlackFill,
   NoAssignRoutes,
