@@ -398,8 +398,6 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
 
   console.log('iframeUrl : ', iframeUrl);
 
-  console.log('iframeUrl', iframeUrl);
-
   return (
     <div className="customer-products-list">
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
@@ -507,7 +505,6 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
                   verticalAlign: 'top',
                   paddingTop: '12px',
                   borderBottom: '1px solid #F0F0F0',
-                  backgroundColor: '#FCFCFC',
                 }}
                 isLastColumnFixed={true}
                 tableContainerStyles={{ overflow: 'inherit' }}

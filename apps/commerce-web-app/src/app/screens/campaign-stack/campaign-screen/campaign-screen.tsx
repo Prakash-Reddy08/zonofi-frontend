@@ -149,17 +149,19 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
-                if (!_.isNull(item?.botId)) {
-                  navigate(
-                    `/admin/campaign/details/${item.id}?journeyId=${item.id}`
-                  );
-                } else {
-                  const currentPath = location.pathname;
-                  navigate({
-                    pathname: `/admin/campaign/details/${item.id}`,
-                    search: '',
-                  });
-                }
+
+                navigate({
+                  pathname: `/admin/campaign/details/${item.id}`,
+                  search: '',
+                });
+                // if (!_.isNull(item?.botId)) {
+                //   navigate(
+                //     `/admin/campaign/details/${item.id}?journeyId=${item.id}`
+                //   );
+                // } else {
+                //   const currentPath = location.pathname;
+
+                // }
 
                 if (isTourActive && activeTourTooltipIndex === 1) {
                   dispatch(

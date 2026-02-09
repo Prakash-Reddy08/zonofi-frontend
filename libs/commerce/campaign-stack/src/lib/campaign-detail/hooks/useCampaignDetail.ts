@@ -108,6 +108,23 @@ export const useCampaignDetail = ({
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
 
+  useEffect(() => {
+    if (
+      getCampaignDetailsResponse?.isSuccess &&
+      getCampaignDetailsResponse?.data?.data
+    ) {
+      if (!_.isNull(getCampaignDetailsResponse?.data?.data?.botId)) {
+        navigate(
+          `/admin/campaign/details/${getCampaignDetailsResponse?.originalArgs?.campaignId}?journeyId=${getCampaignDetailsResponse?.originalArgs?.campaignId}`
+        );
+      } else {
+        navigate(
+          `/admin/campaign/details/${getCampaignDetailsResponse?.originalArgs?.campaignId}`
+        );
+      }
+    }
+  }, [getCampaignDetailsResponse]);
+
   const campaignDetails = {
     isLoading: getCampaignDetailsResponse?.isLoading,
     data: getCampaignDetailsResponse?.data?.data,
@@ -227,11 +244,11 @@ export const useCampaignDetail = ({
       timePart === 'Invalid Date' ? '00:00:00' : timePart
     }`;
 
+    console.log('dateTimeString', dateTimeString);
+
     const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss').format(
       'DD/MM/YYYY hh:mm A'
     );
-
-    console.log('repeatType', campaignFrequency?.repeatType);
 
     switch (campaignFrequency?.repeatType) {
       case RepeatTypeEnum.DAY:
