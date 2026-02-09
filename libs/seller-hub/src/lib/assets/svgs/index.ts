@@ -155,8 +155,10 @@ import PendingActivity from './pending-activity.svg';
 import ConfirmCheckMark from './confirm-check-mark.svg';
 import MapIcon from './map-icon.svg';
 import OrdersBlackIcon from './order-black.svg';
+import PhoneIconBlack from './phone-black.svg';
 
 export const SVGS = {
+  PhoneIconBlack,
   OrdersBlackIcon,
   MapIcon,
   ConfirmCheckMark,

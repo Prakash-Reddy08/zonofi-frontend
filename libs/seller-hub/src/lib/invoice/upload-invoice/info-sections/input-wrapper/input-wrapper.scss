@@ -1,0 +1,29 @@
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #8c8c8c;
+  padding: 12px;
+  border-radius: 8px;
+
+  &--icon {
+    display: flex;
+    align-items: center;
+  }
+
+  &--input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    color: #000;
+
+    &::placeholder {
+      color: #d9d9d9;
+      opacity: 1;
+    }
+    &::-webkit-input-placeholder {
+      color: #d9d9d9;
+    }
+  }
+}

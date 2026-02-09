@@ -13,35 +13,13 @@ import {
   InvoiceInfoToggleSection,
   PaymentModalGroup,
   SortDirection,
+  TransporterVehicleDetails,
   UploadInvoiceForm,
   useMediaHandlers,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { useParams } from 'react-router-dom';
 import moment from 'moment';
-
-const INVOICE_SECTIONS = [
-  {
-    key: 'dispatch',
-    title: 'Dispatch Details',
-    component: <div>Dispatch Details Form</div>,
-  },
-  {
-    key: 'transporter',
-    title: 'Transporter Vehicle Details',
-    component: <div>Transporter Vehicle Form</div>,
-  },
-  {
-    key: 'destination',
-    title: 'Destination',
-    component: <div>Destination Form</div>,
-  },
-  {
-    key: 'terms',
-    title: 'Terms of Delivery',
-    component: <div>Terms of Delivery Form</div>,
-  },
-];
 
 export const UploadInvoiceScreen: React.FC = () => {
   const { customerId = '' } = useParams();
@@ -53,7 +31,7 @@ export const UploadInvoiceScreen: React.FC = () => {
     {}
   );
   const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
@@ -69,6 +47,48 @@ export const UploadInvoiceScreen: React.FC = () => {
   } = useMediaHandlers({
     setUploadedMedia,
   });
+
+  const handleChange = (key: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const handleToggle = (key: string) => {
+    setOpenSections((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const INVOICE_SECTIONS = [
+    {
+      key: 'dispatch',
+      title: 'Dispatch Details',
+      component: <div>Dispatch Details Form</div>,
+    },
+    {
+      key: 'transporter',
+      title: 'Transporter Vehicle Details',
+      component: (
+        <TransporterVehicleDetails
+          formData={formData}
+          onChange={handleChange}
+        />
+      ),
+    },
+    {
+      key: 'destination',
+      title: 'Destination',
+      component: <div>Destination Form</div>,
+    },
+    {
+      key: 'terms',
+      title: 'Terms of Delivery',
+      component: <div>Terms of Delivery Form</div>,
+    },
+  ];
 
   useEffect(() => {
     fetchOrdersApi({
@@ -106,17 +126,6 @@ export const UploadInvoiceScreen: React.FC = () => {
         value: String(order.id),
       }));
   }, [ordersApiResponse]);
-
-  const handleChange = (key: string, value: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
-  };
-
-  const handleToggle = (key: string) => {
-    setActiveSection((prev) => (prev === key ? null : key));
-  };
 
   return (
     <>
@@ -163,7 +172,7 @@ export const UploadInvoiceScreen: React.FC = () => {
             <InvoiceInfoToggleSection
               key={section.key}
               title={section.title}
-              checked={activeSection === section.key}
+              checked={!!openSections[section.key]}
               onToggle={() => handleToggle(section.key)}
             >
               {section.component}
