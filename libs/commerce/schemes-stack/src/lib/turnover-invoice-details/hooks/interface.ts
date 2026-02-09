@@ -16,6 +16,9 @@ export interface InvoiceItem {
   cgst?: number | null;
   sgst?: number | null;
   igst?: number | null;
+  cgst_percentage?: number | null;
+  sgst_percentage?: number | null;
+  igst_percentage?: number | null;
   uom?: string | null;
   unit_price_with_tax?: number | null;
   secondary_discount?: number | null;
