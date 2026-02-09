@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native';
 import React, { useContext } from 'react';
 import { Divider } from 'react-native-paper';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { I18nNamespace } from '@zonofi/i18n';
 import { InfoTooltip } from '../info-tooltip/info-tooltip';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -30,7 +30,16 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
   return (
     <View
       style={[
-        { marginBottom: 8, padding: '16px', paddingBottom: '12px' },
+        {
+          margin: 0,
+          marginBottom: 8,
+          marginTop: 0,
+          backgroundColor: '#fff',
+          borderRadius: 12,
+          padding: 16,
+          borderWidth: 1,
+          borderColor: '#d9d9d9',
+        },
         style,
       ]}
     >
@@ -66,7 +75,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
         )}
       </View>
       {value}
-      {divider && (
+      {/* {divider && (
         <Divider
           style={{
             // backgroundColor: theme.highlight.divider.primary,
@@ -75,12 +84,12 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
             marginVertical: 16,
           }}
         />
-      )}
+      )} */}
     </View>
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   heading: {
     fontSize: 14,
     paddingLeft: 0,

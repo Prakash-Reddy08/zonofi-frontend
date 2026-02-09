@@ -11,7 +11,7 @@ import { PopupActions } from 'reactjs-popup/dist/types';
 import { View, Image, Text } from 'react-native';
 import { useMappingDownloadMutation } from '@zonofi/seller-rtk-store';
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import moment from 'moment';
 
@@ -144,7 +144,7 @@ export const MappingDonwloadAction: React.FC<Props> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   icon: {
     paddingVertical: 4,
     borderRadius: 6,

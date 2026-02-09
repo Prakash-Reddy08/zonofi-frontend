@@ -54,12 +54,16 @@ export const useBuyerRemapDrawer = ({
     useUpdateTurnoverInvoiceMutation();
   const [getCustomerFiltersReq, getCustomerFiltersRes] =
     useLazyGetCustomerFilterQuery();
+  const [searchTrigger, setSearchTrigger] = useState(0);
 
   const onSearchBuyer = () => {
-    getCustomersReq({
-      workspaceId: workspaceId,
-      searchKey: searchKey,
-    });
+    setPageNo(1);
+    setSearchTrigger((t) => t + 1);
+  };
+
+  const onClearSearch = () => {
+    setPageNo(1);
+    setSearchTrigger((t) => t + 1);
   };
 
   const handleReplaceBuyer = async (customer: {
@@ -316,17 +320,18 @@ export const useBuyerRemapDrawer = ({
     });
   }, []);
 
+  // Single source of fetch: only on open, pagination change, filters, or Enter (searchTrigger). Search runs only on Enter, not on every keystroke.
   useEffect(() => {
-    if (open && searchKey === '') {
-      const payload = payloadFn();
-      getCustomersReq({
-        ...payload,
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-      });
-    }
-  }, [appliedFilters, open, pageNo, pageSize, searchKey, workspaceId]);
+    if (!open) return;
+    const payload = payloadFn();
+    getCustomersReq({
+      ...payload,
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      ...(searchKey ? { searchKey } : {}),
+    });
+  }, [appliedFilters, open, pageNo, pageSize, searchTrigger, workspaceId]);
 
   useEffect(() => {
     if (open) {
@@ -356,6 +361,7 @@ export const useBuyerRemapDrawer = ({
       getCustomersRes?.isLoading ||
       updateTurnoverInvoiceResponse?.isLoading,
     onSearchBuyer,
+    onClearSearch,
     pageNo,
     pageSize,
     pagination,

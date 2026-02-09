@@ -10,6 +10,11 @@ export const turnoverSchemeInvoicesConfig: Record<any, ColumnConfig> = {
     field: 'component',
     isComponent: true,
   },
+  validationStatus: {
+    name: 'Validation Status',
+    field: 'component',
+    isComponent: true,
+  },
   seller: {
     name: 'Distributor/CFA',
     field: 'component',
@@ -21,18 +26,16 @@ export const turnoverSchemeInvoicesConfig: Record<any, ColumnConfig> = {
   invoicesAmount: {
     name: 'Invoices Amount',
     alignment: 'flex-end',
+    sortField: 'invoicesAmount',
   },
   orderedSKUs: {
     name: 'Ordered SKUs',
     alignment: 'flex-end',
+    sortField: 'orderedSKUs',
   },
   contributionSKUs: {
     name: 'Contribution SKUs',
     alignment: 'flex-end',
-  },
-  action: {
-    name: 'Actions',
-    alignment: 'flex-end',
-    isComponent: true,
+    sortField: 'contributionSKUs',
   },
 };

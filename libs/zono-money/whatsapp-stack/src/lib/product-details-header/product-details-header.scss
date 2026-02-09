@@ -3,14 +3,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px;
-  border-bottom-right-radius: 12px;
-  border-bottom-left-radius: 12px;
-  box-shadow: 3px 0px 7px 0px #0000003d;
+  // border-bottom-right-radius: 12px;
+  // border-bottom-left-radius: 12px;
+  // box-shadow: 3px 0px 7px 0px #0000003d;
+  border: 1px solid #f0f0f0;
   // position: sticky;
   top: 0;
   width: -webkit-fill-available;
   background-color: #ffffff;
-  z-index: 2;
+  z-index: 99;
   position: fixed;
   width: 100%;
   box-sizing: border-box;
@@ -18,21 +19,21 @@
   .left-content {
     display: flex;
     align-items: center;
+    width: 88%;
 
     .back-button {
       display: flex;
       align-items: center;
-      width: 40px;
-      height: 40px;
+      margin-left: 4px;
+      width: 32px;
+      height: 32px;
     }
 
     .product-name {
       font-size: 16px;
-      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 250px;
       display: inline-block;
       vertical-align: middle;
     }
@@ -41,6 +42,7 @@
   .right-content {
     display: flex;
     align-items: center;
-    width: 30px;
+    gap: 12px;
+    width: 65px;
   }
 }

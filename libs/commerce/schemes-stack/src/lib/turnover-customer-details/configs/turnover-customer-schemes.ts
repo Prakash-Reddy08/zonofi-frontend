@@ -16,22 +16,22 @@ export const turnoverCustomerSchemesConfig: Record<any, ColumnConfig> = {
   totalInvoices: {
     name: 'Total Invoices',
     alignment: 'flex-end',
+    sortField: 'totalInvoices',
   },
   totalInvoicesAmount: {
     name: 'Total Invoices Amount',
     alignment: 'flex-end',
+    sortField: 'totalInvoicesAmount',
   },
   contributionSKUs: {
     name: 'Contribution SKUs',
     alignment: 'flex-end',
+    sortField: 'contributionSKUs',
   },
   contributionAmount: {
-    name: 'Contribution Amount',
+    name: 'Contribution',
     alignment: 'flex-end',
-  },
-  slab: {
-    name: 'Slab',
-    isComponent: true,
+    sortField: 'contributionAmount',
   },
   action: {
     name: 'Actions',

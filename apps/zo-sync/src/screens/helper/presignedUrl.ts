@@ -39,24 +39,52 @@ const createPresignedUrlMap = (
     })
   );
 
+const getCustomSettings = (configData: ConfigData) => {
+  const settings = configData?.settings as any;
+  const companies = Array.isArray(settings?.companies)
+    ? settings.companies
+    : [];
+  return (
+    companies.find((company: any) => company?.companyType === 'CUSTOM') || {}
+  );
+};
+
 const getFolderPath = (configData: ConfigData): string | undefined => {
   const erpSystemCode = configData?.userData?.selectedErpType;
-  return erpSystemCode === 'TALLY'
-    ? configData?.settings?.invoicedFolderPath
-    : configData?.settings?.invoicedFolderPathCustom;
+  if (erpSystemCode === 'TALLY') {
+    return configData?.settings?.invoicedFolderPath;
+  } else if (erpSystemCode === 'CUSTOM') {
+    // Get folder path from CUSTOM company object, fallback to settings root level
+    const customSettings = getCustomSettings(configData);
+    return (
+      customSettings?.invoicedFolderPathCustom ||
+      configData?.settings?.invoicedFolderPathCustom
+    );
+  }
+  return undefined;
 };
 
 const validateFolderPath = (configData: ConfigData): boolean => {
   const erpSystemCode = configData?.userData?.selectedErpType;
-  const isPathNotConfigured =
-    (erpSystemCode === 'TALLY' && !configData?.settings?.invoicedFolderPath) ||
-    (erpSystemCode === 'CUSTOM' &&
-      !configData?.settings?.invoicedFolderPathCustom);
 
-  if (isPathNotConfigured) {
-    toast.warn('Invoice folder path is not configured.');
-    return false;
+  if (erpSystemCode === 'TALLY') {
+    if (!configData?.settings?.invoicedFolderPath) {
+      toast.warn('Invoice folder path is not configured.');
+      return false;
+    }
+  } else if (erpSystemCode === 'CUSTOM') {
+    // Check folder path in CUSTOM company object, fallback to settings root level
+    const customSettings = getCustomSettings(configData);
+    const invoicedFolderPathCustom =
+      customSettings?.invoicedFolderPathCustom ||
+      configData?.settings?.invoicedFolderPathCustom;
+
+    if (!invoicedFolderPathCustom) {
+      toast.warn('Invoice folder path is not configured.');
+      return false;
+    }
   }
+
   return true;
 };
 

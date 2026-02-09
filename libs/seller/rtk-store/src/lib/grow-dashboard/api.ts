@@ -17,6 +17,10 @@ import {
   GetMetaConversationalDetailsRequest,
   GetMetaConversationalDetailsResponse,
   UpdateMetaConversationalDetailsRequest,
+  GetQueryTypesResponse,
+  GetQueryTypesRequest,
+  GetConversationTypesResponse,
+  GetConversationTypesRequest,
 } from './model';
 
 export const growDashboardApi = Api.injectEndpoints({
@@ -152,6 +156,27 @@ export const growDashboardApi = Api.injectEndpoints({
         };
       },
     }),
+    getQueryTypes: builder.query<GetQueryTypesResponse, GetQueryTypesRequest>({
+      query(args) {
+        return {
+          url: `/hub/communication-v2/api/conversation-threads/query-types/${args.params.sellerWorkspaceId}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    getConversationType: builder.query<
+      GetConversationTypesResponse,
+      GetConversationTypesRequest
+    >({
+      query(args) {
+        return {
+          url: `/hub/communication-v2/api/conversation-threads/${args.params.sellerWorkspaceId}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -167,4 +192,6 @@ export const {
   useDeleteFunnelMutation,
   useLazyGetMetaConversationalDetailsQuery,
   useUpdateMetaConversationalDetailsMutation,
+  useLazyGetQueryTypesQuery,
+  useLazyGetConversationTypeQuery,
 } = growDashboardApi;

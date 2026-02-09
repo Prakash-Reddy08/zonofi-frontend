@@ -13,6 +13,7 @@ interface TagsActionsProps {
   icon?: string;
   onPress?: () => void;
   getTitle?: boolean;
+  hideInWeb?: boolean;
 }
 
 const OrderTagActions: TagsActionsProps[] = [
@@ -30,18 +31,9 @@ const OrderTagActions: TagsActionsProps[] = [
     getTitle: true,
   },
   {
-    title: 'CREATE_CUSTOMER',
     icon: 'SendComponent',
     chatActionId: 'createCustomer',
-    onPress: () => {
-      dispatch(
-        updateChatActionDrawer({
-          open: true,
-          type: ChatActionType.CREATE_CUSTOMER,
-        })
-      );
-    },
-    getTitle: true,
+    hideInWeb: false,
   },
   { chatActionId: 'campaign' },
   { chatActionId: 'template' },
@@ -104,7 +96,6 @@ export const useGetTagActions = ({
       if (item.getTitle) {
         merged.title = i18nService.t(`chats:${merged.title}`);
       }
-
       return merged;
     })
     .filter(({ hideInWeb = false, hideInMobile = false }) =>

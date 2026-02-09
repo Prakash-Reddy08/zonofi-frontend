@@ -35,6 +35,7 @@ import { DualButton, GetString } from '@zonofi/zo-components';
 import { SelectItemTag } from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
 import { CampaignAudience } from './section/campaign-audience';
+import { CustomerStatsDrawer } from './views';
 
 interface Customer {
   id: string;
@@ -87,6 +88,10 @@ export const CampaignDetail = () => {
     setOpenAudienceDrawer,
     detailsDrawerData,
     setDetailsDrawerData,
+    openCustomerStatsDrawer,
+    setOpenCustomerStatsDrawer,
+    selectedBlockId,
+    setSelectedBlockId,
     getCampaignFrequencyText,
   } = useCampaignDetail({
     removalSuccess,
@@ -238,7 +243,7 @@ export const CampaignDetail = () => {
                 <div
                   className={`campaign-analytics-tabs-view ${
                     tab.tabName === selectedTab ? 'selected' : ' '
-                  } 
+                  }
                         ${
                           tab.tabName === 'Customers Stats'
                             ? ' tour-campaign-customer-tab '
@@ -320,6 +325,9 @@ export const CampaignDetail = () => {
                       campaginDetails?.data?.botId ??
                       ''
                     }
+                    setSelectedBlockId={setSelectedBlockId}
+                    selectedBlockId={selectedBlockId}
+                    setOpenCustomerStatsDrawer={setOpenCustomerStatsDrawer}
                     schedules={campaginDetails?.data?.schedules}
                     {...attemptsData}
                   />
@@ -490,6 +498,14 @@ export const CampaignDetail = () => {
           setDetailsDrawerData={setDetailsDrawerData}
         />
       )}
+
+      <CustomerStatsDrawer
+        open={openCustomerStatsDrawer}
+        onClose={() => setOpenCustomerStatsDrawer(false)}
+        attemptId={attemptsData?.attemptId}
+        blockId={selectedBlockId}
+        campaignId={campaignId}
+      />
 
       <WarningModal
         open={warningModal?.open}

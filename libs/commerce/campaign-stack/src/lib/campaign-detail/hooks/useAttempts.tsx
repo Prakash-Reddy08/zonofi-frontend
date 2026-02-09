@@ -387,6 +387,13 @@ export const useAttempts = (props: AttemptsProps) => {
         ]
       : [];
 
+  useEffect(() => {
+    if (campaignAttemptResponse?.data?.data?.attempts) {
+      const attempts = campaignAttemptResponse?.data?.data?.attempts;
+      if (attempts?.id) setAttemptId(attempts?.id);
+    }
+  }, [campaignAttemptResponse?.data?.data?.attempts]);
+
   // useEffect(() => {
   //    if (dates?.length > 0) {
   //     setAttemptId(dates?.[0]?.id)

@@ -19,6 +19,8 @@ const getStatusClassName = (status: TurnOverSchemeSummaryDetails['status']) => {
       return 'turnover-scheme-details-status turnover-scheme-details-status--upcoming';
     case 'Expired':
       return 'turnover-scheme-details-status turnover-scheme-details-status--expired';
+    case 'Disabled':
+      return 'turnover-scheme-details-status turnover-scheme-details-status--disabled';
     default:
       return 'turnover-scheme-details-status';
   }

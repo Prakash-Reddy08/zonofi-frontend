@@ -1,9 +1,10 @@
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   ThemeContext,
   LinearGradientCard,
   CFA_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { TurnoverSchemesList } from './components/TurnoverSchemesList';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -23,6 +24,7 @@ import {
   updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { MultiToast } from '@zonofi/seller-design-system';
+import { ZoToast } from '@zonofi/zo-components';
 
 type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
@@ -35,6 +37,14 @@ export const TurnoverSchemesScreen: React.FC = () => {
   const successModal = useAppSelector(getTurnoverInvoiceSuccessModal);
 
   const actionToastData = useAppSelector(getActionToastData);
+
+  const [toast, setToast] = useState<{
+    toastMessage: string;
+    displayToast: boolean;
+  }>({
+    toastMessage: '',
+    displayToast: false,
+  });
 
   const selectedChipFilter = useMemo<ChipFilterType>(() => {
     const path = location.pathname;
@@ -99,6 +109,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
           <TurnoverSchemesList
             selectedFilter={selectedChipFilter}
             onFilterChange={handleFilterChange}
+            setZoToast={setToast}
           />
         );
       case 'customers':
@@ -190,6 +201,12 @@ export const TurnoverSchemesScreen: React.FC = () => {
           ]}
         />
       )}
+      <ZoToast
+        toastMessage={toast.toastMessage}
+        displayToast={toast.displayToast}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+        zIndex={9999999}
+      />
     </>
   );
 };

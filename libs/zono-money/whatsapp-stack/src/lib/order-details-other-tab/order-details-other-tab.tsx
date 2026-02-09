@@ -12,7 +12,7 @@ export const OrderDetailsOtherTab: React.FC<{
     <div className="order-other-details">
       <div className="order-other-details-header">
         <img src={SVGS.OtherDetailsIcon} alt="" width={20} height={20} />
-        <span className="order-other-details-header-text font-primary-bold">
+        <span className="order-other-details-header-text font-primary-semibold">
           Other Details
         </span>
       </div>

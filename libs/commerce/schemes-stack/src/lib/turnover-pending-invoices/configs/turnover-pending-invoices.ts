@@ -33,7 +33,7 @@ export const turnOverPendingConfig: Record<any, ColumnConfig> = {
     alignment: 'flex-end',
   },
   contributionAmount: {
-    name: 'Contribution Amount',
+    name: 'Contribution',
     alignment: 'flex-end',
   },
   contributionSkus: {

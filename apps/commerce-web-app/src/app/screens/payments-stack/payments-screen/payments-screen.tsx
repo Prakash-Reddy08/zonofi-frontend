@@ -9,7 +9,7 @@ import {
 } from '@zonofi/commerce-payments-stack';
 import moment from 'moment-timezone';
 import { useNavigate, useLocation } from 'react-router-dom';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { toast } from 'react-toastify';
 import './payment-screen.scss';
 import {
@@ -896,7 +896,7 @@ export const PaymentsScreen: React.FC = () => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   linearGradient: {
     borderRadius: '5rem',
     marginTop: '62rem',

@@ -9,6 +9,7 @@ export const getFileFromMessage = () => {
   const { generateFileUrlPayload } = actionDrawer;
 
   const [file, setFile] = useState<File | null>(null);
+  const [blobFile, setBlobFile] = useState<Blob | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
@@ -27,6 +28,7 @@ export const getFileFromMessage = () => {
           const file = new File([blob], filename, { type: mimeType });
 
           setFile(file);
+          setBlobFile(blob);
           setError('');
         } catch (error) {
           console.error('Error creating file from URL:', error);
@@ -67,6 +69,7 @@ export const getFileFromMessage = () => {
   return {
     error,
     file,
+    blobFile,
     loading: isLoading,
   };
 };

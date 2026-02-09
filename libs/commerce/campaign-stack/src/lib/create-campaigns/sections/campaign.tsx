@@ -101,6 +101,7 @@ export const Campaign: React.FC<CampaignProps> = ({
     <CustomersList
       campaignData={campaignData}
       onChange={onChange}
+      getCampaignFrequencyText={getCampaignFrequencyText}
       setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
       openCustomerUploadDrawer={openCustomerUploadDrawer}
       setOpenCustomersDrawer={setOpenCustomersDrawer}

@@ -18,7 +18,8 @@ import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
 import {
   callSyncWorkspace,
-  saveTaxMappingToPreferences,
+  getMappedWorkspaceId,
+  getAllWorkspaceIdsFromCompanies,
 } from '../helper/utils';
 import { useNavigate } from 'react-router-dom';
 import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
@@ -35,16 +36,15 @@ import {
   handleInvoiceDocuments,
   handleProductsAndCustomers,
   handleVouchersWithProductsCustomers,
-  handleTrialBalanceOnce,
   handleVouchers,
   handleManualSyncCompletion,
   handleNavigationAfterSync,
   isCompanyDifferent,
+  getCurrentCompanyFromArray,
 } from './sync-data-helpers';
 import {
   validateSalesOrderSettings,
   handleOrderCompanyConfirmation,
-  updateOrderPreferences,
   fetchSalesOrders,
   updateLatestAuditLogDate,
   filterCancelledOrders,
@@ -96,20 +96,25 @@ export const useSyncData = () => {
     isManual?: boolean,
     skipCompanyCheck?: boolean,
     selectedCompany?: Company,
-    fromButton?: boolean
+    fromButton?: boolean,
+    batchMode: boolean = false
   ): Promise<void> => {
     console.log(`SyncData called at ${getCurrentTimestamp()} IST`);
-    setIsSyncing(true);
+    if (!batchMode) {
+      setIsSyncing(true);
+    }
 
     try {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
-      const workspaceId = pref?.userData?.workspaceId;
 
-      if (workspaceId) {
+      // Get all unique workspaceIds from companies array
+      const workspaceIds = getAllWorkspaceIdsFromCompanies(pref);
+
+      if (workspaceIds.length > 0) {
         const syncResponse = await getSyncWorkspace({
-          params: {
-            sellerWorkspaceId: workspaceId,
+          body: {
+            workspaceIds,
           },
         }).unwrap();
 
@@ -119,29 +124,29 @@ export const useSyncData = () => {
           return;
         }
 
-        if (syncResponse?.syncDate) {
-          const { formattedDate } = formatSyncDateForPreferences(
-            syncResponse.syncDate
-          );
+        // if (syncResponse?.syncDate) {
+        //   const { formattedDate } = formatSyncDateForPreferences(
+        //     syncResponse.syncDate
+        //   );
 
-          const updatedPreferences = {
-            ...pref,
-            settings: {
-              ...(pref?.settings || {}),
-              startDate: formattedDate,
-            },
-          };
+        //   const updatedPreferences = {
+        //     ...pref,
+        //     settings: {
+        //       ...(pref?.settings || {}),
+        //       startDate: formattedDate,
+        //     },
+        //   };
 
-          // @ts-ignore
-          await window.electron
-            .setPreferences(updatedPreferences)
-            .then(() =>
-              console.log('startDate saved in preferences:', formattedDate)
-            )
-            .catch((err) =>
-              console.error('Failed to update startDate in preferences:', err)
-            );
-        }
+        //   // @ts-ignore
+        //   await window.electron
+        //     .setPreferences(updatedPreferences)
+        //     .then(() =>
+        //       console.log('startDate saved in preferences:', formattedDate)
+        //     )
+        //     .catch((err) =>
+        //       console.error('Failed to update startDate in preferences:', err)
+        //     );
+        // }
       }
     } catch (error) {
       console.error('Error checking deletion status:', error);
@@ -151,9 +156,20 @@ export const useSyncData = () => {
       try {
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
+
+        // Get workspaceId from current syncing company using existing helper function
+        const currentCompany =
+          selectedCompany || getCurrentCompanyFromArray(pref);
+        const companyName = currentCompany?.name || '';
+        const defaultWorkspaceId = pref?.userData?.workspaceId || '';
+        const sellerWorkspaceId = await getMappedWorkspaceId(
+          companyName,
+          defaultWorkspaceId
+        );
+
         const erpSyncSettingsResponse = await updateErpSyncAdvancedSettings({
           params: {
-            sellerWorkspaceId: pref?.userData?.workspaceId || '',
+            sellerWorkspaceId: sellerWorkspaceId,
           },
         });
 
@@ -162,13 +178,25 @@ export const useSyncData = () => {
             erpSyncSettingsResponse.data;
           // @ts-ignore
           const pref = await window.electron?.getPreferences();
+
+          const companies = Array.isArray(pref?.settings?.companies)
+            ? pref.settings.companies
+            : [];
+
+          const updatedCompanies = companies.map((company: any) => ({
+            ...company,
+            excludedProductCategories:
+              responseData.excludedProductCategories ||
+              company.excludedProductCategories ||
+              '',
+          }));
+
           // @ts-ignore
           await window.electron?.setPreferences({
             ...pref,
             settings: {
               ...pref?.settings,
-              excludedProductCategories:
-                responseData.excludedProductCategories || '',
+              companies: updatedCompanies,
             },
           });
         }
@@ -182,34 +210,62 @@ export const useSyncData = () => {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
-      if (!pref?.settings?.companyNamePrev && !isManual) {
-        console.log('No connected company to auto sync');
-        setIsSyncing(false);
+      const companiesPrefList = Array.isArray(pref?.settings?.companies)
+        ? (pref?.settings?.companies as Company[])
+        : [];
+      const selectedCompanyNames = companiesPrefList
+        .filter((company: any) => company?.isSelected)
+        .map((company: any) => company?.name)
+        .filter(Boolean);
+
+      if (!batchMode && !selectedCompany && selectedCompanyNames.length > 0) {
+        for (const name of selectedCompanyNames) {
+          const companyEntry =
+            companiesPrefList.find((company) => company.name === name) || null;
+          await SyncData(
+            isManual,
+            skipCompanyCheck,
+            companyEntry,
+            fromButton,
+            true
+          );
+        }
         return;
       }
 
-      if (!pref?.settings?.companyNamePrev && fromButton) {
-        const companyName = pref?.settings?.companyName;
-        setCompanyNameFromPref(companyName);
-        setShowCompanyGuidDialog(true);
-        setIsSyncing(false);
-        return;
+      if (!batchMode) {
+        const currentCompany = getCurrentCompanyFromArray(pref);
+        if (!currentCompany && !isManual) {
+          console.log('No connected company to auto sync');
+          setIsSyncing(false);
+          return;
+        }
+
+        if (!currentCompany && fromButton) {
+          const companyName = currentCompany?.name || '';
+          setCompanyNameFromPref(companyName);
+          setShowCompanyGuidDialog(true);
+          setIsSyncing(false);
+          return;
+        }
       }
 
       const finalSelectedCompany =
         await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
-      const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
+      const allCompanies = Array.isArray(pref?.settings?.companies)
+        ? pref.settings.companies
+        : [];
+      const selectedCompanyData = allCompanies.find(
+        (company) =>
+          company.guid === finalSelectedCompany?.guid &&
+          company.name === finalSelectedCompany?.name
+      );
       const isDisconnectedCompany =
-        finalSelectedCompany &&
-        disconnectedCompanies.some(
-          (company) =>
-            company.guid === finalSelectedCompany.guid &&
-            company.name === finalSelectedCompany.name
-        );
+        finalSelectedCompany && selectedCompanyData?.isDisconnected === true;
 
-      if (isDisconnectedCompany) {
+      if (!batchMode && isDisconnectedCompany) {
         console.log('Selected company is disconnected, skipping sync');
         setIsSyncing(false);
         return;
@@ -223,47 +279,30 @@ export const useSyncData = () => {
 
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      const isDifferentCompany = isCompanyDifferent(prefs);
-
-      const shouldStop = await handleCompanyConfirmation(
-        skipCompanyCheck,
-        isManual,
-        pref,
-        activeCompanyName,
-        activeCompanyGUID,
-        isDifferentCompany,
-        setActiveCompanyGUID,
-        setActiveCompanyName,
-        setShowSyncConfirmation
+      const isDifferentCompany = isCompanyDifferent(
+        prefs,
+        finalSelectedCompany
       );
 
-      if (shouldStop) return;
+      if (!batchMode) {
+        const shouldStop = await handleCompanyConfirmation(
+          skipCompanyCheck,
+          isManual,
+          pref,
+          activeCompanyName,
+          activeCompanyGUID,
+          isDifferentCompany,
+          setActiveCompanyGUID,
+          setActiveCompanyName,
+          setShowSyncConfirmation
+        );
+
+        if (shouldStop) return;
+      }
 
       // @ts-ignore
       await window.electron?.logCompany(activeCompanyName);
       await updatePreviousCompanyPreferences(finalSelectedCompany);
-      // @ts-ignore
-      const updatedPref = await window.electron?.getPreferences();
-
-      const isTrialBalanceSynced = updatedPref?.settings?.isTrialBalanceSynced;
-      const companyNamePrev = updatedPref?.settings?.companyNamePrev;
-      const CUSTOMER_ALTERID =
-        updatedPref?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
-      if (
-        isTrialBalanceSynced !== true &&
-        updatedPref?.settings?.isCustomerMaster === true &&
-        CUSTOMER_ALTERID > 0
-      ) {
-        await handleTrialBalanceOnce(
-          updatedPref,
-          config,
-          finalSelectedCompany,
-          erpFileUploadAPI,
-          erpSystemCode,
-          companyCode,
-          sellerWorkspaceId
-        );
-      }
 
       await handleProductsAndCustomers(
         pref,
@@ -320,7 +359,9 @@ export const useSyncData = () => {
       // Upload log files
       await uploadLogFiles();
     } finally {
-      setIsSyncing(false);
+      if (!batchMode) {
+        setIsSyncing(false);
+      }
     }
   };
 
@@ -329,7 +370,8 @@ export const useSyncData = () => {
     isManual?: boolean,
     skipCompanyCheck?: boolean,
     selectedCompany?: Company,
-    fromButton?: boolean
+    fromButton?: boolean,
+    batchMode: boolean = false
   ): Promise<void> => {
     console.log(`SyncOrder called at ${getCurrentTimestamp()} IST sync_Order`);
 
@@ -339,127 +381,158 @@ export const useSyncData = () => {
 
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
-      // @ts-ignore
-      const workspaceId = configOrder?.userData?.workspaceId;
-      const response = await getSyncWorkspace({
-        params: {
-          sellerWorkspaceId: workspaceId || sellerWorkspaceId,
-        },
-      }).unwrap();
-      const taxMapping = response?.tax_mapping;
 
-      await saveTaxMappingToPreferences(taxMapping);
+      const orderCompaniesPrefList = Array.isArray(
+        configOrder?.settings?.companies
+      )
+        ? (configOrder?.settings?.companies as Company[])
+        : [];
+      const selectedCompanyNames = orderCompaniesPrefList
+        .filter((company: any) => company?.isSelected)
+        .map((company: any) => company?.name)
+        .filter(Boolean);
 
-      // @ts-ignore
-      const orderpref = await window.electron?.getPreferences();
+      if (!batchMode && !selectedCompany && selectedCompanyNames.length > 0) {
+        for (const name of selectedCompanyNames) {
+          const companyEntry =
+            orderCompaniesPrefList.find((company) => company.name === name) ||
+            null;
+          await SyncOrder(
+            isManual,
+            skipCompanyCheck,
+            companyEntry,
+            fromButton,
+            true
+          );
+        }
+        return;
+      }
 
-      if (!orderpref?.settings?.companyNamePrev && !isManual) {
+      const currentCompany = getCurrentCompanyFromArray(configOrder);
+      if (!batchMode && !currentCompany && !isManual) {
         console.log('No connected company to auto sync orders');
         setIsSyncing(false);
         return;
       }
 
-      // For manual sync, show dialog if no previous company GUID
-      if (!orderpref?.settings?.companyNamePrev && fromButton) {
-        const companyName = orderpref?.settings?.companyName;
+      // For manual sync, show dialog if no company name
+      if (!batchMode && !currentCompany && fromButton) {
+        const companyName = currentCompany?.name || '';
         setCompanyNameFromPref(companyName);
         setShowCompanyGuidDialog(true);
         setIsSyncing(false);
         return;
       }
 
-      validateSalesOrderSettings(orderpref);
-
       const finalSelectedCompany =
         await handleCompanySelection(selectedCompany);
 
-      // Check if the selected company is disconnected
-      const disconnectedCompanies =
-        orderpref?.settings?.disconnectedCompanies || [];
-      const isDisconnectedCompany =
-        finalSelectedCompany &&
-        disconnectedCompanies.some(
-          (company) =>
-            company.guid === finalSelectedCompany.guid &&
-            company.name === finalSelectedCompany.name
-        );
+      const companyNameForOrdersValidation =
+        finalSelectedCompany?.name || currentCompany?.name || '';
+      validateSalesOrderSettings(configOrder, companyNameForOrdersValidation);
 
-      if (isDisconnectedCompany) {
+      // Check if the selected company is disconnected
+      const companies = Array.isArray(configOrder?.settings?.companies)
+        ? configOrder.settings.companies
+        : [];
+      const selectedCompanyData = companies.find(
+        (company) =>
+          company.guid === finalSelectedCompany?.guid &&
+          company.name === finalSelectedCompany?.name
+      );
+      const isDisconnectedCompany =
+        finalSelectedCompany && selectedCompanyData?.isDisconnected === true;
+
+      if (!batchMode && isDisconnectedCompany) {
         console.log('Selected company is disconnected, skipping sync');
         setIsSyncing(false);
         return;
       }
 
       const { name: activeCompanyName, guid: activeCompanyGUID } =
-        await getActiveCompanyInfo(orderpref);
+        await getActiveCompanyInfo(configOrder);
       console.log('Active Company GUID syncData:', activeCompanyGUID);
 
       // Set current company info
       // @ts-ignore
       await window.electron?.setPreferences({
-        ...orderpref,
+        ...configOrder,
         settings: {
-          ...orderpref?.settings,
+          ...configOrder?.settings,
           companyName: finalSelectedCompany?.name,
         },
       });
 
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      const isDifferentCompany = isCompanyDifferent(prefs);
-
-      const shouldStop = await handleOrderCompanyConfirmation(
-        skipCompanyCheck,
-        isManual,
+      const isDifferentCompany = isCompanyDifferent(
         prefs,
-        activeCompanyName,
-        activeCompanyGUID,
-        isDifferentCompany,
-        setActiveCompanyGUID,
-        setActiveCompanyName,
-        setShowSyncConfirmation
+        finalSelectedCompany
       );
 
-      if (shouldStop) return;
+      if (!batchMode) {
+        const shouldStop = await handleOrderCompanyConfirmation(
+          skipCompanyCheck,
+          isManual,
+          prefs,
+          activeCompanyName,
+          activeCompanyGUID,
+          isDifferentCompany,
+          setActiveCompanyGUID,
+          setActiveCompanyName,
+          setShowSyncConfirmation
+        );
+
+        if (shouldStop) return;
+      }
 
       // @ts-ignore
       await window.electron?.logCompany(activeCompanyName);
 
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
-      await updateOrderPreferences(preferences, isManual);
 
       if (!config?.port) return;
       setOrderLoading(true);
 
       const hostname = buildHostname(
-        preferences?.settings?.ipAddress,
-        preferences?.settings?.port
+        configOrder?.settings?.ipAddress,
+        configOrder?.settings?.port
       );
 
       // Fetch sales orders
-      const latestAuditLogDate = prefs?.settings?.latestAuditLogDate;
-      const salesOrderDate = prefs?.settings?.salesOrderDate;
-      const epochTime = latestAuditLogDate || salesOrderDate;
+      const orderCompaniesPref = Array.isArray(prefs?.settings?.companies)
+        ? prefs.settings.companies
+        : [];
+      const currentCompanyForOrders = getCurrentCompanyFromArray(prefs);
+      const companyNameForOrders =
+        currentCompanyForOrders?.name || finalSelectedCompany?.name || '';
+      const companyOrderPrefs =
+        orderCompaniesPref.find(
+          (company: any) => company?.name === companyNameForOrders
+        ) || {};
+      const soLastSynctAt = companyOrderPrefs?.soLastSynctAt;
+      const soDate = companyOrderPrefs?.soDate;
+      const epochTime = soLastSynctAt || soDate;
 
       const ordersArray = await fetchSalesOrders(
-        preferences,
+        configOrder,
         prefs,
         epochTime,
         salesOrderApi,
         sellerWorkspaceId
       );
-      await updateLatestAuditLogDate(ordersArray, prefs);
+      await updateLatestAuditLogDate(ordersArray, prefs, companyNameForOrders);
 
       const updatedJson = await filterCancelledOrders(
         ordersArray,
-        finalSelectedCompany,
+        currentCompanyForOrders,
         hostname,
         isManual
       );
       await processOrders(
         updatedJson,
-        finalSelectedCompany,
+        currentCompanyForOrders,
         hostname,
         isManual
       );
@@ -491,45 +564,45 @@ export const useSyncData = () => {
   };
 
   // Confirmation handlers
-  const confirmCompany = async (
-    activeCompanyGUID: string,
-    checkCompanyName: string,
-    selectedCompany: Company
-  ): Promise<void> => {
-    if (!activeCompanyGUID) {
-      console.error('Active Company GUID is missing!');
-      return;
-    }
+  // const confirmCompany = async (
+  //   activeCompanyGUID: string,
+  //   checkCompanyName: string,
+  //   selectedCompany: Company
+  // ): Promise<void> => {
+  //   if (!activeCompanyGUID) {
+  //     console.error('Active Company GUID is missing!');
+  //     return;
+  //   }
 
-    console.log('check company', checkCompanyName);
+  //   console.log('check company', checkCompanyName);
 
-    // @ts-ignore
-    const pref = await window.electron?.getPreferences();
-    // @ts-ignore
-    await window.electron?.logCompany(checkCompanyName);
+  //   // @ts-ignore
+  //   const pref = await window.electron?.getPreferences();
+  //   // @ts-ignore
+  //   await window.electron?.logCompany(checkCompanyName);
 
-    setShowSyncConfirmation({ open: false, type: 'order' });
+  //   setShowSyncConfirmation({ open: false, type: 'order' });
 
-    if (showSyncConfirmation.type === 'order') {
-      await SyncOrder(true, true, selectedCompany);
-    } else {
-      try {
-        const response = await resetAlterId({
-          params: {
-            companyCode: companyCode || pref?.userData?.code,
-          },
-        });
+  //   if (showSyncConfirmation.type === 'order') {
+  //     await SyncOrder(true, true, selectedCompany);
+  //   } else {
+  //     try {
+  //       const response = await resetAlterId({
+  //         params: {
+  //           companyCode: companyCode || pref?.userData?.code,
+  //         },
+  //       });
 
-        if (response) {
-          await SyncData(true, true, selectedCompany);
-        }
-      } catch (error) {
-        console.error('Error resetting alter ID:', error);
-        // @ts-ignore
-        toast.error('Failed to reset alter ID. Please try again.');
-      }
-    }
-  };
+  //       if (response) {
+  //         await SyncData(true, true, selectedCompany);
+  //       }
+  //     } catch (error) {
+  //       console.error('Error resetting alter ID:', error);
+  //       // @ts-ignore
+  //       toast.error('Failed to reset alter ID. Please try again.');
+  //     }
+  //   }
+  // };
 
   const handleCancelSync = async (): Promise<void> => {
     setShowSyncConfirmation({ open: false, type: 'order' });
@@ -558,7 +631,7 @@ export const useSyncData = () => {
     showSyncConfirmation,
     showCompanyGuidDialog,
     companyNameFromPref,
-    confirmCompany,
+    // confirmCompany,
     setShowSyncConfirmation,
     handleCancelSync,
     handleCompanyGuidDialogConfirm,

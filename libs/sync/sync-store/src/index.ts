@@ -4,3 +4,7 @@ export * from './lib/auth';
 export * from './lib/mdm';
 export * from './lib/helpers';
 export * from './lib/workspace';
+export {
+  useGetAllLocationsQuery,
+  useLazyGetAllLocationsQuery,
+} from './lib/cfa/api';

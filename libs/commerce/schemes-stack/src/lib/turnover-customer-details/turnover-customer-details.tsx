@@ -3,14 +3,26 @@ import './turnover-customer-details.scss';
 
 import {
   AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
   EmptyViewNew,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  SiftScreenEnum,
+  ListInputItemOptions,
+  clearSearch,
+  dispatch,
+  getSchemeType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 import {
@@ -24,6 +36,8 @@ import { TurnOverInvoiceValidationStatus } from '../turnover-pending-invoices/ho
 import { turnoverCustomerSchemesConfig } from './configs/turnover-customer-schemes';
 import { turnoverCustomerInvoicesConfig } from './configs/turnover-customer-invoices';
 import { isEmpty } from 'lodash';
+import { SlabProgress } from '@zonofi/commerce-common';
+import { useNavigate } from 'react-router-dom';
 
 const getSchemeStatusTagClass = (status: TurnOverCustomerSchemeStatus) => {
   switch (status) {
@@ -87,16 +101,23 @@ const getSlabRingClass = (
 };
 
 export const TurnoverCustomerDetails: React.FC = () => {
+  const navigate = useNavigate();
+  const schemeType = useAppSelector(getSchemeType);
   const {
     customerSummaryDetails,
     selectedTab,
     handleTabChange,
+    handleViewScheme,
     invoiceFilter,
     setInvoiceFilter,
     openCalender,
     setOpenCalender,
     dateRange,
     setDateRange,
+    sortBy,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     pageNo,
     setPageNo,
     pageSize,
@@ -108,12 +129,17 @@ export const TurnoverCustomerDetails: React.FC = () => {
     paginatedList,
     handleKeyEnter,
     onClearSearch,
+    slabNames,
   } = useTurnoverCustomerDetails();
 
   const columns = useReactTableCell(
     (selectedTab === 'schemes'
       ? (turnoverCustomerSchemesConfig as any)
-      : (turnoverCustomerInvoicesConfig as any)) as any
+      : (turnoverCustomerInvoicesConfig as any)) as any,
+    setSortBy,
+    sortDirection,
+    (dir: string) => setSortDirection(dir),
+    SHARED_SVGS.SortIcon
   );
 
   // Memoized table data functions for better performance
@@ -125,6 +151,14 @@ export const TurnoverCustomerDetails: React.FC = () => {
           100,
           Math.round((scheme.contributionAmount / slabTarget) * 100)
         );
+
+        const remainingAmount = Math.max(
+          0,
+          slabTarget - scheme.contributionAmount
+        );
+
+        const currentSlabName = scheme.slab.slabName || 'Current Slab';
+        const nextSlabName = 'Next Slab';
 
         return {
           id: scheme.id,
@@ -167,25 +201,54 @@ export const TurnoverCustomerDetails: React.FC = () => {
           contributionSKUs: String(scheme.contributionSKUs),
           contributionAmount: getFormattedAmount(scheme.contributionAmount),
           slab: (
-            <div className="turnover-customer-details-slab-cell">
-              <div
-                className={`turnover-customer-details-slab-ring ${getSlabRingClass(
-                  scheme.slab.slabName
-                )}`}
-                style={
-                  {
-                    ['--turnover-customer-details-progress' as any]: `${progress}%`,
-                  } as React.CSSProperties
-                }
-              >
-                <div className="turnover-customer-details-slab-ring-inner" />
-              </div>
-            </div>
+            <SlabProgress
+              sourceName={'S1'}
+              destName={'S2'}
+              progress={progress}
+              tooltipContent={
+                <div style={{ padding: '8px' }}>
+                  <p
+                    className="primary-font-regular"
+                    style={{ fontWeight: 500, marginBottom: 0.5 }}
+                  >
+                    {currentSlabName}{' '}
+                    {progress === 100 ? 'Completed' : 'In Progress'}
+                  </p>
+                  {remainingAmount > 0 ? (
+                    <p
+                      className="primary-font-semibold"
+                      style={{ marginBottom: 0.5 }}
+                    >
+                      Achieve {getFormattedAmount(remainingAmount)} to reach{' '}
+                      {nextSlabName}
+                    </p>
+                  ) : (
+                    <p
+                      className="primary-font-semiboold"
+                      style={{ marginBottom: 0.5 }}
+                    >
+                      Target achieved! 🎉
+                    </p>
+                  )}
+                  <p
+                    className="primary-font-bold"
+                    style={{ fontWeight: 600, marginBottom: 0.5 }}
+                  >
+                    Current: {getFormattedAmount(scheme.contributionAmount)}
+                  </p>
+                </div>
+              }
+            />
           ),
+          contributionAmount:
+            schemeType === 'POINTS'
+              ? scheme.contributionAmount?.toString() || '0'
+              : getFormattedAmount(scheme.contributionAmount),
           action: (
             <button
               type="button"
               className="turnover-customer-details-action-link"
+              onClick={() => handleViewScheme(scheme.id)}
             >
               <GetString
                 text={scheme.actionLabel}
@@ -198,7 +261,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
         };
       });
     },
-    []
+    [handleViewScheme]
   );
 
   const getInvoicesTableData = useCallback(
@@ -218,11 +281,23 @@ export const TurnoverCustomerDetails: React.FC = () => {
           id: inv.id,
           invoiceNumber: (
             <div>
-              <GetString
-                text={inv.invoiceNumber}
-                fontSize="14px"
-                fontColor="#32A7E8"
-              />
+              <button
+                type="button"
+                className="turnover-pending-invoices-invoice-link"
+                onClick={() => {
+                  navigate(
+                    `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                      inv.id
+                    )}?fromCustomer=${customerSummaryDetails.customerCode}`
+                  );
+                }}
+              >
+                <GetString
+                  text={inv.invoiceNumber}
+                  fontSize="14px"
+                  fontColor="#32A7E8"
+                />
+              </button>
               <GetString
                 text={inv.invoiceDate}
                 fontSize="12px"
@@ -273,7 +348,10 @@ export const TurnoverCustomerDetails: React.FC = () => {
           invoiceSKUs: String(inv.invoiceSKUs),
           invoiceAmount: getFormattedAmount(inv.invoiceAmount),
           contributionSKUs: String(inv.contributionSKUs),
-          contributionAmount: getFormattedAmount(inv.contributionAmount),
+          contributionAmount:
+            schemeType === 'POINTS'
+              ? inv.contributionAmount?.toString() || '0'
+              : getFormattedAmount(inv.contributionAmount),
           submittedBy: (
             <div className="turnover-customer-details-submitted-by">
               <GetString text={inv.submittedBy.name} fontSize="14px" />
@@ -284,7 +362,6 @@ export const TurnoverCustomerDetails: React.FC = () => {
               />
             </div>
           ),
-          action: <KebabMenu options={[]} />,
         };
       });
     },
@@ -308,6 +385,11 @@ export const TurnoverCustomerDetails: React.FC = () => {
     [selectedTab, customerSummaryDetails.kpis.totalSchemes]
   );
 
+  const handleBack = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS);
+    dispatch(clearSearch());
+  };
+
   return (
     <div className="turnover-customer-details">
       <div className="turnover-customer-details-header">
@@ -315,7 +397,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
           <button
             type="button"
             className="turnover-customer-details-back-btn"
-            onClick={() => window.history.back()}
+            onClick={handleBack}
           >
             <img
               src={SHARED_SVGS.LeftArrow}
@@ -387,9 +469,14 @@ export const TurnoverCustomerDetails: React.FC = () => {
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                customerSummaryDetails.kpis.ourProductsAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? customerSummaryDetails.kpis.ourProductsAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      customerSummaryDetails.kpis.ourProductsAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />
@@ -409,19 +496,107 @@ export const TurnoverCustomerDetails: React.FC = () => {
           </div>
           <div className="turnover-customer-details-kpi">
             <GetString
-              text="Contribution Amount"
+              text="Contribution"
               fontSize="12px"
               fontStyle="regular"
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                customerSummaryDetails.kpis.contributionAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? customerSummaryDetails.kpis.contributionAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      customerSummaryDetails.kpis.contributionAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />
           </div>
+          {customerSummaryDetails.slab && (
+            <div className="turnover-customer-details-kpi">
+              <GetString
+                text="Slab Progress"
+                fontSize="12px"
+                fontStyle="regular"
+                fontColor="#8C8C8C"
+              />
+              <div className="turnover-customer-details-slab-progress">
+                <SlabProgress
+                  sourceName={slabNames.currentSlab}
+                  destName={slabNames.nextSlab}
+                  progress={Math.min(
+                    100,
+                    Math.round(
+                      (customerSummaryDetails.kpis.contributionAmount /
+                        (customerSummaryDetails.slab.slabTargetAmount || 1)) *
+                        100
+                    )
+                  )}
+                  tooltipContent={
+                    <div style={{ padding: '8px' }}>
+                      <span
+                        className="primary-font-regular"
+                        style={{ fontWeight: 500, marginBottom: 8 }}
+                      >
+                        {customerSummaryDetails.slab.slabName}{' '}
+                        {Math.min(
+                          100,
+                          Math.round(
+                            (customerSummaryDetails.kpis.contributionAmount /
+                              (customerSummaryDetails.slab.slabTargetAmount ||
+                                1)) *
+                              100
+                          )
+                        ) === 100
+                          ? 'Completed'
+                          : 'In Progress'}
+                      </span>
+                      {customerSummaryDetails.slab.slabTargetAmount >
+                      customerSummaryDetails.kpis.contributionAmount ? (
+                        <span
+                          className="primary-font-semibold"
+                          style={{ marginBottom: 8 }}
+                        >
+                          Achieve{' '}
+                          {schemeType === 'POINTS'
+                            ? (
+                                customerSummaryDetails.slab.slabTargetAmount -
+                                customerSummaryDetails.kpis.contributionAmount
+                              )?.toString() || '0'
+                            : getFormattedAmount(
+                                customerSummaryDetails.slab.slabTargetAmount -
+                                  customerSummaryDetails.kpis.contributionAmount
+                              )}{' '}
+                          to reach {slabNames.nextSlab}
+                        </span>
+                      ) : (
+                        <span
+                          className="primary-font-semiboold"
+                          style={{ marginBottom: 8 }}
+                        >
+                          Target achieved! 🎉
+                        </span>
+                      )}
+                      <span
+                        className="primary-font-bold"
+                        style={{ fontWeight: 600, marginBottom: 8 }}
+                      >
+                        Current:{' '}
+                        {schemeType === 'POINTS'
+                          ? customerSummaryDetails.kpis.contributionAmount?.toString() ||
+                            '0'
+                          : getFormattedAmount(
+                              customerSummaryDetails.kpis.contributionAmount
+                            )}
+                      </span>
+                    </div>
+                  }
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -549,7 +724,14 @@ export const TurnoverCustomerDetails: React.FC = () => {
             }}
             SiftScreenType={SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS}
             filter={{
-              listInputItemOptions: [],
+              listInputItemOptions:
+                selectedTab === 'schemes'
+                  ? [ListInputItemOptions.schemeActiveStatus]
+                  : [
+                      ListInputItemOptions.turnoverInvoiceStatus,
+                      ListInputItemOptions.turnoverInvoiceValidationStatus,
+                      ListInputItemOptions.turnoverCustomerAppliedScheme,
+                    ],
             }}
             calendar={{
               dateSelectionRange: {
@@ -575,6 +757,7 @@ export const TurnoverCustomerDetails: React.FC = () => {
               paddingRight: 0,
             }}
           />
+          <AppliedSmartFilterView />
         </div>
 
         <div className="turnover-customer-details-table-wrapper">

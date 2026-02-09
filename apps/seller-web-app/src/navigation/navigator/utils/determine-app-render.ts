@@ -8,8 +8,8 @@ import {
 } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import { matchRoutes, Location } from 'react-router-dom';
-import onboardingRoutes from '../routes-split/onboardingRoutes';
-import noAuthRoutes from '../routes-split/no-auth-routes';
+import { onboardingRoutes } from '../routes-split/onboardingRoutes';
+import { noAuthRoutes } from '../routes-split/no-auth-routes';
 
 export function determineShouldTurnoverSchemesAppBeRendered(
   loggedInUserType,
@@ -126,9 +126,9 @@ export function determineShouldSuperAdminAppBeRendered(
 }
 
 export function isPathOnboarding(location: Location) {
-  return onboardingRoutes.map(({ value }) => value).includes(location.pathname);
+  return onboardingRoutes.map(({ path }) => path).includes(location.pathname);
 }
 
 export function isPathNoAuth(location: Location) {
-  return noAuthRoutes.map(({ value }) => value).includes(location.pathname);
+  return noAuthRoutes.map(({ path }) => path).includes(location.pathname);
 }

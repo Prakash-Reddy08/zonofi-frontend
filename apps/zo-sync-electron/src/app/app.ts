@@ -307,8 +307,9 @@ export default class App {
     function initializeCronJobsOnStartup() {
       try {
         console.log('Initializing cron jobs on app startup...');
+        // Run migration first, then reload preferences to get the new structure
+        migratePreferencesToNewStructure();
         const savedPreferences = loadPreferences();
-        initializeStartDate(savedPreferences);
         if (
           savedPreferences?.settings?.syncType === 'Automatic Sync' &&
           savedPreferences?.settings?.frequency > 0
@@ -352,7 +353,17 @@ export default class App {
 
           if (response?.data) {
             const preferences = loadPreferences();
-            const startDate = preferences?.settings?.startDate;
+
+            // Get startDate from companies array
+            const currentCompanyName = getCurrentCompanyName(preferences);
+            const companies = Array.isArray(preferences?.settings?.companies)
+              ? preferences.settings.companies
+              : [];
+            const currentCompany = companies.find(
+              (company: any) => company?.name === currentCompanyName
+            );
+            const startDate =
+              currentCompany?.startDate || preferences?.settings?.startDate;
 
             parser.parseString(response.data, (err, result) => {
               if (err) {
@@ -422,8 +433,8 @@ export default class App {
 
                 minAlterId = Math.min(...allAlterIds);
                 maxAlterId = Math.max(...allAlterIds);
-                console.log('Minimum ALTERID for all vouchers:', minAlterId);
-                console.log('Highest ALTERID for all vouchers:', maxAlterId);
+                console.log('Minimum ALTERID from all vouchers:', minAlterId);
+                console.log('Highest ALTERID from all vouchers:', maxAlterId);
               } else {
                 console.log(
                   'No vouchers found for any date >= startDate:',
@@ -516,7 +527,7 @@ export default class App {
             },
           });
           const savedPreferences = loadPreferences();
-          const currentCompanyName = savedPreferences?.settings?.companyName;
+          const currentCompanyName = getCurrentCompanyName(savedPreferences);
 
           console.log('hostname: ', hostname);
           if (response?.data) {
@@ -543,10 +554,6 @@ export default class App {
                 const maxAlterId = Math.max(...alterIds);
                 console.log('Highest ALTERID:', maxAlterId);
 
-                const currentCompany = savedPreferences?.settings?.companyName;
-                const currentCompanyName =
-                  savedPreferences?.settings?.companyName;
-
                 const voucherNumbers = vouchers.map((voucher) => {
                   return voucher?.VOUCHERNUMBER?.[0] || voucher?.VOUCHERNUMBER;
                 });
@@ -558,28 +565,57 @@ export default class App {
                   app.getPath('userData')
                 );
 
-                if (
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
-                    currentCompanyName
-                  ] ||
-                  savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
-                    currentCompanyName
-                  ] < maxAlterId
-                ) {
-                  savePreferences({
-                    ...savedPreferences,
-                    TEMP_VOUCHERS_ALTERID: {
-                      ...savedPreferences.TEMP_VOUCHERS_ALTERID,
-                      [workspaceId]: {
-                        ...(savedPreferences.TEMP_VOUCHERS_ALTERID?.[
-                          workspaceId
-                        ] || {}),
-                        [currentCompanyName]: maxAlterId,
+                const targetCompanyName = currentCompanyName;
+                const companies = Array.isArray(
+                  savedPreferences?.settings?.companies
+                )
+                  ? savedPreferences.settings.companies
+                  : [];
+
+                if (targetCompanyName && companies.length) {
+                  let preferencesUpdated = false;
+                  const updatedCompanies = companies.map((company) => {
+                    if (company?.name !== targetCompanyName) {
+                      return company;
+                    }
+                    const existingMapping = company?.alterIds?.mapping || {};
+                    const existingTempAlterId =
+                      existingMapping?.temp_vouchers_alterid;
+
+                    if (
+                      existingTempAlterId !== undefined &&
+                      existingTempAlterId !== null &&
+                      Number(existingTempAlterId) >= maxAlterId
+                    ) {
+                      return company;
+                    }
+
+                    preferencesUpdated = true;
+                    return {
+                      ...company,
+                      alterIds: {
+                        ...company?.alterIds,
+                        mapping: {
+                          ...existingMapping,
+                          temp_vouchers_alterid: maxAlterId,
+                        },
                       },
-                    },
+                    };
                   });
+
+                  if (preferencesUpdated) {
+                    const cleanedPreferences = { ...savedPreferences };
+                    delete cleanedPreferences.VOUCHERS_ALTERID;
+                    delete cleanedPreferences.TEMP_VOUCHERS_ALTERID;
+
+                    savePreferences({
+                      ...cleanedPreferences,
+                      settings: {
+                        ...(cleanedPreferences.settings || {}),
+                        companies: updatedCompanies,
+                      },
+                    });
+                  }
                 }
               } else {
                 saveVoucherNumbersToFile(
@@ -645,8 +681,7 @@ export default class App {
     const getLatestAlterIdAndUpdateCustomer = (
       type: string,
       data: any,
-      workspaceId: string,
-      companyNamePrev?: string
+      workspaceId: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -670,31 +705,52 @@ export default class App {
           console.log('customerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.companyName;
-          const currentCompanyName = savedPreferences?.settings?.companyName;
+          const targetCompanyName = getCurrentCompanyName(savedPreferences);
+          const companies = Array.isArray(savedPreferences?.settings?.companies)
+            ? savedPreferences.settings.companies
+            : [];
 
-          // Only proceed if we have a current company name
-          if (currentCompanyName) {
-            // Update workspace-based alter ID with nested company structure
-            if (
-              !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
-              !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] ||
-              !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId][
-                currentCompanyName
-              ] ||
-              savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId][
-                currentCompanyName
-              ] < latestAlterId
-            ) {
-              savePreferences({
-                ...savedPreferences,
-                TEMP_CUSTOMER_ALTERID: {
-                  ...savedPreferences.TEMP_CUSTOMER_ALTERID,
-                  [workspaceId]: {
-                    ...(savedPreferences.TEMP_CUSTOMER_ALTERID?.[workspaceId] ||
-                      {}),
-                    [currentCompanyName]: latestAlterId,
+          if (targetCompanyName && companies.length) {
+            let preferencesUpdated = false;
+            const updatedCompanies = companies.map((company) => {
+              if (company?.name !== targetCompanyName) {
+                return company;
+              }
+              const existingMapping = company?.alterIds?.mapping || {};
+              const existingTempAlterId =
+                existingMapping?.temp_customer_alterid;
+
+              if (
+                existingTempAlterId !== undefined &&
+                existingTempAlterId !== null &&
+                Number(existingTempAlterId) >= latestAlterId
+              ) {
+                return company;
+              }
+
+              preferencesUpdated = true;
+              return {
+                ...company,
+                alterIds: {
+                  ...company?.alterIds,
+                  mapping: {
+                    ...existingMapping,
+                    temp_customer_alterid: latestAlterId,
                   },
+                },
+              };
+            });
+
+            if (preferencesUpdated) {
+              const cleanedPreferences = { ...savedPreferences };
+              delete cleanedPreferences.CUSTOMER_ALTERID;
+              delete cleanedPreferences.TEMP_CUSTOMER_ALTERID;
+
+              savePreferences({
+                ...cleanedPreferences,
+                settings: {
+                  ...(cleanedPreferences.settings || {}),
+                  companies: updatedCompanies,
                 },
               });
             }
@@ -706,8 +762,7 @@ export default class App {
     const getLatestAlterIdAndUpdateProduct = (
       type: string,
       data: any,
-      workspaceId: string,
-      companyNamePrev?: string
+      workspaceId: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -731,31 +786,51 @@ export default class App {
           console.log('productAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.companyName;
-          const currentCompanyName = savedPreferences?.settings?.companyName;
+          const targetCompanyName = getCurrentCompanyName(savedPreferences);
+          const companies = Array.isArray(savedPreferences?.settings?.companies)
+            ? savedPreferences.settings.companies
+            : [];
 
-          // Only proceed if we have a current company name
-          if (currentCompanyName) {
-            // Update workspace-based alter ID with nested company structure
-            if (
-              !savedPreferences?.TEMP_PRODUCT_ALTERID ||
-              !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] ||
-              !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId][
-                currentCompanyName
-              ] ||
-              savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId][
-                currentCompanyName
-              ] < latestAlterId
-            ) {
-              savePreferences({
-                ...savedPreferences,
-                TEMP_PRODUCT_ALTERID: {
-                  ...savedPreferences.TEMP_PRODUCT_ALTERID,
-                  [workspaceId]: {
-                    ...(savedPreferences.TEMP_PRODUCT_ALTERID?.[workspaceId] ||
-                      {}),
-                    [currentCompanyName]: latestAlterId,
+          if (targetCompanyName && companies.length) {
+            let preferencesUpdated = false;
+            const updatedCompanies = companies.map((company) => {
+              if (company?.name !== targetCompanyName) {
+                return company;
+              }
+              const existingMapping = company?.alterIds?.mapping || {};
+              const existingTempAlterId = existingMapping?.temp_product_alterid;
+
+              if (
+                existingTempAlterId !== undefined &&
+                existingTempAlterId !== null &&
+                Number(existingTempAlterId) >= latestAlterId
+              ) {
+                return company;
+              }
+
+              preferencesUpdated = true;
+              return {
+                ...company,
+                alterIds: {
+                  ...company?.alterIds,
+                  mapping: {
+                    ...existingMapping,
+                    temp_product_alterid: latestAlterId,
                   },
+                },
+              };
+            });
+
+            if (preferencesUpdated) {
+              const cleanedPreferences = { ...savedPreferences };
+              delete cleanedPreferences.PRODUCT_ALTERID;
+              delete cleanedPreferences.TEMP_PRODUCT_ALTERID;
+
+              savePreferences({
+                ...cleanedPreferences,
+                settings: {
+                  ...(cleanedPreferences.settings || {}),
+                  companies: updatedCompanies,
                 },
               });
             }
@@ -767,8 +842,7 @@ export default class App {
     const getLatestAlterIdAndUpdateVoucherProduct = (
       type: string,
       data: any,
-      workspaceId: string,
-      companyNamePrev?: string
+      workspaceId: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -792,32 +866,50 @@ export default class App {
           console.log('voucherProductAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.companyName;
-          const currentCompanyName = savedPreferences?.settings?.companyName;
+          const targetCompanyName = getCurrentCompanyName(savedPreferences);
+          const companies = Array.isArray(savedPreferences?.settings?.companies)
+            ? savedPreferences.settings.companies
+            : [];
 
-          // Only proceed if we have a current company name
-          if (currentCompanyName) {
-            // Update workspace-based alter ID with nested company structure
-            if (
-              !savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID ||
-              !savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId] ||
-              !savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId][
-                currentCompanyName
-              ] ||
-              savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId][
-                currentCompanyName
-              ] < latestAlterId
-            ) {
-              savePreferences({
-                ...savedPreferences,
-                TEMP_VOUCHERS_PRODUCTS_ALTERID: {
-                  ...savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID,
-                  [workspaceId]: {
-                    ...(savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[
-                      workspaceId
-                    ] || {}),
-                    [currentCompanyName]: latestAlterId,
+          if (targetCompanyName && companies.length) {
+            let preferencesUpdated = false;
+            const updatedCompanies = companies.map((company) => {
+              if (company?.name !== targetCompanyName) {
+                return company;
+              }
+              const existingMapping = company?.alterIds?.mapping || {};
+              const existingTempAlterId =
+                existingMapping?.temp_voucher_products_alterid;
+
+              if (
+                existingTempAlterId !== undefined &&
+                existingTempAlterId !== null &&
+                Number(existingTempAlterId) >= latestAlterId
+              ) {
+                return company;
+              }
+
+              preferencesUpdated = true;
+              return {
+                ...company,
+                alterIds: {
+                  ...company?.alterIds,
+                  mapping: {
+                    ...existingMapping,
+                    temp_voucher_products_alterid: latestAlterId,
                   },
+                },
+              };
+            });
+
+            if (preferencesUpdated) {
+              const cleanedPreferences = { ...savedPreferences };
+
+              savePreferences({
+                ...cleanedPreferences,
+                settings: {
+                  ...(cleanedPreferences.settings || {}),
+                  companies: updatedCompanies,
                 },
               });
             }
@@ -839,14 +931,12 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
-          const savedPreferences = loadPreferences();
 
           if (response?.data) {
             getLatestAlterIdAndUpdateCustomer(
               'LEDGER',
               response?.data,
-              workspaceId,
-              savedPreferences?.settings?.companyNamePrev
+              workspaceId
             );
             return response?.data;
           }
@@ -899,14 +989,12 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
-          const savedPreferences = loadPreferences();
 
           if (response?.data) {
             getLatestAlterIdAndUpdateProduct(
               'STOCKITEM',
               response?.data,
-              workspaceId,
-              savedPreferences?.settings?.companyNamePrev
+              workspaceId
             );
             return response?.data;
           }
@@ -927,12 +1015,10 @@ export default class App {
         }
         try {
           const response = await axios.post(hostname, xmlReqData);
-          const savedPreferences = loadPreferences();
           getLatestAlterIdAndUpdateVoucherProduct(
             'STOCKITEM',
             response?.data,
-            workspaceId,
-            savedPreferences?.settings?.companyNamePrev
+            workspaceId
           );
           return response.data;
         } catch (error) {
@@ -945,8 +1031,7 @@ export default class App {
     const getLatestAlterIdAndUpdateVoucherCustomers = (
       type: string,
       data: any,
-      workspaceId: string,
-      companyNamePrev?: string
+      workspaceId: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -970,34 +1055,62 @@ export default class App {
           console.log('voucherCustomerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.companyName;
           const currentCompanyName = savedPreferences?.settings?.companyName;
 
           // Only proceed if we have a current company name
           if (currentCompanyName) {
             // Update workspace-based alter ID with nested company structure
-            if (
-              !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID ||
-              !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] ||
-              !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
-                currentCompanyName
-              ] ||
-              savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
-                currentCompanyName
-              ] < latestAlterId
-            ) {
-              savePreferences({
-                ...savedPreferences,
-                TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
-                  ...savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
-                  [workspaceId]: {
-                    ...(savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[
-                      workspaceId
-                    ] || {}),
-                    [currentCompanyName]: latestAlterId,
+            const targetCompanyName = currentCompanyName;
+            const companies = Array.isArray(
+              savedPreferences?.settings?.companies
+            )
+              ? savedPreferences.settings.companies
+              : [];
+
+            if (targetCompanyName && companies.length) {
+              let preferencesUpdated = false;
+              const updatedCompanies = companies.map((company) => {
+                if (company?.name !== targetCompanyName) {
+                  return company;
+                }
+                const existingMapping = company?.alterIds?.mapping || {};
+                const existingTempAlterId =
+                  existingMapping?.temp_voucher_customers_alterid;
+
+                if (
+                  existingTempAlterId !== undefined &&
+                  existingTempAlterId !== null &&
+                  Number(existingTempAlterId) >= latestAlterId
+                ) {
+                  return company;
+                }
+
+                preferencesUpdated = true;
+                return {
+                  ...company,
+                  alterIds: {
+                    ...company?.alterIds,
+                    mapping: {
+                      ...existingMapping,
+                      temp_voucher_customers_alterid: latestAlterId,
+                    },
                   },
-                },
+                };
               });
+
+              if (preferencesUpdated) {
+                const cleanedPreferences = { ...savedPreferences };
+                delete cleanedPreferences.VOUCHERS_CUSTOMERS_ALTERID;
+                delete cleanedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID;
+
+                savePreferences({
+                  ...cleanedPreferences,
+                  settings: {
+                    ...(cleanedPreferences.settings || {}),
+                    companies: updatedCompanies,
+                  },
+                });
+              }
             }
           }
         }
@@ -1017,14 +1130,12 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
-          const savedPreferences = loadPreferences();
 
           if (response?.data) {
             getLatestAlterIdAndUpdateVoucherCustomers(
               'LEDGER',
               response?.data,
-              workspaceId,
-              savedPreferences?.settings?.companyNamePrev
+              workspaceId
             );
             return response?.data;
           }
@@ -1276,7 +1387,7 @@ export default class App {
 
     ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
       const savedPreferences = loadPreferences();
-      const companyNamePrev = savedPreferences?.settings?.companyNamePrev;
+      const companyName = savedPreferences?.settings?.companyName;
 
       const processFilesInFolder = async (finalFolderPath) => {
         console.log('Checking the folder path');
@@ -1363,7 +1474,7 @@ export default class App {
       };
 
       if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
-        if (!companyNamePrev) {
+        if (!companyName) {
           return {
             success: false,
             message: 'No files found',
@@ -1371,18 +1482,18 @@ export default class App {
           };
         }
 
-        const substituteCompanyName = companyNamePrev.replace(
+        const substituteCompanyName = companyName.replace(
           /[\/\\:*?"<>|]/g,
           '-'
         );
-        const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+        const companyGuid = savedPreferences?.settings?.companyGuid;
 
         let finalFolderPath = folderPath;
         const companyNameFolderPath = path.join(
           folderPath,
           substituteCompanyName
         );
-        const companyGuidFolderPath = path.join(folderPath, companyGuidPrev);
+        const companyGuidFolderPath = path.join(folderPath, companyGuid);
 
         if (existsSync(companyNameFolderPath)) {
           finalFolderPath = companyNameFolderPath;
@@ -1426,6 +1537,10 @@ export default class App {
         const validFiles = [];
 
         const savedPreferences = loadPreferences();
+        const customSettings =
+          savedPreferences?.userData?.selectedErpType === 'CUSTOM'
+            ? getCustomSettings(savedPreferences)
+            : savedPreferences?.settings;
         const {
           isSyncCustomer,
           isSyncProducts,
@@ -1437,7 +1552,7 @@ export default class App {
           isSyncTrialBalance,
           isSyncOrderInbound,
           isSyncDispatchInbound,
-        } = savedPreferences?.settings || {};
+        } = customSettings || {};
 
         const masterSyncMap = {
           CUSTOMER_MASTER: isSyncCustomer,
@@ -1542,19 +1657,22 @@ export default class App {
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
         const savedPreferences = loadPreferences();
+        const customSettings =
+          savedPreferences?.userData?.selectedErpType === 'CUSTOM'
+            ? getCustomSettings(savedPreferences)
+            : savedPreferences?.settings;
         const filters = {
-          isSyncCustomer: savedPreferences?.settings?.isSyncCustomer,
-          isSyncProducts: savedPreferences?.settings?.isSyncProducts,
-          isSyncPriceList: savedPreferences?.settings?.isSyncPriceList,
-          isSyncInvoices: savedPreferences?.settings?.isSyncInvoices,
-          isSyncLedger: savedPreferences?.settings?.isSyncLedger,
-          isSyncCfa: savedPreferences?.settings?.isSyncCfa,
-          isSyncDivisions: savedPreferences?.settings?.isSyncDivisions,
-          isSyncTrialBalance: savedPreferences?.settings?.isSyncTrialBalance,
-          isSyncOrderInbound: savedPreferences?.settings?.isSyncOrderInbound,
-          isSyncDispatchInbound:
-            savedPreferences?.settings?.isSyncDispatchInbound,
-          isAll: savedPreferences?.settings?.isAll,
+          isSyncCustomer: customSettings?.isSyncCustomer,
+          isSyncProducts: customSettings?.isSyncProducts,
+          isSyncPriceList: customSettings?.isSyncPriceList,
+          isSyncInvoices: customSettings?.isSyncInvoices,
+          isSyncLedger: customSettings?.isSyncLedger,
+          isSyncCfa: customSettings?.isSyncCfa,
+          isSyncDivisions: customSettings?.isSyncDivisions,
+          isSyncTrialBalance: customSettings?.isSyncTrialBalance,
+          isSyncOrderInbound: customSettings?.isSyncOrderInbound,
+          isSyncDispatchInbound: customSettings?.isSyncDispatchInbound,
+          isAll: customSettings?.isAll,
         };
 
         let files = readdirSync(folderPath).filter((file) =>
@@ -1658,30 +1776,30 @@ export default class App {
     ipcMain.handle('moveLocalInvoicesFiles', async (event, { folderPath }) => {
       try {
         const savedPreferences = loadPreferences();
-        const companyNamePrev = savedPreferences?.settings?.companyNamePrev;
+        const companyName = savedPreferences?.settings?.companyName;
         const erpSystemCode = savedPreferences?.userData?.selectedErpType;
 
         let finalFolderPath = folderPath;
 
         if (erpSystemCode === 'TALLY') {
-          if (!companyNamePrev) {
+          if (!companyName) {
             return {
               success: false,
               message: 'No company name found in preferences',
             };
           }
 
-          const substituteCompanyName = companyNamePrev.replace(
+          const substituteCompanyName = companyName.replace(
             /[\/\\:*?"<>|]/g,
             '-'
           );
-          const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+          const companyGuid = savedPreferences?.settings?.companyGuid;
 
           const companyNameFolderPath = path.join(
             folderPath,
             substituteCompanyName
           );
-          const companyGuidFolderPath = path.join(folderPath, companyGuidPrev);
+          const companyGuidFolderPath = path.join(folderPath, companyGuid);
 
           if (existsSync(companyNameFolderPath)) {
             finalFolderPath = companyNameFolderPath;
@@ -1755,223 +1873,875 @@ export default class App {
         : 'preferences.json';
     const preferencesFile = path.join(userDataPath, fileName);
 
+    function migratePreferencesToNewStructure() {
+      try {
+        // Check if preferences file exists
+        if (!existsSync(preferencesFile)) {
+          console.log('Preferences file does not exist, skipping migration');
+          return;
+        }
+
+        // Create backup of the old preferences file before migration
+        const timestamp = new Date()
+          .toISOString()
+          .replace(/[:.]/g, '-')
+          .slice(0, -5);
+        const backupFileName = `${path.basename(preferencesFile, path.extname(preferencesFile))}_backup_${timestamp}${path.extname(preferencesFile)}`;
+        const backupFilePath = path.join(
+          path.dirname(preferencesFile),
+          backupFileName
+        );
+
+        try {
+          const preferencesContent = readFileSync(preferencesFile, 'utf8');
+          writeFileSync(backupFilePath, preferencesContent, 'utf8');
+          console.log(`Backup created successfully: ${backupFilePath}`);
+        } catch (backupError) {
+          console.error('Error creating backup file:', backupError);
+          // Continue with migration even if backup fails, but log the error
+        }
+
+        const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
+
+        // Check if migration is already done by checking for new structure
+        // New structure indicators:
+        // 1. Companies array exists in settings
+        // 2. Companies have alterIds.mapping OR companies have companyType === 'CUSTOM'
+        // 3. Old structure indicators are missing (no root-level ALTERID keys, no companyName at root)
+        const hasCompaniesArray =
+          Array.isArray(preferences?.settings?.companies) &&
+          preferences.settings.companies.length > 0;
+        const hasAlterIdsInCompanies = preferences?.settings?.companies?.some(
+          (company: any) => company?.alterIds?.mapping
+        );
+        const hasCustomCompanies = preferences?.settings?.companies?.some(
+          (company: any) => company?.companyType === 'CUSTOM'
+        );
+
+        // Check if old structure indicators are missing (migration already done)
+        const hasOldStructureIndicators =
+          preferences?.CUSTOMER_ALTERID ||
+          preferences?.TEMP_CUSTOMER_ALTERID ||
+          preferences?.VOUCHERS_PRODUCTS_ALTERID ||
+          preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID ||
+          preferences?.settings?.companyName ||
+          preferences?.companyName;
+
+        // Migration is complete if:
+        // - Companies array exists AND (has alterIds OR has CUSTOM companies) AND no old structure indicators
+        const migrationAlreadyDone =
+          hasCompaniesArray &&
+          (hasAlterIdsInCompanies || hasCustomCompanies) &&
+          !hasOldStructureIndicators;
+
+        console.log('Migration check:', {
+          hasCompaniesArray,
+          hasAlterIdsInCompanies,
+          hasCustomCompanies,
+          hasOldStructureIndicators,
+          migrationAlreadyDone,
+        });
+
+        if (migrationAlreadyDone) {
+          console.log(
+            'Preferences already migrated to new structure, skipping migration'
+          );
+          return;
+        }
+
+        // Check if old structure exists (has ALTERID keys at root level or CUSTOM-only setup)
+        const oldSettingsForDetection = preferences.settings || preferences;
+        const existingUserDataForDetection = preferences.userData;
+        const erpTypeForDetection =
+          existingUserDataForDetection?.selectedErpType ||
+          oldSettingsForDetection?.selectedErpType;
+        const hasCustomOnlySetup =
+          erpTypeForDetection === 'CUSTOM' ||
+          ((!oldSettingsForDetection?.companies ||
+            oldSettingsForDetection.companies.length === 0) &&
+            (oldSettingsForDetection?.folderPath ||
+              oldSettingsForDetection?.invoicedFolderPathCustom ||
+              oldSettingsForDetection?.isInvoicedDocumentCustom !== undefined ||
+              oldSettingsForDetection?.isSyncCustomer !== undefined ||
+              oldSettingsForDetection?.isSyncProducts !== undefined ||
+              oldSettingsForDetection?.companyType === 'CUSTOM'));
+
+        const hasOldStructure =
+          preferences?.CUSTOMER_ALTERID ||
+          preferences?.TEMP_CUSTOMER_ALTERID ||
+          preferences?.VOUCHERS_PRODUCTS_ALTERID ||
+          preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID ||
+          preferences?.settings?.companyName ||
+          preferences?.companyName ||
+          hasCustomOnlySetup;
+
+        if (!hasOldStructure) {
+          console.log('Preferences not in old structure, skipping migration');
+          return;
+        }
+
+        console.log(
+          'Starting preferences migration from old to new structure...'
+        );
+
+        // Handle both cases: settings wrapper or flat structure
+        const oldSettings = preferences.settings || preferences;
+        const getLegacySetting = (
+          source: any,
+          newKey: string,
+          oldKey: string
+        ) =>
+          source?.[newKey] !== undefined ? source[newKey] : source?.[oldKey];
+        const oldCompanies = oldSettings.companies || [];
+        const oldDisconnectedCompanies =
+          oldSettings.disconnectedCompanies || [];
+        // Preserve userData if it exists, but don't create it if it doesn't
+        const existingUserData = preferences.userData;
+
+        // Determine ERP type from userData or settings
+        const erpType =
+          existingUserData?.selectedErpType || oldSettings.selectedErpType;
+
+        // Get current company info from old settings
+        const currentCompanyGuid =
+          oldSettings.companyGuid || oldSettings.companyGuidPrev;
+        const currentCompanyName =
+          oldSettings.companyName || oldSettings.companyNamePrev;
+
+        // Helper function to get alterId value for a company across all workspaces
+        const getAlterIdValue = (
+          alterIdObj: any,
+          companyName: string
+        ): number | undefined => {
+          if (!alterIdObj || !companyName) return undefined;
+          // Check all workspaceIds to find the alterId for this company
+          for (const workspaceId in alterIdObj) {
+            const workspaceData = alterIdObj[workspaceId];
+            if (workspaceData && workspaceData[companyName] !== undefined) {
+              return workspaceData[companyName];
+            }
+          }
+          return undefined;
+        };
+
+        // Helper function to check if a company exists in any ALTERID structure
+        const isCompanyInAlterIdStructure = (companyName: string): boolean => {
+          if (!companyName) return false;
+
+          const alterIdKeys = [
+            'CUSTOMER_ALTERID',
+            'TEMP_CUSTOMER_ALTERID',
+            'VOUCHERS_ALTERID',
+            'TEMP_VOUCHERS_ALTERID',
+            'PRODUCT_ALTERID',
+            'TEMP_PRODUCT_ALTERID',
+            'VOUCHERS_PRODUCTS_ALTERID',
+            'TEMP_VOUCHERS_PRODUCTS_ALTERID',
+            'VOUCHERS_CUSTOMERS_ALTERID',
+            'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
+          ];
+
+          // Check if company name exists in any ALTERID structure
+          for (const key of alterIdKeys) {
+            const alterIdObj = preferences[key];
+            if (alterIdObj) {
+              // Check all workspaceIds
+              for (const workspaceId in alterIdObj) {
+                const workspaceData = alterIdObj[workspaceId];
+                if (workspaceData && workspaceData[companyName] !== undefined) {
+                  return true;
+                }
+              }
+            }
+          }
+          return false;
+        };
+
+        // Build new companies array
+        const newCompanies: any[] = [];
+
+        // Process regular companies
+        oldCompanies.forEach((oldCompany: any) => {
+          const companyId = oldCompany.id || oldCompany.guid;
+          const companyName = oldCompany.name;
+
+          // Check if this company is disconnected
+          const isDisconnected = oldDisconnectedCompanies.some(
+            (dc: any) => (dc.id || dc.guid) === companyId
+          );
+
+          // Determine if this is the current company
+          const isCurrent = currentCompanyGuid === companyId;
+          const isSelected = currentCompanyName === companyName || isCurrent;
+
+          // Get alterIds for this company from root-level ALTERID objects
+          const alterIdsMapping: any = {};
+
+          // Map CUSTOMER_ALTERID to customer_alterid
+          const customerAlterId = getAlterIdValue(
+            preferences.CUSTOMER_ALTERID,
+            companyName
+          );
+          if (customerAlterId !== undefined) {
+            alterIdsMapping.customer_alterid = customerAlterId;
+          }
+
+          // Map TEMP_CUSTOMER_ALTERID to temp_customer_alterid
+          const tempCustomerAlterId = getAlterIdValue(
+            preferences.TEMP_CUSTOMER_ALTERID,
+            companyName
+          );
+          if (tempCustomerAlterId !== undefined) {
+            alterIdsMapping.temp_customer_alterid = tempCustomerAlterId;
+          }
+
+          // Map VOUCHERS_PRODUCTS_ALTERID to voucher_product_alterid
+          const voucherProductAlterId = getAlterIdValue(
+            preferences.VOUCHERS_PRODUCTS_ALTERID,
+            companyName
+          );
+          if (voucherProductAlterId !== undefined) {
+            alterIdsMapping.voucher_product_alterid = voucherProductAlterId;
+          }
+
+          // Map TEMP_VOUCHERS_PRODUCTS_ALTERID to temp_voucher_products_alterid
+          const tempVoucherProductAlterId = getAlterIdValue(
+            preferences.TEMP_VOUCHERS_PRODUCTS_ALTERID,
+            companyName
+          );
+          if (tempVoucherProductAlterId !== undefined) {
+            alterIdsMapping.temp_voucher_products_alterid =
+              tempVoucherProductAlterId;
+          }
+
+          // Map VOUCHERS_ALTERID to voucher_alterid
+          const voucherAlterId = getAlterIdValue(
+            preferences.VOUCHERS_ALTERID,
+            companyName
+          );
+          if (voucherAlterId !== undefined) {
+            alterIdsMapping.voucher_alterid = voucherAlterId;
+          }
+
+          // Map TEMP_VOUCHERS_ALTERID to temp_vouchers_alterid
+          const tempVoucherAlterId = getAlterIdValue(
+            preferences.TEMP_VOUCHERS_ALTERID,
+            companyName
+          );
+          if (tempVoucherAlterId !== undefined) {
+            alterIdsMapping.temp_vouchers_alterid = tempVoucherAlterId;
+          }
+
+          // Apply root-level settings only to the current company
+          // For other companies, use defaults or values from oldCompany if available
+          const isCurrentCompany = isCurrent;
+
+          // Build new company object
+          const newCompany: any = {
+            id: companyId,
+            name: companyName,
+            guid: companyId,
+            status: isDisconnected ? 'Disconnected' : 'Connected',
+            isDisconnected: isDisconnected,
+            logRotation: isCurrentCompany
+              ? (oldSettings.logRotation ?? 15)
+              : (oldCompany.logRotation ?? 15),
+            startDate: isCurrentCompany
+              ? oldSettings.startDate || '20250401'
+              : oldCompany.startDate || '20250401',
+            isSyncCustomerMaster: isCurrentCompany
+              ? (getLegacySetting(
+                  oldSettings,
+                  'isSyncCustomerMaster',
+                  'isCustomerMaster'
+                ) ?? false)
+              : (getLegacySetting(
+                  oldCompany,
+                  'isSyncCustomerMaster',
+                  'isCustomerMaster'
+                ) ?? false),
+            isSyncVoucher: isCurrentCompany
+              ? (oldSettings.isSyncVoucher ?? false)
+              : (oldCompany.isSyncVoucher ?? false),
+            soDate: isCurrentCompany
+              ? (getLegacySetting(oldSettings, 'soDate', 'salesOrderDate') ??
+                null)
+              : (getLegacySetting(oldCompany, 'soDate', 'salesOrderDate') ??
+                null),
+            isSelected: isSelected,
+            isRemoved: false,
+            isCurrent: isCurrent,
+            isSyncVoucherProductMaster: isCurrentCompany
+              ? (getLegacySetting(
+                  oldSettings,
+                  'isSyncVoucherProductMaster',
+                  'isVoucherProductMaster'
+                ) ?? false)
+              : (getLegacySetting(
+                  oldCompany,
+                  'isSyncVoucherProductMaster',
+                  'isVoucherProductMaster'
+                ) ?? false),
+            isInvoicedDocuments: isCurrentCompany
+              ? (oldSettings.isInvoicedDocuments ?? false)
+              : (oldCompany.isInvoicedDocuments ?? false),
+            isSalesOrder: isCurrentCompany
+              ? (oldSettings.isSalesOrder ?? false)
+              : (oldCompany.isSalesOrder ?? false),
+            invoicedFolderPath: isCurrentCompany
+              ? oldSettings.invoicedFolderPath || ''
+              : oldCompany.invoicedFolderPath || '',
+            soLastSynctAt: isCurrentCompany
+              ? (getLegacySetting(
+                  oldSettings,
+                  'soLastSynctAt',
+                  'latestAuditLogDate'
+                ) ?? null)
+              : (getLegacySetting(
+                  oldCompany,
+                  'soLastSynctAt',
+                  'latestAuditLogDate'
+                ) ?? null),
+            alterIds: {
+              mapping: alterIdsMapping,
+            },
+          };
+
+          // Add optional fields if they exist
+          if (oldCompany.companyCode) {
+            newCompany.companyCode = oldCompany.companyCode;
+          }
+          if (oldCompany.workSpaceId) {
+            newCompany.workSpaceId = oldCompany.workSpaceId;
+          }
+          if (oldCompany.spaceName) {
+            newCompany.spaceName = oldCompany.spaceName;
+          }
+          if (oldCompany.hasSyncedOnce !== undefined) {
+            newCompany.hasSyncedOnce = oldCompany.hasSyncedOnce;
+          }
+          if (oldCompany.totalBatches !== undefined) {
+            newCompany.totalBatches = oldCompany.totalBatches;
+          }
+          if (oldCompany.uploadedBatches !== undefined) {
+            newCompany.uploadedBatches = oldCompany.uploadedBatches;
+          }
+
+          newCompanies.push(newCompany);
+        });
+
+        // Handle CUSTOM company type ONLY if ERP type is CUSTOM
+        // For TALLY setups, we should NOT create CUSTOM company objects
+        if (erpType === 'CUSTOM') {
+          // Check if there's a disconnected company that's not in the regular companies list
+          const customCompany = oldDisconnectedCompanies.find(
+            (dc: any) =>
+              !oldCompanies.some(
+                (c: any) => (c.id || c.guid) === (dc.id || dc.guid)
+              )
+          );
+
+          // Check if oldSettings indicates a CUSTOM company type
+          const hasCustomCompanyType = oldSettings.companyType === 'CUSTOM';
+
+          // Check if this is a CUSTOM-only setup
+          // It's CUSTOM if: erpType is 'CUSTOM' OR has CUSTOM-related settings (no companies array)
+          const isCustomOnlySetup =
+            erpType === 'CUSTOM' ||
+            (oldCompanies.length === 0 &&
+              (oldSettings.folderPath ||
+                oldSettings.invoicedFolderPathCustom ||
+                oldSettings.isInvoicedDocumentCustom !== undefined ||
+                oldSettings.isSyncCustomer !== undefined ||
+                oldSettings.isSyncProducts !== undefined ||
+                oldSettings.isSyncPriceList !== undefined ||
+                oldSettings.isSyncInvoices !== undefined ||
+                oldSettings.isSyncLedger !== undefined ||
+                oldSettings.isSyncCfa !== undefined ||
+                oldSettings.isSyncDivisions !== undefined ||
+                oldSettings.isSyncTrialBalance !== undefined ||
+                oldSettings.isSyncOrderInbound !== undefined ||
+                oldSettings.isSyncDispatchInbound !== undefined ||
+                hasCustomCompanyType));
+
+          if (customCompany || hasCustomCompanyType || isCustomOnlySetup) {
+            // Get alterIds for CUSTOM company if it has a name
+            const customCompanyName = customCompany?.name;
+            const customAlterIdsMapping: any = {};
+
+            if (customCompanyName) {
+              const customerAlterId = getAlterIdValue(
+                preferences.CUSTOMER_ALTERID,
+                customCompanyName
+              );
+              if (customerAlterId !== undefined) {
+                customAlterIdsMapping.customer_alterid = customerAlterId;
+              }
+
+              const tempCustomerAlterId = getAlterIdValue(
+                preferences.TEMP_CUSTOMER_ALTERID,
+                customCompanyName
+              );
+              if (tempCustomerAlterId !== undefined) {
+                customAlterIdsMapping.temp_customer_alterid =
+                  tempCustomerAlterId;
+              }
+
+              const voucherProductAlterId = getAlterIdValue(
+                preferences.VOUCHERS_PRODUCTS_ALTERID,
+                customCompanyName
+              );
+              if (voucherProductAlterId !== undefined) {
+                customAlterIdsMapping.voucher_product_alterid =
+                  voucherProductAlterId;
+              }
+
+              const tempVoucherProductAlterId = getAlterIdValue(
+                preferences.TEMP_VOUCHERS_PRODUCTS_ALTERID,
+                customCompanyName
+              );
+              if (tempVoucherProductAlterId !== undefined) {
+                customAlterIdsMapping.temp_voucher_products_alterid =
+                  tempVoucherProductAlterId;
+              }
+            }
+
+            // Define keys that should NOT be moved to company (only structural/metadata keys)
+            const keysToExcludeFromCompany = [
+              'companies',
+              'disconnectedCompanies',
+              'companyName',
+              'companyGuid',
+              'companyNamePrev',
+              'companyGuidPrev',
+              'companyNames',
+              'companyType',
+              'masterFlagsInitialized',
+              'isTrialBalanceSynced',
+              'syncComplete',
+              'isCustomerMaster',
+              'isVoucherProductMaster',
+              'salesOrderDate',
+              'latestAuditLogDate',
+            ];
+
+            // If it's a CUSTOM-only setup, move ALL settings keys to the company
+            const customCompanyObj: any = {
+              companyType: 'CUSTOM',
+            };
+
+            // If CUSTOM-only setup, copy ALL settings keys to company (except structural/metadata keys)
+            if (isCustomOnlySetup) {
+              Object.keys(oldSettings).forEach((key) => {
+                if (
+                  !keysToExcludeFromCompany.includes(key) &&
+                  oldSettings[key] !== undefined
+                ) {
+                  customCompanyObj[key] = oldSettings[key];
+                }
+              });
+              // Migrate old keys to new keys using getLegacySetting
+              // This ensures old keys (isCustomerMaster, salesOrderDate, etc.) are migrated to new keys
+              // getLegacySetting prioritizes new keys if they exist, otherwise uses old keys
+              customCompanyObj.isSyncCustomerMaster =
+                getLegacySetting(
+                  oldSettings,
+                  'isSyncCustomerMaster',
+                  'isCustomerMaster'
+                ) ?? false;
+              customCompanyObj.isSyncVoucherProductMaster =
+                getLegacySetting(
+                  oldSettings,
+                  'isSyncVoucherProductMaster',
+                  'isVoucherProductMaster'
+                ) ?? false;
+              customCompanyObj.soDate =
+                getLegacySetting(oldSettings, 'soDate', 'salesOrderDate') ??
+                null;
+              customCompanyObj.soLastSynctAt =
+                getLegacySetting(
+                  oldSettings,
+                  'soLastSynctAt',
+                  'latestAuditLogDate'
+                ) ?? null;
+              // Delete old legacy keys after migration to new keys
+              delete customCompanyObj.isCustomerMaster;
+              delete customCompanyObj.isVoucherProductMaster;
+              delete customCompanyObj.salesOrderDate;
+              delete customCompanyObj.latestAuditLogDate;
+              // Only add alterIds if there are actual values
+              if (Object.keys(customAlterIdsMapping).length > 0) {
+                customCompanyObj.alterIds = {
+                  mapping: customAlterIdsMapping,
+                };
+              }
+            } else {
+              // For non-CUSTOM-only setups, use the standard structure
+              customCompanyObj.soDate =
+                getLegacySetting(oldSettings, 'soDate', 'salesOrderDate') ??
+                null;
+              customCompanyObj.logRotation = oldSettings.logRotation ?? 15;
+              customCompanyObj.isDisconnected = true;
+              customCompanyObj.status = 'Disconnected';
+              customCompanyObj.startDate = oldSettings.startDate || '20250401';
+              customCompanyObj.isSyncCustomerMaster =
+                getLegacySetting(
+                  oldSettings,
+                  'isSyncCustomerMaster',
+                  'isCustomerMaster'
+                ) ?? false;
+              customCompanyObj.isSyncVoucher =
+                oldSettings.isSyncVoucher ?? false;
+              customCompanyObj.isSelected = false;
+              customCompanyObj.isCurrent = false;
+              customCompanyObj.isSyncVoucherProductMaster =
+                getLegacySetting(
+                  oldSettings,
+                  'isSyncVoucherProductMaster',
+                  'isVoucherProductMaster'
+                ) ?? false;
+              customCompanyObj.isInvoicedDocuments =
+                oldSettings.isInvoicedDocuments ?? false;
+              customCompanyObj.isSalesOrder = oldSettings.isSalesOrder ?? false;
+              customCompanyObj.invoicedFolderPath =
+                oldSettings.invoicedFolderPath || '';
+              customCompanyObj.soLastSynctAt =
+                getLegacySetting(
+                  oldSettings,
+                  'soLastSynctAt',
+                  'latestAuditLogDate'
+                ) ?? null;
+              // Only add alterIds if there are actual values
+              if (Object.keys(customAlterIdsMapping).length > 0) {
+                customCompanyObj.alterIds = {
+                  mapping: customAlterIdsMapping,
+                };
+              }
+            }
+
+            // Always copy CUSTOM-specific settings into the CUSTOM company
+            // Note: soDate and soLastSynctAt are handled above with getLegacySetting
+            const customKeys = [
+              'folderPath',
+              'salesFolderPath',
+              'invoicedFolderPathCustom',
+              'isInvoicedDocumentCustom',
+              'isSyncCustomer',
+              'isSyncProducts',
+              'isSyncPriceList',
+              'isSyncInvoices',
+              'isSyncLedger',
+              'isSyncDivisions',
+              'isSyncTrialBalance',
+              'isSyncOrderInbound',
+              'isSyncDispatchInbound',
+              'isSyncCfa',
+              'syncType',
+              'frequency',
+              'port',
+              'logRotation',
+              'isSalesOrder',
+            ];
+
+            customKeys.forEach((key) => {
+              if (oldSettings[key] !== undefined) {
+                customCompanyObj[key] = oldSettings[key];
+              }
+            });
+
+            newCompanies.push(customCompanyObj);
+          }
+        }
+
+        // For existing users: auto-select connected companies and add workSpaceId/spaceName from userData
+        if (existingUserData) {
+          const workSpaceId =
+            existingUserData.workSpaceId || existingUserData.workspaceId;
+          const spaceName = existingUserData.spaceName;
+          const companyCode = existingUserData.code;
+          const companyInviteId = existingUserData.inviteId;
+
+          newCompanies.forEach((company: any) => {
+            // Auto-select connected companies: prefer companyNamePrev if available,
+            // otherwise fall back to ALTERID structure.
+            const prevCompanyName = oldSettings.companyNamePrev;
+            const isConnected = prevCompanyName
+              ? company.name === prevCompanyName
+              : isCompanyInAlterIdStructure(company.name);
+
+            if (isConnected && !company.isDisconnected) {
+              company.isSelected = true;
+              company.hasSyncedOnce = true;
+            }
+
+            // Add workSpaceId and spaceName from userData to connected companies if they don't exist
+            if (isConnected && !company.isDisconnected) {
+              if (workSpaceId && !company.workSpaceId) {
+                company.workSpaceId = workSpaceId;
+              }
+              if (spaceName && !company.spaceName) {
+                company.spaceName = spaceName;
+              }
+              if (companyCode && !company.companyCode) {
+                company.companyCode = companyCode;
+              }
+              if (companyInviteId && !company.companyInviteId)
+                company.companyInviteId = companyInviteId;
+            }
+          });
+        }
+
+        // Check if this was a CUSTOM-only setup (all keys should be in company, not settings)
+        const wasCustomOnlySetup =
+          erpType === 'CUSTOM' ||
+          (oldCompanies.length === 0 &&
+            (oldSettings.folderPath ||
+              oldSettings.invoicedFolderPathCustom ||
+              oldSettings.isInvoicedDocumentCustom !== undefined ||
+              oldSettings.isSyncCustomer !== undefined ||
+              oldSettings.isSyncProducts !== undefined ||
+              oldSettings.isSyncPriceList !== undefined ||
+              oldSettings.isSyncInvoices !== undefined ||
+              oldSettings.companyType === 'CUSTOM'));
+
+        // Build new settings object
+        // If CUSTOM-only setup, only include companies array (all other keys are in the company)
+        // Otherwise, include global settings
+        const newSettings: any = {
+          companies: newCompanies,
+        };
+
+        if (!wasCustomOnlySetup) {
+          // For non-CUSTOM-only setups, include global settings
+          newSettings.ipAddress = oldSettings.ipAddress || '192.168.0.158';
+          newSettings.port = oldSettings.port || '9000';
+          newSettings.syncType = oldSettings.syncType || 'Manual Sync';
+          newSettings.frequency = oldSettings.frequency || '5';
+          newSettings.batchSize = oldSettings.batchSize || 2000;
+          newSettings.isTallyConnected = oldSettings.isTallyConnected ?? true;
+          newSettings.isSyncCustomerMaster =
+            getLegacySetting(
+              oldSettings,
+              'isSyncCustomerMaster',
+              'isCustomerMaster'
+            ) ?? false;
+          newSettings.isSyncVoucherProductMaster =
+            getLegacySetting(
+              oldSettings,
+              'isSyncVoucherProductMaster',
+              'isVoucherProductMaster'
+            ) ?? false;
+          const legacySoDate = getLegacySetting(
+            oldSettings,
+            'soDate',
+            'salesOrderDate'
+          );
+          if (legacySoDate !== undefined) {
+            newSettings.soDate = legacySoDate;
+          }
+          const legacySoLastSynctAt = getLegacySetting(
+            oldSettings,
+            'soLastSynctAt',
+            'latestAuditLogDate'
+          );
+          if (legacySoLastSynctAt !== undefined) {
+            newSettings.soLastSynctAt = legacySoLastSynctAt;
+          }
+        }
+
+        // Preserve custom settings that should remain at settings level
+        // These are keys that are not company-specific and should be preserved
+        // BUT: If it was a CUSTOM-only setup, these should already be in the company, so skip them
+        if (!wasCustomOnlySetup) {
+          const customSettingsKeys = [
+            'taxMapping',
+            'excludedProductCategories',
+            // Add any other custom settings keys that should be preserved here
+          ];
+
+          customSettingsKeys.forEach((key) => {
+            if (oldSettings[key] !== undefined) {
+              newSettings[key] = oldSettings[key];
+            }
+          });
+        }
+
+        // Preserve any other custom keys that might exist (excluding known keys to remove)
+        // BUT: If it was a CUSTOM-only setup, don't preserve any keys at settings level (they're all in the company)
+        if (!wasCustomOnlySetup) {
+          const keysToExclude = [
+            'companies',
+            'disconnectedCompanies',
+            'companyName',
+            'companyGuid',
+            'companyNamePrev',
+            'companyGuidPrev',
+            'companyNames',
+            'companyType',
+            'isSyncCustomerMaster',
+            'isVoucherCustomerMaster',
+            'isProductMaster',
+            'isSyncVoucherProductMaster',
+            'masterFlagsInitialized',
+            'isInvoicedDocuments',
+            'startDate',
+            'soLastSynctAt',
+            'soDate',
+            'isCustomerMaster',
+            'isVoucherProductMaster',
+            'latestAuditLogDate',
+            'salesOrderDate',
+            'isSalesOrder',
+            'isSyncVoucher',
+            'isTrialBalanceSynced',
+            'syncComplete',
+            'logRotation',
+            'invoicedFolderPath',
+            'folderPath',
+            'invoicedFolderPathCustom',
+            'isInvoicedDocumentCustom',
+            'isSyncCustomer',
+            'isSyncProducts',
+            'isSyncPriceList',
+            'isSyncInvoices',
+            'isSyncLedger',
+            'isSyncCfa',
+            'isSyncDivisions',
+            'isSyncTrialBalance',
+            'isSyncOrderInbound',
+            'isSyncDispatchInbound',
+            'isAll',
+            'ipAddress',
+            'port',
+            'syncType',
+            'frequency',
+            'batchSize',
+            'isTallyConnected',
+            'taxMapping', // Already handled above
+            'excludedProductCategories', // Already handled above
+          ];
+
+          // Preserve any other custom keys that aren't in the exclusion list
+          Object.keys(oldSettings).forEach((key) => {
+            if (
+              !keysToExclude.includes(key) &&
+              oldSettings[key] !== undefined &&
+              !key.startsWith('_') // Exclude internal/private keys
+            ) {
+              // Only preserve if it's not already set
+              if (newSettings[key] === undefined) {
+                newSettings[key] = oldSettings[key];
+              }
+            }
+          });
+        }
+
+        // Build new preferences object
+        // Only include userData if it existed in the original preferences
+        const newPreferences: any = {
+          settings: newSettings,
+        };
+
+        // Preserve userData if it existed in the old structure
+        if (existingUserData) {
+          newPreferences.userData = existingUserData;
+        }
+
+        // Preserve any root-level custom keys (outside of settings and userData)
+        // Exclude known ALTERID keys and internal keys
+        const rootLevelKeysToExclude = [
+          'settings',
+          'userData',
+          'CUSTOMER_ALTERID',
+          'TEMP_CUSTOMER_ALTERID',
+          'VOUCHERS_PRODUCTS_ALTERID',
+          'TEMP_VOUCHERS_PRODUCTS_ALTERID',
+          'VOUCHERS_ALTERID',
+          'TEMP_VOUCHERS_ALTERID',
+          'PRODUCT_ALTERID',
+          'TEMP_PRODUCT_ALTERID',
+          'VOUCHERS_CUSTOMERS_ALTERID',
+          'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
+        ];
+
+        Object.keys(preferences).forEach((key) => {
+          if (
+            !rootLevelKeysToExclude.includes(key) &&
+            preferences[key] !== undefined &&
+            !key.startsWith('_') // Exclude internal/private keys
+          ) {
+            // Only preserve if it's not already set
+            if (newPreferences[key] === undefined) {
+              newPreferences[key] = preferences[key];
+            }
+          }
+        });
+
+        // Save migrated preferences
+        writeFileSync(preferencesFile, JSON.stringify(newPreferences, null, 2));
+
+        console.log(
+          'Preferences migration completed successfully. Migrated',
+          newCompanies.length,
+          'companies'
+        );
+      } catch (error) {
+        console.error('Error during preferences migration:', error);
+        // Don't throw - allow app to continue even if migration fails
+      }
+    }
+
+    // Run migration early to ensure preferences are migrated before any code uses them
+    migratePreferencesToNewStructure();
+
     // Load preferences
     function loadPreferences() {
       try {
         const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
-        const updatedPreferences = initializeStartDate(preferences);
-        return updatedPreferences;
+        return preferences;
       } catch (error) {
         return {};
       }
+    }
+
+    function getCurrentCompanyName(preferences: any): string | undefined {
+      const companies = Array.isArray(preferences?.settings?.companies)
+        ? preferences.settings.companies
+        : [];
+      const currentCompany = companies.find(
+        (company: any) => company?.isCurrent === true
+      );
+      return currentCompany?.name;
+    }
+
+    function getCustomSettings(preferences) {
+      const companies = Array.isArray(preferences?.settings?.companies)
+        ? preferences.settings.companies
+        : [];
+      return (
+        companies.find((company) => company?.companyType === 'CUSTOM') || {}
+      );
     }
 
     // Save preferences
     function savePreferences(preferences) {
       console.log('userDataPath: ', userDataPath);
       console.log('preferencesFile: ', preferencesFile);
-      writeFileSync(preferencesFile, JSON.stringify(preferences, null, 2));
-    }
-
-    function initializeStartDate(preferences) {
-      if (!preferences || !preferences.settings) {
-        return preferences;
-      }
-
-      // Start with existing preferences; we'll enforce flags after alter IDs are reset
-      let updatedPreferences = {
-        ...preferences,
-      };
-
-      let preferencesChanged = false;
-
-      const workspaceId = preferences?.userData?.workspaceId;
-      const isCustomerMaster = preferences?.settings?.isCustomerMaster;
-      const isVoucherCustomerMaster =
-        preferences?.settings?.isVoucherCustomerMaster;
-      const companyKey =
-        preferences?.settings?.companyNamePrev ||
-        preferences?.settings?.companyGuidPrev ||
-        '';
-
-      // Reset customer alterId only when customer master is enabled
-      if (
-        workspaceId &&
-        companyKey &&
-        isCustomerMaster &&
-        isVoucherCustomerMaster
-      ) {
-        const customerAlterIds = { ...(preferences?.CUSTOMER_ALTERID || {}) };
-        const workspaceCustomerAlterIds = {
-          ...(customerAlterIds[workspaceId] || {}),
-        };
-        if (workspaceCustomerAlterIds[companyKey] !== '0') {
-          workspaceCustomerAlterIds[companyKey] = '0';
-          customerAlterIds[workspaceId] = workspaceCustomerAlterIds;
-          updatedPreferences = {
-            ...updatedPreferences,
-            CUSTOMER_ALTERID: customerAlterIds,
-          };
-          preferencesChanged = true;
-        }
-      }
-      const isVoucherProductMaster =
-        preferences?.settings?.isVoucherProductMaster;
-      const isProductMaster = preferences?.settings?.isProductMaster;
-
-      if (
-        workspaceId &&
-        companyKey &&
-        isProductMaster &&
-        isVoucherProductMaster
-      ) {
-        const voucherProductAlterIds = {
-          ...(preferences?.VOUCHERS_PRODUCTS_ALTERID || {}),
-        };
-        const workspaceVoucherProductAlterIds = {
-          ...(voucherProductAlterIds[workspaceId] || {}),
-        };
-        if (workspaceVoucherProductAlterIds[companyKey] !== '0') {
-          workspaceVoucherProductAlterIds[companyKey] = '0';
-          voucherProductAlterIds[workspaceId] = workspaceVoucherProductAlterIds;
-          updatedPreferences = {
-            ...updatedPreferences,
-            VOUCHERS_PRODUCTS_ALTERID: voucherProductAlterIds,
-          };
-          preferencesChanged = true;
-        }
-
-        const tempVoucherProductAlterIds = {
-          ...(preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID || {}),
-        };
-        const workspaceTempVoucherProductAlterIds = {
-          ...(tempVoucherProductAlterIds[workspaceId] || {}),
-        };
-        if (workspaceTempVoucherProductAlterIds[companyKey] !== '0') {
-          workspaceTempVoucherProductAlterIds[companyKey] = '0';
-          tempVoucherProductAlterIds[workspaceId] =
-            workspaceTempVoucherProductAlterIds;
-          updatedPreferences = {
-            ...updatedPreferences,
-            TEMP_VOUCHERS_PRODUCTS_ALTERID: tempVoucherProductAlterIds,
-          };
-          preferencesChanged = true;
-        }
-      }
-
-      if (
-        workspaceId &&
-        companyKey &&
-        isProductMaster &&
-        !isVoucherProductMaster
-      ) {
-        const productAlterIds = {
-          ...(preferences?.PRODUCT_ALTERID || {}),
-        };
-        const workspaceProductAlterIds = {
-          ...(productAlterIds[workspaceId] || {}),
-        };
-        const productAlterId = workspaceProductAlterIds[companyKey];
-
-        if (productAlterId) {
-          const voucherProductAlterIds = {
-            ...(preferences?.VOUCHERS_PRODUCTS_ALTERID || {}),
-          };
-          const workspaceVoucherProductAlterIds = {
-            ...(voucherProductAlterIds[workspaceId] || {}),
-          };
-          workspaceVoucherProductAlterIds[companyKey] = productAlterId;
-          voucherProductAlterIds[workspaceId] = workspaceVoucherProductAlterIds;
-          updatedPreferences = {
-            ...updatedPreferences,
-            VOUCHERS_PRODUCTS_ALTERID: voucherProductAlterIds,
-          };
-          preferencesChanged = true;
-        }
-
-        const tempProductAlterIds = {
-          ...(preferences?.TEMP_PRODUCT_ALTERID || {}),
-        };
-        const workspaceTempProductAlterIds = {
-          ...(tempProductAlterIds[workspaceId] || {}),
-        };
-        const tempProductAlterId = workspaceTempProductAlterIds[companyKey];
-
-        if (tempProductAlterId) {
-          const tempVoucherProductAlterIds = {
-            ...(preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID || {}),
-          };
-          const workspaceTempVoucherProductAlterIds = {
-            ...(tempVoucherProductAlterIds[workspaceId] || {}),
-          };
-          workspaceTempVoucherProductAlterIds[companyKey] = tempProductAlterId;
-          tempVoucherProductAlterIds[workspaceId] =
-            workspaceTempVoucherProductAlterIds;
-          updatedPreferences = {
-            ...updatedPreferences,
-            TEMP_VOUCHERS_PRODUCTS_ALTERID: tempVoucherProductAlterIds,
-          };
-          preferencesChanged = true;
-        }
-      }
-
-      const masterFlagsInitialized =
-        preferences?.settings?.masterFlagsInitialized;
-      if (!masterFlagsInitialized) {
-        updatedPreferences = {
-          ...updatedPreferences,
-          settings: {
-            ...(updatedPreferences.settings || {}),
-            isCustomerMaster: true,
-            isVoucherCustomerMaster: false,
-            isProductMaster: false,
-            isVoucherProductMaster: true,
-            masterFlagsInitialized: true,
-          },
-        };
-        preferencesChanged = true;
-      }
-
-      const { startDate, voucherStartDate, voucherCustomerStartDate } =
-        updatedPreferences.settings;
-
-      if (startDate) {
-        if (preferencesChanged) {
-          savePreferences(updatedPreferences);
-        }
-        return updatedPreferences;
-      }
-
-      const dateToUse = voucherStartDate || voucherCustomerStartDate;
-
-      if (dateToUse) {
-        updatedPreferences = {
-          ...updatedPreferences,
-          settings: {
-            ...(updatedPreferences.settings || {}),
-            startDate: dateToUse,
-          },
-        };
-        preferencesChanged = true;
-
-        console.log(
-          `Setting startDate to: ${dateToUse} (from ${
-            voucherCustomerStartDate
-              ? 'voucherCustomerStartDate'
-              : 'customerStartDate'
-          })`
-        );
-      }
-
-      if (preferencesChanged) {
-        savePreferences(updatedPreferences);
-        return updatedPreferences;
-      }
-
-      console.log(
-        'No customerStartDate or voucherCustomerStartDate found, startDate not set'
+      const cleanedPreferences = { ...preferences };
+      delete cleanedPreferences.VOUCHERS_PRODUCTS_ALTERID;
+      delete cleanedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID;
+      delete cleanedPreferences.CUSTOMER_ALTERID;
+      delete cleanedPreferences.TEMP_CUSTOMER_ALTERID;
+      delete cleanedPreferences.VOUCHERS_ALTERID;
+      delete cleanedPreferences.TEMP_VOUCHERS_ALTERID;
+      delete cleanedPreferences.PRODUCT_ALTERID;
+      delete cleanedPreferences.TEMP_PRODUCT_ALTERID;
+      delete cleanedPreferences.VOUCHERS_CUSTOMERS_ALTERID;
+      delete cleanedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID;
+      writeFileSync(
+        preferencesFile,
+        JSON.stringify(cleanedPreferences, null, 2)
       );
-      return preferences;
     }
 
     // Listen for IPC events
@@ -2023,253 +2793,280 @@ export default class App {
       }
     });
 
-    ipcMain.handle('setAlterId1', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId1', (event, { workspaceId }) => {
       console.log('called setAlterId1 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
-      console.log(
-        'TEMP_PRODUCT_ALTERID:',
-        savedPreferences?.TEMP_PRODUCT_ALTERID
+      console.log('Current company:', targetCompanyName);
+      const companies = Array.isArray(savedPreferences?.settings?.companies)
+        ? savedPreferences.settings.companies
+        : [];
+      const targetCompany = companies.find(
+        (company) => company?.name === targetCompanyName
       );
+      const companyAlterId =
+        targetCompany?.alterIds?.mapping?.temp_product_alterid;
 
-      if (savedPreferences?.TEMP_PRODUCT_ALTERID?.[workspaceId]) {
-        console.log('Found temporary alter ID for workspace:', workspaceId);
-
-        const companyAlterId =
-          savedPreferences.TEMP_PRODUCT_ALTERID[workspaceId][companyNamePrev];
-
-        if (companyAlterId) {
-          console.log('Found company-specific alter ID:', companyAlterId);
-
-          savePreferences({
-            ...savedPreferences,
-            PRODUCT_ALTERID: {
-              ...savedPreferences.PRODUCT_ALTERID,
-              [workspaceId]: {
-                ...(savedPreferences.PRODUCT_ALTERID?.[workspaceId] || {}),
-                [companyNamePrev]: companyAlterId,
+      if (companyAlterId) {
+        console.log('Found company-specific alter ID:', companyAlterId);
+        const updatedCompanies = companies.map((company) => {
+          if (company?.name !== targetCompanyName) {
+            return company;
+          }
+          return {
+            ...company,
+            alterIds: {
+              ...company?.alterIds,
+              mapping: {
+                ...(company?.alterIds?.mapping || {}),
+                product_alterid: companyAlterId,
               },
             },
-          });
+          };
+        });
 
-          console.log('Successfully saved PRODUCT_ALTERID');
-        } else {
-          console.log(
-            'No company-specific alter ID found for:',
-            companyNamePrev
-          );
-        }
+        const cleanedPreferences = { ...savedPreferences };
+        delete cleanedPreferences.PRODUCT_ALTERID;
+        delete cleanedPreferences.TEMP_PRODUCT_ALTERID;
+
+        savePreferences({
+          ...cleanedPreferences,
+          settings: {
+            ...(cleanedPreferences.settings || {}),
+            companies: updatedCompanies,
+          },
+        });
+
+        console.log('Successfully saved product_alterid');
       } else {
-        console.log('No temporary alter ID found for workspace:', workspaceId);
+        console.log(
+          'No company-specific temp product alter ID found for:',
+          targetCompanyName
+        );
       }
     });
-    ipcMain.handle('setAlterId2', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId2', (event, { workspaceId }) => {
       console.log('called setAlterId2 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
-      console.log('Current company GUID:', currentCompanyGuid);
-      console.log('Previous company name:', companyNamePrev);
-      console.log(
-        'TEMP_VOUCHERS_ALTERID:',
-        savedPreferences?.TEMP_VOUCHERS_ALTERID
+      console.log('Current company:', targetCompanyName);
+      const companies = Array.isArray(savedPreferences?.settings?.companies)
+        ? savedPreferences.settings.companies
+        : [];
+      const targetCompany = companies.find(
+        (company) => company?.name === targetCompanyName
       );
+      const companyAlterId =
+        targetCompany?.alterIds?.mapping?.temp_vouchers_alterid;
 
-      if (savedPreferences?.TEMP_VOUCHERS_ALTERID?.[workspaceId]) {
-        console.log('Found temporary alter ID for workspace:', workspaceId);
-
-        const companyAlterId =
-          savedPreferences.TEMP_VOUCHERS_ALTERID[workspaceId][companyNamePrev];
-
-        if (companyAlterId) {
-          console.log('Found company-specific alter ID:', companyAlterId);
-
-          savePreferences({
-            ...savedPreferences,
-            VOUCHERS_ALTERID: {
-              ...savedPreferences.VOUCHERS_ALTERID,
-              [workspaceId]: {
-                ...(savedPreferences.VOUCHERS_ALTERID?.[workspaceId] || {}),
-                [companyNamePrev]: companyAlterId,
+      if (companyAlterId) {
+        console.log('Found company-specific alter ID:', companyAlterId);
+        const updatedCompanies = companies.map((company) => {
+          if (company?.name !== targetCompanyName) {
+            return company;
+          }
+          return {
+            ...company,
+            alterIds: {
+              ...company?.alterIds,
+              mapping: {
+                ...(company?.alterIds?.mapping || {}),
+                voucher_alterid: companyAlterId,
               },
             },
-          });
+          };
+        });
 
-          console.log('Successfully saved VOUCHERS_ALTERID');
-        } else {
-          console.log(
-            'No company-specific alter ID found for:',
-            companyNamePrev
-          );
-        }
+        const cleanedPreferences = { ...savedPreferences };
+        delete cleanedPreferences.VOUCHERS_ALTERID;
+        delete cleanedPreferences.TEMP_VOUCHERS_ALTERID;
+
+        savePreferences({
+          ...cleanedPreferences,
+          settings: {
+            ...(cleanedPreferences.settings || {}),
+            companies: updatedCompanies,
+          },
+        });
+
+        console.log('Successfully saved voucher_alterid');
       } else {
-        console.log('No temporary alter ID found for workspace:', workspaceId);
+        console.log(
+          'No company-specific temp voucher alter ID found for:',
+          targetCompanyName
+        );
       }
     });
 
-    ipcMain.handle('setAlterId3', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId3', (event, { workspaceId }) => {
       console.log('called setAlterId3 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
-      console.log('Current company GUID:', currentCompanyGuid);
-      console.log('Previous company name:', companyNamePrev);
-      console.log(
-        'TEMP_CUSTOMER_ALTERID:',
-        savedPreferences?.TEMP_CUSTOMER_ALTERID
+      console.log('Current company:', targetCompanyName);
+      const companies = Array.isArray(savedPreferences?.settings?.companies)
+        ? savedPreferences.settings.companies
+        : [];
+      const targetCompany = companies.find(
+        (company) => company?.name === targetCompanyName
       );
+      const companyAlterId =
+        targetCompany?.alterIds?.mapping?.temp_customer_alterid;
 
-      if (savedPreferences?.TEMP_CUSTOMER_ALTERID?.[workspaceId]) {
-        console.log('Found temporary alter ID for workspace:', workspaceId);
-
-        const companyAlterId =
-          savedPreferences.TEMP_CUSTOMER_ALTERID[workspaceId][companyNamePrev];
-
-        if (companyAlterId) {
-          console.log('Found company-specific alter ID:', companyAlterId);
-
-          savePreferences({
-            ...savedPreferences,
-            CUSTOMER_ALTERID: {
-              ...savedPreferences.CUSTOMER_ALTERID,
-              [workspaceId]: {
-                ...(savedPreferences.CUSTOMER_ALTERID?.[workspaceId] || {}),
-                [companyNamePrev]: companyAlterId,
+      if (companyAlterId) {
+        console.log('Found company-specific alter ID:', companyAlterId);
+        const updatedCompanies = companies.map((company) => {
+          if (company?.name !== targetCompanyName) {
+            return company;
+          }
+          return {
+            ...company,
+            alterIds: {
+              ...company?.alterIds,
+              mapping: {
+                ...(company?.alterIds?.mapping || {}),
+                customer_alterid: companyAlterId,
               },
             },
-          });
+          };
+        });
 
-          console.log('Successfully saved CUSTOMER_ALTERID');
-        } else {
-          console.log(
-            'No company-specific alter ID found for:',
-            companyNamePrev
-          );
-        }
+        const cleanedPreferences = { ...savedPreferences };
+        delete cleanedPreferences.CUSTOMER_ALTERID;
+        delete cleanedPreferences.TEMP_CUSTOMER_ALTERID;
+
+        savePreferences({
+          ...cleanedPreferences,
+          settings: {
+            ...(cleanedPreferences.settings || {}),
+            companies: updatedCompanies,
+          },
+        });
+
+        console.log('Successfully saved customer_alterid');
       } else {
-        console.log('No temporary alter ID found for workspace:', workspaceId);
+        console.log(
+          'No company-specific temp customer alter ID found for:',
+          targetCompanyName
+        );
       }
     });
 
-    ipcMain.handle('setAlterId4', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId4', (event, { workspaceId }) => {
       console.log('called setAlterId4 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
-      console.log(
-        'TEMP_VOUCHERS_PRODUCTS_ALTERID:',
-        savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID
+      console.log('Current company:', targetCompanyName);
+      const companies = Array.isArray(savedPreferences?.settings?.companies)
+        ? savedPreferences.settings.companies
+        : [];
+      const targetCompany = companies.find(
+        (company) => company?.name === targetCompanyName
       );
+      const companyAlterId =
+        targetCompany?.alterIds?.mapping?.temp_voucher_products_alterid;
 
-      if (savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]) {
-        console.log('Found temporary alter ID for workspace:', workspaceId);
-
-        const companyAlterId =
-          savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId][
-            companyNamePrev
-          ];
-
-        if (companyAlterId) {
-          console.log('Found company-specific alter ID:', companyAlterId);
-
-          savePreferences({
-            ...savedPreferences,
-            VOUCHERS_PRODUCTS_ALTERID: {
-              ...savedPreferences.VOUCHERS_PRODUCTS_ALTERID,
-              [workspaceId]: {
-                ...(savedPreferences.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId] ||
-                  {}),
-                [companyNamePrev]: companyAlterId,
+      if (companyAlterId) {
+        console.log('Found company-specific alter ID:', companyAlterId);
+        const updatedCompanies = companies.map((company) => {
+          if (company?.name !== targetCompanyName) {
+            return company;
+          }
+          return {
+            ...company,
+            alterIds: {
+              ...company?.alterIds,
+              mapping: {
+                ...(company?.alterIds?.mapping || {}),
+                voucher_product_alterid: companyAlterId,
               },
             },
-          });
+          };
+        });
 
-          console.log('Successfully saved VOUCHERS_PRODUCTS_ALTERID');
-        } else {
-          console.log(
-            'No company-specific alter ID found for:',
-            companyNamePrev
-          );
-        }
+        const cleanedPreferences = { ...savedPreferences };
+
+        savePreferences({
+          ...cleanedPreferences,
+          settings: {
+            ...(cleanedPreferences.settings || {}),
+            companies: updatedCompanies,
+          },
+        });
+
+        console.log('Successfully saved voucher_product_alterid');
       } else {
-        console.log('No temporary alter ID found for workspace:', workspaceId);
+        console.log(
+          'No company-specific temp voucher product alter ID found for:',
+          targetCompanyName
+        );
       }
     });
 
-    ipcMain.handle('setAlterId5', (event, { workspaceId, companyNamePrev }) => {
+    ipcMain.handle('setAlterId5', (event, { workspaceId }) => {
       console.log('called setAlterId5 with:', {
         workspaceId,
-        companyNamePrev,
       });
       const savedPreferences = loadPreferences();
-      const currentCompany = savedPreferences?.settings?.companyName;
-      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const targetCompanyName = getCurrentCompanyName(savedPreferences);
 
-      console.log('Current company:', currentCompany);
-      console.log('Previous sync company:', companyNamePrev);
-      console.log(
-        'TEMP_VOUCHERS_CUSTOMERS_ALTERID:',
-        savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID
+      console.log('Current company:', targetCompanyName);
+      const companies = Array.isArray(savedPreferences?.settings?.companies)
+        ? savedPreferences.settings.companies
+        : [];
+      const targetCompany = companies.find(
+        (company) => company?.name === targetCompanyName
       );
+      const companyAlterId =
+        targetCompany?.alterIds?.mapping?.temp_voucher_customers_alterid;
 
-      if (savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) {
-        console.log('Found temporary alter ID for workspace:', workspaceId);
-
-        const companyAlterId =
-          savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
-            companyNamePrev
-          ];
-
-        if (companyAlterId) {
-          console.log('Found company-specific alter ID:', companyAlterId);
-
-          savePreferences({
-            ...savedPreferences,
-            VOUCHERS_CUSTOMERS_ALTERID: {
-              ...savedPreferences.VOUCHERS_CUSTOMERS_ALTERID,
-              [workspaceId]: {
-                ...(savedPreferences.VOUCHERS_CUSTOMERS_ALTERID?.[
-                  workspaceId
-                ] || {}),
-                [companyNamePrev]: companyAlterId,
+      if (companyAlterId) {
+        console.log('Found company-specific alter ID:', companyAlterId);
+        const updatedCompanies = companies.map((company) => {
+          if (company?.name !== targetCompanyName) {
+            return company;
+          }
+          return {
+            ...company,
+            alterIds: {
+              ...company?.alterIds,
+              mapping: {
+                ...(company?.alterIds?.mapping || {}),
+                voucher_customer_alterid: companyAlterId,
               },
             },
-          });
+          };
+        });
 
-          console.log('Successfully saved VOUCHERS_CUSTOMERS_ALTERID');
-        } else {
-          console.log(
-            'No company-specific alter ID found for:',
-            companyNamePrev
-          );
-        }
+        const cleanedPreferences = { ...savedPreferences };
+        delete cleanedPreferences.VOUCHERS_CUSTOMERS_ALTERID;
+        delete cleanedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID;
+
+        savePreferences({
+          ...cleanedPreferences,
+          settings: {
+            ...(cleanedPreferences.settings || {}),
+            companies: updatedCompanies,
+          },
+        });
+
+        console.log('Successfully saved voucher_customer_alterid');
       } else {
-        console.log('No temporary alter ID found for workspace:', workspaceId);
+        console.log(
+          'No company-specific temp voucher customer alter ID found for:',
+          targetCompanyName
+        );
       }
     });
 
@@ -2652,12 +3449,26 @@ export default class App {
       async (_event, { syncType, orders }) => {
         try {
           const savedPreferencesconfig = loadPreferences();
-          const latestDateTimeStamp = savedPreferencesconfig?.settings
-            ?.latestAuditLogDate
+
+          const currentCompanyName = getCurrentCompanyName(
+            savedPreferencesconfig
+          );
+          const companies = Array.isArray(
+            savedPreferencesconfig?.settings?.companies
+          )
+            ? savedPreferencesconfig.settings.companies
+            : [];
+          const currentCompany = companies.find(
+            (company: any) => company?.name === currentCompanyName
+          );
+          // Get soLastSynctAt from current company, or fallback to CUSTOM company if it's a CUSTOM setup
+          const customSettings = getCustomSettings(savedPreferencesconfig);
+          const soLastSynctAt =
+            currentCompany?.soLastSynctAt || customSettings?.soLastSynctAt;
+
+          const latestDateTimeStamp = soLastSynctAt
             ? new Date(
-                savedPreferencesconfig?.settings?.latestAuditLogDate > 1e12
-                  ? savedPreferencesconfig?.settings?.latestAuditLogDate
-                  : savedPreferencesconfig?.settings?.latestAuditLogDate * 1000
+                soLastSynctAt > 1e12 ? soLastSynctAt : soLastSynctAt * 1000
               )
                 .toISOString()
                 .replace('T', '_')
@@ -2720,10 +3531,24 @@ export default class App {
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
+
+      // Get soLastSynctAt from current company in companies array
+      const currentCompanyName = getCurrentCompanyName(savedPreferencesconfig);
+      const companies = Array.isArray(
+        savedPreferencesconfig?.settings?.companies
+      )
+        ? savedPreferencesconfig.settings.companies
+        : [];
+      const currentCompany = companies.find(
+        (company: any) => company?.name === currentCompanyName
+      );
+      const soLastSynctAt = currentCompany?.soLastSynctAt;
+
+      // Get salesFolderPath from CUSTOM company if it exists, otherwise from settings root level
+      const customSettings = getCustomSettings(savedPreferencesconfig);
       const selectedFolderPath =
+        customSettings?.salesFolderPath ||
         savedPreferencesconfig?.settings?.salesFolderPath;
-      const latestAuditLogDate =
-        savedPreferencesconfig?.settings?.latestAuditLogDate;
       console.log('SalesselectedFolderPath', selectedFolderPath);
 
       if (!selectedFolderPath) {

@@ -1260,3 +1260,40 @@ export interface CampaignTeamMembersRequest {
     searchKey?: string;
   };
 }
+
+export interface CustomerStatsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    campaignId: string;
+    pageNo: number;
+    pageSize: number;
+  };
+  attemptId: string;
+  blockId: string;
+}
+
+export interface CustomerStatsResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    attemptId: string;
+    blockId: string;
+    customers: {
+      sNo: number;
+      customerId: string;
+      customerName: string;
+      contactName: string;
+      phone: string;
+      sent: number;
+      delivered: number;
+      seen: number;
+      engaged: number;
+    }[];
+    pagination: {
+      page: number;
+      pageSize: number;
+      total: number;
+      totalPages: number;
+    };
+  };
+}

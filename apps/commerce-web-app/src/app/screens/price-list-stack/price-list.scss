@@ -151,3 +151,67 @@
   td:last-child {
   background-color: #ebf6fd !important;
 }
+
+.price-list-name-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  // cursor: pointer;
+
+  .price-list-name-text {
+    max-width: 200px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #595959;
+    cursor: pointer;
+    text-transform: capitalize !important;
+    transition:
+      color 0.25s ease,
+      text-decoration-color 0.25s ease;
+  }
+}
+.price-list-code-text {
+  color: #595959;
+}
+.fixActionColumn.priceList-data-table
+  .generic-table.table
+  tr:hover
+  .price-list-name-text {
+  color: #33a7e8;
+  text-decoration: underline;
+}
+
+.price-list-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-radius: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease;
+
+  &.primary:hover {
+    background-color: #ebf6fd;
+  }
+
+  &.danger:hover {
+    background-color: #fcebe7;
+  }
+
+  &.danger .price-list-menu-text {
+    color: #dd360c;
+  }
+
+  &.primary .price-list-menu-text {
+    color: #414854;
+  }
+}
+
+.price-list-menu-text {
+  font-size: 16px;
+  font-weight: 400;
+}

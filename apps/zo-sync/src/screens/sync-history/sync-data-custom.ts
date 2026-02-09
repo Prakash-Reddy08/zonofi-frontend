@@ -11,6 +11,8 @@ import {
   useGetErpColumnMappingMutation,
   useGetSalesOrdersMutation,
   useSyncWorkspaceMutation,
+  updatePreferences,
+  dispatch,
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
 import { convertToString, callSyncWorkspace } from '../helper/utils';
@@ -43,6 +45,15 @@ export const useSyncNowCustom = () => {
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
+
+  const getCustomSettings = (preferences: any) => {
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    return (
+      companies.find((company: any) => company?.companyType === 'CUSTOM') || {}
+    );
+  };
 
   function base64ToBlob(base64, mimeType = 'application/octet-stream') {
     const binaryString = atob(base64);
@@ -143,9 +154,10 @@ export const useSyncNowCustom = () => {
             erpFileUploadAPIResponse?.data
           );
 
+          const customSettings = getCustomSettings(useConfigData);
           //@ts-ignore
           await window.electron.moveLocalFiles({
-            folderPath: useConfigData?.settings?.folderPath,
+            folderPath: customSettings?.folderPath,
           });
 
           setIsSyncing(false);
@@ -164,18 +176,19 @@ export const useSyncNowCustom = () => {
   const syncNow = async () => {
     // @ts-ignore
     const configData = await window.electron?.getPreferences();
+    const customSettings = getCustomSettings(configData);
     if (
-      !configData?.settings?.isSyncCustomer &&
-      !configData?.settings?.isSyncProducts &&
-      !configData?.settings?.isSyncPriceList &&
-      !configData?.settings?.isSyncInvoices &&
-      !configData?.settings?.isSyncLedger &&
-      !configData?.settings?.isSyncCfa &&
-      !configData?.settings?.isSyncDivisions &&
-      !configData?.settings?.isSyncTrialBalance &&
-      !configData?.settings?.isSyncOrderInbound &&
-      !configData?.settings?.isSyncDispatchInbound &&
-      !configData?.settings?.isInvoicedDocumentCustom
+      !customSettings?.isSyncCustomer &&
+      !customSettings?.isSyncProducts &&
+      !customSettings?.isSyncPriceList &&
+      !customSettings?.isSyncInvoices &&
+      !customSettings?.isSyncLedger &&
+      !customSettings?.isSyncCfa &&
+      !customSettings?.isSyncDivisions &&
+      !customSettings?.isSyncTrialBalance &&
+      !customSettings?.isSyncOrderInbound &&
+      !customSettings?.isSyncDispatchInbound &&
+      !customSettings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
         'Please select at least one master for importing the file from configurations'
@@ -220,34 +233,34 @@ export const useSyncNowCustom = () => {
       };
 
       const missingMasters = [
-        configData?.settings?.isSyncCustomer &&
+        customSettings?.isSyncCustomer &&
           !mappedMasters.includes('CUSTOMER_MASTER') &&
           'CUSTOMER_MASTER',
-        configData?.settings?.isSyncProducts &&
+        customSettings?.isSyncProducts &&
           !mappedMasters.includes('PRODUCT_MASTER') &&
           'PRODUCT_MASTER',
-        configData?.settings?.isSyncPriceList &&
+        customSettings?.isSyncPriceList &&
           !mappedMasters.includes('PRICE_LIST') &&
           'PRICE_LIST',
-        configData?.settings?.isSyncInvoices &&
+        customSettings?.isSyncInvoices &&
           !mappedMasters.includes('INVOICE_INBOUND') &&
           'INVOICE_INBOUND',
-        configData?.settings?.isSyncLedger &&
+        customSettings?.isSyncLedger &&
           !mappedMasters.includes('LEDGER_DETAILS') &&
           'LEDGER_DETAILS',
-        configData?.settings?.isSyncCfa &&
+        customSettings?.isSyncCfa &&
           !mappedMasters.includes('CFA_MASTER') &&
           'CFA_MASTER',
-        configData?.settings?.isSyncDivisions &&
+        customSettings?.isSyncDivisions &&
           !mappedMasters.includes('DIVISION_MASTER') &&
           'DIVISION_MASTER',
-        configData?.settings?.isSyncTrialBalance &&
+        customSettings?.isSyncTrialBalance &&
           !mappedMasters.includes('TRIALBALANCE_MASTER') &&
           'TRIALBALANCE_MASTER',
-        configData?.settings?.isSyncOrderInbound &&
+        customSettings?.isSyncOrderInbound &&
           !mappedMasters.includes('ORDER_INBOUND') &&
           'ORDER_INBOUND',
-        configData?.settings?.isSyncDispatchInbound &&
+        customSettings?.isSyncDispatchInbound &&
           !mappedMasters.includes('DISPATCH_INBOUND') &&
           'DISPATCH_INBOUND',
       ].filter(Boolean);
@@ -255,7 +268,7 @@ export const useSyncNowCustom = () => {
       // @ts-ignore
       window.electron
         .getLocalFiles({
-          folderPath: configData?.settings?.folderPath,
+          folderPath: customSettings?.folderPath,
         })
         .then(
           async (response: {
@@ -268,7 +281,7 @@ export const useSyncNowCustom = () => {
             }[];
           }) => {
             console.log('Raw API Response:', response);
-            if (configData?.settings?.isInvoicedDocumentCustom) {
+            if (customSettings?.isInvoicedDocumentCustom) {
               await fetchAndUploadLocalFiles('INVOICE_INBOUND', true);
             }
             if (missingMasters.length > 0) {
@@ -342,8 +355,9 @@ export const useSyncNowCustom = () => {
   const SyncOrderCustom = async (isManual?: boolean) => {
     // @ts-ignore
     const configDataOrder = await window.electron?.getPreferences();
+    const customSettingsOrder = getCustomSettings(configDataOrder);
     try {
-      if (!configDataOrder?.settings?.isSalesOrder) {
+      if (!customSettingsOrder?.isSalesOrder) {
         toast.warning(
           'Please select a sales order to export data on the settings!',
           {
@@ -355,10 +369,10 @@ export const useSyncNowCustom = () => {
       setIsOrder(true);
 
       console.log('Starting order synchronization...');
-      const latestAuditLogDate = configDataOrder?.settings?.latestAuditLogDate;
-      const salesOrderDate = configDataOrder?.settings?.salesOrderDate;
+      const soLastSynctAt = customSettingsOrder?.soLastSynctAt;
+      const soDate = customSettingsOrder?.soDate;
       const sellerWorkspaceIdUserData = configDataOrder?.userData?.workspaceId;
-      const epochTime = latestAuditLogDate || salesOrderDate;
+      const epochTime = soLastSynctAt || soDate;
 
       const response: any = await salesOrderApi({
         params: {
@@ -379,14 +393,41 @@ export const useSyncNowCustom = () => {
 
         // @ts-ignore
         window.electron?.getPreferences()?.then((pref) => {
+          // Update soLastSynctAt in the CUSTOM company object, not at settings root level
+          const companies = Array.isArray(pref?.settings?.companies)
+            ? pref.settings.companies
+            : [];
+          const customCompanyIndex = companies.findIndex(
+            (company: any) => company?.companyType === 'CUSTOM'
+          );
+
+          if (customCompanyIndex !== -1) {
+            companies[customCompanyIndex] = {
+              ...companies[customCompanyIndex],
+              soLastSynctAt: latestTimestamp,
+            };
+          }
+
           // @ts-ignore
           window.electron.setPreferences({
             ...pref,
             settings: {
               ...pref?.settings,
-              latestAuditLogDate: latestTimestamp,
+              companies,
             },
           });
+
+          // Update Redux store to refresh UI with the new soLastSynctAt value
+          const customCompanySettings =
+            companies.find(
+              (company: any) => company?.companyType === 'CUSTOM'
+            ) || {};
+          dispatch(
+            updatePreferences({
+              ...config,
+              soLastSynctAt: latestTimestamp,
+            })
+          );
         });
       } else {
         console.log('No valid audit timestamps found in response');

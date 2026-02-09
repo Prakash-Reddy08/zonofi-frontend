@@ -153,8 +153,12 @@ import NoAssignRoutes from './no-assign-routes.svg';
 import PriceListIcon from './price-list.svg';
 import PendingActivity from './pending-activity.svg';
 import ConfirmCheckMark from './confirm-check-mark.svg';
+import MapIcon from './map-icon.svg';
+import OrdersBlackIcon from './order-black.svg';
 
 export const SVGS = {
+  OrdersBlackIcon,
+  MapIcon,
   ConfirmCheckMark,
   PendingActivity,
   ArrowRightBlackFill,

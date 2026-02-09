@@ -15,9 +15,8 @@ import {
   FIELD_OPS_ROUTES,
   FilterModal,
   DateRangeFilter,
-  InvoiceActions,
   NetworkStatus,
-  PaymentActions,
+  SendActionTooltip,
 } from '@zonofi/seller-hub';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 import { useDaybookScreen } from './use-daybook-screen';
@@ -44,6 +43,8 @@ export const DaybookScreen: React.FC = () => {
     applyNewDateRange,
     filterProps,
     onSendPayment,
+    onSendDispatchNote,
+    onSendOrderReceipt,
   } = useDaybookScreen();
 
   return (
@@ -87,16 +88,38 @@ export const DaybookScreen: React.FC = () => {
               ),
               allowCustomStyle: true,
             },
+            path === FIELD_OPS_ROUTES.ORDERS_LIST && {
+              icon: (
+                <SendActionTooltip
+                  type="ORDER"
+                  onSendOrderReceipt={onSendOrderReceipt}
+                />
+              ),
+            },
             path === FIELD_OPS_ROUTES.INVOICES_LIST && {
               icon: (
-                <InvoiceActions
+                <SendActionTooltip
+                  type="INVOICE"
                   onInvoicePress={onInvoicePress}
                   onPaymentRequest={onPaymentRequest}
                 />
               ),
             },
             path === FIELD_OPS_ROUTES.PAYMENT && {
-              icon: <PaymentActions onSendPayment={onSendPayment} />,
+              icon: (
+                <SendActionTooltip
+                  type="PAYMENT"
+                  onSendPayment={onSendPayment}
+                />
+              ),
+            },
+            path === FIELD_OPS_ROUTES.DISPATCH_NOTES && {
+              icon: (
+                <SendActionTooltip
+                  type="DISPACH_NOTE"
+                  onSendDispatchNote={onSendDispatchNote}
+                />
+              ),
             },
           ],
         }}
