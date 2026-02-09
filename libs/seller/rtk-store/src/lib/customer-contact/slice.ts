@@ -23,151 +23,157 @@ export interface CustomerContactDetailsProps {
   mobileNo?: string;
 }
 
-interface customerContactState {
+export interface CustomerContactState {
   customerContactDetails: CustomerContactDetailsProps[];
   activeCustomerContactDetails: CustomerContactDetailsProps;
-  triggerSave: {
-    shouldSave: boolean;
-    timestamp: number;
-  };
+  triggerSave: { shouldSave: boolean; timestamp: number };
 }
 
-const initialState: customerContactState = {
-  customerContactDetails: [],
-  activeCustomerContactDetails: {
-    id: '',
-    mobile: '',
-    email: '',
-    name: '',
-    communicationPreferences: [],
-    isPlatForm: false,
-    customerId: '',
-    customerName: '',
-    companyName: '',
-    mobileNo: '',
-  },
-  triggerSave: {
-    shouldSave: false,
-    timestamp: 0,
-  },
+/* =======================
+   Constants & helpers
+======================= */
+
+const EMPTY_ACTIVE_CONTACT: CustomerContactDetailsProps = {
+  id: '',
+  mobile: '',
+  email: '',
+  name: '',
+  communicationPreferences: [],
+  isPlatForm: false,
+  customerId: '',
+  customerName: '',
+  companyName: '',
+  mobileNo: '',
 };
+
+const getContactKey = (c: CustomerContactDetailsProps): string =>
+  (c?.id && `id:${c.id}`) || (c?.mobile && `mobile:${c.mobile}`) || '';
+
+const isSameContact = (
+  a: CustomerContactDetailsProps,
+  b: CustomerContactDetailsProps
+): boolean => {
+  const keyA = getContactKey(a);
+  const keyB = getContactKey(b);
+  return !!keyA && keyA === keyB;
+};
+
+const uniqueByKey = (
+  contacts: CustomerContactDetailsProps[]
+): CustomerContactDetailsProps[] => {
+  const seen = new Set<string>();
+  let fallback = 0;
+  return contacts.filter((c) => {
+    const key = getContactKey(c) || `_${fallback++}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+/* =======================
+   Initial state
+======================= */
+
+const initialState: CustomerContactState = {
+  customerContactDetails: [],
+  activeCustomerContactDetails: EMPTY_ACTIVE_CONTACT,
+  triggerSave: { shouldSave: false, timestamp: 0 },
+};
+
+/* =======================
+   Slice
+======================= */
 
 export const customerContactSlice = createSlice({
   name: CUSTOMER_CONTACT,
   initialState,
   reducers: {
-    addCustomersContact(
+    addCustomerContact(
       state,
-      action: PayloadAction<CustomerContactDetailsProps>
+      { payload }: PayloadAction<CustomerContactDetailsProps>
     ) {
-      state.customerContactDetails = [
-        ...state?.customerContactDetails,
-        action.payload,
-      ];
+      if (state.customerContactDetails.some((c) => isSameContact(c, payload)))
+        return;
+      state.customerContactDetails.push(payload);
     },
-    editCustomersContact(
+    editCustomerContact(
       state,
-      action: PayloadAction<CustomerContactDetailsProps>
+      { payload }: PayloadAction<CustomerContactDetailsProps>
     ) {
-      state.customerContactDetails = state.customerContactDetails.map(
-        (each) => {
-          return each?.id === action?.payload?.id ? action?.payload : each;
-        }
+      state.customerContactDetails = state.customerContactDetails.map((c) =>
+        isSameContact(c, payload) ? payload : c
       );
     },
     addAllCustomerContacts(
       state,
-      action: PayloadAction<CustomerContactDetailsProps[]>
+      { payload }: PayloadAction<CustomerContactDetailsProps[]>
     ) {
-      state.customerContactDetails = action.payload;
+      state.customerContactDetails = uniqueByKey(payload);
     },
     clearActiveCustomerContact(state) {
-      state.activeCustomerContactDetails = {
-        id: '',
-        mobile: '',
-        email: '',
-        name: '',
-        communicationPreferences: [],
-        isPlatForm: false,
-        customerId: '',
-      };
+      state.activeCustomerContactDetails = EMPTY_ACTIVE_CONTACT;
     },
-    updateEditCustomersContact(
+    setActiveCustomerContact(
       state,
-      action: PayloadAction<CustomerContactDetailsProps>
+      { payload }: PayloadAction<CustomerContactDetailsProps>
     ) {
-      state.activeCustomerContactDetails = action.payload;
+      state.activeCustomerContactDetails = payload;
     },
     triggerCustomerSave(state) {
-      state.triggerSave = {
-        shouldSave: true,
-        timestamp: Date.now(),
-      };
+      state.triggerSave = { shouldSave: true, timestamp: Date.now() };
     },
-    // Reset trigger after save is processed
     resetSaveTrigger(state) {
-      state.triggerSave = {
-        shouldSave: false,
-        timestamp: 0,
-      };
+      state.triggerSave = { shouldSave: false, timestamp: 0 };
     },
     clearCustomerContacts(state) {
       state.customerContactDetails = [];
     },
-    removeCustomerContacts(state, action: PayloadAction<string>) {
+    removeCustomerContact(state, { payload: key }: PayloadAction<string>) {
       state.customerContactDetails = state.customerContactDetails.filter(
-        (contact) => contact.id !== action.payload
+        (c) => c.id !== key && c.mobile !== key
       );
-
-      // Optional: clear active contact if it was deleted
-      if (state.activeCustomerContactDetails.id === action.payload) {
-        state.activeCustomerContactDetails =
-          initialState.activeCustomerContactDetails;
+      if (
+        state.activeCustomerContactDetails.id === key ||
+        state.activeCustomerContactDetails.mobile === key
+      ) {
+        state.activeCustomerContactDetails = EMPTY_ACTIVE_CONTACT;
       }
     },
   },
 });
 
-/* =======================
-   Actions
-======================= */
-
 export const {
-  editCustomersContact,
-  addCustomersContact,
-  updateEditCustomersContact,
-  clearActiveCustomerContact,
-  clearCustomerContacts,
+  addCustomerContact,
+  editCustomerContact,
   addAllCustomerContacts,
-  removeCustomerContacts,
+  clearActiveCustomerContact,
+  setActiveCustomerContact,
   triggerCustomerSave,
   resetSaveTrigger,
+  clearCustomerContacts,
+  removeCustomerContact,
 } = customerContactSlice.actions;
 
 /* =======================
    Selectors
 ======================= */
 
-export const getCustomerContactSliceState = (
-  rootState: RootState
-): customerContactState => rootState[CUSTOMER_CONTACT];
+const selectSlice = (root: RootState): CustomerContactState =>
+  root[CUSTOMER_CONTACT];
+
+export const getCustomerContactSliceState = selectSlice;
 
 export const getCustomerContactData = createSelector(
-  getCustomerContactSliceState,
-  (state) => state.customerContactDetails
+  selectSlice,
+  (s) => s.customerContactDetails
 );
 
 export const getActiveCustomerContactDetails = createSelector(
-  getCustomerContactSliceState,
-  (state) => state.activeCustomerContactDetails
-);
-export const getSaveTrigger = createSelector(
-  getCustomerContactSliceState,
-  (state) => state.triggerSave
+  selectSlice,
+  (s) => s.activeCustomerContactDetails
 );
 
-/* =======================
-   Reducer Export
-======================= */
+export const getSaveTrigger = createSelector(selectSlice, (s) => s.triggerSave);
 
 export default customerContactSlice.reducer;

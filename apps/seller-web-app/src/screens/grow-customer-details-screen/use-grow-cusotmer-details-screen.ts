@@ -22,6 +22,39 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
+import type { CustomerContactDetailsProps } from '@zonofi/seller-rtk-store';
+
+function mapApiContactToContact(item: {
+  id?: string;
+  email?: string;
+  mobile?: string;
+  name?: string;
+  displayName?: string;
+  profileName?: string;
+  communicationPreferences?: string[];
+}): CustomerContactDetailsProps {
+  return {
+    id: item.id,
+    email: item.email,
+    mobile: item.mobile,
+    name: item.name ?? item.displayName ?? item.profileName ?? '',
+    displayName: item.displayName,
+    profileName: item.profileName,
+    communicationPreferences: item.communicationPreferences ?? [],
+    new: false,
+  };
+}
+
+function mergeApiAndNewContacts(
+  apiContacts: CustomerContactDetailsProps[],
+  newContacts: CustomerContactDetailsProps[]
+): CustomerContactDetailsProps[] {
+  const apiMobiles = new Set(apiContacts.map((c) => c?.mobile).filter(Boolean));
+  const onlyNew = newContacts.filter(
+    (nc) => !nc?.mobile || !apiMobiles.has(nc.mobile)
+  );
+  return [...apiContacts, ...onlyNew];
+}
 
 export const useGrowCustomerDetailsScreen = () => {
   const navigate = useNavigate();
@@ -291,72 +324,38 @@ export const useGrowCustomerDetailsScreen = () => {
   }, [customerId]);
 
   useEffect(() => {
-    if (
-      getCustomerDetailsAPIResponse?.isSuccess &&
-      getCustomerDetailsAPIResponse?.data?.inviteId === customerId
-    ) {
-      const customerContactList =
-        getCustomerDetailsAPIResponse?.data?.contacts
-          ?.filter(
-            (item) =>
-              item?.mobile !== getCustomerDetailsAPIResponse?.data?.telephone
-          )
-          ?.map((item) => ({
-            id: item.id,
-            email: item.email,
-            mobile: item.mobile,
-            name: item.name ?? item.displayName ?? item.profileName ?? '',
-            displayName: item.displayName,
-            profileName: item.profileName,
-            communicationPreferences: item.communicationPreferences ?? [],
-            new: false,
-          })) ?? [];
-      // Preserve contacts added locally (new: true) that are not already in the API response (avoid duplicates)
-      const newContacts =
-        getCustomerContactsDetails?.filter((c) => c?.new === true) ?? [];
-      const newContactsToAdd = newContacts.filter(
-        (nc) =>
-          !customerContactList.some(
-            (c) => c?.mobile && nc?.mobile && c.mobile === nc.mobile
-          )
-      );
-      dispatch(
-        addAllCustomerContacts([...customerContactList, ...newContactsToAdd])
-      );
-      setCustomerData({
-        ...getCustomerDetailsAPIResponse?.data,
-        stateDetails: {
-          name: getCustomerDetailsAPIResponse?.data?.stateDetails?.name || '',
-          stateCode:
-            getCustomerDetailsAPIResponse?.data?.stateDetails?.stateCode || '',
-          id: getCustomerDetailsAPIResponse?.data?.stateDetails?.id || '',
-          isoCode:
-            getCustomerDetailsAPIResponse?.data?.stateDetails?.isoCode || '',
-          gstStateCode:
-            getCustomerDetailsAPIResponse?.data?.stateDetails?.gstStateCode ||
-            '',
-          createdDate:
-            getCustomerDetailsAPIResponse?.data?.stateDetails?.createdDate ||
-            '',
-          updatedDate:
-            getCustomerDetailsAPIResponse?.data?.stateDetails?.updatedDate ||
-            '',
-        },
-      });
-      const segmentIds = getCustomerDetailsAPIResponse?.data?.segments?.map(
-        (item: any) => item?.id
-      );
-      const routeIds = getCustomerDetailsAPIResponse?.data?.routes?.map(
-        (item: any) => item?.id
-      );
-      console.log('selectedSegmentIds : ', {
-        segmentIds,
-        routeIds,
-      });
-      setSelectedRoutes([...routeIds]);
-      setSelectedSegments([...segmentIds]);
-    }
-  }, [getCustomerDetailsAPIResponse]);
+    const res = getCustomerDetailsAPIResponse;
+    if (!res?.isSuccess || res?.data?.inviteId !== customerId) return;
+
+    const data = res.data;
+    const mainTelephone = data?.telephone;
+    const apiContacts = (data?.contacts ?? [])
+      .filter((item: { mobile?: string }) => item?.mobile !== mainTelephone)
+      .map(mapApiContactToContact);
+    const newContacts =
+      getCustomerContactsDetails?.filter((c) => c?.new === true) ?? [];
+    dispatch(
+      addAllCustomerContacts(mergeApiAndNewContacts(apiContacts, newContacts))
+    );
+
+    setCustomerData({
+      ...data,
+      stateDetails: {
+        name: data?.stateDetails?.name ?? '',
+        stateCode: data?.stateDetails?.stateCode ?? '',
+        id: data?.stateDetails?.id ?? '',
+        isoCode: data?.stateDetails?.isoCode ?? '',
+        gstStateCode: data?.stateDetails?.gstStateCode ?? '',
+        createdDate: data?.stateDetails?.createdDate ?? '',
+        updatedDate: data?.stateDetails?.updatedDate ?? '',
+      },
+    });
+    setSelectedRoutes(data?.routes?.map((r: { id?: string }) => r?.id) ?? []);
+    setSelectedSegments(
+      data?.segments?.map((s: { id?: string }) => s?.id) ?? []
+    );
+    // Do NOT add getCustomerContactsDetails: dispatching addAllCustomerContacts updates it and would cause infinite loop
+  }, [getCustomerDetailsAPIResponse, customerId]);
 
   useEffect(() => {
     if (

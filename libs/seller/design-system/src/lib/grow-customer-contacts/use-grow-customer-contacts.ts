@@ -2,7 +2,7 @@ import {
   dispatch,
   getCustomerContactData,
   getWorkspaceId,
-  removeCustomerContacts,
+  removeCustomerContact,
   useAppSelector,
   useLazyDeleteCustomerContactQuery,
 } from '@zonofi/seller-rtk-store';
@@ -42,13 +42,13 @@ export const useGrowCustomerContacts = () => {
       });
     }
     // delete from  rtk store (redux)
-    else dispatch(removeCustomerContacts(id));
+    else dispatch(removeCustomerContact(id));
   };
 
   useEffect(() => {
     // after delete existen customer delete from rtk store instead of calling Get customer API
     if (customerDeleteResponse?.isSuccess) {
-      dispatch(removeCustomerContacts(contactIdRef.current));
+      dispatch(removeCustomerContact(contactIdRef.current));
       contactIdRef.current = '';
     }
   }, [customerDeleteResponse]);

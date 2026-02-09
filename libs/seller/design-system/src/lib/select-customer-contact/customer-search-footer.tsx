@@ -5,7 +5,7 @@ import _ from 'lodash';
 import {
   dispatch,
   getActiveCustomerContactDetails,
-  updateEditCustomersContact,
+  setActiveCustomerContact,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -72,7 +72,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
               companyName: selectedCustomer?.companyName ?? '',
               mobileNo: selectedCustomer?.mobile,
             };
-            dispatch(updateEditCustomersContact(updateObjCustomer));
+            dispatch(setActiveCustomerContact(updateObjCustomer));
             // Defer to next macrotask so Redux subscribers run and React commits
             // before opening the drawer. queueMicrotask was too early.
             setTimeout(() => {

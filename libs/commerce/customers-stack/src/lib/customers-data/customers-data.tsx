@@ -39,7 +39,7 @@ import {
   getUserData,
   getWorkspaceId,
   OutstandingCustomersResponse,
-  updateEditCustomersContact,
+  setActiveCustomerContact,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -723,7 +723,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           updateCustomer: () => {
             dispatch(
-              updateEditCustomersContact({
+              setActiveCustomerContact({
                 id: item?.inviteId,
                 name: item?.companyName ?? '',
                 email: item?.email ?? '',

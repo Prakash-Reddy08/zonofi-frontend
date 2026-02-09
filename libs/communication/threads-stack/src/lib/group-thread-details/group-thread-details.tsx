@@ -21,7 +21,7 @@ import {
   updateOpenDrawer,
   updateTeamMemberDrawer,
   GroupTypeEnum,
-  updateEditCustomersContact,
+  setActiveCustomerContact,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
@@ -187,7 +187,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       icon: SHARED_SVGS.AddCustomerIcon,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
         (dispatch(
-          updateEditCustomersContact({
+          setActiveCustomerContact({
             id: id ?? '',
             mobile: phoneNumber ?? '',
             email: '',

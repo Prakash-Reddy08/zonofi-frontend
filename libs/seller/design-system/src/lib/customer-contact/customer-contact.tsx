@@ -8,7 +8,7 @@ import { CustomerContactDrawer } from '../customer-contact-drawer/customer-conta
 import {
   CustomerContactDetailsProps,
   dispatch,
-  updateEditCustomersContact,
+  setActiveCustomerContact,
 } from '@zonofi/seller-rtk-store';
 import { splitPhoneNumber } from '@zonofi/common';
 
@@ -102,7 +102,7 @@ export const CustomerContact: React.FC = () => {
                         icon: SHARED_SVGS.EditBlackIcon,
                         text: 'Edit',
                         onClick: async () => {
-                          await dispatch(updateEditCustomersContact(each));
+                          await dispatch(setActiveCustomerContact(each));
                           setCustomerContactDrawer({
                             isOpen: true,
                             status: 'edit',
