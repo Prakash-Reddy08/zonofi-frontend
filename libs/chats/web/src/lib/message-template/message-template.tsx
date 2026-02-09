@@ -215,7 +215,6 @@ const MessageTemplateView = forwardRef(
           );
         },
         uploadPayment: () => {
-          I;
           dispatch(
             updateChatActionDrawer({
               open: true,
