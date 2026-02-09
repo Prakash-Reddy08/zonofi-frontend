@@ -1,0 +1,215 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.grow-queries {
+  @include flexGap(column, 12px);
+  overflow: hidden;
+  margin-top: 12px;
+
+  &-metrics {
+    @include flexGap(column, 10px);
+
+    &-header {
+      @include flexGap(row, 0px);
+      justify-content: space-between;
+      align-items: center;
+
+      &-left {
+        color: #262626;
+      }
+
+      &-right {
+        color: #8c8c8c;
+      }
+    }
+
+    &-body {
+      @include flexGap(row, 12px);
+
+      &-item {
+        @include flexGap(column, 0px);
+        padding: 16px 20px;
+        flex: 1;
+        background-color: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #f5f5f5;
+        box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+
+        &-title {
+          color: #8c8c8c;
+        }
+
+        &-content {
+          @include flexGap(row, 0px);
+          justify-content: space-between;
+          align-items: flex-end;
+
+          &-count {
+            color: #1e293b;
+            font-size: 28px;
+            line-height: 36px;
+          }
+
+          &-increment {
+            border-radius: 4px;
+            background-color: #eaf8f2;
+            color: #2abb7f;
+            padding: 2px 8px;
+          }
+        }
+      }
+    }
+  }
+
+  &-analysis {
+    @include flexGap(column, 10px);
+    overflow: hidden;
+
+    &-header {
+      @include flexGap(row, 8px);
+
+      &-text {
+        color: #1e293b;
+      }
+    }
+
+    &-container {
+      @include flexGap(column, 0px);
+      flex: 1;
+      overflow: auto;
+    }
+
+    &-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      gap: 12px;
+      flex: 1;
+      overflow-y: auto;
+
+      &-item {
+        @include flexGap(column, 20px);
+        padding: 16px;
+        border: 1px solid #e5e7eb;
+        background-color: #f9fafb;
+        border-radius: 16px;
+        flex: 1 1 350px;
+        min-width: 350px;
+        justify-content: space-between;
+
+        &-body {
+          @include flexGap(column, 12px);
+          justify-content: space-between;
+
+          &-header {
+            @include flexGap(row, 0px);
+            justify-content: space-between;
+            align-items: center;
+
+            .analysis-icon {
+              width: 46px;
+              height: 46px;
+              border-radius: 8px;
+              background-color: #ebf6fd;
+            }
+
+            &-right {
+              @include flexGap(row, 8px);
+              align-items: center;
+
+              .analysis-chip {
+                padding: 4px 8px;
+                border-radius: 20px;
+                text-wrap: nowrap;
+
+                &.threads-count {
+                  border: 0.5px solid #ceeaf9;
+                  background-color: #ebf6fd;
+                  color: #000000;
+                  text-transform: uppercase;
+                }
+              }
+            }
+          }
+
+          &-title {
+            color: #262626;
+          }
+
+          &-text {
+            color: #8c8c8c;
+          }
+
+          .latest-threads {
+            @include flexGap(column, 8px);
+
+            &-header {
+              @include flexGap(row, 6px);
+              align-items: center;
+
+              &-text {
+                color: #8c8c8c;
+                text-transform: uppercase;
+                letter-spacing: 1.5px;
+              }
+
+              &-separator {
+                height: 0.5px;
+                flex: 1;
+                background-color: #f0f0f0;
+              }
+            }
+
+            &-item {
+              @include flexGap(row, 4px);
+              width: 100%;
+              overflow: hidden;
+
+              &-text {
+                @include flexGap(row, 2px);
+                width: 100%;
+                overflow: hidden;
+
+                &-name {
+                  color: #454545;
+                  text-decoration-line: underline;
+                  text-decoration-style: dotted;
+                  text-decoration-color: #8c8c8c;
+                  text-wrap: nowrap;
+                }
+
+                &-msg {
+                  display: block;
+                  color: #8c8c8c;
+                  overflow: hidden;
+                  white-space: nowrap;
+                  text-overflow: ellipsis;
+                }
+              }
+            }
+          }
+        }
+
+        &-btn {
+          @include flexGap(row, 8px);
+          border-radius: 4px;
+          align-items: center;
+          cursor: pointer;
+          padding: 2px 4px;
+          padding-left: 6px;
+          width: fit-content;
+
+          &:hover {
+            background-color: #ebf6fd;
+          }
+
+          &-text {
+            color: #32a7e8;
+          }
+        }
+      }
+    }
+  }
+}

@@ -8,7 +8,12 @@ import { toast } from 'react-toastify';
 import { ToastPosition, SyncType, SyncMode } from './enums';
 import { getToastPosition, getSyncType, getSyncMode } from './utils';
 import { Company, Preferences, SalesOrder } from './types';
-import { buildHostname, shouldShowConfirmation } from './sync-data-helpers';
+import { getMappedWorkspaceId } from '../helper/utils';
+import {
+  buildHostname,
+  shouldShowConfirmation,
+  getCurrentCompanyFromArray,
+} from './sync-data-helpers';
 
 export const getOrderResultFromResponse = (
   orderResponse: string
@@ -76,8 +81,21 @@ export const handleOrderError = (
   order.error = error;
 };
 
-export const validateSalesOrderSettings = (configOrder: Preferences): void => {
-  if (!configOrder?.settings?.isSalesOrder) {
+const getCompanySettings = (prefs: Preferences, companyName: string) => {
+  const companies = Array.isArray(prefs?.settings?.companies)
+    ? prefs.settings.companies
+    : [];
+  return companies.find((company: any) => company?.name === companyName) || {};
+};
+
+export const validateSalesOrderSettings = (
+  configOrder: Preferences,
+  companyName: string
+): void => {
+  const companySettings = getCompanySettings(configOrder, companyName);
+  const isSalesOrderEnabled =
+    companySettings?.isSalesOrder ?? configOrder?.settings?.isSalesOrder;
+  if (!isSalesOrderEnabled) {
     toast.warning(
       'Please select a sales order to export data on the settings!',
       {
@@ -113,24 +131,6 @@ export const handleOrderCompanyConfirmation = async (
   }
   return false; // Should continue execution
 };
-
-export const updateOrderPreferences = async (
-  preferences: Preferences,
-  isManual: boolean
-): Promise<void> => {
-  if (preferences?.settings?.companyName && isManual) {
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...preferences,
-      settings: {
-        ...preferences?.settings,
-        companyNamePrev: preferences?.settings?.companyName,
-        companyGuidPrev: preferences?.settings?.companyGuid,
-      },
-    });
-  }
-};
-
 export const fetchSalesOrders = async (
   configOrder: Preferences,
   prefs: Preferences,
@@ -138,10 +138,17 @@ export const fetchSalesOrders = async (
   salesOrderApi: any,
   sellerWorkspaceId: string
 ): Promise<SalesOrder[]> => {
+  // Get mapped workspaceId for the company
+  const currentCompany = getCurrentCompanyFromArray(configOrder);
+  const companyName = currentCompany?.name || '';
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    companyName,
+    configOrder?.userData?.workspaceId || sellerWorkspaceId
+  );
+
   const response = await salesOrderApi({
     params: {
-      sellerWorkspaceId:
-        configOrder?.userData?.workspaceId || sellerWorkspaceId,
+      sellerWorkspaceId: mappedWorkspaceId,
       timestamp: epochTime,
     },
   }).unwrap();
@@ -151,7 +158,8 @@ export const fetchSalesOrders = async (
 
 export const updateLatestAuditLogDate = async (
   ordersArray: SalesOrder[],
-  prefs: Preferences
+  prefs: Preferences,
+  companyName?: string
 ): Promise<void> => {
   if (ordersArray?.length) {
     const auditTimestamps = ordersArray
@@ -164,12 +172,29 @@ export const updateLatestAuditLogDate = async (
     if (auditTimestamps.length > 0) {
       const latestTimestamp = Math.max(...auditTimestamps);
 
+      const existingCompanies = Array.isArray(prefs?.settings?.companies)
+        ? prefs.settings.companies
+        : [];
+      const hasCompanyEntry = companyName
+        ? existingCompanies.some(
+            (company: any) => company?.name === companyName
+          )
+        : false;
+      const updatedCompanies = hasCompanyEntry
+        ? existingCompanies.map((company: any) =>
+            company?.name === companyName
+              ? { ...company, soLastSynctAt: latestTimestamp }
+              : company
+          )
+        : existingCompanies;
+
       // @ts-ignore
       await window.electron?.setPreferences({
         ...prefs,
         settings: {
           ...prefs?.settings,
-          latestAuditLogDate: latestTimestamp,
+          soLastSynctAt: latestTimestamp,
+          companies: updatedCompanies,
         },
       });
     }
@@ -226,7 +251,10 @@ export const processOrders = async (
 ): Promise<void> => {
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
-  const taxMapping = pref?.settings?.taxMapping;
+  const currentCompany = getCurrentCompanyFromArray(pref);
+  const companyName = selectedCompany?.name || currentCompany?.name || '';
+  const companySettings = getCompanySettings(pref, companyName);
+  const taxMapping = companySettings?.taxMapping || pref?.settings?.taxMapping;
 
   for (const order of updatedJson) {
     const xmlRequest = getTallySalesOrderInsert(

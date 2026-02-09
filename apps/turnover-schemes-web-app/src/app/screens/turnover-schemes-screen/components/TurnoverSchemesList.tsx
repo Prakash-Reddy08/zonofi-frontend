@@ -27,6 +27,7 @@ import Icon from 'react-native-easy-icon';
 import {
   SequenceSortOrderModal,
   TurnoverChipFilters,
+  TurnoverSchemeSettingsDrawer,
 } from '@zonofi/commerce-schemes-stack';
 import { ConfigSettingsDrawer } from '@zonofi/commerce-sales-settings-stack';
 import { useNavigate } from 'react-router-dom';
@@ -54,6 +55,7 @@ import {
   MultiToastType,
   clearSearch,
   Hierarchy,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -213,7 +215,7 @@ const transformSchemeForSortOrder = (
   });
 };
 
-const columnConfig: any = {
+const getColumnConfig = (schemeType: 'POINTS' | 'VALUE') => ({
   schemes: {
     name: 'Schemes',
   },
@@ -242,13 +244,13 @@ const columnConfig: any = {
     sortField: 'contributionSKUs',
   },
   contributionAmount: {
-    name: 'Contribution Amount',
+    name: 'Contribution',
     sortField: 'contributionAmount',
   },
   actions: {
     name: 'Actions',
   },
-};
+});
 
 export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   selectedFilter,
@@ -260,6 +262,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
   const actionToastData = useAppSelector(getActionToastData);
+  const schemeType = useAppSelector(getSchemeType);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [pageNo, setPageNo] = useState(1);
@@ -270,6 +273,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     null
   );
   const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
+  const [openSettingsDrawer, setOpenSettingsDrawer] = useState(false);
   const [configDrawerOpen, setConfigDrawerOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -298,6 +302,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     return selectedIds;
   }, [appliedFilters]);
 
+  console.log(schemeType, 'schemeType ============================>');
   // Build GraphQL where clause based on filters
   const buildWhereClause = useCallback(() => {
     const where: Record<string, any> = {
@@ -341,6 +346,11 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           // Upcoming: start_date > now
           statusConditions.push({
             start_date: { _gt: now },
+          });
+        } else if (status === 'DISABLED') {
+          // Disabled: is_disabled = true
+          statusConditions.push({
+            is_disabled: { _eq: true },
           });
         }
       });
@@ -573,6 +583,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           sort_order: true,
           created_at: true,
           updated_at: true,
+          is_disabled: true,
         },
       },
     });
@@ -639,7 +650,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const [openCalender, setOpenCalender] = useState(false);
 
   const columns = useReactTableCell(
-    columnConfig,
+    getColumnConfig(schemeType),
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -864,7 +875,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            {getFormattedAmount(item.contributionAmount)}
+            {schemeType === 'POINTS'
+              ? item.contributionAmount?.toString() || '0'
+              : getFormattedAmount(item.contributionAmount)}
           </span>
         ),
         actions: (
@@ -931,13 +944,15 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     'search',
     'filter',
     'calendar',
+    'settings',
     'customComponent',
     'break',
     'pagination',
   ];
 
-  const AddSchemeButton = () => (
+  const addSchemeButtonJsx = (
     <Pressable
+      key="add-scheme"
       onHoverIn={() => setIsHovered(true)}
       onHoverOut={() => setIsHovered(false)}
       style={{
@@ -947,8 +962,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         gap: 8,
         padding: 5,
         paddingHorizontal: 15,
-        // marginHorizontal: 2,
-        // marginVertical: 4,
         height: 38,
         cursor: 'pointer',
         borderRadius: '4px',
@@ -972,8 +985,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     </Pressable>
   );
 
-  const HeaderPipe = () => (
+  const headerPipeJsx = (
     <span
+      key="divider"
       style={{
         margin: '0 8px',
         backgroundColor: '#D9D9D9',
@@ -999,8 +1013,11 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         <CustomHeader
           left={['other']}
           right={customHeaderRightOptions}
+          settings={{
+            onSettingsOpen: () => setOpenSettingsDrawer(true),
+          }}
           customComponents={[
-            <Tooltip title="Sequence Change" arrow>
+            <Tooltip key="sequence-change" title="Sequence Change" arrow>
               <span
                 onMouseEnter={() => setIsSortOrderHovered(true)}
                 onMouseLeave={() => setIsSortOrderHovered(false)}
@@ -1013,15 +1030,21 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                   height: 32,
                   marginRight: 2,
                   width: 32,
+                  minWidth: 32,
+                  minHeight: 32,
                   borderRadius: 5,
+                  flexShrink: 0,
+                  border: '1.2px solid transparent',
                   backgroundColor:
                     isSortOrderActive || isSortOrderHovered
                       ? '#e8f4fb'
                       : 'transparent',
-                  // border: isSortOrderActive || isSortOrderHovered
-                  //   ? '1.2px solid #78c4ef'
-                  //   : '1.2px solid transparent',
-                  transition: 'all 0.15s ease-in-out',
+                  borderColor:
+                    isSortOrderActive || isSortOrderHovered
+                      ? '#78c4ef'
+                      : 'transparent',
+                  transition:
+                    'background-color 0.15s ease-in-out, border-color 0.15s ease-in-out',
                   boxSizing: 'border-box',
                 }}
               >
@@ -1041,8 +1064,8 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 />
               </span>
             </Tooltip>,
-            <HeaderPipe key="divider" />,
-            <AddSchemeButton key="add-scheme" />,
+            headerPipeJsx,
+            addSchemeButtonJsx,
           ]}
           extraJSXElements={[
             <TurnoverChipFilters
@@ -1227,6 +1250,24 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           }}
           onOpenConfigSettings={() => {
             setOpenSortOrderModal(false);
+            setConfigDrawerOpen(true);
+          }}
+        />
+      )}
+      {openSettingsDrawer && (
+        <TurnoverSchemeSettingsDrawer
+          onCloseDrawer={() => setOpenSettingsDrawer(false)}
+          isLoading={isLoadingAllSchemes}
+          onSaveSuccess={() => {
+            // Refetch the main schemes list after successful save
+            fetchSchemesData(true);
+            setZoToast({
+              toastMessage: 'Scheme settings updated successfully',
+              displayToast: true,
+            });
+          }}
+          onOpenConfigSettings={() => {
+            setOpenSettingsDrawer(false);
             setConfigDrawerOpen(true);
           }}
         />

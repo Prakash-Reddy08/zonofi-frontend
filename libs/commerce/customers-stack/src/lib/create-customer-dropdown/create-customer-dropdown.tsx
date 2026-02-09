@@ -459,11 +459,18 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               setPopup(false);
             }}
           >
-            <Icon
+            {/* <Icon
               name="minuscircleo"
               type="antdesign"
               size={16}
               color="#DD360C"
+            /> */}
+            <CustomSvg
+              //@ts-ignore
+              svg={SHARED_SVGS.CircleMinusRedIconComponent}
+              colors={{}}
+              height={18}
+              width={18}
             />
             <Text
               style={[

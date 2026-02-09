@@ -24,6 +24,8 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { InputType, ReviewAcceptFormData, SelectedInvoices } from './interface';
 import {
+  convertFileToFileUploadOutput,
+  getFileFromMessage,
   useGetCurrentChannelData,
   usePublishMessage,
 } from '@zonofi/chats-common';
@@ -137,6 +139,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const [deletePaymentImageReq] = useLazyDeleteDocumentQuery();
 
   const { publishBotMessage } = usePublishMessage();
+  const { file, error } = getFileFromMessage();
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
@@ -763,6 +766,24 @@ export const useReviewAndAcceptPaymentDrawer = ({
       });
     }
   }, [parseImageAPIResponse]);
+
+  useEffect(() => {
+    if (!file) return;
+
+    let cancelled = false;
+
+    convertFileToFileUploadOutput(file).then((output) => {
+      if (!cancelled) {
+        setUploadedFileDetails((prev) => [...prev, output]);
+        setSelectedUploadedFileDetails(file);
+        setParsedFile(file);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [file]);
 
   return {
     formData,

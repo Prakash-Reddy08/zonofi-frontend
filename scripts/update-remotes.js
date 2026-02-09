@@ -11,14 +11,14 @@ const allRemotes = [
 
 const args = process.argv.slice(2);
 
-const envArgs = args.find((x) => x.startsWith('--env'));
-const env = envArgs.slice(envArgs.indexOf('--env=') + '--env='.length);
+const envArgs = args.find((x) => x.startsWith('--env='));
+const env = envArgs?.slice('--env='.length);
 
-const devRemotesArg = args.find((x) => x.startsWith('--devRemotes'));
+const devRemotesArg = args.find((x) => x.startsWith('--devRemotes='));
 
 const devRemotes =
   devRemotesArg
-    ?.slice(devRemotesArg?.indexOf('--devRemotes=') + '--devRemotes='.length)
+    ?.slice('--devRemotes='.length)
     ?.split(',')
     ?.map((r) => r.trim()) || [];
 
@@ -29,8 +29,10 @@ const remotesMapPath = path.resolve(
   '../apps/seller-web-app/src/assets/mf-remotes.json'
 );
 
+const BUILD_ID = process.env.BUILD_ID || Date.now();
+
 const getHostUrl = (CDN) => {
-  return `https://${CDN}.cloudfront.net/remoteEntry.js`;
+  return `https://${CDN}.cloudfront.net/remoteEntry.js?v=${BUILD_ID}`;
 };
 
 const getLocalhostUrl = (port) => {
@@ -40,24 +42,20 @@ const getLocalhostUrl = (port) => {
 const generateRemotesMapContent = () => {
   const remotesMap = {};
 
-  // Add dev remotes
+  // Dev (localhost) remotes — no cache busting
   for (const remote of devRemotes) {
     remotesMap[remote] =
       `${remote}@${getLocalhostUrl(remotes['localhost'][remote])}`;
   }
 
-  // Add static remotes
+  // Static (CDN) remotes — cache busted
   for (const remote of staticRemotes) {
     remotesMap[remote] = `${remote}@${getHostUrl(remotes[env][remote])}`;
   }
 
-  // Pretty-print the object like a JSON file (2-space indentation)
   return `${JSON.stringify(remotesMap, null, 2)}\n`;
 };
 
 fs.writeFileSync(remotesMapPath, generateRemotesMapContent());
-console.log(
-  `Updated module-federation.manifest.json with devRemotes: ${devRemotes.join(
-    ', '
-  )}`
-);
+
+console.log(`Updated mf-remotes.json (env=${env}, version=${BUILD_ID})`);

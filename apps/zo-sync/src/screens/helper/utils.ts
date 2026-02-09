@@ -24,6 +24,19 @@ export const formatSyncDate = (date: string): string => {
   );
 };
 
+export const getAllWorkspaceIdsFromCompanies = (preferences: any): string[] => {
+  const companies = Array.isArray(preferences?.settings?.companies)
+    ? preferences.settings.companies
+    : [];
+  return Array.from(
+    new Set(
+      companies
+        .map((company: any) => company?.workSpaceId || company?.workspaceId)
+        .filter((id: string | undefined): id is string => !!id)
+    )
+  );
+};
+
 export const callSyncWorkspace = async (
   syncWorkspace: any,
   getCurrentTimestamp: () => string
@@ -31,8 +44,17 @@ export const callSyncWorkspace = async (
   try {
     // @ts-ignore
     const pref = await window.electron?.getPreferences();
-    const workspaceId = pref?.userData?.workspaceId;
-    const startDate = pref?.settings?.startDate;
+
+    // Get current company from companies array
+    const companies = Array.isArray(pref?.settings?.companies)
+      ? pref.settings.companies
+      : [];
+    const currentCompany = companies.find(
+      (company: any) => company?.isCurrent === true
+    );
+
+    const workspaceId = currentCompany?.workSpaceId;
+    const startDate = currentCompany?.startDate;
 
     if (workspaceId && startDate) {
       const syncDate = formatSyncDate(startDate);
@@ -41,27 +63,15 @@ export const callSyncWorkspace = async (
       const lastSyncedAt = getCurrentTimestamp();
       const syncSettings = {
         ...(pref?.settings || {}),
-        PRODUCT_ALTERID: pref?.PRODUCT_ALTERID,
-        VOUCHERS_PRODUCTS_ALTERID: pref?.VOUCHERS_PRODUCTS_ALTERID,
-        CUSTOMER_ALTERID: pref?.CUSTOMER_ALTERID,
-        VOUCHERS_ALTERID: pref?.VOUCHERS_ALTERID,
-        VOUCHERS_CUSTOMERS_ALTERID: pref?.VOUCHERS_CUSTOMERS_ALTERID,
-        TEMP_PRODUCT_ALTERID: pref?.TEMP_PRODUCT_ALTERID,
-        TEMP_VOUCHERS_PRODUCTS_ALTERID: pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID,
-        TEMP_CUSTOMER_ALTERID: pref?.TEMP_CUSTOMER_ALTERID,
-        TEMP_VOUCHERS_ALTERID: pref?.TEMP_VOUCHERS_ALTERID,
-        TEMP_VOUCHERS_CUSTOMERS_ALTERID: pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
       };
+      console.log('syncSettings', syncSettings);
 
       await syncWorkspace({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
         body: {
           syncDate,
           version,
           lastSyncedAt,
-          syncSettings,
+          settings: syncSettings,
         },
       }).unwrap();
 
@@ -75,29 +85,13 @@ export const callSyncWorkspace = async (
 export const processSyncSettingsAndUpdatePreferences = (
   syncSettings: any,
   preferences: any
-): { settingsToUpdate: any; alterIdUpdates: any; updatedPreferences: any } => {
-  const alterIdFields = [
-    'PRODUCT_ALTERID',
-    'CUSTOMER_ALTERID',
-    'VOUCHERS_ALTERID',
-    'VOUCHERS_PRODUCTS_ALTERID',
-    'VOUCHERS_CUSTOMERS_ALTERID',
-    'TEMP_PRODUCT_ALTERID',
-    'TEMP_CUSTOMER_ALTERID',
-    'TEMP_VOUCHERS_ALTERID',
-    'TEMP_VOUCHERS_PRODUCTS_ALTERID',
-    'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
-  ];
-
-  const excludedFields = [...alterIdFields, 'userData'];
+): { settingsToUpdate: any; updatedPreferences: any } => {
+  const excludedFields = ['userData'];
 
   const settingsToUpdate: any = {};
-  const alterIdUpdates: any = {};
 
   Object.keys(syncSettings).forEach((key) => {
-    if (alterIdFields.includes(key)) {
-      alterIdUpdates[key] = syncSettings[key];
-    } else if (!excludedFields.includes(key)) {
+    if (!excludedFields.includes(key)) {
       settingsToUpdate[key] = syncSettings[key];
     }
   });
@@ -109,12 +103,10 @@ export const processSyncSettingsAndUpdatePreferences = (
       ...preferences?.settings,
       ...settingsToUpdate,
     },
-    ...alterIdUpdates,
   };
 
   return {
     settingsToUpdate,
-    alterIdUpdates,
     updatedPreferences,
   };
 };
@@ -135,5 +127,49 @@ export const saveTaxMappingToPreferences = async (taxMapping: any) => {
     console.log('pref', pref?.settings);
   } catch (error) {
     console.error('Error saving tax_mapping to preferences:', error);
+  }
+};
+
+export const getMappedWorkspaceId = async (
+  companyName: string,
+  defaultWorkspaceId: string
+): Promise<string> => {
+  try {
+    // @ts-ignore
+    const preferences = await window.electron?.getPreferences();
+
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const matchedCompany = companies.find(
+      (company: { name?: string }) => company?.name === companyName
+    );
+
+    return matchedCompany?.workSpaceId || defaultWorkspaceId;
+  } catch (error) {
+    console.error('Error getting mapped workspaceId:', error);
+    return defaultWorkspaceId;
+  }
+};
+
+export const getMappedCompanyCode = async (
+  companyName: string,
+  defaultCompanyCode = ''
+): Promise<string> => {
+  try {
+    // @ts-ignore
+    const preferences = await window.electron?.getPreferences();
+
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const matchedCompany = companies.find(
+      (company: { name?: string }) => company?.name === companyName
+    );
+
+    return matchedCompany?.companyCode || defaultCompanyCode;
+  } catch (error) {
+    console.error('Error getting mapped company code:', error);
+    return defaultCompanyCode;
   }
 };

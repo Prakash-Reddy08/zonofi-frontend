@@ -70,7 +70,8 @@ export const ChatActionDrawer: React.FC = () => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { open, type, customerId, openCustomerSelectionDrawer } = actionDrawer;
+  const { open, type, customerId, openCustomerSelectionDrawer, msgEnvolope } =
+    actionDrawer;
 
   React.useEffect(() => {
     dispatch(

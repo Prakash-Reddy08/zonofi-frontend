@@ -92,7 +92,7 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
             >
               {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                 <React.Fragment>
-                  {!(selectedUploadedFileDetails || formData?.url)
+                  {!(selectedUploadedFileDetails?.type || formData?.url)
                     .toLowerCase()
                     .includes('.pdf') && (
                     <div className="payment-proof-body-image-container-zoom-options">

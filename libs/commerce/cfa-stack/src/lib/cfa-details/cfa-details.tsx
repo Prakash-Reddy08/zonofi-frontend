@@ -19,21 +19,36 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
       heading: 'CFA Details',
       value: (
         <View>
-          <DetailsItem
-            heading={'Location Name'}
-            value={details?.supplierName}
-          />
-          <DetailsItem
-            heading={'Cfa Code'}
-            value={details?.fulfillmentLocationCode}
-          />
-          <DetailsItem heading={'Phone Number'} value={`+${details?.phone}`} />
-          <DetailsItem heading={'Email'} value={details?.email} />
-
-          <DetailsItem
-            heading={'Physical Address'}
-            value={details?.physicalAddress?.address1}
-          />
+          <View style={{ flexDirection: 'row' }}>
+            <View style={{ width: '50%' }}>
+              <DetailsItem
+                heading={'Location Name'}
+                value={details?.supplierName}
+              />
+            </View>
+            <DetailsItem
+              heading={'Cfa Code'}
+              value={details?.fulfillmentLocationCode}
+            />
+          </View>
+          <View style={{ flexDirection: 'row' }}>
+            <View style={{ width: '50%' }}>
+              <DetailsItem
+                heading={'Phone Number'}
+                value={`+${details?.phone}`}
+              />
+            </View>
+            <DetailsItem heading={'Email'} value={details?.email} />
+          </View>
+          <View style={{ flexDirection: 'row' }}>
+            <View style={{ width: '50%' }}>
+              <DetailsItem heading={'GST'} value={details?.GSTNumber || '-'} />
+            </View>
+            <DetailsItem
+              heading={'Physical Address'}
+              value={details?.physicalAddress?.address1}
+            />
+          </View>
           <View style={{ flexDirection: 'row' }}>
             <View style={{ width: '50%' }}>
               <DetailsItem heading={'Pin Code'} value={details?.postalCode} />

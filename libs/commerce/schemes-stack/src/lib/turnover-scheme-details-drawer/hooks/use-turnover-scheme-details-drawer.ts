@@ -484,21 +484,18 @@ const transformToDrawerData = (
       // Match create/edit screen mapping:
       // - contribution present => CUSTOM_CONSIDERATION
       // - otherwise => INVOICE_LINE_ITEM_TOTAL
-      const hasContribution =
-        (a as any).contribution !== null &&
-        (a as any).contribution !== undefined &&
-        String((a as any).contribution) !== '';
-      const evaluationRuleLabel = hasContribution
-        ? 'Consider custom consideration'
-        : 'Consider invoice line item total value';
+      const evaluationRuleLabel =
+        a?.rule !== 'INVOICE'
+          ? 'Consider custom consideration'
+          : 'Consider invoice line item total value';
 
-      const amountValue = Number((a as any).points ?? 0);
+      const amountValue = Number((a as any).contribution ?? 0);
       return {
         id: a.id,
         purchaseQuantity,
         type: 'VALUE',
         evaluationRuleLabel,
-        amountLabel: getFormattedAmount(amountValue * 100),
+        amountLabel: getFormattedAmount(amountValue),
       };
     });
 

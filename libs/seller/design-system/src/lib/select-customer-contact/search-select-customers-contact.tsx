@@ -4,6 +4,7 @@ import {
   EmptyView,
 } from '@zonofi/seller-design-system';
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AllInclusiveTable,
   Avatar,
@@ -133,7 +134,8 @@ export const SearchSelectCustomersDrawer: React.FC<
               if (activecustomerContactDetails?.id !== item?.id) {
                 setSelectedCustomer({
                   id: item?.id,
-                  name: item?.spaceName ?? '',
+                  name:
+                    item?.name ?? item?.spaceName ?? item?.companyName ?? '',
                   companyName: item?.companyName ?? '',
                   mobile: item?.mobile ?? '',
                 });
@@ -208,7 +210,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               fontSize: 16,
             }}
             subHeading={{
-              text: activecustomerContactDetails?.displayName ?? '',
+              text: activecustomerContactDetails?.name ?? '',
               fontSize: 12,
               textColor: '#8c8c8c8c',
             }}
@@ -292,19 +294,21 @@ export const SearchSelectCustomersDrawer: React.FC<
             setCustomerContactDrawer={setCustomerContactDrawer}
           />
         )}
-        {
-          <CustomerContactDrawer
-            module="CustomerasContact"
-            open={customerContactDrawer}
-            onClose={() => {
-              setCustomerContactDrawer({
-                isOpen: false,
-                status: 'new',
-              });
-              onClose();
-            }}
-          />
-        }
+        {customerContactDrawer.isOpen &&
+          createPortal(
+            <CustomerContactDrawer
+              module="CustomerasContact"
+              open={customerContactDrawer}
+              onClose={() => {
+                setCustomerContactDrawer({
+                  isOpen: false,
+                  status: 'new',
+                });
+                onClose();
+              }}
+            />,
+            document.body
+          )}
       </div>
     </DrawerWrapperNew>
   );

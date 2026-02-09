@@ -38,3 +38,7 @@ export const timeAgo = (date: Date | string | number): string => {
   if (diff < 31104000) return `${Math.floor(diff / 2592000)}mo`;
   return `${Math.floor(diff / 31104000)}y`;
 };
+
+export function getIsoWithMicroseconds(date: Date) {
+  return date.toISOString().replace(/\.(\d{3})Z$/, '.$1000Z');
+}

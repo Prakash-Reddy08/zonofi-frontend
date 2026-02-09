@@ -28,7 +28,7 @@ export interface UserAuthState {
     voucherProductStartDate: string | undefined;
     voucherStartDate: string | undefined;
     voucherCustomerStartDate: string | undefined;
-    salesOrderDate: string | undefined;
+    soDate: string | undefined;
     folderPath: string | undefined;
     salesFolderPath: string | undefined;
     invoicedFolderPath: string | undefined;
@@ -41,8 +41,8 @@ export interface UserAuthState {
     batchSize: number | undefined;
     isSyncMaster: boolean;
     isProductMaster: boolean;
-    isVoucherProductMaster: boolean;
-    isCustomerMaster: boolean;
+    isSyncVoucherProductMaster: boolean;
+    isSyncCustomerMaster: boolean;
     isVoucherCustomerMaster: boolean;
     isSyncVoucher: boolean;
     isInvoicedDocuments: boolean;
@@ -59,7 +59,7 @@ export interface UserAuthState {
     isSyncOrderInbound: boolean;
     isSyncDispatchInbound: boolean;
     isAll: boolean;
-    latestAuditLogDate: string | undefined;
+    soLastSynctAt: string | undefined;
     isTallyConnected: boolean;
     customerAlterId: string;
     productAlterId: string;
@@ -104,7 +104,7 @@ export const initialUserAuthState: UserAuthState = {
     customerStartDate: undefined,
     voucherStartDate: undefined,
     voucherCustomerStartDate: undefined,
-    salesOrderDate: undefined,
+    soDate: undefined,
     folderPath: undefined,
     salesFolderPath: undefined,
     invoicedFolderPath: undefined,
@@ -117,8 +117,8 @@ export const initialUserAuthState: UserAuthState = {
     batchSize: 2000,
     isSyncMaster: true,
     isProductMaster: false,
-    isVoucherProductMaster: false,
-    isCustomerMaster: false,
+    isSyncVoucherProductMaster: false,
+    isSyncCustomerMaster: false,
     isVoucherCustomerMaster: false,
     isSyncVoucher: false,
     isInvoicedDocuments: false,
@@ -135,7 +135,7 @@ export const initialUserAuthState: UserAuthState = {
     isSyncCfa: false,
     isAll: false,
     isSalesOrder: false,
-    latestAuditLogDate: undefined,
+    soLastSynctAt: undefined,
     isTallyConnected: false,
     customerAlterId: '0',
     productAlterId: '0',

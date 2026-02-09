@@ -45,6 +45,10 @@ import {
   UpdatePdfTemplateMappingRequest,
   GetZosyncSettingsResponse,
   UpdateZosyncSettingsRequest,
+  GetZoApiWebhookConfigRequest,
+  GetZoApiWebhookConfigResponse,
+  UpdateZoApiWebhookConfigResponse,
+  UpdateZoApiWebhookConfigRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -602,10 +606,7 @@ export const bulkImportApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/mdm-integration/zosync-settings/${arg.sellerWorkspaceId}`,
-          params: {
-            sellerWorkspaceId: arg.sellerWorkspaceId,
-          },
+          url: `/mdm-integration/zosync/${arg.sellerWorkspaceId}/settings`,
           method: 'GET',
         };
       },
@@ -613,10 +614,34 @@ export const bulkImportApi = Api.injectEndpoints({
     updateZosyncSettings: builder.mutation<any, UpdateZosyncSettingsRequest>({
       query(arg) {
         return {
-          url: `/mdm-integration/zosync-settings/${arg.params.sellerWorkspaceId}`,
+          url: `/mdm-integration/zosync/${arg.params.sellerWorkspaceId}/settings`,
           method: 'POST',
           params: arg.params,
           body: arg.body,
+        };
+      },
+    }),
+    getZoApiWebhookConfig: builder.query<
+      GetZoApiWebhookConfigResponse,
+      GetZoApiWebhookConfigRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/webhooks/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    updateZoApiWebhookConfig: builder.mutation<
+      UpdateZoApiWebhookConfigResponse,
+      UpdateZoApiWebhookConfigRequest
+    >({
+      query(body) {
+        return {
+          url: `/mdm-integration/webhooks`,
+          method: 'POST',
+          body,
         };
       },
     }),
@@ -658,4 +683,6 @@ export const {
   useLazyGetZohoAuthUrlQuery,
   useLazyGetZosyncSettingsQuery,
   useUpdateZosyncSettingsMutation,
+  useLazyGetZoApiWebhookConfigQuery,
+  useUpdateZoApiWebhookConfigMutation,
 } = bulkImportApi;

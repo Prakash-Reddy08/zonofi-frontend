@@ -32,6 +32,7 @@ module.exports = (options, context) => {
       uniqueName: 'turnover-schemes',
     },
     plugins: [
+      ...(baseConfig.plugins || []),
       new webpack.DefinePlugin({
         __DEV__: true,
         ...Object.keys(envObject).reduce((acc, key) => {

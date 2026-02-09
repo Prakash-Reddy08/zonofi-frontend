@@ -10,6 +10,9 @@ export default class Main {
   static tray: Tray | null = null;
 
   static initialize() {
+    // Set app name to 'zonofi' to change userDataPath from 'zo-sync-electron' to 'zonofi'
+    app.setName('zonofi');
+
     if (SquirrelEvents.handleEvents()) {
       app.quit();
     }

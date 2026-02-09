@@ -72,6 +72,10 @@ import rightUpWhite from './Right_up_white.svg';
 import leftDownWhite from './Left_down_white.svg';
 import info2 from './Info2.svg';
 import infoBlue from './InfoBlue.svg';
+import close from './Close.svg';
+import deletedSettings from './delete_settings.svg';
+import refreshIcon from './refreshIcon.svg';
+import mappingArrow from './mappingArrow.svg';
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -148,4 +152,8 @@ export const ZO_SVGS = {
   leftDownWhite: leftDownWhite,
   info2: info2,
   infoBlue: infoBlue,
+  close: close,
+  deletedSettings: deletedSettings,
+  refreshIcon: refreshIcon,
+  mappingArrow: mappingArrow,
 };

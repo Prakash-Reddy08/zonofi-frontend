@@ -203,86 +203,152 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         : null;
 
       return {
+        // invoiceNumberDate: (
+        //   <CheckboxNavigate
+        //     title={
+        //       <div style={styles.invoiceNumberDateContainer}>
+        //         <span
+        //           style={styles.invoiceLink}
+        //           onClick={() => {
+        //             dispatch(
+        //               updateChatActionDrawer({
+        //                 open: true,
+        //                 type: ChatActionType.VIEW_INVOICE,
+        //                 entityId: item?.id,
+        //                 customerId: item?.inviteId,
+        //                 onClickNavigation: () => {},
+        //               })
+        //             );
+        //           }}
+        //         >
+        //           {getDisplayDocNumber(item) ?? '-'}
+        //         </span>
+        //         <span style={styles.invoiceDate}>
+        //           {moment(item?.invoiceDate).format('Do MMM, YYYY')}
+        //         </span>
+        //       </div>
+        //     }
+        //     textOverflowLimit={25}
+        //     image={
+        //       bulkInvoiceDownload || bulkSendPaymentRequest ? (
+        //         <button
+        //           disabled={bulkSendPaymentRequest && disabled}
+        //           onClick={() => {
+        //             selectedIds?.some((obj) => obj.id === item?.id)
+        //               ? setSelectedIds(
+        //                   selectedIds.filter((x) => x.id !== item?.id)
+        //                 )
+        //               : setSelectedIds([
+        //                   ...selectedIds,
+        //                   {
+        //                     id: item?.id,
+        //                     docNumber: getDisplayDocNumber(item),
+        //                     inviteId: item?.inviteId,
+        //                     amount:
+        //                       (item?.invoiceAmount || 0) -
+        //                       (item?.paidAmount || 0),
+        //                     invoiceDate: item?.invoiceDate,
+        //                   },
+        //                 ]);
+        //           }}
+        //           style={styles.checkboxButton}
+        //         >
+        //           {/* {(bulkInvoiceDownload || bulkSendPaymentRequest) && ( */}
+        //           <img
+        //             src={
+        //               bulkSendPaymentRequest && disabled
+        //                 ? SVGS.CheckBoxGrey
+        //                 : selectedIds.some((obj) => obj.id === item.id)
+        //                   ? SVGS.Checked
+        //                   : SVGS.DefaultCheck
+        //             }
+        //             style={styles.checkboxImage}
+        //             alt="checkbox"
+        //           />
+        //           {/* )} */}
+        //         </button>
+        //       ) : null
+        //     }
+        //     isHyperLink={true}
+        //     navigate={() => {
+        //       dispatch(
+        //         updateChatActionDrawer({
+        //           open: true,
+        //           type: ChatActionType.VIEW_INVOICE,
+        //           entityId: item?.id,
+        //           customerId: item?.inviteId,
+        //           onClickNavigation: () => {},
+        //         })
+        //       );
+        //     }}
+        //   />
+        // ),
         invoiceNumberDate: (
-          <CheckboxNavigate
-            title={
-              <div style={styles.invoiceNumberDateContainer}>
-                <span
-                  style={styles.invoiceLink}
-                  onClick={() => {
-                    dispatch(
-                      updateChatActionDrawer({
-                        open: true,
-                        type: ChatActionType.VIEW_INVOICE,
-                        entityId: item?.id,
-                        customerId: item?.inviteId,
-                        onClickNavigation: () => {},
-                      })
-                    );
-                  }}
-                >
-                  {getDisplayDocNumber(item) ?? '-'}
-                </span>
-                <span style={styles.invoiceDate}>
-                  {moment(item?.invoiceDate).format('Do MMM, YYYY')}
-                </span>
-              </div>
-            }
-            textOverflowLimit={25}
-            image={
-              bulkInvoiceDownload || bulkSendPaymentRequest ? (
-                <button
-                  disabled={bulkSendPaymentRequest && disabled}
-                  onClick={() => {
-                    selectedIds?.some((obj) => obj.id === item?.id)
-                      ? setSelectedIds(
-                          selectedIds.filter((x) => x.id !== item?.id)
-                        )
-                      : setSelectedIds([
-                          ...selectedIds,
-                          {
-                            id: item?.id,
-                            docNumber: getDisplayDocNumber(item),
-                            inviteId: item?.inviteId,
-                            amount:
-                              (item?.invoiceAmount || 0) -
-                              (item?.paidAmount || 0),
-                            invoiceDate: item?.invoiceDate,
-                          },
-                        ]);
-                  }}
-                  style={styles.checkboxButton}
-                >
-                  {/* {(bulkInvoiceDownload || bulkSendPaymentRequest) && ( */}
-                  <img
-                    src={
-                      bulkSendPaymentRequest && disabled
-                        ? SVGS.CheckBoxGrey
-                        : selectedIds.some((obj) => obj.id === item.id)
-                          ? SVGS.Checked
-                          : SVGS.DefaultCheck
-                    }
-                    style={styles.checkboxImage}
-                    alt="checkbox"
-                  />
-                  {/* )} */}
-                </button>
-              ) : null
-            }
-            isHyperLink={true}
-            navigate={() => {
-              dispatch(
-                updateChatActionDrawer({
-                  open: true,
-                  type: ChatActionType.VIEW_INVOICE,
-                  entityId: item?.id,
-                  customerId: item?.inviteId,
-                  onClickNavigation: () => {},
-                })
-              );
-            }}
-          />
+          <div className="invoice-number-container">
+            {/* Checkbox */}
+            {(bulkInvoiceDownload || bulkSendPaymentRequest) && (
+              <button
+                className="invoice-checkbox"
+                disabled={bulkSendPaymentRequest && disabled}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  selectedIds?.some((obj) => obj.id === item?.id)
+                    ? setSelectedIds(
+                        selectedIds.filter((x) => x.id !== item?.id)
+                      )
+                    : setSelectedIds([
+                        ...selectedIds,
+                        {
+                          id: item?.id,
+                          docNumber: getDisplayDocNumber(item),
+                          inviteId: item?.inviteId,
+                          amount:
+                            (item?.invoiceAmount || 0) -
+                            (item?.paidAmount || 0),
+                          invoiceDate: item?.invoiceDate,
+                        },
+                      ]);
+                }}
+              >
+                <img
+                  src={
+                    bulkSendPaymentRequest && disabled
+                      ? SVGS.CheckBoxGrey
+                      : selectedIds.some((obj) => obj.id === item.id)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck
+                  }
+                  alt="checkbox"
+                />
+              </button>
+            )}
+
+            {/* Invoice number + date */}
+            <div className="invoice-text-wrapper" id="generic-table-cell-text">
+              <span
+                className="invoice-number-link"
+                onClick={() => {
+                  dispatch(
+                    updateChatActionDrawer({
+                      open: true,
+                      type: ChatActionType.VIEW_INVOICE,
+                      entityId: item?.id,
+                      customerId: item?.inviteId,
+                      onClickNavigation: () => {},
+                    })
+                  );
+                }}
+              >
+                {getDisplayDocNumber(item) ?? '-'}
+              </span>
+
+              <span className="invoice-date">
+                {moment(item?.invoiceDate).format('Do MMM, YYYY')}
+              </span>
+            </div>
+          </div>
         ),
+
         status: <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />,
         customerName: (
           <CustomerNameCell customerName={item?.customerName} theme={theme} />

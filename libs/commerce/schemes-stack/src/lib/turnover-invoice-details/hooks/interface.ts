@@ -10,11 +10,15 @@ export interface InvoiceItem {
   qty: number;
   discount: number;
   totalAmount: number | string;
+  contribution?: number | null;
   remarks?: string;
   parsingStatus: 'MAPPED' | 'UNMAPPED';
   cgst?: number | null;
   sgst?: number | null;
   igst?: number | null;
+  cgst_percentage?: number | null;
+  sgst_percentage?: number | null;
+  igst_percentage?: number | null;
   uom?: string | null;
   unit_price_with_tax?: number | null;
   secondary_discount?: number | null;

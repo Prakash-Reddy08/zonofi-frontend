@@ -18,3 +18,4 @@ export * from './turnover-invoices/turnover-invoices';
 export * from './turnover-invoice-details/turnover-invoice-details';
 export * from './turnover-invoice-details/components';
 export * from './sequence-sort-order/sequence-sort-order-modal';
+export * from './turnover-scheme-settings-drawer/turnover-scheme-settings-drawer';

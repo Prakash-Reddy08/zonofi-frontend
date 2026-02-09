@@ -53,7 +53,10 @@ export type TurnOverPendingInvoiceListItem = {
   submittedByName: string;
   submittedOn: string;
   status: TurnOverInvoiceStatus;
+  /** First/primary validation status (for backward compat and single display) */
   validationStatus: TurnOverInvoiceValidationStatus | null;
+  /** All validation statuses from invoice_validation_status table */
+  validationStatuses: TurnOverInvoiceValidationStatus[];
   distributorName: string;
   distributorContactName: string;
   buyerName: string;
@@ -295,7 +298,57 @@ export const useTurnoverPendingInvoices = (
         .filter((val) => val !== '');
 
       if (enumValues.length > 0) {
-        const validationCondition = { validationStatus: { _in: enumValues } };
+        // Check if 'Successful' is selected (which corresponds to SUCCESSFUL enum)
+        const isSuccessfulSelected =
+          selectedValidationStatus.includes('Successful');
+
+        let validationCondition: any;
+
+        if (isSuccessfulSelected && enumValues.length === 1) {
+          // If only 'Successful' is selected, include records that either:
+          // 1. Have SUCCESSFUL in invoice_validation_status table, OR
+          // 2. Have no entries in invoice_validation_status table (i.e., validationStatus is null/empty)
+          validationCondition = {
+            _or: [
+              {
+                invoice_validation_status: {
+                  validation_status: { _in: enumValues },
+                },
+              },
+              {
+                _not: {
+                  invoice_validation_status: {},
+                },
+              },
+            ],
+          };
+        } else if (isSuccessfulSelected && enumValues.length > 1) {
+          // If 'Successful' is selected along with other statuses
+          const otherEnumValues = enumValues.filter(
+            (val) => val !== 'SUCCESSFUL'
+          );
+          validationCondition = {
+            _or: [
+              {
+                invoice_validation_status: {
+                  validation_status: { _in: otherEnumValues },
+                },
+              },
+              {
+                _not: {
+                  invoice_validation_status: {},
+                },
+              },
+            ],
+          };
+        } else {
+          // For other validation statuses, only check the invoice_validation_status table
+          validationCondition = {
+            invoice_validation_status: {
+              validation_status: { _in: enumValues },
+            },
+          };
+        }
 
         if (where._and) {
           where._and.push(validationCondition);
@@ -473,7 +526,49 @@ export const useTurnoverPendingInvoices = (
         .filter((val) => val !== '');
 
       if (enumValues.length > 0) {
-        where.validationStatus = { _in: enumValues };
+        // Check if 'Successful' is selected (which corresponds to SUCCESSFUL enum)
+        const isSuccessfulSelected =
+          selectedValidationStatus.includes('Successful');
+
+        if (isSuccessfulSelected && enumValues.length === 1) {
+          // If only 'Successful' is selected, include records that either:
+          // 1. Have SUCCESSFUL in invoice_validation_status table, OR
+          // 2. Have no entries in invoice_validation_status table (i.e., validationStatus is null/empty)
+          where._or = [
+            {
+              invoice_validation_status: {
+                validation_status: { _in: enumValues },
+              },
+            },
+            {
+              _not: {
+                invoice_validation_status: {},
+              },
+            },
+          ];
+        } else if (isSuccessfulSelected && enumValues.length > 1) {
+          // If 'Successful' is selected along with other statuses
+          const otherEnumValues = enumValues.filter(
+            (val) => val !== 'SUCCESSFUL'
+          );
+          where._or = [
+            {
+              invoice_validation_status: {
+                validation_status: { _in: otherEnumValues },
+              },
+            },
+            {
+              _not: {
+                invoice_validation_status: {},
+              },
+            },
+          ];
+        } else {
+          // For other validation statuses, only check the invoice_validation_status table
+          where.invoice_validation_status = {
+            validation_status: { _in: enumValues },
+          };
+        }
       }
     }
 
@@ -531,6 +626,9 @@ export const useTurnoverPendingInvoices = (
             submittedby: true,
             status: true,
             validationStatus: true,
+            invoice_validation_status: {
+              validation_status: true,
+            },
             buyername: true,
             customerId: true,
             sellername: true,
@@ -578,12 +676,15 @@ export const useTurnoverPendingInvoices = (
               __args: {
                 where: {
                   scheme_id: { _is_null: false },
+                  status: { _eq: 'MAPPED' },
                 },
               },
               aggregate: {
                 count: true,
                 sum: {
+                  contribution: true,
                   total_amount: true,
+                  total_amount_with_tax: true,
                 },
               },
             },
@@ -801,41 +902,54 @@ export const useTurnoverPendingInvoices = (
             ? inv.invoice_amount
             : Number(inv.invoice_amount);
 
-        // Map validation status enum to display name
-        // Handle both enum values and direct string values
-        let validationStatusDisplay: TurnOverInvoiceValidationStatus | null =
-          null;
-        if (inv.validationStatus) {
-          if (VALIDATION_STATUS_MAP[inv.validationStatus]) {
-            validationStatusDisplay =
-              VALIDATION_STATUS_MAP[inv.validationStatus];
-          } else {
-            // If it's already a display name or an unmapped enum value, use it directly
-            const statusStr = inv.validationStatus as string;
-            if (
-              VALIDATION_STATUS_OPTIONS.includes(
-                statusStr as TurnOverInvoiceValidationStatus
-              )
-            ) {
-              validationStatusDisplay =
-                statusStr as TurnOverInvoiceValidationStatus;
-            } else {
-              // Try to convert enum-style to display name (e.g., "PARSING_FAILED" -> "Parsing Failed")
-              const normalized = statusStr
-                .toLowerCase()
-                .split('_')
-                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                .join(' ');
-              if (
-                VALIDATION_STATUS_OPTIONS.includes(
-                  normalized as TurnOverInvoiceValidationStatus
-                )
-              ) {
-                validationStatusDisplay =
-                  normalized as TurnOverInvoiceValidationStatus;
-              }
-            }
+        // Map a single validation status enum to display name
+        const mapOneValidationStatus = (
+          raw: string | null | undefined
+        ): TurnOverInvoiceValidationStatus | null => {
+          if (!raw) return null;
+          if (VALIDATION_STATUS_MAP[raw]) return VALIDATION_STATUS_MAP[raw];
+          if (
+            VALIDATION_STATUS_OPTIONS.includes(
+              raw as TurnOverInvoiceValidationStatus
+            )
+          ) {
+            return raw as TurnOverInvoiceValidationStatus;
           }
+          const normalized = (raw as string)
+            .toLowerCase()
+            .split('_')
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+          if (
+            VALIDATION_STATUS_OPTIONS.includes(
+              normalized as TurnOverInvoiceValidationStatus
+            )
+          ) {
+            return normalized as TurnOverInvoiceValidationStatus;
+          }
+          return null;
+        };
+
+        // Build validationStatuses from invoice_validation_status table (many per invoice)
+        const rawStatuses =
+          inv.invoice_validation_status?.map(
+            (s: { validation_status?: string }) => s.validation_status
+          ) ?? [];
+        const validationStatusesDisplay = rawStatuses
+          .map(mapOneValidationStatus)
+          .filter(
+            (s): s is TurnOverInvoiceValidationStatus => s != null
+          ) as TurnOverInvoiceValidationStatus[];
+        // Deduplicate while preserving order
+        const validationStatusesUnique = _.uniq(validationStatusesDisplay);
+
+        // Primary display status: first from new table, or fallback to legacy column
+        let validationStatusDisplay: TurnOverInvoiceValidationStatus | null =
+          validationStatusesUnique[0] ?? null;
+        if (validationStatusDisplay == null && inv.validationStatus) {
+          validationStatusDisplay = mapOneValidationStatus(
+            inv.validationStatus
+          );
         }
 
         // Map database enum status to display name
@@ -867,6 +981,7 @@ export const useTurnoverPendingInvoices = (
             : '-',
           status: statusDisplay,
           validationStatus: validationStatusDisplay,
+          validationStatuses: validationStatusesUnique,
           distributorName: inv.sellername ?? '-',
           distributorContactName: inv.submittedby ?? '-',
           buyerName: inv.buyername ?? '-',
@@ -885,9 +1000,18 @@ export const useTurnoverPendingInvoices = (
           contributionSkus:
             contributionData?.turnoverinvoice_lines_aggregate?.aggregate
               ?.count ?? 0,
-          contributionAmount:
-            contributionData?.turnoverinvoice_lines_aggregate?.aggregate?.sum
-              ?.total_amount ?? 0,
+          contributionAmount: (() => {
+            const sumAgg =
+              contributionData?.turnoverinvoice_lines_aggregate?.aggregate?.sum;
+            if (!sumAgg) return 0;
+            // Match invoice details: use contribution (custom) when available, else line total
+            const contributionSum = sumAgg.contribution;
+            return contributionSum != null
+              ? Number(contributionSum)
+              : Number(sumAgg.total_amount_with_tax) ||
+                  Number(sumAgg.total_amount) ||
+                  0;
+          })(),
         };
       }
     );

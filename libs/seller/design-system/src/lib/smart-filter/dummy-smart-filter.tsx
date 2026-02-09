@@ -447,6 +447,12 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                     eitherOr: false,
                   },
+                  {
+                    id: 'DISABLED',
+                    value: 'Disabled',
+                    selected: false,
+                    eitherOr: false,
+                  },
                 ],
               })
             );
@@ -1565,7 +1571,10 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             style={{
               ...styles.filterButton,
               ...(highlight || open || hoverColor
-                ? theme.filterButton.selected
+                ? {
+                    backgroundColor: '#e8f4fb',
+                    borderColor: '#e8f4fb',
+                  }
                 : baseColor
                   ? { backgroundColor: baseColor, borderColor: baseColor }
                   : theme.filterButton.unselected),
@@ -1581,10 +1590,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill:
-                    highlight || open || hoverColor
-                      ? theme.filter.highlight
-                      : '#262626',
+                  fill: highlight || open || hoverColor ? '#32A7E8' : '#262626',
                 }}
               />
             )}

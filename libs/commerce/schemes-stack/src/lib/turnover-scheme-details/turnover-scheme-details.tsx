@@ -27,13 +27,12 @@ import {
   clearSearch,
   getActionToastData,
   updateActionToastDataVisibility,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
-import { KebabMenu } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
 import { useDeleteTurnoverSchemeMutation } from '@zonofi/graph-ql-store';
-import { Dialog, Button } from '@mui/material';
+import { Dialog, Button, Typography } from '@mui/material';
 import { TurnoverSchemeDetailsHeader } from './turnover-scheme-details-header';
 import {
   useTurnoverSchemeDetails,
@@ -43,6 +42,7 @@ import {
 } from './hooks/use-turnover-scheme-details';
 import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/turnover-scheme-details-drawer';
 import { getValidationStatusClass } from '../constants/turnover-validation-status';
+import { SlabProgress } from '@zonofi/commerce-common';
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
@@ -68,6 +68,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
   const SHOW_EMPTY_STATE = false;
 
   const actionToastData = useAppSelector(getActionToastData);
+  const schemeType = useAppSelector(getSchemeType);
 
   const {
     turnOverSchemeSummaryDetails,
@@ -96,7 +97,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
     handleKeyEnter,
     onClearSearch,
     handleCustomerView,
-  } = useTurnoverSchemeDetails();
+  } = useTurnoverSchemeDetails(schemeType);
   const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
     useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -159,13 +160,29 @@ export const TurnoverSchemeDetails: React.FC = () => {
   };
 
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
+    // Sort slabs by reachAmount to determine slab hierarchy
+    const sortedSlabs = [...(turnOverSchemeSummaryDetails?.slabs || [])].sort(
+      (a, b) => a.reachAmount - b.reachAmount
+    );
+
     return customers.map((cust) => {
+      const slabTarget = cust.slab.slabTargetAmount || 1;
       const progress = Math.min(
         100,
-        Math.round(
-          (cust.contributionAmount / (cust.slab.slabTargetAmount || 1)) * 100
-        )
+        Math.round((cust.contributionAmount / slabTarget) * 100)
       );
+
+      const remainingAmount = Math.max(0, slabTarget - cust.contributionAmount);
+      const currentSlabName = cust.slab.slabName || 'Current Slab';
+
+      // Check if current slab is the last slab
+      const currentSlabIndex = sortedSlabs.findIndex(
+        (slab) => slab.slabName === cust.slab.slabName
+      );
+      const isLastSlab = currentSlabIndex === sortedSlabs.length - 1;
+
+      const nextSlabName = isLastSlab ? '✓' : 'Next Slab';
+
       return {
         id: cust.id,
         customerName: (
@@ -190,36 +207,65 @@ export const TurnoverSchemeDetails: React.FC = () => {
         totalInvoices: String(cust.totalInvoices),
         invoicesAmount: getFormattedAmount(cust.invoicesAmount),
         contributionSKUs: String(cust.contributionSKUs),
-        contributionAmount: getFormattedAmount(cust.contributionAmount),
+        contributionAmount:
+          schemeType === 'POINTS'
+            ? cust.contributionAmount?.toString() || '0'
+            : getFormattedAmount(cust.contributionAmount),
         slab: (
-          <div className="turnover-scheme-details-slab-cell">
-            <div
-              className={`turnover-scheme-details-slab-ring ${getCustomerSlabRingClass(
-                cust.slab.slabName
-              )}`}
-              style={
-                {
-                  ['--turnover-scheme-details-progress' as any]: `${progress}%`,
-                } as React.CSSProperties
-              }
-            >
-              <div className="turnover-scheme-details-slab-ring-inner" />
-            </div>
-            <div className="turnover-scheme-details-slab-cell-text">
-              <GetString
-                text={cust.slab.slabName}
-                fontSize="14px"
-                fontColor="#595959"
-                fontStyle="semibold"
-              />
-              <GetString
-                text={getFormattedAmount(cust.slab.slabTargetAmount)}
-                fontSize="12px"
-                fontStyle="regular"
-                fontColor="#8C8C8C"
-              />
-            </div>
-          </div>
+          <SlabProgress
+            sourceName={'S1'}
+            destName={'S2'}
+            progress={progress}
+            destColor={isLastSlab ? '#52c41a' : undefined}
+            tooltipContent={
+              <div style={{ padding: '8px' }}>
+                <p
+                  className="primary-font-regular"
+                  style={{ fontWeight: 500, marginBottom: 0.5 }}
+                >
+                  {currentSlabName}{' '}
+                  {progress === 100 ? 'Completed' : 'In Progress'}{' '}
+                </p>
+                {isLastSlab ? (
+                  <Typography
+                    className="primary-font-regular"
+                    variant="body2"
+                    sx={{ mb: 0.5 }}
+                  >
+                    All targets achieved!
+                  </Typography>
+                ) : remainingAmount > 0 ? (
+                  <Typography
+                    className="primary-font-regular"
+                    variant="body2"
+                    sx={{ mb: 0.5 }}
+                  >
+                    Achieve{' '}
+                    {schemeType === 'POINTS'
+                      ? remainingAmount?.toString() || '0'
+                      : getFormattedAmount(remainingAmount)}{' '}
+                    to reach {nextSlabName}
+                  </Typography>
+                ) : (
+                  <p
+                    className="primary-font-semibold"
+                    style={{ marginBottom: 0.5 }}
+                  >
+                    Target achieved! 🎉
+                  </p>
+                )}
+                <p
+                  className="primary-font-bold"
+                  style={{ fontWeight: 600, marginBottom: 0.5 }}
+                >
+                  Current:{' '}
+                  {schemeType === 'POINTS'
+                    ? cust.contributionAmount?.toString() || '0'
+                    : getFormattedAmount(cust.contributionAmount)}
+                </p>
+              </div>
+            }
+          />
         ),
         action: (
           <button
@@ -471,9 +517,14 @@ export const TurnoverSchemeDetails: React.FC = () => {
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                turnOverSchemeSummaryDetails.kpis.ourProductsAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? turnOverSchemeSummaryDetails.kpis.ourProductsAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      turnOverSchemeSummaryDetails.kpis.ourProductsAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />
@@ -493,15 +544,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
           </div>
           <div className="turnover-scheme-details-kpi">
             <GetString
-              text="Total Contribution Amount"
+              text="Total Contribution"
               fontSize="12px"
               fontStyle="regular"
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                turnOverSchemeSummaryDetails.kpis.totalContributionAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? turnOverSchemeSummaryDetails.kpis.totalContributionAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      turnOverSchemeSummaryDetails.kpis.totalContributionAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />
@@ -521,7 +577,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
               />
               <div className="turnover-scheme-details-slab-desc">
                 <GetString
-                  text={`Reach ${getFormattedAmount(slab.reachAmount * 100)}`}
+                  text={`Reach ${
+                    schemeType === 'POINTS'
+                      ? slab.reachAmount?.toString() || '0'
+                      : getFormattedAmount(slab.reachAmount * 100)
+                  }`}
                   fontSize="14px"
                   fontStyle="regular"
                 />

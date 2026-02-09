@@ -36,6 +36,11 @@ export const turnoverInvoiceDetailsConfig: Record<string, ColumnConfig> = {
     name: 'Total Amount (Excl. Tax)',
     isComponent: true,
   },
+  contributionAmount: {
+    name: 'Contribution',
+    alignment: 'flex-end',
+    isComponent: true,
+  },
   parsingStatus: {
     name: 'Parsing Status',
     isComponent: true,
@@ -57,6 +62,24 @@ export const turnoverInvoiceDetailsConfig: Record<string, ColumnConfig> = {
   },
   igst: {
     name: 'IGST',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  cgst_percentage: {
+    name: 'CGST %',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  sgst_percentage: {
+    name: 'SGST %',
+    alignment: 'flex-end',
+    isVisible: false,
+    isAdditional: true,
+  },
+  igst_percentage: {
+    name: 'IGST %',
     alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
