@@ -844,7 +844,7 @@ export const customersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `bot/api/v1/parse/customer?sellerWorkspaceId=${args.sellerWorkspaceId}`,
+        url: `/hub/bot/api/v1/parse/customer?sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'POST',
         body: args.formData,
       }),
