@@ -307,8 +307,9 @@ export default class App {
     function initializeCronJobsOnStartup() {
       try {
         console.log('Initializing cron jobs on app startup...');
-        const savedPreferences = loadPreferences();
+        // Run migration first, then reload preferences to get the new structure
         migratePreferencesToNewStructure();
+        const savedPreferences = loadPreferences();
         if (
           savedPreferences?.settings?.syncType === 'Automatic Sync' &&
           savedPreferences?.settings?.frequency > 0
@@ -2689,6 +2690,9 @@ export default class App {
         // Don't throw - allow app to continue even if migration fails
       }
     }
+
+    // Run migration early to ensure preferences are migrated before any code uses them
+    migratePreferencesToNewStructure();
 
     // Load preferences
     function loadPreferences() {
