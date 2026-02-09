@@ -63,7 +63,7 @@
     "publish-comms-web-app-zono-digital:qa": "node scripts/copy-files-to-s3.js qa comms zono-digital",
     "publish-turnover-schemes-web-app-zono-digital:qa": "node scripts/copy-files-to-s3.js qa turnover-schemes zono-digital",
     "_9": "----------** SELLER AND REMOTES PROD BUILD **----------",
-    "start-seller-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve seller-web-app --configuration=development",
+    "start-seller-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve seller-web-app --configuration=development",
     "build-seller-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build seller-web-app --configuration=prod",
     "build-commerce-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build commerce --configuration=prod",
     "build-support-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build support --configuration=prod",
