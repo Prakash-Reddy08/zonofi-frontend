@@ -36,7 +36,6 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
     clientId,
   });
 
-  // Lifted states
   const [selectedModule, setSelectedModule] = useState('');
   const [url, setUrl] = useState('');
   const [parameters, setParameters] = useState<KeyValuePair[]>([
@@ -52,9 +51,8 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
     "...": "..."
   }
 }`);
-  const [isSecured, setIsSecured] = useState(true); // Add this state if you need a toggle
+  const [isSecured, setIsSecured] = useState(true);
 
-  // Reset states when selectedEntity changes
   useEffect(() => {
     if (selectedEntity) {
       const selectedEntityData =
@@ -66,7 +64,6 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
         setUrl(config.webhookUrl || '');
         setIsSecured(config.isSecured ?? true);
 
-        // Convert headers object to array
         const headersArray = Object.entries(config.headers || {}).map(
           ([key, value]) => ({ key, value })
         );
@@ -74,7 +71,6 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
           headersArray.length > 0 ? headersArray : [{ key: '', value: '' }]
         );
 
-        // Convert parameters object to array
         const parametersArray = Object.entries(config.parameters || {}).map(
           ([key, value]) => ({ key, value })
         );
