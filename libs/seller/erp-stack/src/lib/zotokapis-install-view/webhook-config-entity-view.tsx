@@ -1,7 +1,7 @@
 import { getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
 import './webhook-config-entity-view.scss';
 import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 
 export interface KeyValuePair {
   key: string;
@@ -128,6 +128,7 @@ export const WebhookConfigEntityView = ({
             onBlur={(val) => setUrl(val)}
             placeholder="Enter"
             customZoInputContainerStyle={{ flex: 1 }}
+            inputStyles={{ fontSize: '14px', color: '#8C8C8C' }}
           />
         </div>
 
@@ -148,6 +149,7 @@ export const WebhookConfigEntityView = ({
                   onBlur={(val) => handleParameterChange(index, 'key', val)}
                   placeholder="Enter"
                   customZoInputContainerStyle={{ flex: 1 }}
+                  inputStyles={{ fontSize: '14px', color: '#8C8C8C' }}
                 />
                 <ZoInputText
                   name={`param-value-${index}`}
@@ -155,6 +157,7 @@ export const WebhookConfigEntityView = ({
                   onBlur={(val) => handleParameterChange(index, 'value', val)}
                   placeholder="Enter"
                   customZoInputContainerStyle={{ flex: 1 }}
+                  inputStyles={{ fontSize: '14px', color: '#8C8C8C' }}
                 />
                 <button
                   className="delete-btn"
@@ -170,7 +173,12 @@ export const WebhookConfigEntityView = ({
           </div>
 
           <button className="add-btn" onClick={handleAddParameter}>
-            <img src={SHARED_SVGS.Plus} alt="Plus" />
+            <img
+              width={'16px'}
+              height={'16px'}
+              src={SHARED_SVGS.Plus}
+              alt="Plus"
+            />
             Add Parameter
           </button>
         </div>
@@ -193,6 +201,7 @@ export const WebhookConfigEntityView = ({
                 onBlur={(val) => handleHeaderChange(index, 'key', val)}
                 placeholder="Enter"
                 customZoInputContainerStyle={{ flex: 1 }}
+                inputStyles={{ fontSize: '14px', color: '#8C8C8C' }}
               />
               <ZoInputText
                 name={`header-value-${index}`}
@@ -200,6 +209,7 @@ export const WebhookConfigEntityView = ({
                 onBlur={(val) => handleHeaderChange(index, 'value', val)}
                 placeholder="Enter"
                 customZoInputContainerStyle={{ flex: 1 }}
+                inputStyles={{ fontSize: '14px', color: '#8C8C8C' }}
               />
               <button
                 className="delete-btn"
@@ -213,26 +223,25 @@ export const WebhookConfigEntityView = ({
         </div>
 
         <button className="add-btn" onClick={handleAddHeader}>
-          <img src={SHARED_SVGS.Plus} alt="Plus" />
+          <img
+            width={'16px'}
+            height={'16px'}
+            src={SHARED_SVGS.Plus}
+            alt="Plus"
+          />
           Add New Header
         </button>
       </div>
 
       {/* Secured Web Hook Section */}
       <div className="config-section">
+        <h3 className="section-title primary-font-semibold">
+          Secured Web Hook
+        </h3>
         <div className="webhook-details-div">
           <span className="webhook-heading">Workspace</span>
           <div className="webhook-content-wrapper">
             <span className="webhook-content">{workspaceId}</span>
-            <button
-              className="copy-btn"
-              onClick={() => {
-                navigator.clipboard.writeText(workspaceId);
-              }}
-              aria-label="Copy workspace"
-            >
-              <img src={SHARED_SVGS.Copy} alt="Copy" />
-            </button>
           </div>
         </div>
 
@@ -247,7 +256,13 @@ export const WebhookConfigEntityView = ({
               }}
               aria-label="Copy client ID"
             >
-              <img src={SHARED_SVGS.Copy} alt="Copy" />
+              <img
+                width={'20px'}
+                height={'20px'}
+                src={SHARED_SVGS.Copy}
+                color="#BFBFBF"
+                alt="Copy"
+              />
             </button>
           </div>
         </div>
@@ -263,7 +278,13 @@ export const WebhookConfigEntityView = ({
               }}
               aria-label="Copy client secret"
             >
-              <img src={SHARED_SVGS.Copy} alt="Copy" />
+              <img
+                width={'20px'}
+                height={'20px'}
+                src={SHARED_SVGS.Copy}
+                color="#BFBFBF"
+                alt="Copy"
+              />
             </button>
           </div>
         </div>
@@ -271,7 +292,7 @@ export const WebhookConfigEntityView = ({
 
       {/* Body Section */}
       <div className="config-section">
-        <h3 className="section-title primary-font-semibold">Body</h3>
+        <h3 className="section-title primary-font-semibold">Sample Body</h3>
 
         <div className="body-header">
           <div className="body-header-item">
@@ -282,13 +303,18 @@ export const WebhookConfigEntityView = ({
             <span className="body-label">X zoho webhook Signature</span>
             <span className="body-value">
               Generated Hash Value
-              <button
-                className="info-btn"
-                aria-label="Information"
-                title="This is a generated hash value for webhook signature verification"
+              <Tooltip
+                title={`Generate the signature by creating an HMAC-SHA256 hash (hex-encoded) of "<WORKSPACE_ID>_<API_KEY>" using the workspace API secret as the key.`}
+                arrow
               >
-                <img src={SHARED_SVGS.InfoIcon} alt="Info" />
-              </button>
+                <img
+                  width={'16px'}
+                  height={'16px'}
+                  src={SHARED_SVGS.InfoIcon}
+                  alt="Info"
+                  color="#32A7E8"
+                />
+              </Tooltip>
             </span>
           </div>
         </div>
