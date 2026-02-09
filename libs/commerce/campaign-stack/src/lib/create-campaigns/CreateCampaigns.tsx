@@ -137,6 +137,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setTypebotPreviewDrawerOpen,
     journeyId,
     updateJourneyData,
+    journeyActiveTab,
+    setJourneyActiveTab,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -311,6 +313,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               onClickPublish={async (publishedNow: boolean) => {
                 await onClickPublish(publishedNow);
               }}
+              journeyActiveTab={journeyActiveTab}
+              setJourneyActiveTab={setJourneyActiveTab}
             />
           ) : (
             <>
