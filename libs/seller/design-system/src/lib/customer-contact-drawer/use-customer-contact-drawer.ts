@@ -69,6 +69,7 @@ export const useCustomerContactDrawer = ({
     useCreateCustomerContactMutation();
   //findCustomerContactResponse  calling twice so using ref handle it
   const hasProcessedResponse = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [searchText, setSearchText] = useState<string>('');
 
@@ -430,6 +431,8 @@ export const useCustomerContactDrawer = ({
         });
       }
     } else {
+      if (isSubmitting) return;
+      setIsSubmitting(true);
       try {
         await findCustomerContact({
           params: {
@@ -445,6 +448,8 @@ export const useCustomerContactDrawer = ({
       } catch (error: any) {
         hasProcessedResponse.current = false;
         toast.error(error?.data?.message || 'Failed to add as contact');
+      } finally {
+        setIsSubmitting(false);
       }
     }
   };
@@ -461,5 +466,6 @@ export const useCustomerContactDrawer = ({
     setSearchText,
     searchText,
     activecustomerContactDetails,
+    isSubmitting,
   };
 };
