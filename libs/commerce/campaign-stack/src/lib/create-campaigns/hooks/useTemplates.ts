@@ -79,7 +79,7 @@ export const useTemplates = (
       sellerWorkspaceId: workspaceId,
       includeAdditionalSettings: true,
       includeAnalytics: true,
-      isPlatForm: journeyActiveTab === 'Default' ? true : false,
+      ...(journeyActiveTab === 'Default' ? { isPlatForm: true } : {}),
       isTemplate: true,
     });
   }, [journeyActiveTab]);

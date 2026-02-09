@@ -80,7 +80,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
                     text: `Search and Select ${
                       selectedTab === 2
                         ? 'Segments'
-                        : selectedTab === 2
+                        : selectedTab === 3
                           ? 'Routes'
                           : 'Life Cycles'
                     }`,
