@@ -10,7 +10,7 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 0px 16px;
+    padding: 0px 0px;
     background-color: #ffffff;
     border-radius: 8px;
   }
@@ -489,6 +489,15 @@
 
       .fixActionColumn.audience-list-view .generic-table.table tr:hover {
         background-color: #ebf6fd;
+
+        .customer-details_sec
+          .customer_informaion
+          .custmerdata
+          .top_sec
+          .company_name {
+          color: #000 !important;
+          text-decoration: none;
+        }
       }
 
       // .fixActionColumn.audience-list-view
