@@ -86,7 +86,7 @@ export const useCustomerAddDrawerV2 = ({
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { generateFileUrlPayload, messageText } = actionDrawer;
-  const { file, error } = getFileFromMessage();
+  const { blobFile, error } = getFileFromMessage();
 
   // Country selection state - separate for each mobile number
   const [selectedCountryMobile1, setSelectedCountryMobile1] =
@@ -161,7 +161,7 @@ export const useCustomerAddDrawerV2 = ({
       if (
         isOpenDrawer.open &&
         isOpenDrawer.type === 'new' &&
-        (messageText || file)
+        (messageText || blobFile)
       ) {
         setIsParsingCustomer(true);
 
@@ -172,8 +172,8 @@ export const useCustomerAddDrawerV2 = ({
             formDataToSend.append('text', messageText);
           }
 
-          if (file) {
-            formDataToSend.append('file', file);
+          if (blobFile) {
+            formDataToSend.append('file', blobFile);
           }
 
           const response = await parseCustomerAPI({
@@ -229,9 +229,8 @@ export const useCustomerAddDrawerV2 = ({
     isOpenDrawer.open,
     isOpenDrawer.type,
     messageText,
-    parseCustomerAPI,
     workspaceId,
-    file,
+    blobFile,
   ]);
 
   // Initialize countries on drawer open/edit - separate for each mobile
