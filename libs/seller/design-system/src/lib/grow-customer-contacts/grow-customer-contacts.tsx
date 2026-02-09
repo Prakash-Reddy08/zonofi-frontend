@@ -113,8 +113,7 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                 </div>
               </div>
               {!each?.isPlatForm && (
-                <span className="grow-customer-contact-list-each-right">
-                  {' '}
+                <span className="grow-customer-contact-list-each-right grow-customer-contact-kebab-wrapper">
                   <KebabMenu
                     options={[
                       {
@@ -150,55 +149,59 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                       horizontal: 'right',
                     }}
                   />
+                  {showDeletePopup?.isOpen &&
+                    showDeletePopup?.index === index && (
+                      <div className="grow-customer-contact-delete-popup-wrapper">
+                        <div className="grow-customer-contact-delete-popup">
+                          <h4>Remove Contact</h4>
+                          <p>
+                            Are you sure you want to remove{' '}
+                            <strong>{each?.name || 'this contact'}</strong>?
+                          </p>
+                          <div className="popupButtons">
+                            <button
+                              className="cancel"
+                              onClick={() =>
+                                setShowDeletePopup({
+                                  isOpen: false,
+                                  index: 0,
+                                })
+                              }
+                              style={{
+                                padding: '6px 12px',
+                                backgroundColor: '#fff',
+                                border: '1px solid #ccc',
+                                borderRadius: 4,
+                                fontWeight: '600',
+                              }}
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              className="delete"
+                              onClick={(e) => {
+                                deleteContact(each?.id, each?.new ?? true);
+                                setShowDeletePopup({
+                                  isOpen: false,
+                                  index: 0,
+                                });
+                              }}
+                              style={{
+                                padding: '6px 12px',
+                                backgroundColor: '#DD360C',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: 4,
+                                fontWeight: '600',
+                              }}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                 </span>
-              )}
-              {showDeletePopup?.isOpen && showDeletePopup?.index === index && (
-                <div className="deletePopupWrapper">
-                  <div className="deletePopup">
-                    <h4>Remove Contact</h4>
-                    <p>Are you sure you want to remove this contact?</p>
-                    <div className="popupButtons">
-                      <button
-                        className="cancel"
-                        onClick={() =>
-                          setShowDeletePopup({
-                            isOpen: false,
-                            index: 0,
-                          })
-                        }
-                        style={{
-                          padding: '6px 12px',
-                          backgroundColor: '#fff',
-                          border: '1px solid #ccc',
-                          borderRadius: 4,
-                          fontWeight: '600',
-                        }}
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        className="delete"
-                        onClick={(e) => {
-                          deleteContact(each?.id, each?.new ?? true);
-                          setShowDeletePopup({
-                            isOpen: false,
-                            index: 0,
-                          });
-                        }}
-                        style={{
-                          padding: '6px 12px',
-                          backgroundColor: '#DD360C',
-                          color: '#fff',
-                          border: 'none',
-                          borderRadius: 4,
-                          fontWeight: '600',
-                        }}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </div>
               )}
             </div>
           ))}
