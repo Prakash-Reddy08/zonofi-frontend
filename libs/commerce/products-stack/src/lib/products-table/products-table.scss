@@ -86,9 +86,12 @@
       color: #32a7e8;
       text-decoration: underline;
     }
+    tr:hover {
+      background-color: #ebf6fd;
+    }
 
     tr:first-child {
-      background-color: #f5f5f5;
+      background-color: #f5f5f5 !important;
       cursor: pointer;
 
       td {
