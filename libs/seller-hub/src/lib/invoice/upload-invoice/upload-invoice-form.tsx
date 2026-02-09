@@ -42,7 +42,7 @@ const commonSx = {
     '&::placeholder': {
       color: '#BFBFBF',
       opacity: 1,
-      fontSize: '16px',
+      fontSize: '14px',
     },
     '&.Mui-disabled': {
       opacity: 0.6,
@@ -50,7 +50,7 @@ const commonSx = {
   },
 };
 
-const mutilineStyle = {
+const mutilineSx = {
   '& .MuiOutlinedInput-root': {
     height: '125px',
     alignItems: 'flex-start',
@@ -73,7 +73,7 @@ const mutilineStyle = {
     '&::placeholder': {
       color: '#BFBFBF',
       opacity: 1,
-      fontSize: '18px',
+      fontSize: '15px',
     },
   },
 };
@@ -161,7 +161,7 @@ export const UploadInvoiceForm: React.FC<UploadInvoiceFormProps> = ({
                       <span
                         style={{
                           color: '#BFBFBF',
-                          fontSize: '16px',
+                          fontSize: '14px',
                           fontFamily: 'Segoe-UI-VF',
                           fontWeight: 500,
                         }}
@@ -245,7 +245,7 @@ export const UploadInvoiceForm: React.FC<UploadInvoiceFormProps> = ({
             variant="outlined"
             sx={{
               ...commonSx,
-              ...(field.mutiline && mutilineStyle),
+              ...(field.mutiline && mutilineSx),
             }}
             placeholder={field.placeHolder}
             multiline={field.mutiline}
