@@ -64,6 +64,9 @@
     "publish-turnover-schemes-web-app-zono-digital:qa": "node scripts/copy-files-to-s3.js qa turnover-schemes zono-digital",
     "_9": "----------** SELLER AND REMOTES PROD BUILD **----------",
     "start-seller-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve seller-web-app --configuration=development",
+    "start-commerce-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve commerce --configuration=development",
+    "start-comms-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve comms --configuration=development",
+    "start-turnover-schemes-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve turnover-schemes --configuration=development",
     "build-seller-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build seller-web-app --configuration=prod",
     "build-commerce-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build commerce --configuration=prod",
     "build-support-web-app-zono-digital:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build support --configuration=prod",
@@ -108,7 +111,8 @@
     "start-field-ops-app:prod": "npx env-cmd -f config/web/field-ops/.env.field-ops.prod nx serve field-ops-app --configuration=production",
     "build-field-ops-app:prod": "npx env-cmd -f config/web/field-ops/.env.field-ops.prod nx build field-ops-app --configuration=production",
     "_18": "----------** Hasura Code Generator **--------",
-    "hasura-generate": "npx env-cmd -f config/web/.env.seller.zono-digital.qa node scripts/hasura-generate.js"
+    "hasura-generate": "npx env-cmd -f config/web/.env.seller.zono-digital.qa node scripts/hasura-generate.js",
+    "hasura-generate-prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod node scripts/hasura-generate.js"
   },
   "private": true,
   "dependencies": {
