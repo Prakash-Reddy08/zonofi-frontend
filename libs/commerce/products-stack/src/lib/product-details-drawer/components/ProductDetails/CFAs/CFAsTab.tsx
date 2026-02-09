@@ -9,6 +9,7 @@ import React, {
 import './CFAsTab.scss';
 import {
   ColumnConfig,
+  CreateProductRequest,
   getIsTourActive,
   ProductCFATabTabelKey,
   Products,
@@ -218,11 +219,10 @@ const CFAsTab: React.FC<{
         }),
         customFields: {},
       };
-
       // Update product
       await updateProduct({
         workspaceId: selectedPrincipal?.sellerId,
-        body: updateBody,
+        body: updateBody as CreateProductRequest,
       })
         .unwrap()
         .then(() => {
