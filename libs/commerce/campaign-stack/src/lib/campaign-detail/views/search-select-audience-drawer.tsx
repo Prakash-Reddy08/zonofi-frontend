@@ -34,6 +34,7 @@ export const SearchSelectAudienceDrawer: React.FC<
   assignedAudienceIds,
   isMappingLoading = false,
 }) => {
+  console.log('audienceType', audienceType);
   return (
     <DrawerWrapperNew
       width="auto"
