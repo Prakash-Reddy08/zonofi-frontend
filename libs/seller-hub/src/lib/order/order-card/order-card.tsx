@@ -12,7 +12,7 @@ import {
   updateSelectedItemsMap,
 } from '@zonofi/zono-money-store';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
-import { DividerColorVariant } from '../../constants';
+import { DividerColorVariant, OrderStatusEnum } from '../../constants';
 import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
@@ -66,6 +66,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     <TouchableOpacity
       className="order-card"
       onPress={() => onOrderItemPress?.(item)}
+      disabled={showSelection && item?.status === OrderStatusEnum.ADDING_ITEMS}
     >
       <div className="order-card-content">
         <div className="order-card-header">
