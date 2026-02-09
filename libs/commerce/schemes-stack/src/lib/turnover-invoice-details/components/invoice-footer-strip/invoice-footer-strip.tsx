@@ -23,7 +23,7 @@ export const InvoiceFooterStrip: React.FC<InvoiceFooterStripProps> = ({
 }) => {
   const formatCurrency = (value?: number | null): string => {
     if (value === null || value === undefined) return '-';
-    return `₹${getFormattedAmount(value)}`;
+    return `${getFormattedAmount(value)}`;
   };
 
   const formatQuantity = (value?: number | null): string => {
