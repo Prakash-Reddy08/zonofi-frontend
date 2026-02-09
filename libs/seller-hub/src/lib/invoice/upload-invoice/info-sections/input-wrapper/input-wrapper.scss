@@ -11,12 +11,15 @@
     align-items: center;
   }
 
-  &--input {
+  &--input,
+  &--textarea {
     flex: 1;
     border: none;
     outline: none;
     font-size: 16px;
     color: #000;
+    resize: none;
+    line-height: 24px;
 
     &::placeholder {
       color: #d9d9d9;
@@ -25,5 +28,10 @@
     &::-webkit-input-placeholder {
       color: #d9d9d9;
     }
+  }
+
+  &--textarea {
+    min-height: 24px;
+    overflow-y: auto;
   }
 }

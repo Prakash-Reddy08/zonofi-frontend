@@ -14,6 +14,7 @@ import {
   InvoiceInfoToggleSection,
   PaymentModalGroup,
   SortDirection,
+  TermsDeliveryDetails,
   TransporterVehicleDetails,
   UploadInvoiceForm,
   useMediaHandlers,
@@ -33,7 +34,7 @@ export const UploadInvoiceScreen: React.FC = () => {
   );
   const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
-
+  const [isUpdateCustomer, setIsUpdateCustomer] = useState<boolean>(false);
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
   const {
@@ -83,13 +84,20 @@ export const UploadInvoiceScreen: React.FC = () => {
       key: 'destination',
       title: 'Destination',
       component: (
-        <DestinationDetails formData={formData} onChange={handleChange} />
+        <DestinationDetails
+          formData={formData}
+          onChange={handleChange}
+          isEnabled={isUpdateCustomer}
+          onCheckBoxPress={() => setIsUpdateCustomer((prev) => !prev)}
+        />
       ),
     },
     {
       key: 'terms',
       title: 'Terms of Delivery',
-      component: <div>Terms of Delivery Form</div>,
+      component: (
+        <TermsDeliveryDetails formData={formData} onChange={handleChange} />
+      ),
     },
   ];
 

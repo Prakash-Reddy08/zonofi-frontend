@@ -28,11 +28,15 @@ const destination_Details = [
 interface DestinationDetailsProps {
   formData: Record<string, string | string[]>;
   onChange: (key: string, value: string) => void;
+  isEnabled?: boolean;
+  onCheckBoxPress?: () => void;
 }
 
 export const DestinationDetails: React.FC<DestinationDetailsProps> = ({
   formData,
   onChange,
+  isEnabled = false,
+  onCheckBoxPress,
 }) => {
   return (
     <div className="destination-details">
@@ -53,8 +57,11 @@ export const DestinationDetails: React.FC<DestinationDetailsProps> = ({
         </div>
       ))}
 
-      <TouchableOpacity className="destination-details--checkbox-view">
-        <img src={SVGS.UncheckedBox} />
+      <TouchableOpacity
+        className="destination-details--checkbox-view"
+        onPress={onCheckBoxPress}
+      >
+        <img src={isEnabled ? SVGS.CheckboxBlack : SVGS.UncheckedBox} />
         <span className="destination-details--checkbox-text font-medium">
           {'Update the customer master'}
         </span>
