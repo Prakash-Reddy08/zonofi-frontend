@@ -219,6 +219,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     isNoRecords,
     getTemplates,
     botLibraryData,
+    journeyActiveTab,
+    setJourneyActiveTab,
   } = useTemplates(actionType, currentStep);
 
   const cancelUpload = () => {
@@ -1627,5 +1629,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     typebotPreviewDrawerOpen,
     setTypebotPreviewDrawerOpen,
     updateJourneyData,
+    journeyActiveTab,
+    setJourneyActiveTab,
   };
 };

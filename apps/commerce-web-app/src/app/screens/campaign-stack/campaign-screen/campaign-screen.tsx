@@ -276,16 +276,18 @@ export const CampaignScreen: React.FC<{}> = () => {
                       }}
                     >
                       <span className="campaign-schedule-container-details-schedule primary-font-regular">
-                        Scheduled:
+                        {item?.endDate ? 'Recurring:' : 'Scheduled:'}
                       </span>
                       <span className="campaign-schedule-container-details-date primary-font-regular">
                         {moment(item?.startDate)
                           .tz('Asia/Kolkata')
                           .format('DD MMM, hh:mm A')}
                         -{' '}
-                        {moment(item?.endDate)
-                          .tz('Asia/Kolkata')
-                          .format('DD MMM, hh:mm A')}
+                        {item?.endDate
+                          ? moment(item?.endDate)
+                              .tz('Asia/Kolkata')
+                              .format('DD MMM, hh:mm A')
+                          : ''}
                       </span>
                     </div>
                   )
@@ -369,17 +371,77 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: !_.isNull(item?.eventTriggers)
-          ? 'Event'
-          : !_.isNull(item?.adSource)
-            ? `${item?.adSource}`
-            : item?.audienceType === 'static'
-              ? 'Standard'
-              : item?.audienceType === 'dynamic_algo'
-                ? 'Dynamic Algo'
-                : item?.audienceType === 'dynamic_rule'
-                  ? 'Segments'
-                  : '',
+        type: !_.isNull(item?.eventTriggers) ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
+            }}
+          >
+            <img
+              src={SHARED_SVGS.EventsIcon}
+              style={{ width: 20, height: 20 }}
+            />
+            <GetString text="Event" />
+          </div>
+        ) : !_.isNull(item?.adSource) ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
+            }}
+          >
+            <img
+              src={
+                item?.adSource === 'CTWA' || item?.adSource === 'METALEADGEN'
+                  ? SHARED_SVGS.MetaIcon
+                  : SHARED_PNGS.IndiaMartIcon
+              }
+              style={{ width: 20, height: 20 }}
+            />
+            <GetString text={`${item?.adSource}`} />
+          </div>
+        ) : item?.audienceType === 'static' ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
+            }}
+          >
+            <img src={SHARED_SVGS.Standard} style={{ width: 20, height: 20 }} />
+            <GetString text="Standard" />
+          </div>
+        ) : item?.audienceType === 'dynamic_algo' ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
+            }}
+          >
+            <img src={SHARED_SVGS.Standard} style={{ width: 20, height: 20 }} />
+            <GetString text="Dynamic Algo" />
+          </div>
+        ) : item?.audienceType === 'dynamic_rule' ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
+            }}
+          >
+            <img
+              src={SHARED_SVGS.Bysegments}
+              style={{ width: 20, height: 20 }}
+            />
+            <GetString text="Segments" />
+          </div>
+        ) : (
+          ''
+        ),
 
         target:
           item?.isCTWAEnabled || !_.isNull(item?.adSource)

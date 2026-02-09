@@ -479,6 +479,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               style={{
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexColAlCenterJcCenter,
+                height: '100%',
               }}
             >
               <img
