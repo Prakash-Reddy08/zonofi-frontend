@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "title": "Custom Webpack Executor",
+  "type": "object",
+  "properties": {
+    "outputPath": {
+      "type": "string",
+      "description": "Build output directory"
+    },
+    "main": {
+      "type": "string",
+      "description": "Entry file"
+    },
+    "webpackConfig": {
+      "type": "string",
+      "description": "Path to custom webpack config"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["development", "production"],
+      "default": "production"
+    }
+  },
+  "required": ["main", "outputPath"]
+}

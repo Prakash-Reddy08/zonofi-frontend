@@ -23,6 +23,7 @@ interface TurnoverScheme {
   endDate?: string;
   sortOrder?: number | null;
   createdAt?: string | null;
+  is_disabled?: boolean;
 }
 
 interface Props {
@@ -30,6 +31,8 @@ interface Props {
   schemes: TurnoverScheme[];
   isLoading?: boolean;
   onSaveSuccess?: () => void;
+  /** When provided, "config settings" link in slab tab opens this (e.g. open config/turnover drawer) instead of navigating. */
+  onOpenConfigSettings?: () => void;
 }
 
 export const SequenceSortOrderModal: React.FC<Props> = ({
@@ -37,6 +40,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
   schemes: initialSchemes,
   isLoading: isLoadingSchemes = false,
   onSaveSuccess,
+  onOpenConfigSettings,
 }) => {
   const [schemes, setSchemes] = useState<TurnoverScheme[]>(initialSchemes);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -83,6 +87,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
           schemeCode: s.schemeCode,
           sortOrder: s.sortOrder,
           createdAt: s.createdAt,
+          is_disabled: s.is_disabled,
         })),
       }
     );
@@ -96,6 +101,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
         name: s.name,
         schemeCode: s.schemeCode,
         sortOrder: s.sortOrder,
+        is_disabled: s.is_disabled,
       })),
     });
 
@@ -218,7 +224,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
       <div className="sequence-sort-order-modal-header">
         <div className="sequence-sort-order-modal-header-text">
           <div className="sequence-sort-order-modal-header-text-title primary-font-semibold">
-            Sort Order (Sequence)
+            Sort Order
           </div>
         </div>
         <div className="sequence-sort-order-modal-header-right">
@@ -287,11 +293,6 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
                                 className={`sequence-row ${snapshot.isDragging ? 'dragging' : ''}`}
-                                // style={{
-                                //   ...({
-                                //     borderRadius: isLast ? '0 0 8px 8px' : '',
-                                //   } as any),
-                                // }}
                               >
                                 <div className="sequence-row-name primary-font-regular seller-font-size-regular">
                                   {isEditMode && (
@@ -309,16 +310,20 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
                                 <div>
                                   <span
                                     className={`status-pill primary-font-regular seller-font-size-regular ${
-                                      scheme.status === 'Active'
-                                        ? 'active'
-                                        : scheme.status === 'Upcoming'
-                                          ? 'coming'
-                                          : scheme.status === 'Expired'
-                                            ? 'expired'
-                                            : 'coming'
+                                      scheme.is_disabled
+                                        ? 'disabled'
+                                        : scheme.status === 'Active'
+                                          ? 'active'
+                                          : scheme.status === 'Upcoming'
+                                            ? 'coming'
+                                            : scheme.status === 'Expired'
+                                              ? 'expired'
+                                              : 'coming'
                                     }`}
                                   >
-                                    {scheme.status}
+                                    {scheme.is_disabled
+                                      ? 'Disabled'
+                                      : scheme.status}
                                   </span>
                                 </div>
                               </div>
@@ -339,15 +344,18 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
       {isEditMode && (
         <div className="sequence-sort-order-modal-footer">
           <ZoButton
-            variant={'secondaryDanger'}
+            variant="secondaryDanger"
             onClick={handleCancel}
-            label={'Cancel'}
+            label="Cancel"
             disabled={isUpdating}
+            className="sequence-sort-order-modal-footer-cancel"
           />
           <ZoButton
+            variant="primary"
             onClick={handleSave}
             label={isUpdating ? 'Saving...' : 'Save'}
             disabled={isUpdating}
+            className="sequence-sort-order-modal-footer-save"
           />
         </div>
       )}

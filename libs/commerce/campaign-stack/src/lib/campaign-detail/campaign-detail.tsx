@@ -35,6 +35,7 @@ import { DualButton, GetString } from '@zonofi/zo-components';
 import { SelectItemTag } from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
 import { CampaignAudience } from './section/campaign-audience';
+import { CustomerStatsDrawer } from './views';
 
 interface Customer {
   id: string;
@@ -87,6 +88,11 @@ export const CampaignDetail = () => {
     setOpenAudienceDrawer,
     detailsDrawerData,
     setDetailsDrawerData,
+    openCustomerStatsDrawer,
+    setOpenCustomerStatsDrawer,
+    selectedBlockId,
+    setSelectedBlockId,
+    getCampaignFrequencyText,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -229,6 +235,7 @@ export const CampaignDetail = () => {
           <CampaignInformation
             campaginDetails={campaginDetails}
             isRefreshing={isRefreshing}
+            getCampaignFrequencyText={getCampaignFrequencyText}
           />
           <div className="campaign-analytics-top">
             <div className="campaign-analytics-analytics-ab-test">
@@ -236,7 +243,7 @@ export const CampaignDetail = () => {
                 <div
                   className={`campaign-analytics-tabs-view ${
                     tab.tabName === selectedTab ? 'selected' : ' '
-                  } 
+                  }
                         ${
                           tab.tabName === 'Customers Stats'
                             ? ' tour-campaign-customer-tab '
@@ -281,14 +288,14 @@ export const CampaignDetail = () => {
           <div className="campaign-detail-content">
             <div className="campaign-analytics">
               <div className="campaign-analytics-header">
-                {selectedTab === 'Analytics' && (
+                {/* {selectedTab === 'Analytics' && (
                   <Analytics
                     data={campaginDetails}
                     setSelectedTab={setSelectedTab}
                     setSelectedStatusFilter={setSelectedStatusFilter}
                     productsData={productsdata?.productList}
                   />
-                )}
+                )} */}
                 {selectedTab === 'Audience' && (
                   <CampaignAudience
                     campaignDetails={campaginDetails?.data}
@@ -318,6 +325,10 @@ export const CampaignDetail = () => {
                       campaginDetails?.data?.botId ??
                       ''
                     }
+                    setSelectedBlockId={setSelectedBlockId}
+                    selectedBlockId={selectedBlockId}
+                    setOpenCustomerStatsDrawer={setOpenCustomerStatsDrawer}
+                    schedules={campaginDetails?.data?.schedules}
                     {...attemptsData}
                   />
                 )}
@@ -487,6 +498,14 @@ export const CampaignDetail = () => {
           setDetailsDrawerData={setDetailsDrawerData}
         />
       )}
+
+      <CustomerStatsDrawer
+        open={openCustomerStatsDrawer}
+        onClose={() => setOpenCustomerStatsDrawer(false)}
+        attemptId={attemptsData?.attemptId}
+        blockId={selectedBlockId}
+        campaignId={campaignId}
+      />
 
       <WarningModal
         open={warningModal?.open}

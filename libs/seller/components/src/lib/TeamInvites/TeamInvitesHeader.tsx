@@ -1231,14 +1231,16 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         variant="text"
         onClick={handleClick}
         style={{
-          ...theme.fontConfig.medium,
+          ...theme.fontConfig.semiBold,
+          fontWeight: '500',
           fontSize: '16px',
           color: '#33A7E8',
           boxShadow: 'none',
           textTransform: 'none',
+          padding: '4px 15px',
         }}
         sx={{
-          backgroundColor: 'transparent',
+          backgroundColor: '#e8f4fb',
           border: '1px solid transparent',
           '.MuiButton-startIcon, .MuiButton-endIcon': {
             marginLeft: 0,
@@ -1252,10 +1254,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         startIcon={
           <img
             alt="add-circle"
-            src={SHARED_SVGS.AddCircle}
-            width="12px"
-            height="12px"
-            style={{ marginTop: '2px' }}
+            src={SHARED_SVGS.AddCircleBlueOutlined}
+            width="22px"
+            height="22px"
           />
         }
       >

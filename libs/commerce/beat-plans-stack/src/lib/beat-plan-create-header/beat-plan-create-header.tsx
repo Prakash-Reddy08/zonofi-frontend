@@ -3,8 +3,9 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { useLocation } from 'react-router-dom';
 import '../beat-plan-container/beat-plan-container.scss';
-import { getNavigateFunctions, useAppSelector } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import { ArrowBackIos } from '@mui/icons-material';
+import { useNavigationService } from '@zonofi/seller-utilities';
 
 interface BeatPlanCreateHeaderProps {
   onCreateBeatPlan: () => void;
@@ -20,7 +21,7 @@ export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
   const location = useLocation();
   const lastSegment = location.pathname.split('/').filter(Boolean).pop();
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const goToBeatPlans = () => {
     navigateFunctions.navigateToBeatPlans();

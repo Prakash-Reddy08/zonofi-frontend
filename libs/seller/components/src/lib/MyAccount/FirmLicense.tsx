@@ -10,7 +10,7 @@ import FloatingTextInput from '../FloatingTextInput';
 import { View, Text } from 'react-native';
 import { fontConfig, ThemeContext } from '@zonofi/shared';
 import { FirmDetailsConstants, allowedDocumentTypes } from './constants';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { UploadOption } from '@zonofi/seller-design-system';
 
 interface FirmLicenseProps {
@@ -108,7 +108,7 @@ export const FirmLicense: React.FC<FirmLicenseProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container2: {
     flexDirection: 'row',
     width: '100%',

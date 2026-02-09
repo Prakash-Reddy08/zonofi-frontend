@@ -128,7 +128,10 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
       <div className="chat-action-message-info-options">
         {/* <FailedToSend /> */}
         {selectedMsgState?.id !== '' ? (
-          <MessageInsightDetails onBack={onBack} />
+          <MessageInsightDetails
+            onBack={onBack}
+            selectedStatus={selectedMsgState.id}
+          />
         ) : (
           isOwn && (
             <MessageInsight

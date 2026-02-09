@@ -8,7 +8,7 @@ import { View, Text } from 'react-native';
 import { ErrorMessage } from './ErrroMessage';
 import { ThemeContext } from '@zonofi/shared';
 import { FirmDetailsConstants, stateOptions } from './constants';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { Effects } from './TimeZoneAndHierarchyDetails';
 import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect } from '@zonofi/zo-components';
@@ -414,7 +414,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container2: {
     flexDirection: 'row',
     width: '100%',

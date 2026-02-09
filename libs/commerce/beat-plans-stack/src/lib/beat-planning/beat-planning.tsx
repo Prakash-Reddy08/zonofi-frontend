@@ -18,7 +18,8 @@ import { StaticRange } from 'react-date-range';
 import { BeatPlanDatePicker } from '../beat-plan-date-picker/beat-plan-date-picker';
 import { getRange } from '@zonofi/common';
 import { ArrowBackIos } from '@mui/icons-material';
-import { getNavigateFunctions, useAppSelector } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
+import { useNavigationService } from '@zonofi/seller-utilities';
 
 interface BeatPropsPalanning {
   teamMembersList: ListInputItem[];
@@ -72,7 +73,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   const dateButtonRef = useRef<HTMLDivElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const goToBeatPlans = () => {
     if (teamMemberIdQueryParams) {

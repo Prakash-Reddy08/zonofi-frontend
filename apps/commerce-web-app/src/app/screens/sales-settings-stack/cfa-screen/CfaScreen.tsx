@@ -13,7 +13,6 @@ import {
   Location,
   UpdateProps,
   dispatch,
-  getNavigateFunctions,
   getAppliedFilters,
   getConfigByTableKey,
   getPaginationKey,
@@ -47,6 +46,7 @@ import Icon from 'react-native-easy-icon';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
 import { ZoButton } from '@zonofi/zo-components';
+import { useNavigationService } from '@zonofi/seller-utilities';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -91,7 +91,7 @@ export const CfaScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const goToUploadCfa = () => {
     return navigateFunctions.navigateToUploadCfa();
@@ -240,153 +240,221 @@ export const CfaScreen: React.FC = () => {
     handleSearch('keyEnter');
   };
 
+  // const CreateCFADropdown = () => {
+  //   return (
+  //     <Hoverable>
+  //       {({ hovered }) => (
+  //         <CustomPopUp
+  //           open={popup}
+  //           onOpen={() => setPopup(true)}
+  //           onClose={() => setPopup(false)}
+  //           icon={
+  //             <View
+  //               style={[
+  //                 {
+  //                   flexDirection: 'row',
+  //                   display: 'flex',
+  //                   alignItems: 'center',
+  //                   justifyContent: 'center',
+  //                   height: 38,
+  //                   borderWidth: 1.2,
+  //                   borderRadius: 4,
+  //                   borderStyle: 'solid',
+  //                   width: 100,
+  //                   backgroundColor:
+  //                     hovered || popup ? '#e8f4fb' : 'transparent',
+  //                   borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+  //                 },
+  //               ]}
+  //             >
+  //               <View
+  //                 style={{
+  //                   backgroundColor: '#33A7E8',
+  //                   borderRadius: 15,
+  //                   flexDirection: 'row',
+  //                   justifyContent: 'center',
+  //                   alignItems: 'flex-end',
+  //                   marginRight: 4,
+  //                   paddingBottom: 0.3,
+  //                   height: 18,
+  //                   width: 18,
+  //                 }}
+  //               >
+  //                 <span style={{ color: '#fff' }}>+</span>
+  //               </View>
+  //               <Text
+  //                 style={{
+  //                   color: '#33A7E8',
+  //                   fontFamily: theme.fontConfig.medium.fontFamily,
+  //                   fontSize: 16,
+  //                   marginBottom: 3,
+  //                 }}
+  //               >
+  //                 Add CFA
+  //               </Text>
+  //             </View>
+  //           }
+  //           iconStyles={{
+  //             padding: 10,
+  //             marginHorizontal: 2,
+  //             marginVertical: 4,
+  //             fontFamily: theme.fontConfig.bold.fontFamily,
+  //             color: colors.steelBlue.color,
+  //             cursor: 'pointer',
+  //             flexDirection: 'row',
+  //             alignItems: 'baseline',
+  //             justifyContent: 'space-between',
+  //             borderRadius: 4,
+  //             backgroundColor: 'inherit',
+  //           }}
+  //           event="click"
+  //           arrow={false}
+  //           position={['bottom left', 'bottom right']}
+  //           content={
+  //             <View
+  //               style={{
+  //                 backgroundColor: theme.dropDown.background,
+  //                 borderWidth: 1,
+  //                 borderColor: colors.chineseWhite.primary,
+  //                 borderRadius: 6,
+  //                 borderStyle: 'solid',
+  //               }}
+  //             >
+  //               <Pressable
+  //                 onPress={() => {
+  //                   setIsOpenDrawer({ open: true, type: 'new' });
+  //                   setPopup(false);
+  //                 }}
+  //                 style={[
+  //                   {
+  //                     paddingHorizontal: 14,
+  //                     paddingVertical: 10,
+  //                     alignItems: 'center',
+  //                     flexDirection: 'row',
+  //                   },
+  //                 ]}
+  //               >
+  //                 <Icon
+  //                   type={'feather'}
+  //                   name={'plus-circle'}
+  //                   size={18}
+  //                   style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
+  //                 />
+  //                 <Text
+  //                   style={[
+  //                     {
+  //                       paddingLeft: 8,
+  //                       fontSize: 16,
+  //                       color: theme.text.primary,
+  //                       fontFamily: theme.fontConfig.regular.fontFamily,
+  //                     },
+  //                   ]}
+  //                 >
+  //                   Add CFA
+  //                 </Text>
+  //               </Pressable>
+  //               <Pressable onPress={goToUploadCfa} style={[]}>
+  //                 <View
+  //                   style={[
+  //                     {
+  //                       paddingHorizontal: 14,
+  //                       paddingVertical: 10,
+  //                       alignItems: 'center',
+  //                       flexDirection: 'row',
+  //                     },
+  //                   ]}
+  //                 >
+  //                   <CustomSvg
+  //                     svg={SVGS.UploadIcon}
+  //                     colors={{ fill: theme.text.primary }}
+  //                   />
+  //                   <Text
+  //                     style={[
+  //                       {
+  //                         paddingLeft: 8,
+  //                         fontSize: 16,
+  //                         color: theme.text.primary,
+  //                         fontFamily: theme.fontConfig.regular.fontFamily,
+  //                       },
+  //                     ]}
+  //                   >
+  //                     Bulk Upload
+  //                   </Text>
+  //                 </View>
+  //               </Pressable>
+  //             </View>
+  //           }
+  //         />
+  //       )}
+  //     </Hoverable>
+  //   );
+  // };
+
   const CreateCFADropdown = () => {
     return (
-      <Hoverable>
-        {({ hovered }) => (
-          <CustomPopUp
-            open={popup}
-            onOpen={() => setPopup(true)}
-            onClose={() => setPopup(false)}
-            icon={
-              <View
-                style={[
-                  {
-                    flexDirection: 'row',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: 38,
-                    borderWidth: 1.2,
-                    borderRadius: 4,
-                    borderStyle: 'solid',
-                    width: 100,
-                    backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
-                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                  },
-                ]}
+      <div className="create-cfa">
+        <CustomPopUp
+          open={popup}
+          onOpen={() => setPopup(true)}
+          onClose={() => setPopup(false)}
+          event="click"
+          arrow={false}
+          position={['bottom left', 'bottom right']}
+          icon={
+            <div className={`create-cfa__trigger ${popup ? 'active' : ''}`}>
+              <SHARED_SVGS.AddCircleUnfilled
+                color="#33a7e8"
+                width={18}
+                height={18}
+              />
+              <span
+                className="create-cfa__label"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontWeight: 500,
+                }}
               >
-                <View
+                Add CFA
+              </span>
+            </div>
+          }
+          content={
+            <div className="create-cfa__dropdown">
+              <div
+                className="create-cfa__item"
+                onClick={() => {
+                  setIsOpenDrawer({ open: true, type: 'new' });
+                  setPopup(false);
+                }}
+              >
+                {/* <Icon type="feather" name="plus-circle" size={18} /> */}
+                <img src={SHARED_SVGS.AddCircleBlackIcon} />
+                <span
                   style={{
-                    backgroundColor: '#33A7E8',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 18,
-                    width: 18,
-                  }}
-                >
-                  <span style={{ color: '#fff' }}>+</span>
-                </View>
-                <Text
-                  style={{
-                    color: '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
-                    fontSize: 16,
-                    marginBottom: 3,
+                    ...theme.fontConfig.regular,
                   }}
                 >
                   Add CFA
-                </Text>
-              </View>
-            }
-            iconStyles={{
-              padding: 10,
-              marginHorizontal: 2,
-              marginVertical: 4,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: colors.steelBlue.color,
-              cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              borderRadius: 4,
-              backgroundColor: 'inherit',
-            }}
-            event="click"
-            arrow={false}
-            position={['bottom left', 'bottom right']}
-            content={
-              <View
-                style={{
-                  backgroundColor: theme.dropDown.background,
-                  borderWidth: 1,
-                  borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
-                  borderStyle: 'solid',
-                }}
-              >
-                <Pressable
-                  onPress={() => {
-                    setIsOpenDrawer({ open: true, type: 'new' });
-                    setPopup(false);
+                </span>
+              </div>
+
+              <div className="create-cfa__item" onClick={goToUploadCfa}>
+                <CustomSvg
+                  svg={SVGS.UploadIcon}
+                  colors={{ fill: theme.text.primary }}
+                />
+                <span
+                  style={{
+                    ...theme.fontConfig.regular,
                   }}
-                  style={[
-                    {
-                      paddingHorizontal: 14,
-                      paddingVertical: 10,
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                    },
-                  ]}
                 >
-                  <Icon
-                    type={'feather'}
-                    name={'plus-circle'}
-                    size={18}
-                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
-                  />
-                  <Text
-                    style={[
-                      {
-                        paddingLeft: 8,
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Add CFA
-                  </Text>
-                </Pressable>
-                <Pressable onPress={goToUploadCfa} style={[]}>
-                  <View
-                    style={[
-                      {
-                        paddingHorizontal: 14,
-                        paddingVertical: 10,
-                        alignItems: 'center',
-                        flexDirection: 'row',
-                      },
-                    ]}
-                  >
-                    <CustomSvg
-                      svg={SVGS.UploadIcon}
-                      colors={{ fill: theme.text.primary }}
-                    />
-                    <Text
-                      style={[
-                        {
-                          paddingLeft: 8,
-                          fontSize: 16,
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        },
-                      ]}
-                    >
-                      Bulk Upload
-                    </Text>
-                  </View>
-                </Pressable>
-              </View>
-            }
-          />
-        )}
-      </Hoverable>
+                  Bulk Upload
+                </span>
+              </div>
+            </div>
+          }
+        />
+      </div>
     );
   };
 
@@ -421,7 +489,7 @@ export const CfaScreen: React.FC = () => {
       >
         <CustomHeader
           left={['heading']}
-          right={['search', 'filter', 'other', 'break', 'pagination']}
+          right={['search', 'filter', 'break', 'other', 'break', 'pagination']}
           heading={{ text: 'CFA' }}
           pagination={{
             startRecord: response?.data?.startRecord ?? 0,
@@ -443,7 +511,8 @@ export const CfaScreen: React.FC = () => {
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
             searchData: SearchResponse?.data?.cfas,
-            placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
+            placeholderText:
+              'Search by CFA Name, Mobile Number, CFA Code, GST Number',
             showSearchCard: showSearchCard,
             isLoading: SearchResponse?.isLoading,
           }}

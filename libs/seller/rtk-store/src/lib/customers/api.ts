@@ -59,6 +59,7 @@ import {
   findCustomerContactResponse,
   createCustomerContactRequest,
   createCustomerContactResponse,
+  ParseCustomerResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -835,6 +836,19 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    parseCustomer: builder.mutation<
+      ParseCustomerResponse,
+      {
+        formData: FormData;
+        sellerWorkspaceId: string;
+      }
+    >({
+      query: (args) => ({
+        url: `parse/customer?sellerWorkspaceId=${args.sellerWorkspaceId}`,
+        method: 'POST',
+        body: args.formData,
+      }),
+    }),
   }),
 });
 
@@ -893,4 +907,5 @@ export const {
   useLazyFindCustomerContactQuery,
   useCreateCustomerContactMutation,
   useCustomerAsContactMutation,
+  useParseCustomerMutation,
 } = customersApi;

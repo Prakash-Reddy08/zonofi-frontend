@@ -120,103 +120,57 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
           }}
         >
           {/* Activate/Deactivate */}
-          <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                style={{
-                  backgroundColor: hovered
-                    ? isActive
-                      ? '#FCEBE7'
-                      : '#EBF6FD'
-                    : 'white',
-                  paddingVertical: 10,
-                  paddingHorizontal: 16,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  gap: 8,
-                  alignItems: 'center',
-                }}
-                onPress={() => {
-                  updatePriceListReq({
-                    sellerWorkspaceId: selectedPrincipal,
-                    priceListId: priceListId,
-                    isDeactivate: isActive ? true : false,
-                  });
-                  priceListApiCall();
-                }}
-              >
-                {/* <Icon
-                  type={'font-awesome'}
-                  name={'toggle-off'}
-                  size={14}
-                  color={!isActive ? '#414854' : '#DD360C'}
-                /> */}
-                <img
-                  src={
-                    !isActive
-                      ? SHARED_SVGS.ToggleOnActive
-                      : SHARED_SVGS.ToggleOffDeActive
-                  }
-                  alt="toggle-icon"
-                  style={{ width: 20, height: 20 }}
-                />
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: !isActive ? '#414854' : '#DD360C',
-                    ...theme.fontConfig.regular,
-                    fontWeight: 400,
-                  }}
-                  // nativeID="generic-table-cell-text"
-                >
-                  {!isActive ? 'Activate' : 'Deactivate'}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
+          <div
+            className={`price-list-menu-item ${
+              isActive ? 'danger' : 'primary'
+            }`}
+            onClick={() => {
+              updatePriceListReq({
+                sellerWorkspaceId: selectedPrincipal,
+                priceListId,
+                isDeactivate: isActive,
+              });
+              priceListApiCall();
+            }}
+          >
+            <img
+              src={
+                !isActive
+                  ? SHARED_SVGS.ToggleOnActive
+                  : SHARED_SVGS.ToggleOffDeActive
+              }
+              width={20}
+              height={20}
+            />
+            <span
+              className={`price-list-menu-text ${isActive ? 'danger' : ''}`}
+              style={{ ...theme.fontConfig.regular }}
+            >
+              {isActive ? 'Deactivate' : 'Activate'}
+            </span>
+          </div>
 
           {/* Delete */}
-          <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                style={{
-                  backgroundColor: hovered ? '#FCEBE7' : 'white',
-                  paddingVertical: 10,
-                  paddingHorizontal: 16,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  gap: 8,
-                  alignItems: 'center',
-                }}
-                onPress={() => {
-                  updatePriceListReq({
-                    sellerWorkspaceId: selectedPrincipal,
-                    priceListId: priceListId,
-                    isDelete: true,
-                  });
-                  priceListApiCall();
-                }}
-              >
-                <img
-                  width={20}
-                  height={20}
-                  alt="trash"
-                  src={SHARED_SVGS.DeleteIconNew}
-                />
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: '#DD360C',
-                    ...theme.fontConfig.regular,
-                    fontWeight: 400,
-                  }}
-                  // nativeID="generic-table-cell-text"
-                >
-                  Delete
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
+
+          <div
+            className="price-list-menu-item danger"
+            onClick={() => {
+              updatePriceListReq({
+                sellerWorkspaceId: selectedPrincipal,
+                priceListId,
+                isDelete: true,
+              });
+              priceListApiCall();
+            }}
+          >
+            <img src={SHARED_SVGS.DeleteIconNew} width={20} height={20} />
+            <span
+              className="price-list-menu-text danger"
+              style={{ ...theme.fontConfig.regular }}
+            >
+              Delete
+            </span>
+          </div>
         </View>
       </Popup>
     </div>
@@ -518,29 +472,63 @@ export const PriceListTable = (props: PriceListStackProps) => {
 
     return priceListData?.map((item) => {
       return {
-        name: {
-          title: item.name,
-          isHyperLink: true,
-          navigate: () =>
-            navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
-              state: {
-                id: item.priceListId,
-                totalProducts: item.noOfProducts,
-              },
-            }),
-        },
+        // name: {
+        //   title: item.name,
+        //   isHyperLink: true,
+        //   navigate: () =>
+        //     navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+        //       state: {
+        //         id: item.priceListId,
+        //         totalProducts: item.noOfProducts,
+        //       },
+        //     }),
+        // },
+        name: (
+          <div
+            id="generic-table-cell-text"
+            className="price-list-name-container"
+            onClick={() =>
+              navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+                state: {
+                  id: item.priceListId,
+                  totalProducts: item.noOfProducts,
+                },
+              })
+            }
+          >
+            {/* <ZoAvatar title={item.name} variant={AvatarSizeVariants.MEDIUM} /> */}
+
+            <span
+              className="price-list-name-text"
+              style={{ ...theme.fontConfig.regular }}
+            >
+              {item.name}
+            </span>
+          </div>
+        ),
+
         filterby: getFilterBy(item),
-        code: {
-          title: item.code,
-          isHyperLink: true,
-          navigate: () =>
-            navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
-              state: {
-                id: item.priceListId,
-                totalProducts: item.noOfProducts,
-              },
-            }),
-        },
+        // code: {
+        //   title: item.code,
+        //   isHyperLink: true,
+        //   navigate: () =>
+        //     navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+        //       state: {
+        //         id: item.priceListId,
+        //         totalProducts: item.noOfProducts,
+        //       },
+        //     }),
+        // },
+        code: (
+          <div id="generic-table-cell-text">
+            <span
+              className="price-list-code-text"
+              style={{ ...theme.fontConfig.regular }}
+            >
+              {item.code}
+            </span>
+          </div>
+        ),
         type: item.type,
         status: (
           <TexitWithBgColor

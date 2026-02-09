@@ -161,12 +161,81 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   const getRowCellDataMap = (orders: OrderData[]) => {
     return orders.map((item) => {
       return {
-        orderNo: {
-          title: item?.orderMetaData?.refOrderNumber || '<N/A>',
-          image:
-            handleCheckBox && checkbox ? (
-              <TouchableOpacity
-                onPress={() => {
+        // orderNo: {
+        //   title: item?.orderMetaData?.refOrderNumber || '<N/A>',
+        //   image:
+        //     handleCheckBox && checkbox ? (
+        //       <TouchableOpacity
+        //         onPress={() => {
+        //           selectedIds?.some((obj) => obj.id === item?.id)
+        //             ? setSelectedIds?.(
+        //                 selectedIds.filter((x) => x.id !== item?.id)
+        //               )
+        //             : setSelectedIds?.([
+        //                 ...selectedIds,
+        //                 {
+        //                   id: item?.id,
+        //                   docNumber: item?.orderMetaData?.refOrderNumber,
+        //                 },
+        //               ]);
+        //         }}
+        //         style={{
+        //           paddingRight: 20,
+        //           paddingLeft: 5,
+        //         }}
+        //       >
+        //         <CustomSvg
+        //           svg={
+        //             selectedIds && selectedIds.some((obj) => obj.id === item.id)
+        //               ? SVGS.CheckedComponent
+        //               : SVGS.DefaultCheckComponent
+        //           }
+        //           colors={{}}
+        //           height={15}
+        //           width={15}
+        //         />
+        //         {/* <Image
+        //         source={{
+        //           uri: selectedIds.some((obj) => obj.id === item.id)
+        //             ? SVGS.Checked
+        //             : SVGS.DefaultCheck,
+        //         }}
+        //         style={{
+        //           height: 15,
+        //           width: 15,
+        //         }}
+        //       ></Image> */}
+        //       </TouchableOpacity>
+        //     ) : item.isSpecial ? (
+        //       <img alt="special" src={SVGS.Special} />
+        //     ) : null,
+        //   textOverflowLimit: 50,
+        //   isHyperLink: true,
+        //   navigate: () =>
+        //     handleNavigate(
+        //       item.id,
+        //       item?.customerId,
+        //       item?.poFile?.importSource,
+        //       item?.poFile?.id
+        //     ),
+        // },
+        orderNo: (
+          <div
+            className="order-no-container primary-font-regular"
+            onClick={() =>
+              handleNavigate(
+                item.id,
+                item?.customerId,
+                item?.poFile?.importSource,
+                item?.poFile?.id
+              )
+            }
+          >
+            {/* Checkbox */}
+            {handleCheckBox && checkbox ? (
+              <div
+                onClick={(e) => {
+                  e.stopPropagation();
                   selectedIds?.some((obj) => obj.id === item?.id)
                     ? setSelectedIds?.(
                         selectedIds.filter((x) => x.id !== item?.id)
@@ -175,18 +244,21 @@ export const OrdersList: React.FC<OrdersListProps> = ({
                         ...selectedIds,
                         {
                           id: item?.id,
-                          docNumber: item?.orderMetaData?.refOrderNumber,
+                          refOrderNumber: item?.orderMetaData?.refOrderNumber,
                         },
                       ]);
                 }}
                 style={{
-                  paddingRight: 20,
-                  paddingLeft: 5,
+                  paddingRight: 8,
+                  display: 'flex',
+                  alignItems: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
                 }}
               >
                 <CustomSvg
                   svg={
-                    selectedIds && selectedIds.some((obj) => obj.id === item.id)
+                    selectedIds?.some((obj) => obj.id === item.id)
                       ? SVGS.CheckedComponent
                       : SVGS.DefaultCheckComponent
                   }
@@ -194,31 +266,21 @@ export const OrdersList: React.FC<OrdersListProps> = ({
                   height={15}
                   width={15}
                 />
-                {/* <Image
-                source={{
-                  uri: selectedIds.some((obj) => obj.id === item.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
-                }}
-                style={{
-                  height: 15,
-                  width: 15,
-                }}
-              ></Image> */}
-              </TouchableOpacity>
+              </div>
             ) : item.isSpecial ? (
               <img alt="special" src={SVGS.Special} />
-            ) : null,
-          textOverflowLimit: 50,
-          isHyperLink: true,
-          navigate: () =>
-            handleNavigate(
-              item.id,
-              item?.customerId,
-              item?.poFile?.importSource,
-              item?.poFile?.id
-            ),
-        },
+            ) : null}
+
+            {/* Order Number */}
+            <span
+              className="order-no-text primary-font-regular"
+              title={item?.orderMetaData?.refOrderNumber || 'N/A'}
+            >
+              {item?.orderMetaData?.refOrderNumber || 'N/A'}
+            </span>
+          </div>
+        ),
+
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.documentDate).format('DD/MM/YYYY HH:mm:ss'),
         status: (

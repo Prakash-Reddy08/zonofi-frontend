@@ -39,6 +39,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
     customers,
     isLoading,
     onSearchBuyer,
+    onClearSearch,
     pageNo,
     pageSize,
     pagination,
@@ -60,7 +61,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '40%',
+          width: '50%',
           overflowX: 'hidden',
           zIndex: 999999,
           display: 'flex',
@@ -77,6 +78,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
               search={{
                 placeholderText: 'Search Buyer',
                 handleKeyEnter: onSearchBuyer,
+                onCancelSearch: onClearSearch,
                 showEnterIcon: true,
                 searchActiveScreen: 'buyer-remap-drawer',
               }}

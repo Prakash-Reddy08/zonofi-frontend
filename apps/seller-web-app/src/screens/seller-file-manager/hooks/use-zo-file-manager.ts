@@ -29,6 +29,8 @@ interface MyCustomFileData extends FileData {
   suffix?: '';
 }
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
 export const useZoFileManager = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -506,6 +508,21 @@ export const useZoFileManager = () => {
       }
 
       const filesArray = Array.from(input.files);
+
+      const oversizedFiles = filesArray.filter(
+        (file) => file.size > MAX_FILE_SIZE
+      );
+
+      if (oversizedFiles.length > 0) {
+        alert(
+          `File size limit exceeded (5MB max).\n` +
+            oversizedFiles
+              .map((f) => `${f.name} (${(f.size / 1024 / 1024).toFixed(2)}MB)`)
+              .join('\n')
+        );
+        return;
+      }
+
       const suffix = folderPath.suffix || '';
 
       const uploadReq = filesArray.map((file) => {

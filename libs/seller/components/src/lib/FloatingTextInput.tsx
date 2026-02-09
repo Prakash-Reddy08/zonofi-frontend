@@ -16,7 +16,7 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
 import { isWeb, splitPhoneNumber, textInputValidate } from '@zonofi/common';
@@ -58,6 +58,7 @@ interface FloatingTextInputProps {
   countryCodeStyles?: StyleProp<ViewStyle>;
   isCopy?: boolean;
   overflow?: boolean;
+  disableFloating?: boolean;
 }
 
 export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
@@ -90,6 +91,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   countryCodeStyles,
   isCopy,
   overflow,
+  disableFloating,
 }) => {
   const position = useRef(
     new Animated.Value(value || isMobileNumber ? 1 : 0)
@@ -252,6 +254,17 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                   fontSize: 14,
                   backgroundColor: colors.transparent.color,
                 },
+            disableFloating && {
+              position: 'static',
+              left: 'auto',
+              marginLeft: 0,
+              paddingLeft: 0,
+              paddingRight: 0,
+              paddingHorizontal: 0,
+              paddingBottom: 10,
+              top: 'auto',
+              transform: [],
+            },
           ]}
         >
           {title}
@@ -365,7 +378,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
         {isCopy && disabled && !_.isEmpty(value) && (
           <TouchableOpacity
             onPress={() => handleCopy(value)}
-            style={{ height: 20, width: 20, marginTop: -6 }}
+            style={{ height: 20, width: 20, marginTop: -2 }}
           >
             <Image source={{ uri: Z_SVGS.Copy }} style={Styles.iconStyles} />
           </TouchableOpacity>
@@ -403,7 +416,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   );
 };
 
-const Styles = EStyleSheet.create({
+const Styles = StyleSheet.create({
   container: {
     width: '100%',
     borderRadius: 3,

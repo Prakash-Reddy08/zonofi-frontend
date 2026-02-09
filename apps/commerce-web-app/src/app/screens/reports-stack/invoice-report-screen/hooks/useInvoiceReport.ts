@@ -284,7 +284,7 @@ export const useInvoiceReport = () => {
       },
       theme,
       true,
-      -60
+      0
     ),
     invoiceId: '',
     status: '',
@@ -305,7 +305,7 @@ export const useInvoiceReport = () => {
       },
       theme,
       true,
-      -60
+      0
     ),
     dueDate: '',
     orderNumber: '',
@@ -320,7 +320,7 @@ export const useInvoiceReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     numberOfSKUs: renderFooterContentItem(
       {
@@ -331,7 +331,7 @@ export const useInvoiceReport = () => {
       },
       theme,
       true,
-      -60
+      0
     ),
     dispatchDocNumber: '',
     dispatchDate: '',

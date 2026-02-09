@@ -53,14 +53,14 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
           maxWidth: '430px',
           minWidth: '430px',
           overflowX: 'hidden',
-          zIndex: 999999,
+          // zIndex: 999999,
           display: 'flex',
           flexDirection: 'column',
           gap: '4px',
           backgroundColor: '#ecf0f4',
         },
       }}
-      id="chat-drawer-root"
+      // id="chat-drawer-root"
       disableEscapeKeyDown
     >
       <AddSalesTeamDrawerHeader

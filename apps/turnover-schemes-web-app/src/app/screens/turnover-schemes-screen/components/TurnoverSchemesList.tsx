@@ -27,7 +27,9 @@ import Icon from 'react-native-easy-icon';
 import {
   SequenceSortOrderModal,
   TurnoverChipFilters,
+  TurnoverSchemeSettingsDrawer,
 } from '@zonofi/commerce-schemes-stack';
+import { ConfigSettingsDrawer } from '@zonofi/commerce-sales-settings-stack';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { KebabMenu } from '@zonofi/zo-components';
@@ -52,6 +54,8 @@ import {
   getActionToastData,
   MultiToastType,
   clearSearch,
+  Hierarchy,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { Dialog, Button } from '@mui/material';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -63,6 +67,7 @@ type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 interface TurnoverSchemesListProps {
   selectedFilter: ChipFilterType;
   onFilterChange: (filter: ChipFilterType) => void;
+  setZoToast: (val: { toastMessage: string; displayToast: boolean }) => void;
 }
 
 interface TurnoverScheme {
@@ -210,7 +215,7 @@ const transformSchemeForSortOrder = (
   });
 };
 
-const columnConfig: any = {
+const getColumnConfig = (schemeType: 'POINTS' | 'VALUE') => ({
   schemes: {
     name: 'Schemes',
   },
@@ -239,23 +244,25 @@ const columnConfig: any = {
     sortField: 'contributionSKUs',
   },
   contributionAmount: {
-    name: 'Contribution Amount',
+    name: 'Contribution',
     sortField: 'contributionAmount',
   },
   actions: {
     name: 'Actions',
   },
-};
+});
 
 export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   selectedFilter,
   onFilterChange,
+  setZoToast,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
   const actionToastData = useAppSelector(getActionToastData);
+  const schemeType = useAppSelector(getSchemeType);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [pageNo, setPageNo] = useState(1);
@@ -266,11 +273,14 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     null
   );
   const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
+  const [openSettingsDrawer, setOpenSettingsDrawer] = useState(false);
+  const [configDrawerOpen, setConfigDrawerOpen] = useState(false);
   const navigate = useNavigate();
 
   const [isHovered, setIsHovered] = useState(false);
   const [isSortOrderActive, setIsSortOrderActive] = useState(false);
   const [isSortOrderHovered, setIsSortOrderHovered] = useState(false);
+  const isInitialMount = React.useRef(true);
 
   // GraphQL API hooks
   const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
@@ -292,6 +302,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     return selectedIds;
   }, [appliedFilters]);
 
+  console.log(schemeType, 'schemeType ============================>');
   // Build GraphQL where clause based on filters
   const buildWhereClause = useCallback(() => {
     const where: Record<string, any> = {
@@ -335,6 +346,11 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           // Upcoming: start_date > now
           statusConditions.push({
             start_date: { _gt: now },
+          });
+        } else if (status === 'DISABLED') {
+          // Disabled: is_disabled = true
+          statusConditions.push({
+            is_disabled: { _eq: true },
           });
         }
       });
@@ -398,6 +414,50 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     return where;
   }, [workspaceId, searchKey, getSelectedStatusFilter]);
 
+  // Build GraphQL order_by from current sort column and direction
+  const getOrderBy = useCallback(() => {
+    const dir = sortDirection === 'ASC' ? ('asc' as const) : ('desc' as const);
+    switch (sortBy) {
+      case 'schemeValidity':
+        return [{ start_date: dir }];
+      case 'status':
+        return [{ end_date: dir }];
+      case 'customers':
+        return [
+          {
+            customer_scheme_contributions_aggregate: { count: dir },
+          },
+        ];
+      case 'totalInvoices':
+        return [
+          {
+            customer_scheme_contributions_aggregate: { count: dir },
+          },
+        ];
+      case 'invoicesAmount':
+        // No direct aggregate for invoice amount sum; fallback to created_at
+        return [{ created_at: dir }];
+      case 'contributionSKUs':
+        return [
+          {
+            customer_scheme_contributions_aggregate: {
+              sum: { contribution_sku: dir },
+            },
+          },
+        ];
+      case 'contributionAmount':
+        return [
+          {
+            customer_scheme_contributions_aggregate: {
+              sum: { contribution: dir },
+            },
+          },
+        ];
+      default:
+        return [{ created_at: 'desc' as const }];
+    }
+  }, [sortBy, sortDirection]);
+
   // Fetch schemes with pagination, search, and filters
   const fetchSchemesData = useCallback(
     (resetPage = false) => {
@@ -410,6 +470,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
 
       const offset = (currentPage - 1) * pageSize;
       const whereClause = buildWhereClause();
+      const orderBy = getOrderBy();
 
       fetchSchemes({
         sellerWorkspaceId: workspaceId,
@@ -417,9 +478,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           turnover_scheme: {
             __args: {
               where: whereClause,
-              // Don't apply GraphQL ordering - let JavaScript sorting handle it
-              // to ensure consistent sorting logic (treating 0 and null the same)
-              order_by: [{ created_at: 'desc' as const }],
+              order_by: orderBy,
               limit: pageSize,
               offset: offset,
             },
@@ -435,11 +494,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             created_at: true,
             updated_at: true,
             is_disabled: true,
-            turnover_scheme_slabs: {
-              id: true,
-              value: true,
-              reward: true,
-            },
+
             customer_scheme_contributions_aggregate: {
               aggregate: {
                 count: true,
@@ -476,10 +531,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         },
       });
     },
-    [workspaceId, pageNo, pageSize, buildWhereClause, fetchSchemes]
+    [workspaceId, pageNo, pageSize, buildWhereClause, fetchSchemes, getOrderBy]
   );
 
-  // Fetch schemes on mount and when dependencies change
+  // Fetch schemes on mount and when pagination/search change
   useEffect(() => {
     if (searchKey) return;
     fetchSchemesData();
@@ -489,6 +544,16 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   useEffect(() => {
     fetchSchemesData(true);
   }, [appliedFilters]);
+
+  // Re-fetch when sort column/direction changes (reset to page 1)
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    if (!workspaceId || searchKey) return;
+    fetchSchemesData(true);
+  }, [sortBy, sortDirection]);
 
   // Fetch all schemes for sort order modal (without pagination)
   const fetchAllSchemesForSortOrder = useCallback(() => {
@@ -518,11 +583,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           sort_order: true,
           created_at: true,
           updated_at: true,
-          turnover_scheme_slabs: {
-            id: true,
-            value: true,
-            reward: true,
-          },
+          is_disabled: true,
         },
       },
     });
@@ -541,7 +602,11 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     const transformed = transformSchemeData(
       schemesResponse.turnover_scheme as TurnoverSchemeData[]
     );
-    // Sort schemes: items with sort_order > 0 first (ascending), then items with 0/null at bottom (by created_at desc)
+    // When user has selected a column sort, API already returned the correct order
+    if (sortBy) {
+      return transformed;
+    }
+    // Default view: sort by sort_order (manual sequence) then created_at desc
     return transformed.sort((a, b) => {
       const schemeA = (
         schemesResponse.turnover_scheme as TurnoverSchemeData[]
@@ -564,8 +629,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       if (sortOrderA <= 0 && sortOrderB > 0) {
         return 1;
       }
+      return 0;
     });
-  }, [schemesResponse]);
+  }, [schemesResponse, sortBy]);
 
   // Calculate pagination
   const totalCount =
@@ -584,7 +650,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const [openCalender, setOpenCalender] = useState(false);
 
   const columns = useReactTableCell(
-    columnConfig,
+    getColumnConfig(schemeType),
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -809,7 +875,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            {getFormattedAmount(item.contributionAmount)}
+            {schemeType === 'POINTS'
+              ? item.contributionAmount?.toString() || '0'
+              : getFormattedAmount(item.contributionAmount)}
           </span>
         ),
         actions: (
@@ -876,13 +944,15 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     'search',
     'filter',
     'calendar',
+    'settings',
     'customComponent',
     'break',
     'pagination',
   ];
 
-  const AddSchemeButton = () => (
+  const addSchemeButtonJsx = (
     <Pressable
+      key="add-scheme"
       onHoverIn={() => setIsHovered(true)}
       onHoverOut={() => setIsHovered(false)}
       style={{
@@ -892,8 +962,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         gap: 8,
         padding: 5,
         paddingHorizontal: 15,
-        // marginHorizontal: 2,
-        // marginVertical: 4,
         height: 38,
         cursor: 'pointer',
         borderRadius: '4px',
@@ -917,8 +985,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     </Pressable>
   );
 
-  const HeaderPipe = () => (
+  const headerPipeJsx = (
     <span
+      key="divider"
       style={{
         margin: '0 8px',
         backgroundColor: '#D9D9D9',
@@ -944,8 +1013,11 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         <CustomHeader
           left={['other']}
           right={customHeaderRightOptions}
+          settings={{
+            onSettingsOpen: () => setOpenSettingsDrawer(true),
+          }}
           customComponents={[
-            <Tooltip title="Sequence Change" arrow>
+            <Tooltip key="sequence-change" title="Sequence Change" arrow>
               <span
                 onMouseEnter={() => setIsSortOrderHovered(true)}
                 onMouseLeave={() => setIsSortOrderHovered(false)}
@@ -958,15 +1030,21 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                   height: 32,
                   marginRight: 2,
                   width: 32,
+                  minWidth: 32,
+                  minHeight: 32,
                   borderRadius: 5,
+                  flexShrink: 0,
+                  border: '1.2px solid transparent',
                   backgroundColor:
                     isSortOrderActive || isSortOrderHovered
                       ? '#e8f4fb'
                       : 'transparent',
-                  // border: isSortOrderActive || isSortOrderHovered
-                  //   ? '1.2px solid #78c4ef'
-                  //   : '1.2px solid transparent',
-                  transition: 'all 0.15s ease-in-out',
+                  borderColor:
+                    isSortOrderActive || isSortOrderHovered
+                      ? '#78c4ef'
+                      : 'transparent',
+                  transition:
+                    'background-color 0.15s ease-in-out, border-color 0.15s ease-in-out',
                   boxSizing: 'border-box',
                 }}
               >
@@ -986,8 +1064,8 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 />
               </span>
             </Tooltip>,
-            <HeaderPipe key="divider" />,
-            <AddSchemeButton key="add-scheme" />,
+            headerPipeJsx,
+            addSchemeButtonJsx,
           ]}
           extraJSXElements={[
             <TurnoverChipFilters
@@ -1149,21 +1227,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           </div>
         </div>
       </Dialog>
-      {/* Toast Notification */}
-      {actionToastData.visibility && (
-        <MultiToast
-          toastsInfoList={[
-            {
-              open: actionToastData.visibility,
-              onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: actionToastData.type,
-              title: actionToastData.title,
-              description: actionToastData.description,
-              showButton: false,
-            },
-          ]}
-        />
-      )}
       {openSortOrderModal && (
         <SequenceSortOrderModal
           onCloseDrawer={() => setOpenSortOrderModal(false)}
@@ -1180,7 +1243,42 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             fetchSchemesData(true);
             // Also refetch the schemes for the modal to show updated sort order
             fetchAllSchemesForSortOrder();
+            setZoToast({
+              toastMessage: 'Scheme updated successfully',
+              displayToast: true,
+            });
           }}
+          onOpenConfigSettings={() => {
+            setOpenSortOrderModal(false);
+            setConfigDrawerOpen(true);
+          }}
+        />
+      )}
+      {openSettingsDrawer && (
+        <TurnoverSchemeSettingsDrawer
+          onCloseDrawer={() => setOpenSettingsDrawer(false)}
+          isLoading={isLoadingAllSchemes}
+          onSaveSuccess={() => {
+            // Refetch the main schemes list after successful save
+            fetchSchemesData(true);
+            setZoToast({
+              toastMessage: 'Scheme settings updated successfully',
+              displayToast: true,
+            });
+          }}
+          onOpenConfigSettings={() => {
+            setOpenSettingsDrawer(false);
+            setConfigDrawerOpen(true);
+          }}
+        />
+      )}
+      {configDrawerOpen && (
+        <ConfigSettingsDrawer
+          open={configDrawerOpen}
+          onClose={() => setConfigDrawerOpen(false)}
+          selectedId="turnover"
+          details={{ id: 'turnover', title: 'Turnover' }}
+          hierarchy={Hierarchy.WORKSPACE}
         />
       )}
     </div>

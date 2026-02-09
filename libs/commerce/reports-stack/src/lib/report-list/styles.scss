@@ -23,3 +23,52 @@
     }
   }
 }
+
+.fixLastRow.reportList-data-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.fixLastRow.reportList-data-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.fixLastRow.reportList-data-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.fixLastRow.reportList-data-table .generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+}
+
+.fixLastRow.reportList-data-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.fixLastRow.reportList-data-table .generic-table.table tr:hover td:first-child {
+  background-color: #ebf6fd !important;
+}
+.fixLastRow.reportList-data-table
+  .generic-table.table
+  tr:last-child:hover
+  td:first-child {
+  background-color: #fff !important;
+}
+
+.order-by-cfa-report-table-view
+  .fixLastRow.reportList-data-table
+  .generic-table.table
+  tr:last-child:hover
+  td:first-child {
+  background-color: #ebf6fd !important;
+}
+
+.order-by-cfa-report-table-view
+  .fixLastRow.reportList-data-table
+  .generic-table.table
+  tr:last-child:hover
+  td {
+  background-color: #ebf6fd !important;
+}

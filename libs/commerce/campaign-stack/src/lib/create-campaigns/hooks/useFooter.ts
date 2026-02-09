@@ -86,7 +86,8 @@ export const useFooter = (props: FooterProps) => {
       case 'Audience':
         return campaignData?.audienceType === 'static'
           ? !_.isEmpty(customersIds)
-          : campaignData?.audienceType === 'dynamic'
+          : campaignData?.audienceType === 'dynamic_rule' ||
+              campaignData?.audienceType === 'dynamic_algo'
             ? campaignData?.selectedTab === 0 || campaignData?.selectedTab === 1
               ? !_.isEmpty(campaignData?.dynamicSegmentIds)
               : campaignData?.selectedTab === 2

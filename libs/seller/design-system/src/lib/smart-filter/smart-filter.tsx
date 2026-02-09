@@ -430,6 +430,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             );
             // This case exists to prevent it from falling back to customerStatus
             break;
+          case ListInputItemOptions.turnoverCustomerAppliedScheme:
+            // Options are populated by turnover customer details hook (dynamic per customer)
+            break;
           case ListInputItemOptions.onboardingStatus:
             dispatch(
               addListInputItems({
@@ -465,6 +468,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   {
                     id: 'UPCOMING',
                     value: 'Upcoming',
+                    selected: false,
+                    eitherOr: false,
+                  },
+                  {
+                    id: 'DISABLED',
+                    value: 'Disabled',
                     selected: false,
                     eitherOr: false,
                   },

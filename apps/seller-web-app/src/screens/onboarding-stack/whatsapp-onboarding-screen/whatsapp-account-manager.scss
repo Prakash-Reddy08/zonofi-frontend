@@ -104,12 +104,17 @@ $border-color: #e0e0e0;
       display: flex;
       gap: 8px;
       cursor: pointer;
-      padding: 6px 12px 6px 12px;
+      padding: 5px 15px;
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 500;
       color: #32a7e8;
       line-height: 22px;
       border: 1px solid transparent;
+      background-color: #e8f4fb;
+      font-family: 'Segoe-UI-VF' !important;
+      align-items: center;
+      border-radius: 4px;
+
       &:hover {
         background-color: #e8f4fb;
         border: 1px solid rgb(120, 196, 239);
@@ -138,4 +143,40 @@ $border-color: #e0e0e0;
       background-color: #ebf6fd;
     }
   }
+}
+
+.fixActionColumn.whatsappmanager-data-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.fixActionColumn.whatsappmanager-data-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.fixActionColumn.whatsappmanager-data-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.fixActionColumn.whatsappmanager-data-table
+  .generic-table.table
+  tr
+  th:first-child {
+  padding-left: 16px !important;
+}
+
+.fixActionColumn.whatsappmanager-data-table
+  .generic-table.table
+  tr
+  td:first-child {
+  padding-left: 16px !important;
+  background-color: #fff !important;
+}
+
+.fixActionColumn.whatsappmanager-data-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
+  background-color: #ebf6fd !important;
 }

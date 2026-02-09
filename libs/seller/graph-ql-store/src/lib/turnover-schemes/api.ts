@@ -78,7 +78,6 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
                   workspace_id: arg.input.workspace_id,
                   scheme_rule: arg.input.scheme_rule,
                   sort_order: arg.input.sort_order,
-                  turnover_scheme_slabs: arg.input.turnover_scheme_slabs,
                 },
               ],
             },
@@ -127,30 +126,8 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
           },
         };
 
-        // If slabs are provided, delete existing slabs and insert new ones
-        if (arg.input.turnover_scheme_slabs) {
-          request.delete_turnover_scheme_slabs = {
-            __args: {
-              where: {
-                scheme_id: {
-                  _eq: arg.input.id,
-                },
-              },
-            },
-            affected_rows: true,
-          };
-
-          request.insert_turnover_scheme_slabs = {
-            __args: {
-              objects: arg.input.turnover_scheme_slabs.data.map((slab) => ({
-                scheme_id: arg.input.id,
-                value: slab.value,
-                reward: slab.reward,
-              })),
-            },
-            affected_rows: true,
-          };
-        }
+        // Note: Slabs are now workspace-level, not scheme-level
+        // Slab handling has been removed from scheme updates
 
         return {
           url: 'turnover-schemes/graphql',

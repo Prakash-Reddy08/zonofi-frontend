@@ -30,6 +30,7 @@ import PhotoIcon from './svgs/photo.svg';
 import PhotoIconNew from './svgs/Photo_Icon_New.svg';
 import PlusIconBlack from './svgs/plusIconBlack.svg';
 import CaretDownIcon from './svgs/carretDownIcon.svg';
+import CaretRightIcon from './svgs/caretRight.svg';
 import DocIcon from './svgs/doc-icon.svg';
 import DocIconComp from './svgs/doc-icon.svg?component';
 import UploadIcon from './svgs/upload-icon.svg';
@@ -219,7 +220,7 @@ import Rename from './svgs/rename.svg';
 import CloseBlueIcon from './svgs/close_blue.svg';
 import CloseWhiteIcon from './svgs/close_white.svg';
 import CloseCross from './svgs/close.svg?component';
-import ChecklistCloseComp from './svgs/Close.svg?component';
+import ChecklistCloseComp from './svgs/checklist-close.svg?component';
 import AddIconComponent from './svgs/addIconComponent.svg?component';
 import CloseGrey from './svgs/closeGrey.svg?component';
 import searchIcon from './svgs/search-icon.svg';
@@ -806,7 +807,7 @@ import EditIconWhite from './svgs/edit-icon-white.svg';
 import Chat from './svgs/Chat.svg?component';
 import Esacalate from './svgs/Escalate.svg?component';
 import Ledger from './svgs/Ledger.svg?component';
-import Order_ from './svgs/Order.svg?component';
+import Order_ from './svgs/order-black.svg?component';
 import Parse from './svgs/Parse.svg?component';
 import Payment_ from './svgs/Payment.svg?component';
 import Product from './svgs/Product.svg?component';
@@ -931,6 +932,7 @@ import PaymentReceiptOutline from './svgs/payment-outline.svg';
 import DiscountTag from './svgs/discount-tag.svg';
 import AddCustomerIcon from './svgs/add-customer-icon.svg';
 import CircleMinusRedIcon from './svgs/circle-minus-red.svg';
+import CircleMinusRedIconComponent from './svgs/circle-minus-red.svg?component';
 import AddCircleBlackIcon from './svgs/add-circle-black.svg';
 import RestApiIcon from './svgs/rest-api-icon.svg';
 import InternalGroupIcon from './svgs/internal-group-icon.svg';
@@ -955,6 +957,10 @@ import SequenceChangeIconNewComponent from './svgs/sequence-change-new.svg?compo
 import UnavailableIcon from './svgs/unavailable-icon.svg';
 import Unavailable from './pngs/unavailable.png';
 import SaveIconWhite from './svgs/save-icon-white.svg';
+import CalenderScheduleIcon from './svgs/calendar-schedule.svg?component';
+import CampaignImpressionIcon from './svgs/campaign-view.svg';
+import CampaignEngagementIcon from './svgs/campaign-engage.svg';
+import ConfigIcon from './svgs/config-icon.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1134,6 +1140,7 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   DragHandle: DragHandleComp,
+  CalenderScheduleIcon,
   Bysegments,
   Standard,
   NotificationIcon,
@@ -1579,6 +1586,7 @@ export const SHARED_SVGS = {
   View,
   PlusIconBlack,
   CaretDownIcon,
+  CaretRightIcon,
   CloseRed,
   ArrowDownDark,
   ArrowDownBlue,
@@ -1878,6 +1886,7 @@ export const SHARED_SVGS = {
   customHtmlIcon,
   DiscountTag,
   CircleMinusRedIcon,
+  CircleMinusRedIconComponent,
   AddCircleBlackIcon,
   RestApiIcon,
   InternalGroupIcon,
@@ -1900,6 +1909,9 @@ export const SHARED_SVGS = {
   SequenceChangeIconNewComponent,
   UnavailableIcon,
   SaveIconWhite,
+  CampaignImpressionIcon,
+  CampaignEngagementIcon,
+  ConfigIcon,
 };
 
 export * from './svgs/sidebar-icons';

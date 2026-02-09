@@ -134,6 +134,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
     additionalUOM: '',
     weightUOM: '',
+    stockOnHand: '1', // Create: display default 1 (user can edit)
   });
 
   React.useEffect(() => {
@@ -189,6 +190,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         facets: [],
         additionalUOM: '',
         weightUOM: '',
+        stockOnHand: '1', // Create: show 1 in input (edit flow overwrites from API)
       });
     }
   }, [isOpenDrawer]);
@@ -262,6 +264,17 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         caseSize: Number(formData?.boxQty),
         additionalUOM: formData?.additionalUOM,
         weightUOM: formData?.weightUOM,
+        // Create: default 1 when empty. Edit: default 0 when empty.
+        stockOnHand:
+          isOpenDrawer?.type === 'edit'
+            ? formData?.stockOnHand === '' ||
+              formData?.stockOnHand === undefined
+              ? 0
+              : Number(formData?.stockOnHand) || 0
+            : formData?.stockOnHand !== '' &&
+                formData?.stockOnHand !== undefined
+              ? Number(formData?.stockOnHand) || 1
+              : 1,
       };
 
       if (isOpenDrawer?.type === 'edit') {
@@ -525,6 +538,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           volume: productDetails.volume?.toString() || '',
           weightUOM: productDetails.weightUOM?.toString() || '',
           additionalUOM: productDetails.additionalUOM?.toString() || '',
+          stockOnHand:
+            productDetails.stock !== undefined && productDetails.stock !== null
+              ? String(productDetails.stock)
+              : '',
         });
       }
     }

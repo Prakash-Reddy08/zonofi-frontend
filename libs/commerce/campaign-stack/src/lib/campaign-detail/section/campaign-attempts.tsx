@@ -4,7 +4,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import './campaign-attempts.scss';
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
   CustomSvg,
@@ -24,6 +24,8 @@ import {
   getToken,
   getRefreshToken,
   getWorkspaceId,
+  setCustomerPaymentSearch,
+  CampaignScheduleDetails,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
@@ -70,6 +72,10 @@ interface CampaignAttemptsProps {
   attemptId: string;
   isCTWAEnabled: boolean;
   botId: string;
+  selectedBlockId?: string;
+  setSelectedBlockId?: React.Dispatch<React.SetStateAction<string | undefined>>;
+  setOpenCustomerStatsDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  schedules?: CampaignScheduleDetails[];
 }
 
 export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
@@ -96,6 +102,10 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   setAttemptId,
   isCTWAEnabled,
   botId,
+  selectedBlockId,
+  setSelectedBlockId,
+  setOpenCustomerStatsDrawer,
+  schedules,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -151,11 +161,12 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
 
   const getTableData = (data: CampaignAttemptCustomer[]) => {
     return data?.map((item, index) => {
+      const schedule = schedules?.find((x) => x?.customerId === item?.id);
       return {
         sNo: item?.isFooter ? '' : (index + startRecord)?.toString(),
-        customerCode: item?.customerCode ?? '-',
-        customerName: item?.name
-          ? item?.name
+        // customerCode: item?.customerCode ?? '-',
+        customerName: item?.isFooter
+          ? item?.customerName
           : {
               companyName: item?.firmName
                 ? item?.firmName
@@ -173,6 +184,23 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               textStyle: { color: '#32A7E8' },
               textOverflowLimit: 25,
             },
+        schedule: item?.isFooter ? (
+          ''
+        ) : (
+          <GetString
+            text={`${moment(
+              moment.utc(schedule?.startDate).tz('Asia/Kolkata').toDate(),
+              'DD-MM-YYYY HH:mm:ss'
+            ).format('DD MMM, hh:mm A')} - ${
+              schedule?.endDate
+                ? moment(
+                    moment.utc(schedule?.endDate).tz('Asia/Kolkata').toDate(),
+                    'DD-MM-YYYY HH:mm:ss'
+                  ).format('DD MMM, hh:mm A')
+                : 'NA'
+            }`}
+          />
+        ),
         addedDate: (
           <div className="campaign-flex-column-gap">
             <span className="seller-font-size-regular">
@@ -233,11 +261,16 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           : item?.stats?.ordered
             ? renderTickIcon()
             : '-',
+        completed: item?.isFooter
+          ? item?.isCompleted
+          : item?.stats?.isCompleted
+            ? renderTickIcon()
+            : '-',
         style: {
           ...(item?.isFooter
             ? {
                 height: '65px',
-                backgroundColor: '#fff',
+                backgroundColor: '#132C45',
                 boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
                 zIndex: 9999999999999999999,
               }
@@ -330,9 +363,42 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
     </div>
   );
 
-  const iframeUrl = `https://botbuilder${
-    getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-  }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&isGuest=true`;
+  const iframeUrl = useMemo(
+    () =>
+      attemptId &&
+      `${process.env.NX_TYPEBOT_LOCAL_URL}/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&attemptId=${attemptId}&isGuest=true`,
+    [attemptId, token, refreshToken, workspaceId]
+  );
+
+  useEffect(() => {
+    const handleResponseFromIframe = (event) => {
+      console.log('[local env] : ', process.env.NX_TYPEBOT_LOCAL_URL);
+      if (event.origin !== process.env.NX_TYPEBOT_LOCAL_URL) {
+        return;
+      }
+
+      if (event.data.type === 'openCustomerStats') {
+        console.log('Got response from iframe:', event.data.payload);
+        const { blockId, attemptId } = event.data?.payload;
+        console.log('[Payload Extraction]', blockId, attemptId);
+        if (blockId) {
+          console.log('[Payload Extraction]', blockId, attemptId);
+          setSelectedBlockId?.(blockId);
+          setOpenCustomerStatsDrawer?.(true);
+        }
+      }
+    };
+
+    window.addEventListener('message', handleResponseFromIframe);
+
+    return () => {
+      window.removeEventListener('message', handleResponseFromIframe);
+    };
+  }, []);
+
+  console.log('iframeUrl : ', iframeUrl);
+
+  console.log('iframeUrl', iframeUrl);
 
   return (
     <div className="customer-products-list">
@@ -456,12 +522,14 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           <div
             style={{ height: 1, width: '100%', backgroundColor: '#D9D9D9' }}
           />
-          <iframe
-            src={iframeUrl}
-            width="100%"
-            height="100%"
-            className="typebot-preview-drawer-iframe"
-          />
+          {attemptId && (
+            <iframe
+              src={iframeUrl}
+              width="100%"
+              height="100%"
+              className="typebot-preview-drawer-iframe"
+            />
+          )}
         </>
       )}
     </div>

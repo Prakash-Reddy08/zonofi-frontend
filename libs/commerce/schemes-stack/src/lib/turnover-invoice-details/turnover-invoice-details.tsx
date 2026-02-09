@@ -2,10 +2,12 @@ import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
+  Tooltip,
 } from '@zonofi/shared';
 import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
 import {
+  GetString,
   ZoButton,
   ZoInputText,
   ZoInputTextArea,
@@ -25,6 +27,7 @@ import {
   updateColumnToggleState,
   ColumnKey,
   ListInputItemOptions,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -43,6 +46,11 @@ import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 import moment from 'moment';
 import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
 import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
+import { getValidationStatusClass } from '../constants/turnover-validation-status';
+
+// Helper to format firm name as Title Case (capitalize first letter of each word)
+const toCapitalized = (text = '') =>
+  text?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
 
 // Helper to format currency with Rupee symbol and decimals
 const formatCurrency = (
@@ -58,6 +66,7 @@ const formatCurrency = (
 };
 
 export const TurnoverInvoiceDetails: React.FC = () => {
+  const schemeType = useAppSelector(getSchemeType);
   const {
     buyerDetails,
     closeRejectPopup,
@@ -65,6 +74,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     distributorDetails,
     invoiceObj,
     invoiceId,
+    invoiceNumber,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -104,6 +114,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     toastObj,
     evaluationStatus,
     onEvaluateClick,
+    isDistributorNotFound,
+    isBuyerNotFound,
     updateTotalInvoiceAmount,
   } = useTurnoverInvoiceDetails();
 
@@ -111,6 +123,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [isCfaDetailsDrawerOpen, setIsCfaDetailsDrawerOpen] = useState(false);
+  const [invoiceMenuAnchor, setInvoiceMenuAnchor] =
+    useState<null | HTMLElement>(null);
+
+  const invoiceLinks =
+    (getWorkspaceDocumentAPIResponse?.data?.data as
+      | { fileName?: string; presignedUrl: string }[]
+      | undefined) ?? [];
+  const hasMultipleInvoices = invoiceLinks.length > 1;
 
   // Get table config from Redux for column visibility state
   const tableConfig = useAppSelector(
@@ -197,10 +217,26 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   };
 
   const handleFirmClick = (firmName: string, type: 'distributor' | 'buyer') => {
-    // TODO: Navigate to firm details page
-    console.log(`Navigate to ${type} details:`, firmName);
-    if (type === 'distributor') setIsCfaDetailsDrawerOpen(true);
-    if (type === 'buyer') setIsCustomerDetailsDrawerOpen(true);
+    if (type === 'distributor' && distributorDetails?.id)
+      setIsCfaDetailsDrawerOpen(true);
+    if (type === 'buyer' && buyerDetails?.id)
+      setIsCustomerDetailsDrawerOpen(true);
+  };
+
+  const renderWithTruncation = (text?: string, maxLength = 12) => {
+    if (!text || text.length <= maxLength) {
+      return text || '-';
+    }
+
+    return (
+      <Tooltip title={text}>
+        <span>{`${text.substring(0, maxLength)}...`}</span>
+      </Tooltip>
+    );
+  };
+
+  const formatDate = (date?: string) => {
+    return date ? moment(date).format('DD/MM/YY') : '-';
   };
 
   const getColumnData = useMemo(() => {
@@ -286,67 +322,256 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : (
           `${item?.totalAmount}`
         ),
-        remarks: item?.remarks,
+        contributionAmount:
+          item?.contribution != null && item?.contribution !== undefined
+            ? schemeType === 'POINTS'
+              ? item.contribution.toString()
+              : getFormattedAmount(item.contribution)
+            : '-',
+        remarks:
+          item?.parsingStatus !== 'MAPPED'
+            ? 'Product Not Found'
+            : item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
-        cgst:
-          item?.cgst !== null && item?.cgst !== undefined
-            ? getFormattedAmount(item.cgst)
+        cgst: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'cgst'}
+            value={item?.cgst ? item?.cgst / 100 : 0}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.cgst !== null && item?.cgst !== undefined ? (
+          getFormattedAmount(item.cgst ? item?.cgst / 100 : 0)
+        ) : (
+          '-'
+        ),
+        sgst: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'sgst'}
+            value={item?.sgst ? item?.sgst / 100 : 0}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.sgst !== null && item?.sgst !== undefined ? (
+          getFormattedAmount(item.sgst ? item?.sgst / 100 : 0)
+        ) : (
+          '-'
+        ),
+        igst: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'igst'}
+            value={item?.igst ? item?.igst / 100 : 0}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.igst !== null && item?.igst !== undefined ? (
+          getFormattedAmount(item.igst ? item?.igst / 100 : 0)
+        ) : (
+          '-'
+        ),
+        cgst_percentage:
+          item?.cgst !== null &&
+          item?.cgst !== undefined &&
+          item?.taxable_value !== null &&
+          item?.taxable_value !== undefined &&
+          item?.taxable_value !== 0
+            ? `${((item.cgst / item.taxable_value) * 100).toFixed(2)}%`
             : '-',
-        sgst:
-          item?.sgst !== null && item?.sgst !== undefined
-            ? getFormattedAmount(item.sgst)
+        sgst_percentage:
+          item?.sgst !== null &&
+          item?.sgst !== undefined &&
+          item?.taxable_value !== null &&
+          item?.taxable_value !== undefined &&
+          item?.taxable_value !== 0
+            ? `${((item.sgst / item.taxable_value) * 100).toFixed(2)}%`
             : '-',
-        igst:
-          item?.igst !== null && item?.igst !== undefined
-            ? getFormattedAmount(item.igst)
+        igst_percentage:
+          item?.igst !== null &&
+          item?.igst !== undefined &&
+          item?.taxable_value !== null &&
+          item?.taxable_value !== undefined &&
+          item?.taxable_value !== 0
+            ? `${((item.igst / item.taxable_value) * 100).toFixed(2)}%`
             : '-',
-        uom: item?.uom || '-',
-        unit_price_with_tax:
-          item?.unit_price_with_tax !== null &&
-          item?.unit_price_with_tax !== undefined
-            ? getFormattedAmount(item.unit_price_with_tax)
-            : '-',
-        secondary_discount:
-          item?.secondary_discount !== null &&
-          item?.secondary_discount !== undefined
-            ? getFormattedAmount(item.secondary_discount)
-            : '-',
-        cumulative_discount:
-          item?.cumulative_discount !== null &&
-          item?.cumulative_discount !== undefined
-            ? getFormattedAmount(item.cumulative_discount)
-            : '-',
-        discount_amount:
-          item?.discount_amount !== null && item?.discount_amount !== undefined
-            ? getFormattedAmount(item.discount_amount)
-            : '-',
-        gst_percentage:
-          item?.gst_percentage !== null && item?.gst_percentage !== undefined
-            ? `${item.gst_percentage}%`
-            : '-',
-        gst_amount:
-          item?.gst_amount !== null && item?.gst_amount !== undefined
-            ? getFormattedAmount(item.gst_amount)
-            : '-',
-        total_amount_with_tax:
-          item?.total_amount_with_tax !== null &&
-          item?.total_amount_with_tax !== undefined
-            ? getFormattedAmount(item.total_amount_with_tax)
-            : '-',
-        taxable_value:
-          item?.taxable_value !== null && item?.taxable_value !== undefined
-            ? getFormattedAmount(item.taxable_value)
-            : '-',
-        header_discount_percentage:
-          item?.header_discount_percentage !== null &&
-          item?.header_discount_percentage !== undefined
-            ? `${item.header_discount_percentage}%`
-            : '-',
-        header_discount_amount:
-          item?.header_discount_amount !== null &&
-          item?.header_discount_amount !== undefined
-            ? getFormattedAmount(item.header_discount_amount)
-            : '-',
+        uom: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'uom'}
+            value={item?.uom}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : (
+          item?.uom || '-'
+        ),
+        unit_price_with_tax: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'unit_price_with_tax'}
+            value={
+              item?.unit_price_with_tax ? item?.unit_price_with_tax / 100 : 0
+            }
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.unit_price_with_tax !== null &&
+          item?.unit_price_with_tax !== undefined ? (
+          getFormattedAmount(
+            item.unit_price_with_tax ? item?.unit_price_with_tax / 100 : 0
+          )
+        ) : (
+          '-'
+        ),
+        secondary_discount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'secondary_discount'}
+            value={
+              item?.secondary_discount ? item?.secondary_discount / 100 : 0
+            }
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.secondary_discount !== null &&
+          item?.secondary_discount !== undefined ? (
+          getFormattedAmount(
+            item.secondary_discount ? item?.secondary_discount / 100 : 0
+          )
+        ) : (
+          '-'
+        ),
+        cumulative_discount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'cumulative_discount'}
+            value={
+              item?.cumulative_discount ? item?.cumulative_discount / 100 : 0
+            }
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.cumulative_discount !== null &&
+          item?.cumulative_discount !== undefined ? (
+          getFormattedAmount(
+            item.cumulative_discount ? item?.cumulative_discount / 100 : 0
+          )
+        ) : (
+          '-'
+        ),
+        discount_amount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'discount_amount'}
+            value={item?.discount_amount ? item?.discount_amount / 100 : 0}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.discount_amount !== null &&
+          item?.discount_amount !== undefined ? (
+          getFormattedAmount(
+            item.discount_amount ? item?.discount_amount / 100 : 0
+          )
+        ) : (
+          '-'
+        ),
+        gst_percentage: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'gst_percentage'}
+            value={item?.gst_percentage}
+            updateItem={updateItem}
+            endAdornment={<span className="primary-font-regular">%</span>}
+          />
+        ) : item?.gst_percentage !== null &&
+          item?.gst_percentage !== undefined ? (
+          `${item.gst_percentage}%`
+        ) : (
+          '-'
+        ),
+        gst_amount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'gst_amount'}
+            value={item?.gst_amount ? item?.gst_amount / 100 : 0}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.gst_amount !== null && item?.gst_amount !== undefined ? (
+          getFormattedAmount(item.gst_amount ? item?.gst_amount / 100 : 0)
+        ) : (
+          '-'
+        ),
+        total_amount_with_tax: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'total_amount_with_tax'}
+            value={
+              item?.total_amount_with_tax
+                ? item?.total_amount_with_tax / 100
+                : 0
+            }
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.total_amount_with_tax !== null &&
+          item?.total_amount_with_tax !== undefined ? (
+          getFormattedAmount(
+            item.total_amount_with_tax ? item?.total_amount_with_tax / 100 : 0
+          )
+        ) : (
+          '-'
+        ),
+        taxable_value: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'taxable_value'}
+            value={item?.taxable_value ? item?.taxable_value / 100 : 0}
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.taxable_value !== null &&
+          item?.taxable_value !== undefined ? (
+          getFormattedAmount(item.taxable_value ? item?.taxable_value / 100 : 0)
+        ) : (
+          '-'
+        ),
+        header_discount_percentage: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'header_discount_percentage'}
+            value={item?.header_discount_percentage}
+            updateItem={updateItem}
+            endAdornment={<span className="primary-font-regular">%</span>}
+          />
+        ) : item?.header_discount_percentage !== null &&
+          item?.header_discount_percentage !== undefined ? (
+          `${item.header_discount_percentage}%`
+        ) : (
+          '-'
+        ),
+        header_discount_amount: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'header_discount_amount'}
+            value={
+              item?.header_discount_amount
+                ? item?.header_discount_amount / 100
+                : 0
+            }
+            updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
+          />
+        ) : item?.header_discount_amount !== null &&
+          item?.header_discount_amount !== undefined ? (
+          getFormattedAmount(
+            item.header_discount_amount ? item?.header_discount_amount / 100 : 0
+          )
+        ) : (
+          '-'
+        ),
       };
     });
   }, [currentInvoicedItems, isEditable, updateItem]);
@@ -376,6 +601,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
           </div>
           <InvoiceStatusChip status={invoiceObj?.status} />
+          {(invoiceObj?.validationStatus === 'DUPLICATE_INVOICE' ||
+            invoiceObj?.validationStatus === 'Duplicate Invoice') && (
+            <span
+              className={getValidationStatusClass('Duplicate Invoice')}
+              style={{ marginLeft: 8 }}
+            >
+              <GetString text="Duplicate Invoice" fontSize="12px" />
+            </span>
+          )}
         </div>
         <div className="turnover-invoice-details-header-right">
           {invoiceObj?.status === 'APPROVED' ? (
@@ -385,11 +619,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   ✅ Approved by:
                 </span>
                 <span className="approved-by-name primary-font-regular">
-                  {invoiceObj?.submittedBy ?? '-'}
+                  {renderWithTruncation(invoiceObj?.approvedBy)}
                   {' on '}
-                  {invoiceObj?.submittedDate
-                    ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
-                    : '-'}
+                  {formatDate(invoiceObj?.approvedDate)}
                 </span>
               </div>
               <div className="header-right-separator" />
@@ -402,11 +634,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     ❌ Rejected by:
                   </span>
                   <span className="rejected-by-name primary-font-regular">
-                    {invoiceObj?.submittedBy ?? '-'}
+                    {renderWithTruncation(invoiceObj?.rejectedBy)}
                     {' on '}
-                    {invoiceObj?.rejectedDate
-                      ? moment(invoiceObj?.rejectedDate).format('DD/MM/YY')
-                      : '-'}
+                    {formatDate(invoiceObj?.rejectedDate)}
                   </span>
                 </div>
                 <div className="header-right-separator" />
@@ -418,11 +648,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               Submitted by:
             </span>
             <span className="submitted-by-name primary-font-regular">
-              {invoiceObj?.submittedBy ?? '-'}
+              {renderWithTruncation(invoiceObj?.submittedBy)}
               {' on '}
-              {invoiceObj?.submittedDate
-                ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
-                : '-'}
+              {formatDate(invoiceObj?.submittedDate)}
             </span>
           </div>
           <div className="header-right-separator" />
@@ -434,39 +662,123 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <img src={SHARED_SVGS.ClockBlackIcon} alt="" />
               <span className="primary-font-semibold">Activity Log</span>
             </button>
-            <ZoTooltip
-              title={
-                <ul
-                  className="view-invoice-tooltip-list"
-                  style={{ padding: 0, paddingLeft: '20px', margin: 0 }}
-                >
-                  <li className="primary-font-regular">
-                    Opens in a new tab with a click.
-                  </li>
-                  <li className="primary-font-regular">
-                    Right-click and choose Split view to see pages side by side.
-                  </li>
-                </ul>
-              }
-              hideIcon={true}
-              arrowDirection="bottom"
-              theme="dark"
-              tooltipStyle={{ maxWidth: '400px' }}
-              buttonStyle={{ padding: '8px 16px' }}
-            >
-              <a
-                className="view-invoice-btn"
-                href={
-                  getWorkspaceDocumentAPIResponse?.data?.data?.[0]?.presignedUrl
-                }
-                target="_blank"
-              >
-                <span className="view-invoice-btn-text primary-font-regular">
-                  View Invoice
-                </span>
-                <img src={SHARED_SVGS.Navigation} alt="" />
-              </a>
-            </ZoTooltip>
+            {invoiceLinks.length > 0 && (
+              <>
+                {hasMultipleInvoices ? (
+                  <>
+                    <ZoTooltip
+                      title={
+                        <ul
+                          className="view-invoice-tooltip-list"
+                          style={{ padding: 0, paddingLeft: '20px', margin: 0 }}
+                        >
+                          <li className="primary-font-regular">
+                            Click to choose an invoice to view.
+                          </li>
+                          <li className="primary-font-regular">
+                            Each opens in a new tab.
+                          </li>
+                        </ul>
+                      }
+                      hideIcon={true}
+                      arrowDirection="bottom"
+                      theme="dark"
+                      tooltipStyle={{ maxWidth: '400px' }}
+                      buttonStyle={{ padding: '8px 16px' }}
+                    >
+                      <button
+                        type="button"
+                        className="view-invoice-btn"
+                        onClick={(e) => setInvoiceMenuAnchor(e.currentTarget)}
+                        aria-haspopup="listbox"
+                        aria-expanded={Boolean(invoiceMenuAnchor)}
+                      >
+                        <span className="view-invoice-btn-text primary-font-regular">
+                          View Invoices ({invoiceLinks.length})
+                        </span>
+                        <img
+                          src={SHARED_SVGS.Navigation}
+                          alt=""
+                          className="view-invoice-chevron"
+                        />
+                      </button>
+                    </ZoTooltip>
+                    <Menu
+                      open={Boolean(invoiceMenuAnchor)}
+                      anchorEl={invoiceMenuAnchor}
+                      onClose={() => setInvoiceMenuAnchor(null)}
+                      transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                      slotProps={{
+                        paper: {
+                          className: 'view-invoices-menu-paper',
+                        },
+                      }}
+                      MenuListProps={{
+                        className: 'view-invoices-menu-list',
+                        'aria-label': 'Invoices list',
+                      }}
+                    >
+                      {invoiceLinks.map((item, index) => (
+                        <div
+                          key={item.presignedUrl}
+                          className="view-invoices-menu-item-wrap"
+                        >
+                          <a
+                            href={item.presignedUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="view-invoices-menu-item"
+                            onClick={() => setInvoiceMenuAnchor(null)}
+                          >
+                            <span className="view-invoices-menu-item-icon">
+                              <img src={SHARED_SVGS.Navigation} alt="" />
+                            </span>
+                            <span className="view-invoices-menu-item-label primary-font-regular">
+                              {item.fileName || `Invoice ${index + 1}`}
+                            </span>
+                          </a>
+                        </div>
+                      ))}
+                    </Menu>
+                  </>
+                ) : (
+                  <ZoTooltip
+                    title={
+                      <ul
+                        className="view-invoice-tooltip-list"
+                        style={{ padding: 0, paddingLeft: '20px', margin: 0 }}
+                      >
+                        <li className="primary-font-regular">
+                          Opens in a new tab with a click.
+                        </li>
+                        <li className="primary-font-regular">
+                          Right-click and choose Split view to see pages side by
+                          side.
+                        </li>
+                      </ul>
+                    }
+                    hideIcon={true}
+                    arrowDirection="bottom"
+                    theme="dark"
+                    tooltipStyle={{ maxWidth: '400px' }}
+                    buttonStyle={{ padding: '8px 16px' }}
+                  >
+                    <a
+                      className="view-invoice-btn"
+                      href={invoiceLinks[0]?.presignedUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span className="view-invoice-btn-text primary-font-regular">
+                        View Invoice
+                      </span>
+                      <img src={SHARED_SVGS.Navigation} alt="" />
+                    </a>
+                  </ZoTooltip>
+                )}
+              </>
+            )}
           </div>
           {invoiceObj?.status === 'PENDING' && (
             <>
@@ -539,13 +851,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} alt="" />}
                   disabled={isUpdating}
                 />
-                <ZoButton
-                  onClick={handleApproveClick}
-                  label={'Approve'}
-                  className="approve-btn"
-                  startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
-                  disabled={isUpdating}
-                />
+                {invoiceObj?.validationStatus !== 'DUPLICATE_INVOICE' && (
+                  <ZoButton
+                    onClick={handleApproveClick}
+                    label={'Approve'}
+                    className="approve-btn"
+                    startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
+                    disabled={isUpdating}
+                  />
+                )}
               </div>
             </>
           )}
@@ -571,14 +885,29 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <span className="summary-card-body-item-key primary-font-semibold">
                 Firm Name:
               </span>
-              <button
-                className="summary-card-body-item-value capitalize summary-card-firm-link primary-font-regular"
-                onClick={() =>
-                  handleFirmClick(distributorDetails?.name, 'distributor')
-                }
+              <span
+                className={`summary-card-body-item-value summary-card-firm-name-row ${
+                  isDistributorNotFound
+                    ? 'summary-card-firm-name--not-found'
+                    : ''
+                }`}
               >
-                {distributorDetails?.name?.toLowerCase()}
-              </button>
+                <button
+                  className={`capitalize primary-font-regular ${
+                    isDistributorNotFound
+                      ? 'summary-card-firm-link summary-card-firm-link--not-found'
+                      : 'summary-card-firm-link'
+                  }`}
+                  onClick={() =>
+                    handleFirmClick(distributorDetails?.name, 'distributor')
+                  }
+                >
+                  {toCapitalized(distributorDetails?.name || '') || '-'}
+                </button>
+                {isDistributorNotFound && (
+                  <span className="summary-card-not-found-tag">Not found</span>
+                )}
+              </span>
             </div>
             <div className="summary-card-body-item">
               <span className="summary-card-body-item-key primary-font-semibold">
@@ -633,12 +962,25 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <span className="summary-card-body-item-key primary-font-semibold">
                 Firm Name:
               </span>
-              <button
-                className="summary-card-body-item-value summary-card-firm-link capitalize primary-font-regular"
-                onClick={() => handleFirmClick(buyerDetails?.name, 'buyer')}
+              <span
+                className={`summary-card-body-item-value summary-card-firm-name-row ${
+                  isBuyerNotFound ? 'summary-card-firm-name--not-found' : ''
+                }`}
               >
-                {buyerDetails?.name?.toLowerCase()}
-              </button>
+                <button
+                  className={`capitalize primary-font-regular ${
+                    isBuyerNotFound
+                      ? 'summary-card-firm-link summary-card-firm-link--not-found'
+                      : 'summary-card-firm-link'
+                  }`}
+                  onClick={() => handleFirmClick(buyerDetails?.name, 'buyer')}
+                >
+                  {toCapitalized(buyerDetails?.name || '') || '-'}
+                </button>
+                {isBuyerNotFound && (
+                  <span className="summary-card-not-found-tag">Not found</span>
+                )}
+              </span>
             </div>
             <div className="summary-card-body-item">
               <span className="summary-card-body-item-key primary-font-semibold">
@@ -686,21 +1028,31 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 <span className="amount-container-item-heading primary-font-semibold">
                   Total Invoice Amount
                 </span>
-                <ZoInputText
-                  name=""
-                  onBlur={(val) => {
-                    updateTotalInvoiceAmount(val);
-                  }}
-                  inputFieldProps={{
-                    type: 'number',
-                    style: { fontWeight: 700 },
-                  }}
-                  startAdornment={<span className="primary-font-bold">₹</span>}
-                  containerStyles={{
-                    width: '200px',
-                  }}
-                  value={totalInvoiceAmount}
-                />
+                {isEditable ? (
+                  <ZoInputText
+                    name=""
+                    onBlur={(val) => {
+                      updateTotalInvoiceAmount(val);
+                    }}
+                    inputFieldProps={{
+                      type: 'number',
+                      style: { fontWeight: 700 },
+                    }}
+                    startAdornment={
+                      <span className="primary-font-bold">₹</span>
+                    }
+                    containerStyles={{
+                      width: '200px',
+                    }}
+                    value={totalInvoiceAmount}
+                  />
+                ) : (
+                  <span className="amount-container-item-text primary-font-bold">
+                    <span className="amount-main">
+                      {getFormattedAmount(Number(summary?.totalAmount))}
+                    </span>
+                  </span>
+                )}
               </div>
               <div className="amount-container-item" style={{ gap: '8px' }}>
                 <span className="amount-container-item-heading primary-font-semibold">
@@ -720,17 +1072,24 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </div>
           {invoiceObj?.status !== 'REJECTED' ? (
             <div className="contribution-amount">
-              <span className="c primary-font-semibold">
-                Contribution Amount
-              </span>
+              <span className="c primary-font-semibold">Contribution</span>
               <div className="contribution-amount-content primary-font-bold">
-                <span className="contribution-rupee">₹</span>
-                <span className="contribution-main">
-                  {formatCurrency(summary?.contributedAmount).main}
-                </span>
-                <span className="contribution-decimal primary-font-regular">
-                  {formatCurrency(summary?.contributedAmount).decimal}
-                </span>
+                {schemeType !== 'POINTS' && (
+                  <span className="contribution-rupee">₹</span>
+                )}
+                {(() => {
+                  const contrib = formatCurrency(summary?.contributedAmount);
+                  return (
+                    <>
+                      <span className="contribution-main">{contrib.main}</span>
+                      {contrib.decimal !== '.00' && (
+                        <span className="contribution-decimal primary-font-regular">
+                          {contrib.decimal}
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           ) : (
@@ -791,7 +1150,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {!evaluationStatus && (
+      {/* {!evaluationStatus && (
         <div className="turnover-invoice-details-footer">
           <span className="turnover-invoice-details-footer-text primary-font-regular">
             <img src={SHARED_SVGS.InfoNew} alt="" />
@@ -800,13 +1159,13 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           </span>
           <ZoButton
             onClick={() => {
-              onEvaluateClick(invoiceObj?.name);
+              onEvaluateClick(invoiceNumber);
             }}
             label={'Evaluate'}
             className="evaluate-btn"
           />
         </div>
-      )}
+      )} */}
 
       {/* Approve Confirmation Dialog */}
       <Dialog
@@ -1003,6 +1362,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         onSuccess={() => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
+          // Automatically evaluate invoice after successful distributor remapping
+          if (invoiceNumber) {
+            onEvaluateClick(invoiceNumber);
+          }
         }}
         setToastObj={setToastObj}
       />
@@ -1014,6 +1377,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         onSuccess={() => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
+          // Automatically evaluate invoice after successful buyer remapping
+          if (invoiceNumber) {
+            onEvaluateClick(invoiceNumber);
+          }
         }}
         setToastObj={setToastObj}
       />
@@ -1054,6 +1421,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             type: 'success',
           });
           refetchInvoiceDetails();
+          // Automatically evaluate invoice after successful product remapping
+          if (invoiceNumber) {
+            onEvaluateClick(invoiceNumber);
+          }
         }}
       />
       {isCustomerDetailsDrawerOpen && (

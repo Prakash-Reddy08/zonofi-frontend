@@ -43,12 +43,16 @@ export const useDistributorRemapDrawer = ({
     useLazyGetAllLocationsQuery();
   const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
     useUpdateTurnoverInvoiceMutation();
+  const [searchTrigger, setSearchTrigger] = useState(0);
 
   const onSearchCfaLocations = () => {
-    getAllLocationsReq({
-      workspaceId: workspaceId,
-      searchKey: searchKey,
-    });
+    setPageNo(1);
+    setSearchTrigger((t) => t + 1);
+  };
+
+  const onClearSearch = () => {
+    setPageNo(1);
+    setSearchTrigger((t) => t + 1);
   };
 
   const handleReplaceCfa = async (
@@ -157,15 +161,16 @@ export const useDistributorRemapDrawer = ({
     }
   };
 
+  // Single source of fetch: only on open, pagination change, or Enter (searchTrigger). Search runs only on Enter, not on every keystroke.
   useEffect(() => {
-    if (open && searchKey === '') {
-      getAllLocationsReq({
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-      });
-    }
-  }, [open, pageNo, pageSize, searchKey, workspaceId]);
+    if (!open) return;
+    getAllLocationsReq({
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      ...(searchKey ? { searchKey } : {}),
+    });
+  }, [open, pageNo, pageSize, searchTrigger, workspaceId]);
 
   useEffect(() => {
     if (open) {
@@ -194,6 +199,7 @@ export const useDistributorRemapDrawer = ({
       getAllLocationsRes?.isLoading ||
       updateTurnoverInvoiceResponse?.isLoading,
     onSearchCfaLocations,
+    onClearSearch,
     pageNo,
     pageSize,
     pagination,

@@ -6,71 +6,42 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
+      "executor": "my-plugin:webpack-build",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
       "options": {
-        "compiler": "babel",
-        "outputPath": "dist/apps/comms",
-        "index": "apps/comms-web-app/src/index.html",
-        "baseHref": "/",
         "main": "apps/comms-web-app/src/main.ts",
+        "outputPath": "dist/apps/comms",
         "tsConfig": "apps/comms-web-app/tsconfig.app.json",
-        "progress": true
+        "webpackConfig": "apps/comms-web-app/webpack.config.prod.js"
       },
       "configurations": {
         "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/comms-web-app/webpack.config.dev.ts"
+          "webpackConfig": "apps/comms-web-app/webpack.config.dev.js"
+        },
+        "qa": {
+          "webpackConfig": "apps/comms-web-app/webpack.config.prod.js"
         },
         "production": {
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/comms-web-app/webpack.config.prod.ts"
+          "webpackConfig": "apps/comms-web-app/webpack.config.prod.js"
         }
       }
     },
     "serve": {
-      "executor": "@nx/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
+      "executor": "my-plugin:webpack-serve",
       "options": {
-        "buildTarget": "comms:build",
+        "webpackConfig": "apps/comms-web-app/webpack.config.dev.js",
         "port": 4202
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "comms:build:development"
-        },
-        "production": {
-          "buildTarget": "comms:build:production",
-          "hmr": false
-        }
       }
     },
     "lint": {
       "executor": "@nx/eslint:lint"
     },
     "serve-static": {
-      "executor": "@nx/react:module-federation-static-server",
-      "defaultConfiguration": "production",
+      "executor": "@nx/web:file-server",
+      "dependsOn": ["build"],
       "options": {
-        "serveTarget": "comms:serve"
-      },
-      "configurations": {
-        "development": {
-          "serveTarget": "comms:serve:development"
-        },
-        "production": {
-          "serveTarget": "comms:serve:production"
-        }
+        "buildTarget": "comms-web-app:build",
+        "spa": true
       }
     },
     "compress-before-publish": {

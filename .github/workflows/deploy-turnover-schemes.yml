@@ -72,12 +72,6 @@ jobs:
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
-      - name: ADD project.json files
-        run: |
-          node scripts/run-${{ github.event.inputs.env }}-project-configuration-script.js ${{ github.event.inputs.pod }}
-        env:
-          NODE_OPTIONS: '--max_old_space_size=4096'
-
       - name: Build Turnover Schemes
         run: |
           yarn nx reset

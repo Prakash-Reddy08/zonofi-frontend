@@ -59,26 +59,6 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
     },
   ];
 
-  const extractValuesFromSlabs = (slabs) =>
-    slabs
-      ?.map((slab) => {
-        const args = slab.args.reduce(
-          (acc, { name, value }) => ({ ...acc, [name]: value }),
-          {}
-        );
-
-        if (slab.code === 'buy_x_get_y_free') {
-          return [args.qtyXFrom, args.qtyXTo, args.qtyY];
-        } else if (slab.code === 'contains_products') {
-          return [args.minimumQty, args.maximumQty, args.discount];
-        }
-
-        return null;
-      })
-      .filter(Boolean);
-
-  const updatedSlabs = extractValuesFromSlabs(schemeDetails?.slabs);
-
   return (
     <div className="scheme-details-container">
       <span className="scheme-details-container-title">Scheme Details</span>
@@ -108,34 +88,6 @@ export const SchemeDetailsList: React.FC<SchemeDetailsListProps> = ({
           {moment(schemeDetails?.startsAt).format('DD/MM/YYYY, h:mm A')} -
           {moment(schemeDetails?.endsAt).format('DD/MM/YYYY, h:mm A')}
         </span>
-      </div>
-      <BorderDotStyle />
-      <div className="slabs-container">
-        <span className="scheme-details-container-label">Slab(s)</span>
-        {updatedSlabs?.map((each) => {
-          return (
-            <div className="each-container-ele">
-              <div className="each-container-ele-qty">
-                <span className="each-container-ele-qty-heading">Min Qty</span>
-                <span className="each-container-ele-qty-details">
-                  {each?.[0] ?? ''}
-                </span>
-              </div>
-              <div className="each-container-ele-qty">
-                <span className="each-container-ele-qty-heading">Max Qty</span>
-                <span className="each-container-ele-qty-details">
-                  {each?.[1] ?? ''}
-                </span>
-              </div>
-              <div className="each-container-ele-qty">
-                <span className="each-container-ele-qty-heading">Free Qty</span>
-                <span className="each-container-ele-qty-details">
-                  {each?.[2] ?? ''}
-                </span>
-              </div>
-            </div>
-          );
-        })}
       </div>
     </div>
   );

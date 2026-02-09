@@ -13,9 +13,10 @@ import {
   getFiscalYearStartDate,
   getFiscalStartDateForDate,
 } from '../helpers/xml-helpers';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyCustomerAPIProps {
-  CUSTOMER_ALTERID: string;
+  CUSTOMER_ALTERID?: string | number | null;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -42,11 +43,26 @@ export const TallyCustomerAPI = async ({
   console.log('fiscalStartDate', fiscalStartDate);
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
-  if (
-    CUSTOMER_ALTERID &&
-    CUSTOMER_ALTERID !== undefined &&
-    CUSTOMER_ALTERID > '0'
-  ) {
+  const companies = Array.isArray(pref?.settings?.companies)
+    ? pref.settings.companies
+    : [];
+  const companySettings =
+    companies.find((company: any) => company?.name === resolvedCompanyName) ||
+    {};
+  const resolvedCustomerAlterId =
+    CUSTOMER_ALTERID ??
+    companySettings?.alterIds?.mapping?.customer_alterid ??
+    companySettings?.alterIds?.mapping?.temp_customer_alterid;
+
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = pref?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    resolvedCompanyName || '',
+    defaultWorkspaceId
+  );
+
+  if (Number(resolvedCustomerAlterId) > 0) {
+    const alterIdValue = String(resolvedCustomerAlterId);
     console.log(
       'Request Payload Customers Group: ',
       tallyCustomersGroupRequestPayload(replacedCompanyName)
@@ -63,16 +79,16 @@ export const TallyCustomerAPI = async ({
 
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomersWithAlterId(CUSTOMER_ALTERID, replacedCompanyName)
+      getTallyCustomersWithAlterId(alterIdValue, replacedCompanyName)
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
       xmlReqData: getTallyCustomersWithAlterId(
-        CUSTOMER_ALTERID,
+        alterIdValue,
         replacedCompanyName
       ),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
     });
     console.log('customersResponse', customersResponse);
   } else {
@@ -114,7 +130,7 @@ export const TallyCustomerAPI = async ({
         newFromDate,
         replacedCompanyNames
       ),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
     });
     console.log('customersResponse', customersResponse);
   }

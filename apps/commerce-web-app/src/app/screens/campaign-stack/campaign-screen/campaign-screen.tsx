@@ -97,8 +97,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     setPublishNow,
     searchKey,
     setCampaignId,
-    template,
-    setTemplate,
+    botId,
+    setBotId,
     updatePreferences,
     setWarningModal,
     warningModal,
@@ -149,7 +149,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
-                if (_.isNull(item?.template)) {
+                if (!_.isNull(item?.botId)) {
                   navigate(
                     `/admin/campaign/details/${item.id}?journeyId=${item.id}`
                   );
@@ -214,42 +214,6 @@ export const CampaignScreen: React.FC<{}> = () => {
                   fontSize={14}
                   fontStyle="semibold"
                 />
-                {item?.startDate && (
-                  <Popup
-                    trigger={
-                      <div>
-                        <CustomSvg
-                          svg={SHARED_SVGS.SchedulerIcon}
-                          height={20}
-                          width={20}
-                          colors={{
-                            fill: '#8C8C8C',
-                          }}
-                        />
-                      </div>
-                    }
-                    on={['hover']}
-                    closeOnEscape
-                    arrow={false}
-                    arrowStyle={{ display: 'none' }}
-                    // position={['bottom left', 'top left']}
-                  >
-                    <div className="campaign-schedule-container-details">
-                      <span className="campaign-schedule-container-details-schedule primary-font-regular">
-                        Scheduled From - To
-                      </span>
-                      <span className="campaign-schedule-container-details-date primary-font-regular">
-                        {moment(item?.startDate)
-                          .tz('Asia/Kolkata')
-                          .format('DD MMM, hh:mm A')}
-                        -{' '}
-                        {moment(item?.endDate)
-                          .tz('Asia/Kolkata')
-                          .format('DD MMM, hh:mm A')}
-                      </span>
-                    </div>
-                  </Popup>
-                )}
                 {item?.isCTWAEnabled && (
                   <Popup
                     trigger={
@@ -292,7 +256,64 @@ export const CampaignScreen: React.FC<{}> = () => {
                 )}
               </div>
 
-              <CampaignDescription templateDetails={item?.template} />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  gap: 4,
+                }}
+              >
+                {item?.scheduleScope === 'CUSTOMER' ? (
+                  <span className="campaign-schedule-container-details-schedule primary-font-regular">
+                    {`${item?.isRecurring ? 'Recurring' : 'Scheduling'}: Customer Level`}
+                  </span>
+                ) : (
+                  !_.isNull(item?.startDate) && (
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                      }}
+                    >
+                      <span className="campaign-schedule-container-details-schedule primary-font-regular">
+                        Scheduled:
+                      </span>
+                      <span className="campaign-schedule-container-details-date primary-font-regular">
+                        {moment(item?.startDate)
+                          .tz('Asia/Kolkata')
+                          .format('DD MMM, hh:mm A')}
+                        -{' '}
+                        {moment(item?.endDate)
+                          .tz('Asia/Kolkata')
+                          .format('DD MMM, hh:mm A')}
+                      </span>
+                    </div>
+                  )
+                )}
+
+                {item?.botDetails?.name && (
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                      gap: '4px',
+                    }}
+                  >
+                    <span className="primary-font-regular">Bot:</span>
+                    <TexWithTruncate
+                      title={item?.botDetails?.name}
+                      truncateValue={16}
+                      color={'#000'}
+                      textWithHover={false}
+                      fontSize={14}
+                      fontStyle="regular"
+                    />
+                    {item?.botDetails?.name &&
+                      !_.isEmpty(item?.botDetails?.name) &&
+                      getStatusTag(item?.botDetails?.isEnabled ?? false)}
+                  </div>
+                )}
+              </div>
 
               <div className="campaign-screen-container-date-desc">
                 <img src={SVGS.NewCalenderIcon} height={16} width={16} alt="" />
@@ -359,27 +380,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 : item?.audienceType === 'dynamic_rule'
                   ? 'Segments'
                   : '',
-        assignedBot: (
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenter,
-              gap: 4,
-            }}
-          >
-            <TexWithTruncate
-              title={item?.botDetails?.name || '-'}
-              truncateValue={16}
-              color={'#000'}
-              textWithHover={false}
-              fontSize={14}
-              fontStyle="regular"
-            />
-            {item?.botDetails?.name &&
-              !_.isEmpty(item?.botDetails?.name) &&
-              getStatusTag(item?.botDetails?.isEnabled ?? false)}
-          </div>
-        ),
+
         target:
           item?.isCTWAEnabled || !_.isNull(item?.adSource)
             ? '-'
@@ -804,7 +805,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
-            setTemplate={setTemplate}
+            setBotId={setBotId}
             setCampaignId={setCampaignId}
             actionType={actionType}
             setActionType={setActionType}
@@ -987,7 +988,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           text: 'View Campaign',
           onPress: () => {
             if (campaignId) {
-              if (_.isNull(template) || _.isUndefined(template)) {
+              if (!_.isNull(botId) && botId?.length > 0) {
                 navigate(
                   `/admin/campaign/details/${campaignId}?journeyId=${campaignId}`
                 );

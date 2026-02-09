@@ -1,3 +1,5 @@
+// Reuse styles from turnover-pending-invoices
+@use '../turnover-pending-invoices/turnover-pending-invoices.scss';
 
 .turnover-scheme-details {
   display: flex;
@@ -87,6 +89,11 @@
 .turnover-scheme-details-status--expired {
   background: #ffe8e5;
   color: #dd360c;
+}
+
+.turnover-scheme-details-status--disabled {
+  background: #f0f0f0;
+  color: #8c8c8c;
 }
 
 .turnover-scheme-details-scheme-details-btn {
@@ -184,7 +191,7 @@
 
 .turnover-scheme-details-tab--active {
   border-color: #32a7e8;
-  background: #CEEAF9;
+  background: #ceeaf9;
 }
 
 /* Table Card */
@@ -214,7 +221,7 @@
 
 .turnover-scheme-details-chip--active {
   border-color: #32a7e8;
-  background: #CEEAF9;
+  background: #ceeaf9;
 }
 
 .turnover-scheme-details-table-header {
@@ -259,7 +266,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
+  min-width: 150px;
 }
 
 .turnover-scheme-details-slab-cell {
@@ -372,5 +379,3 @@
     grid-template-columns: 1fr;
   }
 }
-
-

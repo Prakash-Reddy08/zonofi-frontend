@@ -1435,8 +1435,7 @@ export interface createCustomerContactRequest {
     mobile: string;
     workspaceId: string;
     email?: string;
-    displayName: string;
-    profileName: string;
+    name: string;
     communicationPreferences: string[];
     inviteId: string;
   };
@@ -1560,4 +1559,13 @@ interface CustomerGroup {
   parentId: string;
   customerCount: number;
   emojiId: string;
+}
+
+export interface ParseCustomerResponse {
+  companyName: string;
+  name: string;
+  mobile_number_1: number;
+  mobile_number_2: number;
+  email: string;
+  address: string;
 }

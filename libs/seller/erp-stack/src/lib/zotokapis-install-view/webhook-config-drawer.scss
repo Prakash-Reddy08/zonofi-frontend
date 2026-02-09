@@ -1,0 +1,56 @@
+.zoapis-webhook-config-drawer {
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid #d9d9d9;
+    background-color: #ffffff;
+    &-title {
+      color: #262626;
+      font-size: 14px;
+    }
+    &-close-button {
+      cursor: pointer;
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
+    &-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+  }
+  &-body {
+    flex: 1;
+    margin: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    gap: 16px;
+  }
+  &-footer {
+    display: flex;
+    align-items: center;
+    background-color: #132c45;
+    padding: 16px;
+    gap: 16px;
+    justify-content: space-around;
+  }
+}
+
+.zotokapis-webhook-config-drawer-table {
+  background-color: #fff;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #d9d9d9;
+}
+.zoapi-webhook-entity-name {
+  cursor: pointer;
+  text-transform: capitalize;
+  color: #32a7e8;
+  &:hover {
+    text-decoration: underline;
+  }
+}

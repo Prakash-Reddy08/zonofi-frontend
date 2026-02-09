@@ -1,9 +1,8 @@
 import React, { lazy, Suspense } from 'react';
-import { LoadingSpinner } from '@zonofi/shared';
-import { loadRemote } from '@module-federation/enhanced/runtime';
+import { Skeleton } from '@mui/material';
 
 const RemoteApp = lazy(() =>
-  loadRemote<{ default: React.ComponentType }>('commerce/Module')
+  import('commerce/Module')
     .then((module) => {
       console.log('Remote loaded:', module);
       return module;
@@ -18,9 +17,16 @@ export const CommerceWebApp: React.FC = () => {
   return (
     <Suspense
       fallback={
-        <div className="app-loading">
-          <LoadingSpinner size={'large'} />
-        </div>
+        <Skeleton
+          variant="rounded"
+          animation="wave"
+          sx={{
+            flex: 1,
+            height: 'auto',
+            borderRadius: '8px',
+            margin: '10px 16px',
+          }}
+        />
       }
     >
       <RemoteApp />

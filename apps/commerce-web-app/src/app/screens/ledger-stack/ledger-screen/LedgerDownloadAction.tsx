@@ -174,11 +174,11 @@ export const LedgerDownloadAction: React.FC<Props> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import moment from 'moment';
 import { ZoButton } from '@zonofi/zo-components';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   icon: {
     paddingVertical: 4,
     borderRadius: 6,

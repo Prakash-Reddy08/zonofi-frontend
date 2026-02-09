@@ -21,6 +21,7 @@ import {
   ListInputItemOptions,
   ColumnKey,
   clearSearch,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
@@ -38,6 +39,7 @@ import {
   updateColumnToggleState,
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
+import { getValidationStatusClass } from '../constants/turnover-validation-status';
 
 type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
@@ -56,31 +58,6 @@ const getInvoiceStatusClass = (status: TurnOverInvoiceStatus) => {
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
     default:
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
-  }
-};
-
-const getValidationStatusClass = (
-  validationStatus: TurnOverInvoiceValidationStatus | null
-) => {
-  if (!validationStatus) {
-    return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
-  }
-  switch (validationStatus) {
-    case 'Successful':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success approved-chip';
-    case 'Parsing Failed':
-    case 'Distributor Not Found':
-    case 'Buyer Not Found':
-    case 'Invoice Data Incomplete':
-    case 'Products Unmapped':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
-    case 'Duplicate Invoice':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
-    case 'Partially Mapped':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
-    case 'Parsing the invoice':
-    default:
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
   }
 };
 
@@ -113,6 +90,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
   const tableConfig = useAppSelector(
     getConfigByTableKey('turnoverInvoiceDetailsConfig')
   );
+  const schemeType = useAppSelector(getSchemeType);
 
   // Extract available columns from config (non-additional columns)
   const availableColumns = useMemo(() => {
@@ -151,7 +129,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
   );
 
   const toCapitalized = (text = '') =>
-    text.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+    text?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
 
   // Filter config based on column visibility (including additional columns)
   const filteredColumnConfig = useMemo(() => {
@@ -220,6 +198,8 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
     </div>
   );
 
+  console.log(schemeType, 'schemeType ============================>');
+
   const tableData = useMemo(() => {
     return invoices.map((inv: TurnOverPendingInvoiceListItem) => {
       return {
@@ -267,9 +247,38 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
           </span>
         ),
         validationStatus: (
-          <span className={getValidationStatusClass(inv.validationStatus)}>
-            <GetString text={inv.validationStatus || '-'} fontSize="12px" />
-          </span>
+          <div className="turnover-invoices-validation-status-cell">
+            {inv.validationStatuses.length === 0 ? (
+              <span
+                className={getValidationStatusClass(
+                  inv.validationStatus || 'Successful'
+                )}
+              >
+                <GetString
+                  text={inv.validationStatus || 'Successful'}
+                  fontSize="12px"
+                />
+              </span>
+            ) : (
+              <>
+                <span
+                  className={getValidationStatusClass(
+                    inv.validationStatuses[0]
+                  )}
+                >
+                  <GetString text={inv.validationStatuses[0]} fontSize="12px" />
+                </span>
+                {inv.validationStatuses.length > 1 && (
+                  <span
+                    className="turnover-invoices-validation-status-more"
+                    title={inv.validationStatuses.slice(1).join(', ')}
+                  >
+                    +{inv.validationStatuses.length - 1}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
         ),
         distributorCfa: (
           <div className="turnover-pending-invoices-name-cell">
@@ -302,8 +311,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
           inv.gst_percentage !== null ? `${inv.gst_percentage}%` : '-',
         gst_amount:
           inv.gst_amount !== null ? getFormattedAmount(inv.gst_amount) : '-',
-        discount:
-          inv.discount !== null ? getFormattedAmount(inv.discount) : '-',
+        discount: inv.discount !== null ? `${inv.discount} %` : '-',
         secondary_discount:
           inv.secondary_discount !== null
             ? getFormattedAmount(inv.secondary_discount)
@@ -320,7 +328,10 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
         approved_rejected_by: inv.approved_rejected_by || '-',
         remarks: inv.remark || '-',
         contributionSkus: inv.contributionSkus || '-',
-        contributionAmount: getFormattedAmount(inv.contributionAmount) || '-',
+        contributionAmount:
+          schemeType === 'POINTS'
+            ? inv.contributionAmount?.toString() || '-'
+            : getFormattedAmount(inv.contributionAmount) || '-',
       };
     });
   }, [invoices, navigate]);

@@ -131,9 +131,18 @@
         font-weight: 600;
         border-radius: 4px;
         text-decoration: none;
+        cursor: pointer;
+        font-family: inherit;
 
         &:hover {
           background-color: #ebf6fd;
+        }
+
+        .view-invoice-chevron {
+          transform: rotate(-90deg);
+          width: 16px;
+          height: 16px;
+          opacity: 0.9;
         }
       }
 
@@ -236,6 +245,26 @@
         }
       }
 
+      // Firm name row (name + optional tag)
+      .summary-card-firm-name-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .summary-card-not-found-tag {
+        display: inline-block;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #dd360c;
+        background-color: #ffebe6;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+
       // Firm name hyperlink styles
       .summary-card-firm-link {
         background: none;
@@ -254,6 +283,20 @@
         &:focus {
           outline: 2px solid #32a7e8;
           outline-offset: 2px;
+        }
+
+        &--not-found {
+          color: #dd360c;
+          cursor: default;
+          text-decoration: none;
+
+          &:hover {
+            color: #dd360c;
+          }
+
+          &:focus {
+            outline: 2px solid #dd360c;
+          }
         }
       }
 
@@ -545,5 +588,75 @@
       flex: 1;
       height: 32px;
     }
+  }
+}
+
+// View Invoices dropdown (rendered in portal by MUI)
+.view-invoices-menu-paper {
+  margin-top: 8px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid #e5e7eb !important;
+  min-width: 220px !important;
+  max-width: 320px !important;
+  padding: 4px 0 !important;
+}
+
+.view-invoices-menu-list {
+  padding: 0 !important;
+}
+
+.view-invoices-menu-item-wrap {
+  margin: 0;
+}
+
+.view-invoices-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  color: #262626;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+  border: none;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &:hover {
+    background-color: #ebf6fd;
+    color: #32a7e8;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #32a7e8;
+    outline-offset: -2px;
+  }
+
+  .view-invoices-menu-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+
+    img {
+      width: 14px;
+      height: 14px;
+      opacity: 0.85;
+    }
+  }
+
+  .view-invoices-menu-item-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

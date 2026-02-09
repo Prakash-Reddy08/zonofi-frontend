@@ -5,11 +5,11 @@ import {
   DateRangeFilter,
   useCustomDateRange,
   FilterModal,
-  TouchableOpacity,
-  InvoiceActions,
+  SendActionTooltip,
   InvoiceListScreenContent,
   handleSelectAll,
   getInvoiceTitle,
+  SelectAllCheckboxInHeader,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -18,7 +18,6 @@ import {
   dispatch,
   FilterRoute,
   getIsSelectedAll,
-  getSelectedItemIds,
   getSendType,
   Invoice,
   updateIsSelectedAll,
@@ -27,13 +26,10 @@ import {
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
-import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 
 export const InvoiceListScreen: React.FC = () => {
   const sendInvoicesType = useAppSelector(getSendType);
-  const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
@@ -77,32 +73,6 @@ export const InvoiceListScreen: React.FC = () => {
     }
   };
 
-  const renderSelectAllCheckboxInHeader = () => {
-    return (
-      <div className="select-option-container">
-        <TouchableOpacity
-          className="select-option-container--left"
-          onPress={handleToggleSelectAll}
-        >
-          {isSelectedAll ? (
-            <Checked color="#0067FF" width={20} height={20} />
-          ) : (
-            <Checkbox color="#8C8C8C" width={20} height={20} />
-          )}
-          <span className="select-option-container--left-text font-semibold">
-            {isSelectedAll ? 'Unselect All' : 'Select All'}
-          </span>
-        </TouchableOpacity>
-
-        {selectedInvoiceIds?.length > 0 && (
-          <span className="select-option-container--right-text font-semibold">
-            {`${selectedInvoiceIds.length} Selected`}
-          </span>
-        )}
-      </div>
-    );
-  };
-
   return (
     <>
       <BaseLayout
@@ -117,6 +87,7 @@ export const InvoiceListScreen: React.FC = () => {
                     dispatch(updateSendType(''));
                     dispatch(clearSelectedItemIds());
                     dispatch(clearSelectedItemsMap());
+                    dispatch(updateIsSelectedAll(false));
                   }
                 : undefined,
           },
@@ -145,7 +116,8 @@ export const InvoiceListScreen: React.FC = () => {
             },
             {
               icon: (
-                <InvoiceActions
+                <SendActionTooltip
+                  type="INVOICE"
                   onInvoicePress={onInvoicePress}
                   onPaymentRequest={onPaymentRequest}
                 />
@@ -160,7 +132,11 @@ export const InvoiceListScreen: React.FC = () => {
         screenProps={{ disableScroll: true }}
         filterProps={{
           ...(sendInvoicesType?.length !== 0 && {
-            selectCheckbox: renderSelectAllCheckboxInHeader(),
+            selectCheckbox: (
+              <SelectAllCheckboxInHeader
+                handleToggleSelectAll={handleToggleSelectAll}
+              />
+            ),
           }),
         }}
       >

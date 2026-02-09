@@ -116,9 +116,9 @@ export const CommonHeaderButtonDropdown: React.FC<
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   listItem: {
     paddingHorizontal: 14,
     paddingVertical: 10,

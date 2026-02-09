@@ -163,7 +163,7 @@ export const CatalogScreen: React.FC = () => {
           <div className="catalog-screen-v2-footer-container font-primary-semibold">
             <div className="catalog-screen-v2-footer-popup">
               <div className="catalog-screen-v2-footer-popup-left">
-                <span>{`${orderSummary?.skuCount} Items - ${orderSummary?.totalQuantity} Qty`}</span>
+                <span>{`${orderSummary?.skuCount} Items • ${orderSummary?.totalQuantity} Qty`}</span>
               </div>
               <div
                 className="catalog-screen-v2-footer-popup-right"

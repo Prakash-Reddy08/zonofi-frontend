@@ -10,3 +10,5 @@ export * from './lib/components';
 export * from './lib/grow-dashboard-views/grow-dashboard-init-view';
 export * from './lib/utils/toast-utils';
 export * from './lib/grow-drawers/funnel-settings';
+export * from './lib/grow-queries/grow-queries';
+export * from './lib/replied-status-chip/replied-status-chip';

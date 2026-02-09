@@ -65,6 +65,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     getWaGroupMessages,
     getWaGroupMessagesResponse,
     toBottom,
+    oldestNonInternalMessageId,
   } = useMessageListCore({
     channelId,
     customerId,
@@ -528,30 +529,36 @@ export const MessageList: React.FC<MessageListProps> = ({
                 </div>
               );
             } else {
+              const isPaginationAnchor =
+                item.message?._id === oldestNonInternalMessageId;
               return (
-                <MessageItem
+                <div
                   key={item.timetoken}
-                  envelope={item}
-                  isAppChannel={isAppChannel}
-                  navigateToIssueThread={navigateToIssueThread}
-                  scrollToItem={scrollToItem}
-                  scrollToItemGroupMessage={scrollToItemGroupMessage}
-                  channelId={channelId}
-                  footerRef={footerRef}
-                  getWaGroupMessages={getWaGroupMessages}
-                  getWaGroupMessagesResponse={getWaGroupMessagesResponse}
-                  showGroupMessages={showGroupMessages}
-                  focusedMessage={focusedMessage}
-                  setFocusedMessage={setFocusedMessage}
-                  listRefGroupMessages={listRefGroupMessages}
-                />
+                  ref={isPaginationAnchor ? lastItemRef : undefined}
+                >
+                  <MessageItem
+                    envelope={item}
+                    isAppChannel={isAppChannel}
+                    navigateToIssueThread={navigateToIssueThread}
+                    scrollToItem={scrollToItem}
+                    scrollToItemGroupMessage={scrollToItemGroupMessage}
+                    channelId={channelId}
+                    footerRef={footerRef}
+                    getWaGroupMessages={getWaGroupMessages}
+                    getWaGroupMessagesResponse={getWaGroupMessagesResponse}
+                    showGroupMessages={showGroupMessages}
+                    focusedMessage={focusedMessage}
+                    setFocusedMessage={setFocusedMessage}
+                    listRefGroupMessages={listRefGroupMessages}
+                  />
+                </div>
               );
             }
           })}
-          {showGroupMessages && (
+          {/*{showGroupMessages && (
             <div id="lastGroupMessageItemRef" ref={lastGroupMessageItemRef} />
-          )}
-          {!showGroupMessages && <div ref={lastItemRef} />}
+          )}*/}
+          {/*{!showGroupMessages && <div ref={lastItemRef} />}*/}
         </div>
       )}
     </div>

@@ -6,9 +6,10 @@ import {
   GetString,
   ZoDatePicker,
   ZoInputText,
+  ZoInputTextArea,
 } from '@zonofi/zo-components';
 import { SchemeRulesSection } from './components/scheme-rules-section';
-import { SchemeSlabsSection } from './components/scheme-slabs-section';
+import { SchemeActionsSection } from './components/scheme-actions-section';
 import { SchemeAttachmentsSection } from './components/scheme-attachments-section';
 import './create-turnover-scheme-screen.scss';
 import dayjs from 'dayjs';
@@ -16,6 +17,9 @@ import {
   useCreateTurnoverSchemeMutation,
   useUpdateTurnoverSchemeMutation,
   useLazyGetTurnoverSchemeByIdQuery,
+  useCreateTurnoverSchemeActionsMutation,
+  useDeleteTurnoverSchemeActionsMutation,
+  useLazyGetTurnoverSchemeActionsBySchemeIdQuery,
 } from '@zonofi/graph-ql-store';
 import {
   useAppSelector,
@@ -26,10 +30,12 @@ import {
   getActionToastData,
   MultiToastType,
   useGetProductsListMutation,
+  useLazyGetTurnoverConfigQuery,
 } from '@zonofi/seller-rtk-store';
 import { MultiToast } from '@zonofi/seller-design-system';
 
-export const CreateTurnoverSchemeScreen: React.FC = () => {
+const ALPHANUMERIC_REGEX = /^[a-zA-Z0-9]*$/;
+export const CreateTurnoverSchemeScreen = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -50,20 +56,27 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     toDate: '',
   });
   const [showJsonView, setShowJsonView] = useState(false);
+  const [schemeCodeError, setSchemeCodeError] = useState(false);
   const [jsonPayload, setJsonPayload] = useState<any>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [uploadedFileName, setUploadedFileName] = useState('');
   // Initial data for child components (used in edit mode)
   const [initialRulesData, setInitialRulesData] = useState<any>(null);
-  const [initialSlabsData, setInitialSlabsData] = useState<any[]>([]);
+  const [initialActionsData, setInitialActionsData] = useState<any[]>([]);
+
+  // Workspace-level setting: scheme type (point-based or amount-based)
+  // The workspace setting determines if schemes are point-based or amount-based
+  // - In edit/clone mode: read from schemeDetails.type ('POINTS' or 'VALUE')
+  // - In create mode: use schemeTypeFromConfig from API
+  const [isPointBased, setIsPointBased] = useState<boolean>(false);
 
   // State to force re-render when child components change
   const [childComponentsVersion, setChildComponentsVersion] = useState(0);
 
   // Refs for child components
   const rulesRef = useRef<{ getRulesState: () => any }>(null);
-  const slabsRef = useRef<{ getSlabs: () => any[] }>(null);
+  const actionsRef = useRef<{ getActions: () => any[] }>(null);
   const attachmentsRef = useRef<{
     getAttachments: () => any[];
     uploadAttachments: (entityId: string) => Promise<string[]>;
@@ -82,9 +95,64 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     fetchSchemeById,
     { data: schemeDetails, isLoading: isFetchingScheme },
   ] = useLazyGetTurnoverSchemeByIdQuery();
+  const [
+    fetchActionsBySchemeId,
+    { data: actionsData, isLoading: isFetchingActions },
+  ] = useLazyGetTurnoverSchemeActionsBySchemeIdQuery();
+  const [createTurnoverSchemeActions] =
+    useCreateTurnoverSchemeActionsMutation();
+  const [deleteTurnoverSchemeActions] =
+    useDeleteTurnoverSchemeActionsMutation();
   const [getProductsList] = useGetProductsListMutation();
+  const [fetchTurnoverConfig, { isLoading: isLoadingConfig }] =
+    useLazyGetTurnoverConfigQuery();
 
   const isLoading = isCreating || isUpdating;
+
+  // Fetch scheme type from config settings
+  const [schemeTypeFromConfig, setSchemeTypeFromConfig] = useState<
+    'POINTS' | 'VALUE' | null
+  >(null);
+
+  // Fetch scheme type on mount
+  useEffect(() => {
+    const fetchSchemeType = async () => {
+      if (!workspaceId) {
+        return;
+      }
+
+      try {
+        const response = await fetchTurnoverConfig({
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
+        }).unwrap();
+
+        // Extract scheme type from config.schema_type
+        // Map "Value based" -> "VALUE", "Points based" -> "POINTS"
+        const schemaType = (response?.config as any)?.schema_type;
+        if (schemaType) {
+          const normalizedType = schemaType.toLowerCase().trim();
+          if (normalizedType.includes('point')) {
+            setSchemeTypeFromConfig('POINTS');
+          } else if (normalizedType.includes('value')) {
+            setSchemeTypeFromConfig('VALUE');
+          } else {
+            // Default to 'VALUE' if unknown
+            setSchemeTypeFromConfig('VALUE');
+          }
+        } else {
+          // Default to 'VALUE' if not found
+          setSchemeTypeFromConfig('VALUE');
+        }
+      } catch (error) {
+        console.error('Error fetching scheme type from config:', error);
+        // Default to 'VALUE' on error
+        setSchemeTypeFromConfig('VALUE');
+      }
+    };
+
+    fetchSchemeType();
+  }, [workspaceId, fetchTurnoverConfig]);
 
   const showToast = (
     title: string,
@@ -126,16 +194,41 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
   // Populate form with fetched scheme data
   useEffect(() => {
-    if (schemeDetails && (isEditMode || isCloneMode) && !isDataLoaded) {
+    // Wait for config to load in edit/clone mode before populating form
+    // This ensures we have the correct scheme type fallback value
+    if (
+      schemeDetails &&
+      (isEditMode || isCloneMode) &&
+      !isDataLoaded &&
+      schemeTypeFromConfig !== null
+    ) {
       // Set basic scheme data
       // For clone mode, append " (Copy)" to the name and generate a new code
       const schemeName = isCloneMode
         ? `${schemeDetails.name || ''} (Copy)`
         : schemeDetails.name || '';
+      // Generate a unique code for clone mode using timestamp and random string
+      // Remove any existing _COPY_ suffix to avoid duplication
+      const baseCode = schemeDetails.code || 'SCHEME';
+      const cleanBaseCode = baseCode.replace(/_COPY_.*$/, '');
       const schemeCode = isCloneMode
-        ? `${schemeDetails.code || ''}_COPY_${Date.now()}`
+        ? `${cleanBaseCode}_COPY_${Date.now()}_${Math.random().toString(36).substring(2, 9).toUpperCase()}`
         : schemeDetails.code || '';
       setUploadedFileName(schemeDetails.fileName || '');
+
+      // Check scheme type (POINTS or VALUE) - use from schemeDetails if available, otherwise use schemeTypeFromConfig
+      const schemeType =
+        (schemeDetails as any).type || schemeTypeFromConfig || 'VALUE';
+      const isPointBasedScheme = schemeType === 'POINTS';
+      setIsPointBased(isPointBasedScheme);
+
+      console.log('Edit/Clone Mode - Scheme Type Detection:', {
+        schemeDetailsType: (schemeDetails as any).type,
+        schemeTypeFromConfig,
+        finalSchemeType: schemeType,
+        isPointBasedScheme,
+      });
+
       setSchemeData({
         schemeName,
         schemeCode,
@@ -153,29 +246,90 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         setInitialRulesData(schemeDetails.scheme_rule);
       }
 
-      // Set initial slabs data
-      if (
-        schemeDetails.turnover_scheme_slabs &&
-        schemeDetails.turnover_scheme_slabs.length > 0
-      ) {
-        const formattedSlabs = schemeDetails.turnover_scheme_slabs.map(
-          (slab, index) => ({
-            id: slab.id || String(index + 1),
-            amount: slab.value?.toString() || '',
-            reward: slab.reward?.toString() || '',
-            rewardType: '',
-            isRewardDropdownOpen: false,
-          })
-        );
-        setInitialSlabsData(formattedSlabs);
+      // Fetch actions data (for both point-based and value-based schemes)
+      // Note: Slabs are now workspace-level, not scheme-level
+      if (schemeIdToLoad) {
+        fetchActionsBySchemeId({
+          sellerWorkspaceId: workspaceId,
+          schemeId: schemeIdToLoad,
+        });
+      } else {
+        setInitialActionsData([]);
+        setIsDataLoaded(true);
       }
+    }
+  }, [
+    schemeDetails,
+    isEditMode,
+    isCloneMode,
+    isDataLoaded,
+    schemeIdToLoad,
+    workspaceId,
+    fetchActionsBySchemeId,
+    schemeTypeFromConfig, // Added to ensure form updates when config loads
+  ]);
 
+  // Populate actions data when fetched
+  useEffect(() => {
+    if (actionsData && actionsData.length > 0 && !isDataLoaded) {
+      const formattedActions = actionsData.map((action, index) => {
+        const baseAction: any = {
+          id: action.id || String(index + 1),
+          purchaseQuantity: action.quantity?.toString() || '',
+        };
+
+        // Format based on scheme type
+        if (isPointBased) {
+          // Point-based: points and quantityMultiplier
+          baseAction.points = action.points?.toString() || '';
+          baseAction.quantityMultiplier = action.quantity_multiplier
+            ? true
+            : false;
+        } else {
+          // Value-based: evaluationRule and rewardAmount
+          // Map rule field to evaluationRule: 'INVOICE' -> 'INVOICE_LINE_ITEM_TOTAL', 'CUSTOM' -> 'CUSTOM_CONSIDERATION'
+          // Fallback to contribution-based logic for backward compatibility
+          if ((action as any).rule === 'INVOICE') {
+            baseAction.evaluationRule = 'INVOICE_LINE_ITEM_TOTAL';
+          } else if ((action as any).rule === 'CUSTOM') {
+            baseAction.evaluationRule = 'CUSTOM_CONSIDERATION';
+          } else {
+            // Fallback: Map contribution to evaluationRule (for backward compatibility)
+            // If contribution exists, it's CUSTOM_CONSIDERATION, otherwise INVOICE_LINE_ITEM_TOTAL
+            baseAction.evaluationRule = action.contribution
+              ? 'CUSTOM_CONSIDERATION'
+              : 'INVOICE_LINE_ITEM_TOTAL';
+          }
+          // Map contribution to rewardAmount (formatted as currency)
+          // API stores value with two zeros (e.g. 300000); display as 3000
+          if (action.contribution) {
+            const displayValue = Number(action.contribution) / 100;
+            baseAction.rewardAmount = `₹${displayValue.toLocaleString('en-IN')}`;
+          } else {
+            baseAction.rewardAmount = '';
+          }
+        }
+
+        return baseAction;
+      });
+      setInitialActionsData(formattedActions);
+      setIsDataLoaded(true);
+    } else if (actionsData && actionsData.length === 0 && !isDataLoaded) {
+      // No actions found, initialize with empty array
+      setInitialActionsData([]);
       setIsDataLoaded(true);
     }
-  }, [schemeDetails, isEditMode, isDataLoaded]);
+  }, [actionsData, isDataLoaded, isPointBased]);
+
+  // Update isPointBased when schemeTypeFromConfig changes (for create mode)
+  useEffect(() => {
+    if (!isEditMode && !isCloneMode && schemeTypeFromConfig) {
+      setIsPointBased(schemeTypeFromConfig === 'POINTS');
+    }
+  }, [schemeTypeFromConfig, isEditMode, isCloneMode]);
 
   useEffect(() => {
-    if (isCreated) {
+    if (isCreated && !isEditMode) {
       return showToast(
         'Success',
         'Turnover Scheme Created Successfully',
@@ -191,7 +345,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       );
     }
 
-    if (isUpdated) {
+    if (isUpdated && isEditMode) {
       return showToast(
         'Success',
         'Turnover Scheme Updated Successfully',
@@ -206,7 +360,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         MultiToastType.ERROR
       );
     }
-  }, [isCreated, createError, isUpdated, updateError]);
+  }, [isCreated, createError, isUpdated, updateError, isEditMode, isCloneMode]);
 
   // Callback to notify parent when child components change
   const handleChildComponentChange = useCallback(() => {
@@ -226,17 +380,15 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   };
 
   const handleClose = () => {
-    navigate(-1);
+    navigate('/admin/turnover-schemes');
   };
 
   const handleCancel = () => {
-    navigate(-1);
+    navigate('/admin/turnover-schemes');
   };
 
   // Check if form is valid
   const isFormValid = () => {
-    console.log('=== isFormValid Debug Start ===');
-
     // Check basic fields
     console.log('1. Basic Fields Check:');
     console.log(
@@ -270,11 +422,8 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       !schemeData.fromDate ||
       !schemeData.toDate
     ) {
-      console.log('❌ FAILED: Basic fields validation');
-      console.log('=== isFormValid Debug End ===');
       return false;
     }
-    console.log('✅ PASSED: Basic fields validation');
 
     // Check rules - at least one rule group with valid rules
     console.log('2. Rules Check:');
@@ -289,11 +438,8 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       !rulesState.ruleGroups ||
       rulesState.ruleGroups.length === 0
     ) {
-      console.log('❌ FAILED: Rules state validation - no rule groups found');
-      console.log('=== isFormValid Debug End ===');
       return false;
     }
-    console.log('✅ PASSED: Rules state has rule groups');
 
     // Helper function to validate a single rule
     const validateRule = (rule: any): boolean => {
@@ -327,7 +473,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
       if (hasSubGroups) {
         // If group has sub-groups, validate each sub-group
-        console.log(`  ${groupPath} has sub-groups:`, group.subGroups.length);
         const allSubGroupsValid = group.subGroups.every(
           (subGroup: any, subGroupIndex: number) => {
             const subGroupPath = `${groupPath}.${subGroupIndex + 1}`;
@@ -342,12 +487,9 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         return allSubGroupsValid;
       } else {
         // If group has no sub-groups, validate its direct rules
-        console.log(`  ${groupPath} has direct rules:`, group.rules?.length);
         if (!group.rules || group.rules.length === 0) {
-          console.log(`    ❌ ${groupPath} has no rules`);
           return false;
         }
-
         const allRulesValid = group.rules.every(
           (rule: any, ruleIndex: number) => {
             const ruleValid = validateRule(rule);
@@ -382,57 +524,64 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
     console.log('  - hasValidRules:', hasValidRules);
     if (!hasValidRules) {
-      console.log('❌ FAILED: Rule groups validation');
-      console.log('=== isFormValid Debug End ===');
       return false;
     }
-    console.log('✅ PASSED: Rule groups validation');
 
-    // Check slabs - at least one slab with amount and reward
-    console.log('4. Slabs Check:');
-    const slabs = slabsRef.current?.getSlabs() || [];
-    console.log('  - slabsRef.current exists:', !!slabsRef.current);
-    console.log('  - slabs:', slabs);
-    console.log('  - slabs length:', slabs.length);
+    // Check actions for both point-based and value-based schemes
+    const actions = actionsRef.current?.getActions() || [];
+    console.log('  - isPointBased:', isPointBased);
 
-    if (slabs.length === 0) {
-      console.log('❌ FAILED: No slabs found');
-      console.log('=== isFormValid Debug End ===');
+    if (actions.length === 0) {
       return false;
     }
-    console.log('✅ PASSED: Slabs exist');
 
-    console.log('5. Slabs Validation:');
-    // Every slab must be valid (have both amount and reward)
-    // If any slab exists, it must be complete
-    const allSlabsValid = slabs.every((slab: any, index: number) => {
-      const amountValid = slab.amount && slab.amount.trim() !== '';
-      const rewardValid = slab.reward && slab.reward.trim() !== '';
-      const slabValid = amountValid && rewardValid;
+    // Validate actions based on scheme type
+    const allActionsValid = actions.every((action: any, index: number) => {
+      const purchaseQuantityValid =
+        action.purchaseQuantity && action.purchaseQuantity.trim() !== '';
 
-      console.log(`  - Slab ${index}:`, {
-        amount: slab.amount,
-        amountValid,
-        reward: slab.reward,
-        rewardValid,
-        slabValid,
-      });
+      if (isPointBased) {
+        // Point-based: must have purchaseQuantity and points
+        const pointsValid = action.points && action.points.trim() !== '';
+        const actionValid = purchaseQuantityValid && pointsValid;
 
-      return slabValid;
+        console.log(`  - Action ${index} (Point-based):`, {
+          purchaseQuantity: action.purchaseQuantity,
+          purchaseQuantityValid,
+          points: action.points,
+          pointsValid,
+          actionValid,
+        });
+
+        return actionValid;
+      } else {
+        // Value-based: must have purchaseQuantity and evaluationRule
+        const evaluationRuleValid =
+          action.evaluationRule && action.evaluationRule.trim() !== '';
+        const actionValid = purchaseQuantityValid && evaluationRuleValid;
+
+        console.log(`  - Action ${index} (Value-based):`, {
+          purchaseQuantity: action.purchaseQuantity,
+          purchaseQuantityValid,
+          evaluationRule: action.evaluationRule,
+          evaluationRuleValid,
+          actionValid,
+        });
+
+        return actionValid;
+      }
     });
 
-    console.log('  - allSlabsValid:', allSlabsValid);
-    if (!allSlabsValid) {
+    if (!allActionsValid) {
       console.log(
-        '❌ FAILED: Not all slabs are valid - every slab must have both amount and reward'
+        `❌ FAILED: Not all actions are valid - every action must have purchase quantity and ${isPointBased ? 'points' : 'evaluation rule'}`
       );
-      console.log('=== isFormValid Debug End ===');
       return false;
     }
-    console.log('✅ PASSED: All slabs validation - every slab is complete');
+    console.log(
+      `✅ PASSED: All actions validation - every action is complete (${isPointBased ? 'point-based' : 'value-based'})`
+    );
 
-    console.log('✅✅✅ FORM IS VALID ✅✅✅');
-    console.log('=== isFormValid Debug End ===');
     return true;
   };
 
@@ -442,8 +591,18 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
     // Collect all form data
     const rulesState = rulesRef.current?.getRulesState();
-    const slabs = slabsRef.current?.getSlabs() || [];
+    console.log('  - isPointBased:', isPointBased);
+    console.log('  - isEditMode:', isEditMode);
+    console.log('  - isCloneMode:', isCloneMode);
+    console.log('  - workspaceId:', workspaceId);
+
+    // Collect actions from ref
+    const rawActions = actionsRef.current?.getActions() || [];
+
+    const actions = rawActions;
+
     const attachments = attachmentsRef.current?.getAttachments() || [];
+    console.log('  - attachments length:', attachments.length);
 
     // Build the scheme_rule in JSON Rules Engine format
     // Convert rules to the format: { "any": [...] } or { "all": [...] }
@@ -597,27 +756,76 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       return dayjs(date).format('YYYY-MM-DD');
     };
 
-    // Build slabs for the API in Hasura nested insert format
-    // Use Number() to convert string to number without any multiplication/division
-    const formattedSlabs = slabs
-      .filter((slab: any) => slab.amount && (slab.reward || slab.rewardType))
-      .map((slab: any) => {
-        // Remove any commas from the amount string and convert to number
-        const cleanAmount = String(slab.amount).replace(/,/g, '');
-        const numericValue = Number(cleanAmount);
-        console.log('Slab value conversion:', {
-          original: slab.amount,
-          cleaned: cleanAmount,
-          numeric: numericValue,
-        });
-        return {
-          value: numericValue || 0,
-          reward: slab.reward || '',
-        };
-      });
+    // Build actions for both point-based and value-based schemes - format for API
+    // Note: Slabs are now workspace-level, not scheme-level
+    console.log('  - isPointBased:', isPointBased);
+
+    // Filter valid actions
+    const filteredActions = actions.filter((action: any, index: number) => {
+      console.log(`  - Filtering action ${index}:`, action);
+      let isValid = false;
+      if (isPointBased) {
+        isValid = !!(action.purchaseQuantity && action.points);
+        console.log(
+          `    - Point-based validation: purchaseQuantity=${!!action.purchaseQuantity}, points=${!!action.points}, isValid=${isValid}`
+        );
+      } else {
+        isValid = !!(action.purchaseQuantity && action.evaluationRule);
+        console.log(
+          `    - Value-based validation: purchaseQuantity=${!!action.purchaseQuantity}, evaluationRule=${!!action.evaluationRule}, isValid=${isValid}`
+        );
+      }
+      return isValid;
+    });
+
+    const formattedActions = filteredActions.map(
+      (action: any, index: number) => {
+        console.log(`  - Formatting action ${index}:`, action);
+        const cleanPurchaseQuantity = String(action.purchaseQuantity).replace(
+          /,/g,
+          ''
+        );
+
+        if (isPointBased) {
+          // Point-based: quantity, points, quantity_multiplier
+          const cleanPoints = String(action.points || '').replace(/,/g, '');
+          const formatted = {
+            quantity: Number(cleanPurchaseQuantity) || 0,
+            points: Number(cleanPoints) || 0,
+            quantity_multiplier: action.quantityMultiplier ? 1 : null,
+            contribution: null, // Not used for point-based
+            rule: null, // Not used for point-based
+          };
+          return formatted;
+        } else {
+          // Value-based: quantity, contribution (reward amount), points (null), rule
+          // Extract numeric value from rewardAmount (remove ₹ and commas)
+          const cleanRewardAmount = action.rewardAmount
+            ? String(action.rewardAmount).replace(/[₹,]/g, '')
+            : '0';
+
+          // Map evaluation rule to rule field: INVOICE_LINE_ITEM_TOTAL -> INVOICE, CUSTOM_CONSIDERATION -> CUSTOM
+          const rule =
+            action.evaluationRule === 'INVOICE_LINE_ITEM_TOTAL'
+              ? 'INVOICE'
+              : action.evaluationRule === 'CUSTOM_CONSIDERATION'
+                ? 'CUSTOM'
+                : null;
+
+          const formatted = {
+            quantity: Number(cleanPurchaseQuantity) || 0,
+            points: null, // Not used for value-based schemes
+            quantity_multiplier: null, // Not used for value-based
+            contribution: Number(cleanRewardAmount) || 0, // Scaled to add two zeros when building payload below
+            rule: rule, // 'INVOICE' or 'CUSTOM' based on evaluation rule
+          };
+          return formatted;
+        }
+      }
+    );
 
     // Build the payload for API (for debugging view)
-    const payload = {
+    const payload: any = {
       code: schemeData.schemeCode,
       name: schemeData.schemeName,
       description: schemeData.description,
@@ -625,12 +833,15 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       end_date: formatDate(schemeData.toDate),
       workspace_id: workspaceId,
       scheme_rule: schemeRule,
-      turnover_scheme_slabs: { data: formattedSlabs },
+      type: isPointBased ? 'POINTS' : 'VALUE',
       attachments: attachments.map((attachment: any) => ({
         fileName: attachment.name,
         fileType: attachment.type,
       })),
     };
+
+    // Actions are now stored in turnover_scheme_actions table
+    // They are handled separately after scheme creation/update
 
     // Set for JSON view (optional - for debugging)
     setJsonPayload(payload);
@@ -641,7 +852,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       : isCloneMode
         ? 'Cloning'
         : 'Creating';
-    console.log(`🚀 ${actionText} turnover scheme with payload:`, payload);
 
     try {
       if (isEditMode && editSchemeId && !isCloneMode) {
@@ -656,8 +866,8 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             start_date: formatDate(schemeData.fromDate) || '',
             end_date: formatDate(schemeData.toDate),
             scheme_rule: schemeRule,
-            turnover_scheme_slabs: { data: formattedSlabs },
-          },
+            type: isPointBased ? 'POINTS' : 'VALUE',
+          } as any,
         }).unwrap();
 
         // Upload attachments after scheme update
@@ -665,6 +875,88 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           updateResponse?.update_turnover_scheme_by_pk?.id ||
           updateResponse?.update_turnover_scheme?.returning?.[0]?.id ||
           editSchemeId;
+
+        // Handle actions for both point-based and value-based schemes
+        console.log('  - isPointBased:', isPointBased);
+
+        if (updatedSchemeId) {
+          // Delete existing actions
+          try {
+            const deleteResponse = await deleteTurnoverSchemeActions({
+              sellerWorkspaceId: workspaceId,
+              schemeId: updatedSchemeId,
+            }).unwrap();
+          } catch (deleteError: any) {
+            console.error('❌ Step 1 ERROR: Failed to delete existing actions');
+            console.error('  - Delete error:', deleteError);
+            console.error('  - Delete error message:', deleteError?.message);
+            console.error('  - Delete error data:', deleteError?.data);
+            console.error(
+              '  - Full delete error:',
+              JSON.stringify(deleteError, null, 2)
+            );
+            // Continue even if delete fails - might be no existing actions
+          }
+
+          console.log('  - formattedActions:', formattedActions);
+
+          // Create new actions if any
+          if (formattedActions.length > 0) {
+            const actionsPayload = formattedActions.map((action, index) => {
+              // API expects contribution with two extra zeros (e.g. 2000 -> 200000)
+              const contribution =
+                !isPointBased && action.contribution != null
+                  ? Number(action.contribution) * 100
+                  : action.contribution;
+              const payload = {
+                scheme_id: updatedSchemeId,
+                workspace_id: workspaceId,
+                type: (isPointBased ? 'POINTS' : 'VALUE') as 'POINTS' | 'VALUE',
+                quantity: action.quantity,
+                points: action.points,
+                quantity_multiplier: action.quantity_multiplier,
+                contribution,
+                rule: action.rule,
+              };
+              return payload;
+            });
+
+            console.log('  - sellerWorkspaceId:', workspaceId);
+            console.log('  - Input structure:', {
+              data: actionsPayload,
+            });
+            console.log('  - Mutation will be called with:', {
+              sellerWorkspaceId: workspaceId,
+              input: {
+                data: actionsPayload,
+              },
+            });
+
+            try {
+              const actionsResponse = await createTurnoverSchemeActions({
+                sellerWorkspaceId: workspaceId,
+                input: {
+                  data: actionsPayload,
+                },
+              }).unwrap();
+            } catch (actionsError: any) {
+              console.error('❌ Step 5 ERROR: Failed to create scheme actions');
+              console.error('  - Error object:', actionsError);
+              console.error('  - Error message:', actionsError?.message);
+              console.error('  - Error data:', actionsError?.data);
+              console.error('  - Error stack:', actionsError?.stack);
+              console.error(
+                '  - Full error (stringified):',
+                JSON.stringify(actionsError, null, 2)
+              );
+              console.error('  - Error keys:', Object.keys(actionsError || {}));
+              throw actionsError; // Re-throw in update mode to show error to user
+            }
+          } else {
+          }
+        } else {
+        }
+
         if (
           updatedSchemeId &&
           attachments.length > 0 &&
@@ -695,16 +987,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             );
           }
         }
-
-        console.log('✅ Scheme updated successfully!');
-        dispatch(
-          updateActionToastData({
-            visibility: true,
-            title: 'Success',
-            description: 'Scheme updated successfully',
-            type: MultiToastType.SUCCESS,
-          })
-        );
       } else {
         // Create new scheme
         const createResponse = await createTurnoverScheme({
@@ -717,13 +999,103 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             end_date: formatDate(schemeData.toDate),
             workspace_id: workspaceId,
             scheme_rule: schemeRule,
-            turnover_scheme_slabs: { data: formattedSlabs },
-          },
+            type: isPointBased ? 'POINTS' : 'VALUE',
+          } as any,
         }).unwrap();
 
         // Upload attachments after scheme creation
+
         const schemeId =
           createResponse?.insert_turnover_scheme?.returning?.[0]?.id;
+
+        console.log('  - isPointBased:', isPointBased);
+        console.log('  - workspaceId:', workspaceId);
+
+        // Handle actions for both point-based and value-based schemes
+        // Note: Slabs are now workspace-level, not scheme-level
+        console.log('  - isPointBased:', isPointBased);
+        console.log('  - workspaceId:', workspaceId);
+
+        if (schemeId && formattedActions.length > 0) {
+          const actionsPayload = formattedActions.map((action, index) => {
+            // API expects contribution with two extra zeros (e.g. 2000 -> 200000)
+            const contribution =
+              !isPointBased && action.contribution != null
+                ? Number(action.contribution) * 100
+                : action.contribution;
+            const payload = {
+              scheme_id: schemeId,
+              workspace_id: workspaceId,
+              type: (isPointBased ? 'POINTS' : 'VALUE') as 'POINTS' | 'VALUE',
+              quantity: action.quantity,
+              points: action.points,
+              quantity_multiplier: action.quantity_multiplier,
+              contribution,
+              rule: action.rule,
+            };
+            return payload;
+          });
+
+          console.log('  - sellerWorkspaceId:', workspaceId);
+          console.log('  - Input structure:', {
+            data: actionsPayload,
+          });
+          console.log('  - Mutation will be called with:', {
+            sellerWorkspaceId: workspaceId,
+            input: {
+              data: actionsPayload,
+            },
+          });
+          actionsPayload.forEach((action, idx) => {
+            console.log(`    Action ${idx}:`, {
+              scheme_id: action.scheme_id,
+              workspace_id: action.workspace_id,
+              type: action.type,
+              quantity: action.quantity,
+              points: action.points,
+              quantity_multiplier: action.quantity_multiplier,
+              contribution: action.contribution,
+              rule: action.rule,
+            });
+          });
+
+          try {
+            console.log('  - Mutation parameters:', {
+              sellerWorkspaceId: workspaceId,
+              input: {
+                data: actionsPayload,
+              },
+            });
+            const actionsResponse = await createTurnoverSchemeActions({
+              sellerWorkspaceId: workspaceId,
+              input: {
+                data: actionsPayload,
+              },
+            }).unwrap();
+
+            if (actionsResponse?.insert_turnover_scheme_actions) {
+            }
+          } catch (actionsError: any) {
+            console.error('❌ Step 3 ERROR: Failed to create scheme actions');
+            console.error('  - Error object:', actionsError);
+            console.error('  - Error message:', actionsError?.message);
+            console.error('  - Error data:', actionsError?.data);
+            console.error('  - Error stack:', actionsError?.stack);
+            console.error(
+              '  - Full error (stringified):',
+              JSON.stringify(actionsError, null, 2)
+            );
+            console.error('  - Error keys:', Object.keys(actionsError || {}));
+            // Don't throw - let the scheme creation succeed even if actions fail
+            // But log the error for debugging
+          }
+        } else {
+          if (!schemeId) {
+          }
+          if (formattedActions.length === 0) {
+          }
+        }
+
         if (
           schemeId &&
           attachments.length > 0 &&
@@ -753,32 +1125,20 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             );
           }
         }
-
-        console.log('✅ Scheme created successfully!');
-        dispatch(
-          updateActionToastData({
-            visibility: true,
-            title: 'Success',
-            description: 'Scheme created successfully',
-            type: MultiToastType.SUCCESS,
-          })
-        );
       }
 
-      // Auto-hide toast after 3 seconds
-      setTimeout(() => {
-        dispatch(
-          updateActionToastData({
-            visibility: false,
-            title: '',
-            description: '',
-            type: MultiToastType.SUCCESS,
-          })
-        );
-      }, 3000);
-
-      // Navigate back
-      navigate(-1);
+      // Navigate back to turnover schemes list with success state
+      const actionText = isEditMode
+        ? 'updated'
+        : isCloneMode
+          ? 'cloned'
+          : 'created';
+      navigate('/admin/turnover-schemes', {
+        state: {
+          refresh: true,
+          message: `Scheme ${actionText} successfully`,
+        },
+      });
     } catch (err: any) {
       const errorAction = isEditMode
         ? 'update'
@@ -787,11 +1147,21 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           : 'create';
       console.error(`❌ Failed to ${errorAction} scheme:`, err);
       // Extract error message
-      const message =
+      let message =
         err?.data?.message ||
         err?.message ||
         err?.error ||
         `Failed to ${errorAction} scheme. Please try again.`;
+
+      // Handle uniqueness constraint violation
+      if (
+        message.includes('turnover_scheme_workspace_code_key') ||
+        message.includes('duplicate key value violates unique constraint') ||
+        message.includes('workspace_code_key')
+      ) {
+        message = `Scheme code "${schemeData.schemeCode}" already exists in this workspace. Please use a different code.`;
+      }
+
       setErrorMessage(message);
       // Show error toast
       dispatch(
@@ -818,6 +1188,18 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
   const handleChange = (key: string, value: string) => {
     setSchemeData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSchemeCodeChange = (value: string) => {
+    if (value.length > 12) return;
+
+    if (!ALPHANUMERIC_REGEX.test(value)) {
+      setSchemeCodeError(true);
+      return;
+    }
+
+    setSchemeCodeError(false);
+    handleChange('schemeCode', value);
   };
 
   return (
@@ -858,7 +1240,12 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           <DualButton
             secondary={{
               text: isLoading ? 'Saving...' : 'Save',
-              onClick: handleSave,
+              onClick: () => {
+                handleSave().catch((error) => {
+                  console.error('Error in handleSave:', error);
+                  // Error is already handled in handleSave, just prevent unhandled rejection
+                });
+              },
               styles: {
                 padding: '12px 32px',
                 width: 194,
@@ -1027,15 +1414,20 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                     name="Scheme Code"
                     title="Scheme Code"
                     value={schemeData.schemeCode}
+                    placeholder="Enter"
+                    required
+                    error={schemeCodeError}
+                    endAdornment={
+                      <span className="primary-font-regular scheme-code-helper-text">
+                        {schemeData.schemeCode.length}/12
+                      </span>
+                    }
                     inputFieldProps={{
                       name: 'Scheme Code',
                       value: schemeData.schemeCode,
-                      onChange: (e) =>
-                        handleChange('schemeCode', e.target.value),
-                      type: 'text',
+                      maxLength: 12,
+                      onChange: (e) => handleSchemeCodeChange(e.target.value),
                     }}
-                    placeholder="Enter"
-                    required={true}
                     onFocus={() => {}}
                     onBlur={() => {}}
                   />
@@ -1045,18 +1437,20 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
               {/* Row 2: Description */}
               <div className="scheme-details-card-row">
                 <div className="form-field form-field-full-width">
-                  <div className="description-field">
-                    <label className="description-label">Description</label>
-                    <textarea
-                      className="description-textarea"
-                      value={schemeData.description}
-                      onChange={(e) =>
-                        handleChange('description', e.target.value)
-                      }
-                      placeholder="Enter"
-                      rows={3}
-                    />
-                  </div>
+                  <ZoInputTextArea
+                    title="Description"
+                    onChange={(
+                      e: React.ChangeEvent<HTMLTextAreaElement>
+                    ): void => {
+                      handleChange('description', e.target.value);
+                    }}
+                    value={schemeData.description}
+                    placeholder="Enter description for scheme"
+                    minRows={3}
+                    inputTextAreaStyle={{
+                      resize: 'none',
+                    }}
+                  />
                 </div>
               </div>
 
@@ -1078,7 +1472,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                         }}
                         isRequired={false}
                         value={schemeData.fromDate ?? ''}
-                        placeholder="DD/MM/YYYY"
+                        // placeholder="DD/MM/YYYY"
                         endAdornment={getImageIcon(
                           SHARED_SVGS.CalendarIcon,
                           '0px',
@@ -1087,7 +1481,8 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                         height={38}
                         inputFieldProps={{ padding: '8px 10px' }}
                         dateFeildStyleProps={{ padding: '8px 10px' }}
-                        hideLabelWhenValueOrOpen={true}
+                        hideLabelWhenValueOrOpen
+                        hideFloatingLabel
                       />
                     </div>
                     <div className="form-field">
@@ -1106,7 +1501,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                         height={38}
                         isRequired={false}
                         value={schemeData.toDate ?? ''}
-                        placeholder="DD/MM/YYYY"
+                        // placeholder="DD/MM/YYYY"
                         endAdornment={getImageIcon(
                           SHARED_SVGS.CalendarIcon,
                           '0px',
@@ -1114,7 +1509,8 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                         )}
                         inputFieldProps={{ padding: '8px 10px' }}
                         dateFeildStyleProps={{ padding: '8px 10px' }}
-                        hideLabelWhenValueOrOpen={true}
+                        hideLabelWhenValueOrOpen
+                        hideFloatingLabel
                       />
                     </div>
                   </div>
@@ -1130,11 +1526,13 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             initialData={initialRulesData}
           />
 
-          {/* Scheme Slabs Card */}
-          <SchemeSlabsSection
-            ref={slabsRef}
+          {/* Scheme Actions Card (for both point-based and value-based schemes) */}
+          {/* Note: Slabs are now workspace-level, not scheme-level */}
+          <SchemeActionsSection
+            ref={actionsRef}
             onChange={handleChildComponentChange}
-            initialSlabs={initialSlabsData}
+            initialActions={initialActionsData}
+            isPointBased={isPointBased}
           />
 
           {/* Scheme Attachments Card */}

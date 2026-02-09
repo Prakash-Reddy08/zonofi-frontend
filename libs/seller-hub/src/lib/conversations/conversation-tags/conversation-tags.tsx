@@ -54,17 +54,17 @@ export const ConversationTags: React.FC<ConversationTagsProps> = ({
       renderLifeCycleItem(x, idx)
     );
     const tags = visibleTags.map((x, idx) => renderTagItem(x, idx));
-    if (onAddTag && visibleCount === tags.length) {
-      tags.push(
-        <span
-          className="conversation-tags-each conversation-tags-add font-medium"
-          onClick={onAddTag}
-        >
-          <PlusCircle />
-          Add Tag
-        </span>
-      );
-    }
+    // if (onAddTag && visibleCount === tags.length) {
+    //   tags.push(
+    //     <span
+    //       className="conversation-tags-each conversation-tags-add font-medium"
+    //       onClick={onAddTag}
+    //     >
+    //       <PlusCircle />
+    //       Add Tag
+    //     </span>
+    //   );
+    // }
 
     return [...lifecycle, ...tags];
   }, [visibleCount, visibleTags]);

@@ -26,7 +26,6 @@ import {
   Products,
   updateSearchActive,
   clearAppliedFilter,
-  getNavigateFunctions,
   usePostProductDetailsMutation,
   getWorkspaceId,
   useGetLoggedInUserType,
@@ -59,6 +58,7 @@ import {
   triggerToastMessage,
 } from '@zonofi/seller-design-system';
 import {
+  useNavigationService,
   UseTableConfigSelector,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
@@ -117,7 +117,7 @@ export const useProductScreen = ({ extraComponents }) => {
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
   const [popup, setPopup] = useState(false);
   const [popupEmpty, setPopupEmpty] = useState(false);
   const accessToken = useAppSelector(getToken);
@@ -697,20 +697,25 @@ export const useProductScreen = ({ extraComponents }) => {
         }
       });
     });
+    const variantPayload = {
+      ...selectedVariant,
+      assets: undefined,
+      quantity: Number(selectedVariant?.quantity ?? 0),
+      enabled: !selectedVariant?.enabled,
+      facets: (selectedVariant?.facets || []).map(
+        ({ values, ...rest }: any) => ({
+          ...rest,
+          facetValues: values ?? [],
+        })
+      ),
+    };
     disableEnableProduct({
       workspaceId,
       body: {
         parentSku: selectedProduct?.parentSku,
         name: selectedProduct?.productVariants?.[0]?.name,
         id: selectedProductId,
-        productVariants: [
-          {
-            ...selectedVariant,
-            assets: undefined,
-            quantity: Number(selectedVariant?.quantity ?? 0),
-            enabled: !selectedVariant?.enabled,
-          },
-        ],
+        productVariants: [variantPayload],
         customFields: {},
         productAttributes: [],
       },
@@ -729,6 +734,12 @@ export const useProductScreen = ({ extraComponents }) => {
         assets: undefined,
         quantity: Number(productVariant?.quantity ?? 0),
         enabled: !productVariant.enabled,
+        facets: (productVariant?.facets || []).map(
+          ({ values, ...rest }: any) => ({
+            ...rest,
+            facetValues: values ?? [],
+          })
+        ),
       };
     });
     disableEnableProduct({

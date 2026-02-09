@@ -42,6 +42,8 @@ interface DatePickerProps {
   inputSx?: any;
   /** Hide label when value is selected or picker is open */
   hideLabelWhenValueOrOpen?: boolean;
+  /** Hide the floating label */
+  hideFloatingLabel?: boolean;
 }
 
 export const ZoDatePicker: React.FC<DatePickerProps> = ({
@@ -64,6 +66,7 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
   allowedDates = [],
   inputSx,
   hideLabelWhenValueOrOpen = false,
+  hideFloatingLabel = false,
 }) => {
   const [open, setOpen] = useState(false);
 
@@ -261,6 +264,7 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
                         marginTop: hasValue || open ? 0 : -10,
                       }),
                 },
+                shrink: !hideFloatingLabel,
               },
               inputProps: {
                 className: 'primary-font-regular',

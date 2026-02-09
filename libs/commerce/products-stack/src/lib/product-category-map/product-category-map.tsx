@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Text, TouchableOpacity, View, ScrollView, Image } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 import {
   Categories,
@@ -939,7 +939,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     />
   );
 };
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   button: {
     paddingVertical: 10,
     borderRadius: 10,
