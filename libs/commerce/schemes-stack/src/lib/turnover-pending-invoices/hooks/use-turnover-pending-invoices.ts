@@ -298,11 +298,57 @@ export const useTurnoverPendingInvoices = (
         .filter((val) => val !== '');
 
       if (enumValues.length > 0) {
-        const validationCondition = {
-          invoice_validation_status: {
-            validation_status: { _in: enumValues },
-          },
-        };
+        // Check if 'Successful' is selected (which corresponds to SUCCESSFUL enum)
+        const isSuccessfulSelected =
+          selectedValidationStatus.includes('Successful');
+
+        let validationCondition: any;
+
+        if (isSuccessfulSelected && enumValues.length === 1) {
+          // If only 'Successful' is selected, include records that either:
+          // 1. Have SUCCESSFUL in invoice_validation_status table, OR
+          // 2. Have no entries in invoice_validation_status table (i.e., validationStatus is null/empty)
+          validationCondition = {
+            _or: [
+              {
+                invoice_validation_status: {
+                  validation_status: { _in: enumValues },
+                },
+              },
+              {
+                _not: {
+                  invoice_validation_status: {},
+                },
+              },
+            ],
+          };
+        } else if (isSuccessfulSelected && enumValues.length > 1) {
+          // If 'Successful' is selected along with other statuses
+          const otherEnumValues = enumValues.filter(
+            (val) => val !== 'SUCCESSFUL'
+          );
+          validationCondition = {
+            _or: [
+              {
+                invoice_validation_status: {
+                  validation_status: { _in: otherEnumValues },
+                },
+              },
+              {
+                _not: {
+                  invoice_validation_status: {},
+                },
+              },
+            ],
+          };
+        } else {
+          // For other validation statuses, only check the invoice_validation_status table
+          validationCondition = {
+            invoice_validation_status: {
+              validation_status: { _in: enumValues },
+            },
+          };
+        }
 
         if (where._and) {
           where._and.push(validationCondition);
@@ -480,9 +526,49 @@ export const useTurnoverPendingInvoices = (
         .filter((val) => val !== '');
 
       if (enumValues.length > 0) {
-        where.invoice_validation_status = {
-          validation_status: { _in: enumValues },
-        };
+        // Check if 'Successful' is selected (which corresponds to SUCCESSFUL enum)
+        const isSuccessfulSelected =
+          selectedValidationStatus.includes('Successful');
+
+        if (isSuccessfulSelected && enumValues.length === 1) {
+          // If only 'Successful' is selected, include records that either:
+          // 1. Have SUCCESSFUL in invoice_validation_status table, OR
+          // 2. Have no entries in invoice_validation_status table (i.e., validationStatus is null/empty)
+          where._or = [
+            {
+              invoice_validation_status: {
+                validation_status: { _in: enumValues },
+              },
+            },
+            {
+              _not: {
+                invoice_validation_status: {},
+              },
+            },
+          ];
+        } else if (isSuccessfulSelected && enumValues.length > 1) {
+          // If 'Successful' is selected along with other statuses
+          const otherEnumValues = enumValues.filter(
+            (val) => val !== 'SUCCESSFUL'
+          );
+          where._or = [
+            {
+              invoice_validation_status: {
+                validation_status: { _in: otherEnumValues },
+              },
+            },
+            {
+              _not: {
+                invoice_validation_status: {},
+              },
+            },
+          ];
+        } else {
+          // For other validation statuses, only check the invoice_validation_status table
+          where.invoice_validation_status = {
+            validation_status: { _in: enumValues },
+          };
+        }
       }
     }
 
