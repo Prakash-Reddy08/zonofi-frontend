@@ -10,6 +10,7 @@ import {
 import './upload-invoice-screen.scss';
 import { HeaderCard, UploadMediaView } from '@zonofi/seller-hub/components';
 import {
+  InvoiceInfoToggleSection,
   PaymentModalGroup,
   SortDirection,
   UploadInvoiceForm,
@@ -18,6 +19,29 @@ import {
 } from '@zonofi/seller-hub';
 import { useParams } from 'react-router-dom';
 import moment from 'moment';
+
+const INVOICE_SECTIONS = [
+  {
+    key: 'dispatch',
+    title: 'Dispatch Details',
+    component: <div>Dispatch Details Form</div>,
+  },
+  {
+    key: 'transporter',
+    title: 'Transporter Vehicle Details',
+    component: <div>Transporter Vehicle Form</div>,
+  },
+  {
+    key: 'destination',
+    title: 'Destination',
+    component: <div>Destination Form</div>,
+  },
+  {
+    key: 'terms',
+    title: 'Terms of Delivery',
+    component: <div>Terms of Delivery Form</div>,
+  },
+];
 
 export const UploadInvoiceScreen: React.FC = () => {
   const { customerId = '' } = useParams();
@@ -29,6 +53,8 @@ export const UploadInvoiceScreen: React.FC = () => {
     {}
   );
   const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
   const {
@@ -88,6 +114,10 @@ export const UploadInvoiceScreen: React.FC = () => {
     }));
   };
 
+  const handleToggle = (key: string) => {
+    setActiveSection((prev) => (prev === key ? null : key));
+  };
+
   return (
     <>
       <ScreenWrapper
@@ -128,6 +158,17 @@ export const UploadInvoiceScreen: React.FC = () => {
               />
             </div>
           </div>
+
+          {INVOICE_SECTIONS.map((section) => (
+            <InvoiceInfoToggleSection
+              key={section.key}
+              title={section.title}
+              checked={activeSection === section.key}
+              onToggle={() => handleToggle(section.key)}
+            >
+              {section.component}
+            </InvoiceInfoToggleSection>
+          ))}
         </div>
       </ScreenWrapper>
 
