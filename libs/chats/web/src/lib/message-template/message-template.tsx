@@ -214,6 +214,27 @@ const MessageTemplateView = forwardRef(
             })
           );
         },
+        uploadPayment: () => {
+          I;
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.UPLOAD_PAYMENT,
+              customerId:
+                currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : customerId,
+              generateFileUrlPayload: generateFileUrlPayload?.('image'),
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
+            })
+          );
+        },
       },
     });
 

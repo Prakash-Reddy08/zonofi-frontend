@@ -284,7 +284,9 @@ export const useGetChatActions = (
         ? i18nService.t('chats:UPLOAD_PAYMENT')
         : i18nService.t('chats:COLLECT_PAYMENT'),
       icon: isWeb() ? 'Payment' : 'CollectPayment',
-      onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),
+      onPress:
+        actionEvents?.uploadPayment ||
+        (() => actionPress(ChatActionType.UPLOAD_PAYMENT)),
       color: colors.sereneBlue,
       disabled: isMember,
       eventType: TrackEventType.UPLOAD_PAYMENT,
