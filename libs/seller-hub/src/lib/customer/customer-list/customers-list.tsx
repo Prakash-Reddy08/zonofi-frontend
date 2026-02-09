@@ -63,7 +63,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               selectionMode={selectionMode}
               selectedItem={selectedItem?.id === item.id}
               titleKey="companyName"
-              fallbackKeys={['supplierName']}
+              fallbackKeys={['customerName', 'supplierName']}
             />
           ))}
           <div ref={lastItemRef} className="customer-last-item" />

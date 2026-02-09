@@ -79,6 +79,8 @@ import {
   RemoveAllProductFromCampaignRequest,
   CampaignTeamMembersResponse,
   CampaignTeamMembersRequest,
+  CustomerStatsResponse,
+  CustomerStatsRequest,
 } from './model';
 import { isWeb, isNative } from '@zonofi/common';
 import { getIsTourActive } from '../tour';
@@ -149,7 +151,7 @@ export const campaginsApi = Api.injectEndpoints({
         meta,
         arg
       ) => {
-        if (isWeb()) {
+        if (!isWeb()) {
           const startDate = arg?.body?.get('startDate');
 
           return {
@@ -855,6 +857,18 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerStats: builder.query<
+      CustomerStatsResponse,
+      CustomerStatsRequest
+    >({
+      query: (args) => {
+        return {
+          url: `hub/commerce-v2/campaigns/blocks/${args?.blockId}/customers/${args?.attemptId}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -885,4 +899,5 @@ export const {
   useDeleteBotFromCampaignMutation,
   useRemoveAllProductFromCampaignMutation,
   useGetCampaignTeamMembersMutation,
+  useLazyGetCustomerStatsQuery,
 } = campaginsApi;

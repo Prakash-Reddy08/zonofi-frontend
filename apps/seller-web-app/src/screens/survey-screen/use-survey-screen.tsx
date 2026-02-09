@@ -42,7 +42,11 @@ export const useSurveyScreen = () => {
 
   const columnConfig: Record<any, ColumnConfig> = {
     // sNo: { name: 'S No.' },
-    title: { name: 'Title', field: 'NavigateLink' },
+    title: {
+      name: 'Title',
+      // field: 'NavigateLink'
+      field: 'component',
+    },
     type: { name: 'Type' },
     totalResponses: { name: 'Total Responses' },
     lastSubmitted: { name: 'Last Submitted' },
@@ -67,15 +71,32 @@ export const useSurveyScreen = () => {
     return listSurveyFormsAPIResponse?.data?.data?.map((item, index) => {
       return {
         // sNo: listSurveyFormsAPIResponse?.data?.pagination?.startRecord + index,
-        title: {
-          title: item?.title || '<NA>',
-          isHyperLink: true,
-          navigate: () => {
-            navigate(
-              `${ALL_ROUTES.SURVEYS_DETAILS_SCREEN.path}?id=${item?.id}`
-            );
-          },
-        },
+        // title: {
+        //   title: item?.title || '<NA>',
+        //   isHyperLink: true,
+        //   navigate: () => {
+        //     navigate(
+        //       `${ALL_ROUTES.SURVEYS_DETAILS_SCREEN.path}?id=${item?.id}`
+        //     );
+        //   },
+        // },
+        title: (
+          <div
+            id="generic-table-cell-text"
+            className="survey-title-container"
+            onClick={() => {
+              navigate(
+                `${ALL_ROUTES.SURVEYS_DETAILS_SCREEN.path}?id=${item?.id}`
+              );
+            }}
+            title={item?.title || 'NA'}
+          >
+            <span className="survey-title-text primary-font-regular">
+              {item?.title || 'NA'}
+            </span>
+          </div>
+        ),
+
         type: ListSurveyFormType[item?.formType],
         totalResponses: item?.totalAnswers ?? 0,
         lastSubmitted: moment(item?.updatedAt).format('DD/MM/YYYY, hh:mm A'),

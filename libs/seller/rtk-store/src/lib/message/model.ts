@@ -231,6 +231,7 @@ export interface ActionDrawer {
   onClickNavigation?: () => void;
   channelId?: string;
   msgEnvolope?: MessageEnvelope;
+  messageText?: string;
   campaignId?: string;
   orderStatus?: string;
   timestamp?: string | number;

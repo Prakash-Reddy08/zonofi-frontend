@@ -118,6 +118,7 @@ export enum ListInputItemOptions {
   turnoverInvoiceValidationStatus = 'Validation Status',
   turnoverInvoiceSeller = 'Distributor / CFA',
   turnoverInvoiceBuyer = 'Buyer',
+  turnoverCustomerAppliedScheme = 'Applied Scheme',
 }
 
 export enum TreeInputItemOptions {

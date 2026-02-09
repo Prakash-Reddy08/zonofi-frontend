@@ -156,20 +156,23 @@
 }
 
 .cancel-button-view,
+.confrim-button-view,
 .accept-button-view {
   flex: 1;
   text-align: center;
-  height: 20px;
+}
+
+.confrim-button-view {
+  height: 24px;
 }
 
 .cancel-button-view {
   background-color: #dd360c;
-  padding: 16px 0;
 }
 
 .accept-button-view {
+  height: 20px;
   background-image: linear-gradient(to right, #2abb7f, #005532);
-  padding: 16px 0;
 }
 
 .cancel-button-view-spinner,

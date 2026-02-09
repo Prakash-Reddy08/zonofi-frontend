@@ -26,6 +26,7 @@ import {
   updateInternalNotesPagination,
   InternalNoteLastKey,
   InternalNotesApiResponse,
+  getGrowQueryConversationThread,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { usePubNub } from 'pubnub-react';
@@ -121,6 +122,9 @@ export const useMessageListCore = ({
   const paginationEnd = useAppSelector(getCurrentChannelPagination(channelId));
   const internalNotePaginationKey = useAppSelector(
     getCurrentChannelInternalNotePaginationKey(channelId)
+  );
+  const growQueryConversationThread = useAppSelector(
+    getGrowQueryConversationThread
   );
 
   // Previous values
@@ -278,6 +282,40 @@ export const useMessageListCore = ({
     getInternalNotes,
   ]);
 
+  const oldestNonInternalMessage = useMemo(() => {
+    const msg = visibleMessages.find(
+      (m) => typeof m === 'object' && !m.isInternalNote
+    ) as MessageEnvelope | undefined;
+
+    return msg;
+  }, [visibleMessages]);
+
+  const startTimeToken = useMemo(() => {
+    const timetoken = oldestNonInternalMessage?.timetoken;
+    if (
+      growQueryConversationThread?.isGrowConversation &&
+      growQueryConversationThread?.startTimeToken
+    ) {
+      if (
+        !timetoken ||
+        Number(growQueryConversationThread?.startTimeToken) > Number(timetoken)
+      ) {
+        return growQueryConversationThread?.startTimeToken;
+      }
+    }
+    return (oldestNonInternalMessage?.timetoken as string) || undefined;
+  }, [growQueryConversationThread, oldestNonInternalMessage]);
+
+  const endTimeToken = useMemo(() => {
+    if (
+      growQueryConversationThread?.isGrowConversation &&
+      growQueryConversationThread?.endTimeToken
+    ) {
+      return growQueryConversationThread?.endTimeToken;
+    }
+    return undefined;
+  }, [growQueryConversationThread]);
+
   // Fetch message history with intelligent note merging
   const fetchHistory = useCallback(async () => {
     if (fetchingMessages) return;
@@ -299,7 +337,8 @@ export const useMessageListCore = ({
         const options = {
           channels: [channelId],
           count: 25,
-          start: (messages?.[0]?.timetoken as string) || undefined,
+          start: startTimeToken,
+          ...(endTimeToken ? { end: endTimeToken } : {}),
           includeMessageActions: true,
         };
 
@@ -375,6 +414,9 @@ export const useMessageListCore = ({
     setPaginationEnd,
     setMessages,
     setInternalNotePaginationKey,
+    oldestNonInternalMessage,
+    startTimeToken,
+    endTimeToken,
   ]);
 
   // Auto-fetch more notes if they exist in the timeline
@@ -525,5 +567,6 @@ export const useMessageListCore = ({
     internalNotePaginationKey,
     internalNotesPaginationEnd,
     allPaginationEnded,
+    oldestNonInternalMessageId: oldestNonInternalMessage?.message?._id,
   };
 };

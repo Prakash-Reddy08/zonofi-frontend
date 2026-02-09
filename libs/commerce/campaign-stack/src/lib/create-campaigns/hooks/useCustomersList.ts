@@ -1,6 +1,7 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersList } from '../configs/customers';
 import { parsedCustomersList } from '../configs/parsedCustomers';
+import { scheduleLevelCustomers } from '../configs/schedule-level-customers';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
   getAppliedFilters,
@@ -76,6 +77,10 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     useState<boolean>(false);
   const [parsedSelectedCustomers, setParsedSelectedCustomers] =
     useState<boolean>(false);
+  const [popup, setPopup] = useState(
+    campaignData?.scheduleCustomerLevel ? false : true
+  );
+  const [scheduleNow, setScheduleNow] = useState(false);
 
   const [sortBy, setSortBy] = useState('');
   const [customerFilter] = useLazyGetCustomerFilterQuery();
@@ -93,6 +98,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [customersAdded, setCustomersAdded] = useState<boolean>(false);
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
+  const [openCampaignReccurence, setOpenCampaignReccurence] = useState<{
+    open: boolean;
+    id: string;
+  }>({
+    open: false,
+    id: '',
+  });
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
@@ -248,9 +260,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     customerIds: string[],
     campaignId: string
   ) => {
-    const formData = new FormData();
-    //@ts-ignore
-    formData.append('sendNow', false);
+    let reqPayload: any = {
+      sendNow: false,
+    };
 
     const newCustomerIds = customerIds?.filter(
       (id) => !campaignData.assignedCustomerIds?.includes(id)
@@ -258,27 +270,30 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     const appliedFilterpayload = appliedFilterFn();
 
     if (selectedAllCustomers) {
-      formData.append('isSelectAllCustomers', 'true');
-      formData.append('filters', JSON.stringify(appliedFilterpayload));
+      reqPayload = {
+        ...reqPayload,
+        isSelectAllCustomer: true,
+        filters: appliedFilterpayload,
+      };
     } else if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-      newCustomerIds.forEach((id) => {
-        !_.isUndefined(id) && formData.append('customerIds[]', id);
-      });
+      reqPayload = {
+        ...reqPayload,
+        customerIds: newCustomerIds?.filter((x) => !_.isUndefined(x)),
+        scheduleScope: 'CAMPAIGN',
+      };
     }
-    console.log(selectedAllCustomers, 'return the parseddd', formData);
-
-    formData.append(
-      'id',
-      draftCampaignId ||
+    reqPayload = {
+      ...reqPayload,
+      id:
+        draftCampaignId ||
         campaignData?.selectedCampaignId ||
         journeyId ||
-        campaignId
-    );
-
+        campaignId,
+    };
     await createCampaign({
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
-      body: formData,
+      body: reqPayload,
     });
   };
 
@@ -304,6 +319,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   useEffect(() => {
     if (deleteCampaignAudienceResponse?.isSuccess) {
       getCampaignCustomer();
+      const idsToDelete =
+        deleteCampaignAudienceResponse?.originalArgs?.body?.customerIds;
+      const newData =
+        campaignData?.customerLevelCampaignFrequency?.filter(
+          (x) => x?.inviteId && !idsToDelete?.includes(x?.inviteId)
+        ) ?? [];
+      onChange('customerLevelCampaignFrequency', newData);
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -332,6 +354,28 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         addCustomerSuccess(draftCustomerIds);
       }
       closeDetailsDrawer && closeDetailsDrawer();
+      if (campaignData?.scheduleCustomerLevel) {
+        const ids: string[] =
+          createCampaignResponse?.originalArgs?.body?.customerIds ?? [];
+
+        const data = ids?.map((x, index) => ({
+          startDate: campaignData?.startDate,
+          startTime: campaignData?.startTime,
+          repeatFrequency: '',
+          repeatType: '',
+          endDate: '',
+          weekDays: '',
+          triggerOnDay: '',
+          triggerOnWeekDay: '',
+          isTriggerOnDay: false,
+          inviteId: x,
+          index: index,
+        }));
+        onChange('customerLevelCampaignFrequency', [
+          ...(campaignData?.customerLevelCampaignFrequency ?? []),
+          ...data,
+        ]);
+      }
     } else if (createCampaignResponse.isError) {
       closeDetailsDrawer && closeDetailsDrawer();
       dispatch(
@@ -729,7 +773,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   );
 
   const parsedColumns = useReactTableCell(
-    parsedCustomersList,
+    campaignData?.scheduleCustomerLevel
+      ? scheduleLevelCustomers
+      : parsedCustomersList,
     () => {},
     '',
     () => {},
@@ -826,5 +872,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     onClearSelection,
     parsedSelectedCustomers,
     updateIntoSelectedPage,
+    setPopup,
+    popup,
+    scheduleNow,
+    setScheduleNow,
+    openCampaignReccurence,
+    setOpenCampaignReccurence,
   };
 };

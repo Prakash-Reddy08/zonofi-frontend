@@ -14,13 +14,13 @@ import {
   ChipFilters,
   useNetworkContext,
   offlineQueue,
+  CustomerSkeleton,
 } from '@zonofi/seller-hub';
 import {
   allCustomerCatalogDownloadStatus,
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
-  FieldOpsCustomerListData,
   getCustomerProfileSyncStatusForCustomer,
   getSelectedItemIds,
   updateIsSelectedAll,
@@ -39,13 +39,18 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
-  const [activityCount, setActivityCount] = useState(offlineQueue.getSize());
+  const [activityCount, setActivityCount] = useState(0);
+
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
   );
   const allCatalogsDownloaded = useAppSelector(
     allCustomerCatalogDownloadStatus
   );
+
+  useEffect(() => {
+    setActivityCount(offlineQueue.getSize());
+  }, []);
 
   useEffect(() => {
     let lastCount = offlineQueue.getSize();
@@ -98,6 +103,14 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isPageLoading,
     isPageLoadingRoute,
   ]);
+
+  const showSelectAll = useMemo(() => {
+    // Tab 1 → always show
+    if (selectedTab === 1) return true;
+    // Tab 0 → show only if not all catalogs are downloaded
+    if (selectedTab === 0) return !allCatalogsDownloaded;
+    return true;
+  }, [selectedTab, allCatalogsDownloaded]);
 
   return (
     <>
@@ -155,26 +168,27 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
               <SelectAllToggleInHeader
                 handleToggleSelectAll={handleToggleSelectAll}
                 handleClearSelection={handleClearSelection}
-                selectedTab={selectedTab}
+                showSelectAll={showSelectAll}
               />
             ),
           }),
         }}
       >
-        {tabs && (
-          <ChipFilters
-            sections={tabs}
-            chipFilterStyles={{
-              alignSelf: 'flex-start',
-              position: 'sticky',
-              width: '100%',
-              boxSizing: 'border-box',
-              ...(showSearch && { padding: 0 }),
-            }}
-            {...(searchProp && searchProp)}
-          />
-        )}
-        {isEmptyData ? (
+        <ChipFilters
+          sections={tabs}
+          chipFilterStyles={{
+            alignSelf: 'flex-start',
+            position: 'sticky',
+            width: '100%',
+            boxSizing: 'border-box',
+            ...(showSearch && { padding: 0 }),
+          }}
+          {...(searchProp && searchProp)}
+        />
+
+        {isLoading ? (
+          <CustomerSkeleton />
+        ) : isEmptyData ? (
           <EmptyStateView
             key={`${selectedTab}`}
             imageSrc={SVGS.NoCustomer}

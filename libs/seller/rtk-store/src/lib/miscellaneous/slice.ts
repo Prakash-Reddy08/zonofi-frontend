@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root/root-types';
 import {
@@ -35,35 +34,6 @@ export const initialMiscellaneousState: Miscellaneous = {
   headerVisible: true,
   selectedCartTab: OrderImportSourceEnum.MANUAL,
   isZonoMoney: false,
-  navigateFunctions: {
-    navigateToOrders: () => {},
-    navigateToManualOrderFromCreateOrderDropdown: () => {},
-    navigateToUploadOrderFromCreateOrderDropdown: () => {},
-    navigateToCustomersManualOrder: () => {},
-    navigateToCustomersUploadOrder: () => {},
-    navigateToCreateManualReturn: () => {},
-    navigateToCustomerCreateManualReturn: () => {},
-    navigateToTrackPO: () => {},
-    navigateToCreateUploadReturn: () => {},
-    navigateToCustomerCreateUploadReturn: () => {},
-    navigateToUploadCustomers: () => {},
-    navigateToBeatPlans: () => {},
-    navigateToSalesTeam: () => {},
-    navigateToSegments: () => {},
-    navigateToGroupSegments: () => {},
-    navigateToSegmentDetails: () => {},
-    navigateToCreateSegment: () => {},
-    navigateToSyncCustomers: () => {},
-    navigateToCustomers: () => {},
-    navigateToUploadProducts: () => {},
-    navigateToUploadProductsHistory: () => {},
-    navigateToUploadCustomersHistory: () => {},
-    navigateToUploadDivisions: () => {},
-    navigateToUploadHeadDivisions: () => {},
-    navigateToUploadSchemes: () => {},
-    navigateToUploadCfa: () => {},
-    navigateToUploadLedgers: () => {},
-  },
   runTour: false,
   activeKeyboardHandler: null,
   bottomTabBarHeight: 0,
@@ -87,6 +57,14 @@ export const initialMiscellaneousState: Miscellaneous = {
     isOpen: false,
     invoiceNumber: undefined,
     contributionValue: undefined,
+  },
+  schemeType: 'VALUE',
+  growQueryType: '',
+  growQueryConversationThread: {
+    startTimeToken: '',
+    endTimeToken: '',
+    channelId: '',
+    isGrowConversation: false,
   },
 };
 
@@ -175,9 +153,6 @@ export const miscellaneousSlice = createSlice({
     updateIsZonoMoneyState(state, action: PayloadAction<boolean>) {
       state.isZonoMoney = action.payload;
     },
-    updateNavigateFunctions(state, action: PayloadAction<any>) {
-      state.navigateFunctions = action.payload;
-    },
     updateRunTour(state, action: PayloadAction<boolean>) {
       state.runTour = action.payload;
     },
@@ -235,6 +210,18 @@ export const miscellaneousSlice = createSlice({
     ) {
       state.turnoverInvoiceSuccessModal = action.payload;
     },
+    updateSchemeType(state, action: PayloadAction<'POINTS' | 'VALUE'>) {
+      state.schemeType = action.payload;
+    },
+    updateGrowQueryType(state, action: PayloadAction<string>) {
+      state.growQueryType = action.payload;
+    },
+    updateGrowQueryConversationThread(
+      state,
+      action: PayloadAction<Miscellaneous['growQueryConversationThread']>
+    ) {
+      state.growQueryConversationThread = action.payload;
+    },
   },
 });
 
@@ -257,7 +244,6 @@ export const {
   updateHeaderVisible,
   updateCartTab,
   updateIsZonoMoneyState,
-  updateNavigateFunctions,
   updateRunTour,
   updateActiveKeyboardHandler,
   updateBottomTabBarHeight,
@@ -271,6 +257,9 @@ export const {
   updateIsAssignTags,
   updateSuccesOrderModal,
   updateTurnoverInvoiceSuccessModal,
+  updateSchemeType,
+  updateGrowQueryType,
+  updateGrowQueryConversationThread,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -343,11 +332,6 @@ export const getIsZonoMoneyState = createSelector(
   (state) => state.isZonoMoney
 );
 
-export const getNavigateFunctions = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state.navigateFunctions
-);
-
 export const getTourState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.runTour
@@ -406,4 +390,19 @@ export const getSuccessOrderModal = createSelector(
 export const getTurnoverInvoiceSuccessModal = createSelector(
   getMiscellaneousSliceState,
   (state) => state.turnoverInvoiceSuccessModal
+);
+
+export const getSchemeType = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.schemeType
+);
+
+export const getGrowQueryType = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.growQueryType
+);
+
+export const getGrowQueryConversationThread = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.growQueryConversationThread
 );

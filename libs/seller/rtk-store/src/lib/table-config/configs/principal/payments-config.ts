@@ -11,11 +11,22 @@ export const principalPaymentsConfig: Record<
   PrincipalPaymentsConfig,
   ColumnConfig
 > = {
+  // paymentId: {
+  //   name: 'Payment Id',
+  //   field: 'checkboxText',
+  //   isCheckboxField: true,
+  //   isHyperlink: true,
+  //   headerExtra: {
+  //     type: 'info',
+  //     details:
+  //       'The voucher number from your ERP (e.g., Tally) and the transaction ID from the UPI app will be available here',
+  //     title: 'Payment Id',
+  //   },
+  // },
+
   paymentId: {
     name: 'Payment Id',
-    field: 'checkboxText',
-    isCheckboxField: true,
-    isHyperlink: true,
+    field: 'component',
     headerExtra: {
       type: 'info',
       details:
@@ -23,6 +34,7 @@ export const principalPaymentsConfig: Record<
       title: 'Payment Id',
     },
   },
+
   docType: {
     name: 'Doc Type',
   },

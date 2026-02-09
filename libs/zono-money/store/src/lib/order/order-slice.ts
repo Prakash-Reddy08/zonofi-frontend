@@ -17,10 +17,18 @@ interface OrderDataState {
   shippingAddress?: ShippingAddress;
   checkoutNotes?: CheckoutNotes;
   orderPricelist?: OrderPricelist;
+  orderDetailsData: {
+    data: Record<string, string>;
+    includePaymentLink: boolean;
+  };
 }
 
 export const initialOrderDataState: OrderDataState = {
   orderStatus: '',
+  orderDetailsData: {
+    data: {},
+    includePaymentLink: false,
+  },
 };
 
 export const orderDataSlice = createSlice({
@@ -153,6 +161,21 @@ export const orderDataSlice = createSlice({
         ...line,
       };
     },
+    updateOrderDetailsData: (
+      state,
+      action: PayloadAction<{
+        data: Record<string, string>;
+        includePaymentLink: boolean;
+      }>
+    ) => {
+      state.orderDetailsData = action.payload;
+    },
+    clearOrderDetailsData: (state) => {
+      state.orderDetailsData = {
+        data: {},
+        includePaymentLink: false,
+      };
+    },
     clearCartByCustomer(state, action: PayloadAction<string>) {
       if (!state.cart || !state.cart[action.payload]) return;
 
@@ -178,6 +201,8 @@ export const {
   updateOrderPricelist,
   removeOrderPricelist,
   resetOrderCart,
+  updateOrderDetailsData,
+  clearOrderDetailsData,
 } = orderDataSlice.actions;
 
 export const getOrderDataSliceState = (
@@ -212,4 +237,9 @@ export const getAllCustomersCart = createSelector(
 export const getCartByCustomer = createSelector(
   [getOrderDataSliceState, (_, customerId: string) => customerId],
   (orderData, customerId) => orderData?.cart?.[customerId]
+);
+
+export const getOrderDetailsData = createSelector(
+  getOrderDataSliceState,
+  (state) => state.orderDetailsData
 );

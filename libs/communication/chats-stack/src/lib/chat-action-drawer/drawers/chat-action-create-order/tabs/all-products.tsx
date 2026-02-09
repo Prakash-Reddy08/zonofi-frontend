@@ -22,6 +22,7 @@ import {
   ListInputItemOptions,
   POLineData,
   SchemeTypes,
+  SiftScreenEnum,
   StringInputItemOptions,
   useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
@@ -112,6 +113,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
               className="create-order-product-list-price-list"
             />,
           ]}
+          SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
           filter={{
             stringInputItemOptions: [StringInputItemOptions.skuCode],
             listInputItemOptions: [

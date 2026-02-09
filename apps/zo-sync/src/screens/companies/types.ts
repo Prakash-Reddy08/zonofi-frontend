@@ -10,22 +10,74 @@ export interface SyncConfirmation {
 
 export interface Preferences {
   settings?: {
-    companyName?: string;
-    companyGuid?: string;
-    companyNamePrev?: string;
-    companyGuidPrev?: string;
     ipAddress?: string;
     port?: string;
     syncType?: string;
     isInvoicedDocuments?: boolean;
     isProductMaster?: boolean;
-    isCustomerMaster?: boolean;
-    isVoucherProductMaster?: boolean;
+    isSyncCustomerMaster?: boolean;
+    isSyncVoucherProductMaster?: boolean;
     isVoucherCustomerMaster?: boolean;
     isSalesOrder?: boolean;
-    latestAuditLogDate?: number;
-    salesOrderDate?: number;
-    disconnectedCompanies?: Company[];
+    soLastSynctAt?: number;
+    soDate?: number;
+    companies?: Array<{
+      name?: string;
+      guid?: string;
+      isSelected?: boolean;
+      isRemoved?: boolean;
+      isDisconnected?: boolean;
+      isCurrent?: boolean;
+      hasSyncedOnce?: boolean;
+      companyCode?: string;
+      workSpaceId?: string;
+      spaceName?: string;
+      companyType?: 'CUSTOM';
+      folderPath?: string | boolean;
+      salesFolderPath?: string | boolean;
+      invoicedFolderPathCustom?: string | boolean;
+      isInvoicedDocumentCustom?: boolean;
+      isSyncCustomer?: boolean;
+      isSyncProducts?: boolean;
+      isSyncPriceList?: boolean;
+      isSyncInvoices?: boolean;
+      isSyncLedger?: boolean;
+      isSyncCfa?: boolean;
+      isSyncDivisions?: boolean;
+      isSyncTrialBalance?: boolean;
+      isSyncOrderInbound?: boolean;
+      isSyncDispatchInbound?: boolean;
+      logRotation?: number;
+      startDate?: string;
+      isSyncCustomerMaster?: boolean;
+      isVoucherCustomerMaster?: boolean;
+      isProductMaster?: boolean;
+      isSyncVoucherProductMaster?: boolean;
+      isSalesOrder?: boolean;
+      isInvoicedDocuments?: boolean;
+      excludedProductCategories?: string;
+      taxMapping?: any;
+      isSyncVoucher?: boolean;
+      soDate?: number;
+      soLastSynctAt?: number;
+      invoicedFolderPath?: string;
+      totalBatches?: number;
+      uploadedBatches?: number;
+      alterIds?: {
+        mapping?: {
+          temp_customer_alterid?: string | number | null;
+          customer_alterid?: string | number | null;
+          temp_vouchers_alterid?: string | number | null;
+          voucher_alterid?: string | number | null;
+          temp_product_alterid?: string | number | null;
+          product_alterid?: string | number | null;
+          temp_voucher_customers_alterid?: string | number | null;
+          voucher_customer_alterid?: string | number | null;
+          temp_voucher_products_alterid?: string | number | null;
+          voucher_product_alterid?: string | number | null;
+        };
+      };
+    }>;
   };
   userData?: {
     workspaceId?: string;

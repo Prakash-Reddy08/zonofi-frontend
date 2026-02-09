@@ -6,6 +6,7 @@ import {
   dispatch,
   getActionToastData,
   getSearchKey,
+  getUserData,
   getWorkspaceId,
   MultiToastType,
   Product,
@@ -29,6 +30,7 @@ export const useProductRemapDrawer = ({
   onSuccess,
 }: useProductRemapDrawerProps) => {
   const actionToastData = useAppSelector(getActionToastData);
+  const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState<number>(20);
@@ -139,6 +141,7 @@ export const useProductRemapDrawer = ({
                   product.productVariants?.[0]?.productVariantId?.toString(),
                 status: 'MAPPED',
                 remark: 'Product remapped',
+                lastUpdatedBy: `${userData?.firstName?.trim()} ${userData?.lastName?.trim()}`,
               },
             },
             id: true,
@@ -146,6 +149,7 @@ export const useProductRemapDrawer = ({
             product_name: true,
             product_variant_id: true,
             remark: true,
+            lastUpdatedBy: true,
           },
         };
 
@@ -157,9 +161,12 @@ export const useProductRemapDrawer = ({
               },
               _set: {
                 evaluate_status: false,
+                lastUpdatedBy:
+                  `${userData?.firstName?.trim()} ${userData?.lastName?.trim()}`.trim(),
               },
             },
             evaluate_status: true,
+            lastUpdatedBy: true,
           },
         };
 

@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, Linking, TouchableOpacity, Image } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
 import FloatingTextInput from '../FloatingTextInput';
@@ -282,7 +282,7 @@ export const GSTProfile: React.FC = () => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   modalContent: {
     marginLeft: 10,
     marginTop: 10,

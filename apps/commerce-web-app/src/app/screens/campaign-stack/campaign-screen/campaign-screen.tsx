@@ -97,8 +97,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     setPublishNow,
     searchKey,
     setCampaignId,
-    template,
-    setTemplate,
+    botId,
+    setBotId,
     updatePreferences,
     setWarningModal,
     warningModal,
@@ -149,17 +149,19 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
-                if (_.isNull(item?.template)) {
-                  navigate(
-                    `/admin/campaign/details/${item.id}?journeyId=${item.id}`
-                  );
-                } else {
-                  const currentPath = location.pathname;
-                  navigate({
-                    pathname: `/admin/campaign/details/${item.id}`,
-                    search: '',
-                  });
-                }
+
+                navigate({
+                  pathname: `/admin/campaign/details/${item.id}`,
+                  search: '',
+                });
+                // if (!_.isNull(item?.botId)) {
+                //   navigate(
+                //     `/admin/campaign/details/${item.id}?journeyId=${item.id}`
+                //   );
+                // } else {
+                //   const currentPath = location.pathname;
+
+                // }
 
                 if (isTourActive && activeTourTooltipIndex === 1) {
                   dispatch(
@@ -214,42 +216,6 @@ export const CampaignScreen: React.FC<{}> = () => {
                   fontSize={14}
                   fontStyle="semibold"
                 />
-                {item?.startDate && (
-                  <Popup
-                    trigger={
-                      <div>
-                        <CustomSvg
-                          svg={SHARED_SVGS.SchedulerIcon}
-                          height={20}
-                          width={20}
-                          colors={{
-                            fill: '#8C8C8C',
-                          }}
-                        />
-                      </div>
-                    }
-                    on={['hover']}
-                    closeOnEscape
-                    arrow={false}
-                    arrowStyle={{ display: 'none' }}
-                    // position={['bottom left', 'top left']}
-                  >
-                    <div className="campaign-schedule-container-details">
-                      <span className="campaign-schedule-container-details-schedule primary-font-regular">
-                        Scheduled From - To
-                      </span>
-                      <span className="campaign-schedule-container-details-date primary-font-regular">
-                        {moment(item?.startDate)
-                          .tz('Asia/Kolkata')
-                          .format('DD MMM, hh:mm A')}
-                        -{' '}
-                        {moment(item?.endDate)
-                          .tz('Asia/Kolkata')
-                          .format('DD MMM, hh:mm A')}
-                      </span>
-                    </div>
-                  </Popup>
-                )}
                 {item?.isCTWAEnabled && (
                   <Popup
                     trigger={
@@ -292,7 +258,66 @@ export const CampaignScreen: React.FC<{}> = () => {
                 )}
               </div>
 
-              <CampaignDescription templateDetails={item?.template} />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  gap: 4,
+                }}
+              >
+                {item?.scheduleScope === 'CUSTOMER' ? (
+                  <span className="campaign-schedule-container-details-schedule primary-font-regular">
+                    {`${item?.isRecurring ? 'Recurring' : 'Scheduling'}: Customer Level`}
+                  </span>
+                ) : (
+                  !_.isNull(item?.startDate) && (
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                      }}
+                    >
+                      <span className="campaign-schedule-container-details-schedule primary-font-regular">
+                        {item?.endDate ? 'Recurring:' : 'Scheduled:'}
+                      </span>
+                      <span className="campaign-schedule-container-details-date primary-font-regular">
+                        {moment(item?.startDate)
+                          .tz('Asia/Kolkata')
+                          .format('DD MMM, hh:mm A')}
+                        -{' '}
+                        {item?.endDate
+                          ? moment(item?.endDate)
+                              .tz('Asia/Kolkata')
+                              .format('DD MMM, hh:mm A')
+                          : ''}
+                      </span>
+                    </div>
+                  )
+                )}
+
+                {item?.botDetails?.name && (
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                      gap: '4px',
+                    }}
+                  >
+                    <span className="primary-font-regular">Bot:</span>
+                    <TexWithTruncate
+                      title={item?.botDetails?.name}
+                      truncateValue={16}
+                      color={'#000'}
+                      textWithHover={false}
+                      fontSize={14}
+                      fontStyle="regular"
+                    />
+                    {item?.botDetails?.name &&
+                      !_.isEmpty(item?.botDetails?.name) &&
+                      getStatusTag(item?.botDetails?.isEnabled ?? false)}
+                  </div>
+                )}
+              </div>
 
               <div className="campaign-screen-container-date-desc">
                 <img src={SVGS.NewCalenderIcon} height={16} width={16} alt="" />
@@ -348,38 +373,78 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: !_.isNull(item?.eventTriggers)
-          ? 'Event'
-          : !_.isNull(item?.adSource)
-            ? `${item?.adSource}`
-            : item?.audienceType === 'static'
-              ? 'Standard'
-              : item?.audienceType === 'dynamic_algo'
-                ? 'Dynamic Algo'
-                : item?.audienceType === 'dynamic_rule'
-                  ? 'Segments'
-                  : '',
-        assignedBot: (
+        type: !_.isNull(item?.eventTriggers) ? (
           <div
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
-              gap: 4,
+              gap: '4px',
             }}
           >
-            <TexWithTruncate
-              title={item?.botDetails?.name || '-'}
-              truncateValue={16}
-              color={'#000'}
-              textWithHover={false}
-              fontSize={14}
-              fontStyle="regular"
+            <img
+              src={SHARED_SVGS.EventsIcon}
+              style={{ width: 20, height: 20 }}
             />
-            {item?.botDetails?.name &&
-              !_.isEmpty(item?.botDetails?.name) &&
-              getStatusTag(item?.botDetails?.isEnabled ?? false)}
+            <GetString text="Event" />
           </div>
+        ) : !_.isNull(item?.adSource) ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
+            }}
+          >
+            <img
+              src={
+                item?.adSource === 'CTWA' || item?.adSource === 'METALEADGEN'
+                  ? SHARED_SVGS.MetaIcon
+                  : SHARED_PNGS.IndiaMartIcon
+              }
+              style={{ width: 20, height: 20 }}
+            />
+            <GetString text={`${item?.adSource}`} />
+          </div>
+        ) : item?.audienceType === 'static' ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
+            }}
+          >
+            <img src={SHARED_SVGS.Standard} style={{ width: 20, height: 20 }} />
+            <GetString text="Standard" />
+          </div>
+        ) : item?.audienceType === 'dynamic_algo' ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
+            }}
+          >
+            <img src={SHARED_SVGS.Standard} style={{ width: 20, height: 20 }} />
+            <GetString text="Dynamic Algo" />
+          </div>
+        ) : item?.audienceType === 'dynamic_rule' ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
+            }}
+          >
+            <img
+              src={SHARED_SVGS.Bysegments}
+              style={{ width: 20, height: 20 }}
+            />
+            <GetString text="Segments" />
+          </div>
+        ) : (
+          ''
         ),
+
         target:
           item?.isCTWAEnabled || !_.isNull(item?.adSource)
             ? '-'
@@ -804,7 +869,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
-            setTemplate={setTemplate}
+            setBotId={setBotId}
             setCampaignId={setCampaignId}
             actionType={actionType}
             setActionType={setActionType}
@@ -987,7 +1052,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           text: 'View Campaign',
           onPress: () => {
             if (campaignId) {
-              if (_.isNull(template) || _.isUndefined(template)) {
+              if (!_.isNull(botId) && botId?.length > 0) {
                 navigate(
                   `/admin/campaign/details/${campaignId}?journeyId=${campaignId}`
                 );

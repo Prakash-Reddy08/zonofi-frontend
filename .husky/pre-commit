@@ -10,9 +10,9 @@ abort_commit() {
 staged_files=$(git diff --cached --name-only --diff-filter=ACM)
 
 # === Check 1: module-federation.manifest.json should not contain "localhost" ===
-if echo "$staged_files" | grep -q "apps/seller-web-app/src/assets/module-federation.manifest.json"; then
-  grep -q "localhost" apps/seller-web-app/src/assets/module-federation.manifest.json &&
-    abort_commit "'apps/seller-web-app/src/assets/module-federation.manifest.json' contains 'localhost'"
+if echo "$staged_files" | grep -q "apps/seller-web-app/src/assets/mf-remotes.json"; then
+  grep -q "localhost" apps/seller-web-app/src/assets/mf-remotes.json &&
+    abort_commit "'apps/seller-web-app/src/assets/mf-remotes.json' contains 'localhost'"
 fi
 
 # === Check 2: devRemotes and skipRemotes must not exist ===

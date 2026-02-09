@@ -108,7 +108,9 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
               <DualButton
                 primary={{
                   text: 'Move To',
-                  onClick: () => {},
+                  onClick: () => {
+                    setPoppupHover((prev) => !prev);
+                  },
                   endIcon: (
                     <img
                       src={SHARED_SVGS.ArrowDownWhite}

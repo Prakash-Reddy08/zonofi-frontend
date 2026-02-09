@@ -1,5 +1,5 @@
 // Reuse styles from turnover-pending-invoices for validation status
-@import '../turnover-pending-invoices/turnover-pending-invoices.scss';
+@use '../turnover-pending-invoices/turnover-pending-invoices.scss';
 
 .turnover-customer-details {
   display: flex;
@@ -243,6 +243,12 @@
     border: none;
     cursor: pointer;
     padding: 0;
+  }
+
+  .turnover-customer-details-slab-progress {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
   }
 
   .turnover-customer-details-action-link:hover {

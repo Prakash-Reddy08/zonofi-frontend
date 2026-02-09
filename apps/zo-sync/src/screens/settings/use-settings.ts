@@ -18,6 +18,119 @@ import moment from 'moment';
 import { formatSyncDate, callSyncWorkspace } from '../helper/utils';
 import { getCurrentTimestamp } from '../companies/sync-data-helpers';
 
+export const migrateRootSettingsToCompanies = async () => {
+  try {
+    // @ts-ignore
+    const pref = await window.electron?.getPreferences();
+    if (!pref?.settings) return;
+
+    const companies = Array.isArray(pref?.settings?.companies)
+      ? pref.settings.companies
+      : [];
+
+    if (companies.length === 0) return;
+
+    const currentCompany = companies.find(
+      (company: any) => company?.isCurrent === true
+    );
+    const targetCompanyName = currentCompany?.name;
+
+    const excludeFields = [
+      'ipAddress',
+      'port',
+      'logRotation',
+      'frequency',
+      'syncType',
+      'isTallyConnected',
+      'companies',
+      'selectedErpType',
+      'appVersion',
+      'defaultWorkspaceId',
+      'inviteId',
+    ];
+
+    // Get all root-level settings to migrate
+    const rootSettings: any = {};
+    Object.keys(pref.settings).forEach((key) => {
+      if (!excludeFields.includes(key) && pref.settings[key] !== undefined) {
+        rootSettings[key] = pref.settings[key];
+      }
+    });
+
+    // Migrate settings to companies array
+    const migratedCompanies = companies.map((company: any) => {
+      const isTargetCompany = company?.name === targetCompanyName;
+      const existingMapping = company?.alterIds?.mapping || {};
+
+      // Get alter IDs from root settings if they exist
+      const alterIdsFromRoot: any = {};
+      if (pref.settings.customerAlterId) {
+        alterIdsFromRoot.temp_customer_alterid = pref.settings.customerAlterId;
+        alterIdsFromRoot.customer_alterid = pref.settings.customerAlterId;
+      }
+      if (pref.settings.productAlterId) {
+        alterIdsFromRoot.temp_product_alterid = pref.settings.productAlterId;
+        alterIdsFromRoot.product_alterid = pref.settings.productAlterId;
+      }
+      if (pref.settings.voucherProductAlterID) {
+        alterIdsFromRoot.temp_voucher_products_alterid =
+          pref.settings.voucherProductAlterID;
+        alterIdsFromRoot.voucher_product_alterid =
+          pref.settings.voucherProductAlterID;
+      }
+      if (pref.settings.voucherAlterId) {
+        alterIdsFromRoot.temp_vouchers_alterid = pref.settings.voucherAlterId;
+        alterIdsFromRoot.voucher_alterid = pref.settings.voucherAlterId;
+      }
+      if (pref.settings.voucherCustomerAlterId) {
+        alterIdsFromRoot.temp_voucher_customers_alterid =
+          pref.settings.voucherCustomerAlterId;
+        alterIdsFromRoot.voucher_customer_alterid =
+          pref.settings.voucherCustomerAlterId;
+      }
+
+      const migratedCompany: any = { ...company };
+      Object.keys(rootSettings).forEach((key) => {
+        if (
+          !key.includes('AlterId') &&
+          !key.includes('AlterID') &&
+          migratedCompany[key] === undefined
+        ) {
+          migratedCompany[key] = rootSettings[key];
+        }
+      });
+
+      if (isTargetCompany && Object.keys(alterIdsFromRoot).length > 0) {
+        migratedCompany.alterIds = {
+          ...company?.alterIds,
+          mapping: {
+            ...existingMapping,
+            ...alterIdsFromRoot,
+          },
+        };
+      }
+
+      return migratedCompany;
+    });
+
+    const cleanedSettings: any = {
+      ...pref.settings,
+      companies: migratedCompanies,
+    };
+
+    Object.keys(rootSettings).forEach((key) => {
+      delete cleanedSettings[key];
+    });
+    // @ts-ignore
+    await window.electron?.setPreferences({
+      ...pref,
+      settings: cleanedSettings,
+    });
+  } catch (error) {
+    console.error('Error migrating root settings to companies:', error);
+  }
+};
+
 export const useSettings = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -53,11 +166,11 @@ export const useSettings = () => {
     invoicedFolderPath: '',
     invoicedFolderPathCustom: '',
     startDate: '',
-    salesOrderDate: '',
+    soDate: '',
     batchSize: 2000,
     isProductMaster: false,
-    isVoucherProductMaster: false,
-    isCustomerMaster: false,
+    isSyncVoucherProductMaster: false,
+    isSyncCustomerMaster: false,
     isVoucherCustomerMaster: false,
     isSyncVoucher: false,
     isInvoicedDocuments: false,
@@ -75,7 +188,7 @@ export const useSettings = () => {
     isSyncOrderInbound: false,
     isSyncDispatchInbound: false,
     isAll: false,
-    latestAuditLogDate: null,
+    soLastSynctAt: null,
     productAlterId: '0',
     voucherProductAlterID: '0',
     customerAlterId: '0',
@@ -113,106 +226,164 @@ export const useSettings = () => {
       }
 
       console.log('Preferences Response:', pref);
-      const workspaceIdPref = pref?.userData?.workspaceId;
 
-      setProductHideAlterId(
-        Number(
-          pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyNamePrev
-          ]
-        ) || null
-      );
+      const effectiveErpType =
+        pref?.userData?.selectedErpType ?? selectedErpType;
+      const companies = Array.isArray(pref?.settings?.companies)
+        ? pref.settings.companies
+        : [];
+      const currentCompany =
+        companies.find((company: any) => company?.isCurrent === true) ||
+        companies.find((company: any) => company?.name);
+      const companyNameKey = currentCompany?.name || '';
+      const companySettings =
+        companies.find((company: any) => company?.name === companyNameKey) ||
+        currentCompany ||
+        {};
+      const customCompanySettings =
+        companies.find((company: any) => company?.companyType === 'CUSTOM') ||
+        {};
 
-      setVoucherProductHideAlterId(
-        Number(
-          pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyNamePrev
-          ]
-        ) || null
-      );
+      const soDate =
+        effectiveErpType === 'CUSTOM'
+          ? (customCompanySettings?.soDate ?? pref?.settings?.soDate)
+          : (companySettings?.soDate ?? pref?.settings?.soDate);
+      const soLastSynctAt =
+        effectiveErpType === 'CUSTOM'
+          ? (customCompanySettings?.soLastSynctAt ??
+            pref?.settings?.soLastSynctAt)
+          : (companySettings?.soLastSynctAt ?? pref?.settings?.soLastSynctAt);
 
-      setCustomerHideAlterId(
-        Number(
-          pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyNamePrev
-          ]
-        ) || null
-      );
+      const productAlterIdValue =
+        companySettings?.alterIds?.mapping?.product_alterid ??
+        companySettings?.alterIds?.mapping?.temp_product_alterid;
+      setProductHideAlterId(Number(productAlterIdValue) || null);
+
+      const voucherProductsAlterIdValue =
+        companySettings?.alterIds?.mapping?.voucher_product_alterid ??
+        companySettings?.alterIds?.mapping?.temp_voucher_products_alterid;
+
+      setVoucherProductHideAlterId(Number(voucherProductsAlterIdValue) || null);
+
+      const customerAlterIdValue =
+        companySettings?.alterIds?.mapping?.customer_alterid ??
+        companySettings?.alterIds?.mapping?.temp_customer_alterid;
+
+      setCustomerHideAlterId(Number(customerAlterIdValue) || null);
+      const voucherCustomerAlterIdValue =
+        companySettings?.alterIds?.mapping?.voucher_customer_alterid ??
+        companySettings?.alterIds?.mapping?.temp_voucher_customers_alterid;
       setVoucherCustomerHideAlterId(
-        Number(
-          pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyNamePrev
-          ]
-        ) || null
+        Number(voucherCustomerAlterIdValue) || null
       );
-      setVouchersAlterId(
-        Number(
-          pref?.VOUCHERS_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyNamePrev
-          ]
-        ) || null
-      );
+      const vouchersAlterIdValue =
+        companySettings?.alterIds?.mapping?.voucher_alterid ??
+        companySettings?.alterIds?.mapping?.temp_vouchers_alterid;
+      setVouchersAlterId(Number(vouchersAlterIdValue) || null);
 
       dispatch(
         updatePreferences({
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
-          startDate: pref?.settings?.startDate,
-          salesOrderDate: pref?.settings?.salesOrderDate,
-          folderPath: pref?.settings?.folderPath,
-          syncType: pref?.settings?.syncType,
+          companies,
+          startDate: companySettings?.startDate || pref?.settings?.startDate,
+          soDate,
+          folderPath:
+            effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.folderPath ??
+                pref?.settings?.folderPath)
+              : pref?.settings?.folderPath,
+          syncType:
+            effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.syncType ?? pref?.settings?.syncType)
+              : pref?.settings?.syncType,
           frequency:
-            pref?.settings?.frequency ??
+            (effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.frequency ?? pref?.settings?.frequency)
+              : (companySettings?.frequency ?? pref?.settings?.frequency)) ??
             (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
-          logRotation: pref?.settings?.logRotation || 15,
-          batchSize: pref?.settings?.batchSize || 2000,
-          isProductMaster: pref?.settings?.isProductMaster,
-          isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
-          isCustomerMaster: pref?.settings?.isCustomerMaster,
-          isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
-          isSyncVoucher: pref?.settings?.isSyncVoucher,
-          isInvoicedDocuments: pref?.settings?.isInvoicedDocuments,
-          isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
-          isSalesOrder: pref?.settings?.isSalesOrder,
-          latestAuditLogDate: pref?.settings?.latestAuditLogDate,
-          totalBatches: pref?.settings?.totalBatches,
-          uploadedBatches: pref?.settings?.uploadedBatches,
-          salesFolderPath: pref?.settings?.salesFolderPath,
-          invoicedFolderPath: pref?.settings?.invoicedFolderPath,
-          invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
-          isSyncCustomer: pref?.settings?.isSyncCustomer,
-          isSyncProducts: pref?.settings?.isSyncProducts,
-          isSyncPriceList: pref?.settings?.isSyncPriceList,
-          isSyncInvoices: pref?.settings?.isSyncInvoices,
-          isSyncLedger: pref?.settings?.isSyncLedger,
-          isSyncDivisions: pref?.settings?.isSyncDivisions,
-          isSyncTrialBalance: pref?.settings?.isSyncTrialBalance,
-          isSyncOrderInbound: pref?.settings?.isSyncOrderInbound,
-          isSyncDispatchInbound: pref?.settings?.isSyncDispatchInbound,
-          isSyncCfa: pref?.settings?.isSyncCfa,
+          logRotation:
+            (effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.logRotation ??
+                pref?.settings?.logRotation)
+              : (companySettings?.logRotation ??
+                pref?.settings?.logRotation)) || 15,
+          batchSize:
+            companySettings?.batchSize ?? pref?.settings?.batchSize ?? 2000,
+          isProductMaster:
+            companySettings?.isProductMaster ?? pref?.settings?.isProductMaster,
+          isSyncVoucherProductMaster:
+            companySettings?.isSyncVoucherProductMaster ??
+            pref?.settings?.isSyncVoucherProductMaster,
+          isSyncCustomerMaster:
+            companySettings?.isSyncCustomerMaster ??
+            pref?.settings?.isSyncCustomerMaster,
+          isVoucherCustomerMaster:
+            companySettings?.isVoucherCustomerMaster ??
+            pref?.settings?.isVoucherCustomerMaster,
+          isSyncVoucher:
+            companySettings?.isSyncVoucher ?? pref?.settings?.isSyncVoucher,
+          isInvoicedDocuments:
+            companySettings?.isInvoicedDocuments ??
+            pref?.settings?.isInvoicedDocuments,
+          isInvoicedDocumentCustom:
+            customCompanySettings?.isInvoicedDocumentCustom ??
+            pref?.settings?.isInvoicedDocumentCustom,
+          isSalesOrder:
+            effectiveErpType === 'CUSTOM'
+              ? (customCompanySettings?.isSalesOrder ??
+                pref?.settings?.isSalesOrder)
+              : (companySettings?.isSalesOrder ?? pref?.settings?.isSalesOrder),
+          soLastSynctAt,
+          totalBatches:
+            companySettings?.totalBatches ?? pref?.settings?.totalBatches,
+          uploadedBatches:
+            companySettings?.uploadedBatches ?? pref?.settings?.uploadedBatches,
+          salesFolderPath:
+            customCompanySettings?.salesFolderPath ??
+            pref?.settings?.salesFolderPath,
+          invoicedFolderPath:
+            companySettings?.invoicedFolderPath ??
+            pref?.settings?.invoicedFolderPath,
+          invoicedFolderPathCustom:
+            customCompanySettings?.invoicedFolderPathCustom ??
+            pref?.settings?.invoicedFolderPathCustom,
+          isSyncCustomer:
+            customCompanySettings?.isSyncCustomer ??
+            pref?.settings?.isSyncCustomer,
+          isSyncProducts:
+            customCompanySettings?.isSyncProducts ??
+            pref?.settings?.isSyncProducts,
+          isSyncPriceList:
+            customCompanySettings?.isSyncPriceList ??
+            pref?.settings?.isSyncPriceList,
+          isSyncInvoices:
+            customCompanySettings?.isSyncInvoices ??
+            pref?.settings?.isSyncInvoices,
+          isSyncLedger:
+            customCompanySettings?.isSyncLedger ?? pref?.settings?.isSyncLedger,
+          isSyncDivisions:
+            customCompanySettings?.isSyncDivisions ??
+            pref?.settings?.isSyncDivisions,
+          isSyncTrialBalance:
+            customCompanySettings?.isSyncTrialBalance ??
+            pref?.settings?.isSyncTrialBalance,
+          isSyncOrderInbound:
+            customCompanySettings?.isSyncOrderInbound ??
+            pref?.settings?.isSyncOrderInbound,
+          isSyncDispatchInbound:
+            customCompanySettings?.isSyncDispatchInbound ??
+            pref?.settings?.isSyncDispatchInbound,
+          isSyncCfa:
+            customCompanySettings?.isSyncCfa ?? pref?.settings?.isSyncCfa,
           isAll: pref?.settings?.isAll,
           isTallyConnected: pref?.settings?.isTallyConnected,
-          taxMapping: pref?.settings?.taxMapping,
-          customerAlterId:
-            pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyNamePrev
-            ],
-          productAlterId:
-            pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyNamePrev
-            ],
-          voucherProductAlterID:
-            pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyNamePrev
-            ],
-          voucherAlterId:
-            pref?.VOUCHERS_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyNamePrev
-            ],
-          voucherCustomerAlterId:
-            pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyNamePrev
-            ],
+          taxMapping: companySettings?.taxMapping || pref?.settings?.taxMapping,
+          customerAlterId: customerAlterIdValue,
+          productAlterId: productAlterIdValue,
+          voucherProductAlterID: voucherProductsAlterIdValue,
+          voucherAlterId: vouchersAlterIdValue,
+          voucherCustomerAlterId: voucherCustomerAlterIdValue,
         })
       );
     } catch (error) {
@@ -242,119 +413,205 @@ export const useSettings = () => {
         //@ts-ignore
         const pref = await window.electron.getPreferences();
 
-        if (config?.salesOrderDate !== pref?.settings?.salesOrderDate) {
+        const companies = Array.isArray(pref?.settings?.companies)
+          ? pref.settings.companies
+          : [];
+        const currentCompanyForCompare =
+          companies.find((company: any) => company?.isCurrent === true) ||
+          companies.find((company: any) => company?.isSelected) ||
+          companies[0];
+        const prefSoDate =
+          currentCompanyForCompare?.soDate ?? pref?.settings?.soDate;
+        if (config?.soDate !== prefSoDate) {
           isSalesDateUpdated = true;
         }
+        const soDateValue = new Date(config.soDate).getTime();
+        const soLastSynctAtValue = isSalesDateUpdated
+          ? soDateValue
+          : config?.soLastSynctAt;
+        const configAny = config as any;
+        const currentCompany =
+          companies.find((company: any) => company?.isCurrent === true) ||
+          companies.find((company: any) => company?.isSelected);
+        const targetCompanyName = currentCompany?.name;
+        const updatedCompanies = companies.map((company: any) => {
+          const isTargetCompany = company?.name === targetCompanyName;
+          const existingMapping = company?.alterIds?.mapping || {};
+          const voucherProductsAlterIds = isTargetCompany
+            ? {
+                temp_voucher_products_alterid: config.voucherProductAlterID,
+                voucher_product_alterid: config.voucherProductAlterID,
+              }
+            : {};
+          const customerAlterIds = isTargetCompany
+            ? {
+                temp_customer_alterid: config.customerAlterId,
+                customer_alterid: config.customerAlterId,
+              }
+            : {};
+          const voucherAlterIds = isTargetCompany
+            ? {
+                temp_vouchers_alterid: config.voucherAlterId,
+                voucher_alterid: config.voucherAlterId,
+              }
+            : {};
+          const productAlterIds = isTargetCompany
+            ? {
+                temp_product_alterid: config.productAlterId,
+                product_alterid: config.productAlterId,
+              }
+            : {};
+          const voucherCustomerAlterIds = isTargetCompany
+            ? {
+                temp_voucher_customers_alterid: config.voucherCustomerAlterId,
+                voucher_customer_alterid: config.voucherCustomerAlterId,
+              }
+            : {};
 
+          return {
+            ...company,
+            startDate: config?.startDate,
+            isSyncCustomerMaster: config?.isSyncCustomerMaster,
+            isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
+            isProductMaster: config?.isProductMaster,
+            isSyncVoucherProductMaster: config?.isSyncVoucherProductMaster,
+            isInvoicedDocuments: config?.isInvoicedDocuments,
+            isSalesOrder: config?.isSalesOrder,
+            excludedProductCategories: configAny?.excludedProductCategories,
+            taxMapping: config?.taxMapping || pref?.settings?.taxMapping,
+            isSyncVoucher: config?.isSyncVoucher,
+            invoicedFolderPath: config?.invoicedFolderPath,
+            batchSize:
+              config?.batchSize ??
+              company?.batchSize ??
+              pref?.settings?.batchSize ??
+              2000,
+            ...(isTargetCompany
+              ? {
+                  alterIds: {
+                    ...company?.alterIds,
+                    mapping: {
+                      ...existingMapping,
+                      ...voucherProductsAlterIds,
+                      ...customerAlterIds,
+                      ...voucherAlterIds,
+                      ...productAlterIds,
+                      ...voucherCustomerAlterIds,
+                    },
+                  },
+                }
+              : {}),
+            ...(company?.isSelected
+              ? {
+                  soDate: soDateValue,
+                  soLastSynctAt: soLastSynctAtValue,
+                }
+              : {}),
+          };
+        });
+
+        const customCompanyIndex = updatedCompanies.findIndex(
+          (company: any) => company?.companyType === 'CUSTOM'
+        );
+        const customCompanyData = {
+          ...(customCompanyIndex >= 0
+            ? updatedCompanies[customCompanyIndex]
+            : {}),
+          companyType: 'CUSTOM',
+          folderPath: config?.folderPath,
+          salesFolderPath: config?.salesFolderPath,
+          invoicedFolderPathCustom: config?.invoicedFolderPathCustom,
+          isInvoicedDocumentCustom: config?.isInvoicedDocumentCustom,
+          isSyncCustomer: config?.isSyncCustomer,
+          isSyncProducts: config?.isSyncProducts,
+          isSyncPriceList: config?.isSyncPriceList,
+          isSyncInvoices: config?.isSyncInvoices,
+          isSyncLedger: config?.isSyncLedger,
+          isSyncCfa: config?.isSyncCfa,
+          isSyncDivisions: config?.isSyncDivisions,
+          isSyncTrialBalance: config?.isSyncTrialBalance,
+          isSyncOrderInbound: config?.isSyncOrderInbound,
+          isSyncDispatchInbound: config?.isSyncDispatchInbound,
+          isSalesOrder: config?.isSalesOrder,
+          soDate: soDateValue,
+          soLastSynctAt: config?.soLastSynctAt,
+          logRotation: config?.logRotation,
+          batchSize: config?.batchSize ?? pref?.settings?.batchSize ?? 2000,
+        };
+
+        if (customCompanyIndex >= 0) {
+          updatedCompanies[customCompanyIndex] = customCompanyData;
+        } else {
+          updatedCompanies.push(customCompanyData);
+        }
+
+        const cleanedPref = { ...pref };
+        delete cleanedPref.VOUCHERS_PRODUCTS_ALTERID;
+        delete cleanedPref.TEMP_VOUCHERS_PRODUCTS_ALTERID;
+        delete cleanedPref.CUSTOMER_ALTERID;
+        delete cleanedPref.TEMP_CUSTOMER_ALTERID;
+        delete cleanedPref.VOUCHERS_ALTERID;
+        delete cleanedPref.TEMP_VOUCHERS_ALTERID;
+        delete cleanedPref.PRODUCT_ALTERID;
+        delete cleanedPref.TEMP_PRODUCT_ALTERID;
+        delete cleanedPref.VOUCHERS_CUSTOMERS_ALTERID;
+        delete cleanedPref.TEMP_VOUCHERS_CUSTOMERS_ALTERID;
+
+        const {
+          folderPath: _folderPath,
+          salesFolderPath: _salesFolderPath,
+          invoicedFolderPathCustom: _invoicedFolderPathCustom,
+          isInvoicedDocumentCustom: _isInvoicedDocumentCustom,
+          isSyncCustomer: _isSyncCustomer,
+          isSyncProducts: _isSyncProducts,
+          isSyncPriceList: _isSyncPriceList,
+          isSyncInvoices: _isSyncInvoices,
+          isSyncLedger: _isSyncLedger,
+          isSyncCfa: _isSyncCfa,
+          isSyncDivisions: _isSyncDivisions,
+          isSyncTrialBalance: _isSyncTrialBalance,
+          isSyncOrderInbound: _isSyncOrderInbound,
+          isSyncDispatchInbound: _isSyncDispatchInbound,
+          batchSize: _batchSize,
+          ...customSettings
+        } = cleanedPref?.settings || {};
+
+        const appVersion =
+          //@ts-ignore
+          (await window.electron?.getAppVersion?.()) || '0.0.0';
         //@ts-ignore
         await window?.electron?.setPreferences({
-          ...pref,
-          PRODUCT_ALTERID: {
-            ...pref?.PRODUCT_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.PRODUCT_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.productAlterId,
-            },
-          },
-          TEMP_PRODUCT_ALTERID: {
-            ...pref?.TEMP_PRODUCT_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.TEMP_PRODUCT_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.productAlterId,
-            },
-          },
-          VOUCHERS_PRODUCTS_ALTERID: {
-            ...pref?.VOUCHERS_PRODUCTS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherProductAlterID,
-            },
-          },
-          TEMP_VOUCHERS_PRODUCTS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherProductAlterID,
-            },
-          },
-          CUSTOMER_ALTERID: {
-            ...pref?.CUSTOMER_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.CUSTOMER_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.customerAlterId,
-            },
-          },
-          TEMP_CUSTOMER_ALTERID: {
-            ...pref?.TEMP_CUSTOMER_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.TEMP_CUSTOMER_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.customerAlterId,
-            },
-          },
-          VOUCHERS_ALTERID: {
-            ...pref?.VOUCHERS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.VOUCHERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherAlterId,
-            },
-          },
-          TEMP_VOUCHERS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.TEMP_VOUCHERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherAlterId,
-            },
-          },
-          VOUCHERS_CUSTOMERS_ALTERID: {
-            ...pref?.VOUCHERS_CUSTOMERS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherCustomerAlterId,
-            },
-          },
-          TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
-            [workspaceIdPref]: {
-              ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyNamePrev]: config.voucherCustomerAlterId,
-            },
-          },
+          ...cleanedPref,
+          // Voucher product, customer, voucher, and product alterIds are saved per company
+          // Voucher product, customer, and voucher alterIds are saved per company
+          // Voucher product, customer, voucher, product, and voucher customer alterIds are saved per company
           settings: {
-            ...pref?.settings,
+            ...customSettings,
+            companies: updatedCompanies,
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,
-            salesOrderDate: new Date(config.salesOrderDate).getTime(),
-            folderPath: config?.folderPath,
+            soDate: new Date(config.soDate).getTime(),
             syncType: config?.syncType,
             frequency: config?.frequency,
             logRotation: config?.logRotation,
-            batchSize: config?.batchSize,
+            selectedErpType,
+            appVersion,
+            defaultWorkspaceId: pref?.userData?.defaultWorkspaceId,
+            inviteId: pref?.userData?.inviteId,
             isProductMaster: config?.isProductMaster,
-            isVoucherProductMaster: config?.isVoucherProductMaster,
-            isCustomerMaster: config?.isCustomerMaster,
+            isSyncVoucherProductMaster: config?.isSyncVoucherProductMaster,
+            isSyncCustomerMaster: config?.isSyncCustomerMaster,
             isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
             isSyncVoucher: config?.isSyncVoucher,
             isInvoicedDocuments: config?.isInvoicedDocuments,
-            isInvoicedDocumentCustom: config?.isInvoicedDocumentCustom,
             isSalesOrder: config?.isSalesOrder,
-            latestAuditLogDate: isSalesDateUpdated
-              ? new Date(config?.salesOrderDate).getTime()
-              : config?.latestAuditLogDate,
+            soLastSynctAt: isSalesDateUpdated
+              ? new Date(config?.soDate).getTime()
+              : config?.soLastSynctAt,
             totalBatches: config?.totalBatches,
             uploadedBatches: config?.uploadedBatches,
-            salesFolderPath: config?.salesFolderPath,
             invoicedFolderPath: config?.invoicedFolderPath,
-            invoicedFolderPathCustom: config?.invoicedFolderPathCustom,
-            isSyncCustomer: config?.isSyncCustomer,
-            isSyncProducts: config?.isSyncProducts,
-            isSyncPriceList: config?.isSyncPriceList,
-            isSyncInvoices: config?.isSyncInvoices,
-            isSyncLedger: config?.isSyncLedger,
-            isSyncDivisions: config?.isSyncDivisions,
-            isSyncTrialBalance: config?.isSyncTrialBalance,
-            isSyncOrderInbound: config?.isSyncOrderInbound,
-            isSyncDispatchInbound: config?.isSyncDispatchInbound,
             isSyncCfa: config?.isSyncCfa,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
@@ -365,11 +622,19 @@ export const useSettings = () => {
 
       //@ts-ignore
       const savedPref = await window.electron?.getPreferences();
-      const savedStartDate = savedPref?.settings?.startDate;
+      console.log('savedPref', savedPref);
+      const savedCompanies = Array.isArray(savedPref?.settings?.companies)
+        ? savedPref.settings.companies
+        : [];
+      const savedCurrentCompany =
+        savedCompanies.find((company: any) => company?.isCurrent === true) ||
+        savedCompanies.find((company: any) => company?.isSelected) ||
+        savedCompanies[0];
+      const savedStartDate = savedCurrentCompany?.startDate;
 
       if (
         savedPref?.userData?.selectedErpType === 'TALLY' &&
-        (!config?.startDate || !savedStartDate)
+        !config?.startDate
       ) {
         toast.error('Sync date is required', {
           position: 'top-right',
@@ -597,21 +862,11 @@ export const useSettings = () => {
   }, [erpFileUploadAPIResponse]);
 
   useEffect(() => {
-    console.log('config', config);
-    if (config.isSyncVoucher && !config?.isCustomerMaster) {
-      setConfig((prev) => ({
-        ...prev,
-        isCustomerMaster: true,
-      }));
-    }
-  }, [config?.isSyncVoucher, config?.isCustomerMaster]);
-
-  useEffect(() => {
     setConfig({
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
-      salesOrderDate: getSettingsConfig?.salesOrderDate,
+      soDate: getSettingsConfig?.soDate,
       syncType: getSettingsConfig?.syncType,
       frequency:
         getSettingsConfig?.frequency ??
@@ -620,14 +875,14 @@ export const useSettings = () => {
       folderPath: getSettingsConfig?.folderPath,
       batchSize: getSettingsConfig?.batchSize || 2000,
       isProductMaster: getSettingsConfig?.isProductMaster,
-      isVoucherProductMaster: getSettingsConfig?.isVoucherProductMaster,
-      isCustomerMaster: getSettingsConfig?.isCustomerMaster,
+      isSyncVoucherProductMaster: getSettingsConfig?.isSyncVoucherProductMaster,
+      isSyncCustomerMaster: getSettingsConfig?.isSyncCustomerMaster,
       isVoucherCustomerMaster: getSettingsConfig?.isVoucherCustomerMaster,
       isSyncVoucher: getSettingsConfig?.isSyncVoucher,
       isInvoicedDocuments: getSettingsConfig?.isInvoicedDocuments,
       isInvoicedDocumentCustom: getSettingsConfig?.isInvoicedDocumentCustom,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
-      latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
+      soLastSynctAt: getSettingsConfig?.soLastSynctAt,
       totalBatches: getSettingsConfig?.totalBatches,
       uploadedBatches: getSettingsConfig?.uploadedBatches,
       salesFolderPath: getSettingsConfig?.salesFolderPath,
@@ -756,23 +1011,23 @@ export const useSettings = () => {
     getDataFromPrefAndUpdateStore();
   }, [workspaceId, location?.pathname]);
 
-  useEffect(() => {
-    if (!config.isCustomerMaster) {
-      setConfig((prev) => ({
-        ...prev,
-        isVoucherCustomerMaster: false,
-      }));
-    }
-  }, [config?.isCustomerMaster]);
+  // useEffect(() => {
+  //   if (!config.isSyncCustomerMaster) {
+  //     setConfig((prev) => ({
+  //       ...prev,
+  //       isVoucherCustomerMaster: false,
+  //     }));
+  //   }
+  // }, [config?.isSyncCustomerMaster]);
 
-  useEffect(() => {
-    if (!config.isProductMaster) {
-      setConfig((prev) => ({
-        ...prev,
-        isVoucherProductMaster: false,
-      }));
-    }
-  }, [config?.isProductMaster]);
+  // useEffect(() => {
+  //   if (!config.isProductMaster) {
+  //     setConfig((prev) => ({
+  //       ...prev,
+  //       isSyncVoucherProductMaster: false,
+  //     }));
+  //   }
+  // }, [config?.isProductMaster]);
 
   useEffect(() => {
     if (!config?.isSyncVoucher) {
@@ -784,20 +1039,20 @@ export const useSettings = () => {
   }, [config?.isSyncVoucher]);
 
   useEffect(() => {
-    if (config?.salesOrderDate) {
+    if (config?.soDate) {
       const dateObj =
-        typeof config.salesOrderDate === 'number'
-          ? new Date(config.salesOrderDate)
-          : moment(config.salesOrderDate).toDate();
+        typeof config.soDate === 'number'
+          ? new Date(config.soDate)
+          : moment(config.soDate).toDate();
       setSalesOrderDate(dateObj);
-    } else if (config?.latestAuditLogDate && !config?.salesOrderDate) {
+    } else if (config?.soLastSynctAt && !config?.soDate) {
       const dateObj =
-        typeof config.latestAuditLogDate === 'number'
-          ? new Date(config.latestAuditLogDate)
-          : moment(config.latestAuditLogDate).toDate();
+        typeof config.soLastSynctAt === 'number'
+          ? new Date(config.soLastSynctAt)
+          : moment(config.soLastSynctAt).toDate();
       setSalesOrderDate(dateObj);
     }
-  }, [config?.salesOrderDate, config?.latestAuditLogDate]);
+  }, [config?.soDate, config?.soLastSynctAt]);
 
   useEffect(() => {
     if (config?.startDate) {

@@ -1010,8 +1010,8 @@ export interface SyncWorkspaceResponse {
 }
 
 export interface GetSyncWorkspaceRequest {
-  params: {
-    sellerWorkspaceId: string;
+  body: {
+    workspaceIds: string[];
   };
 }
 

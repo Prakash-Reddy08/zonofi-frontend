@@ -169,6 +169,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     promotions: productDetails?.promotions,
     collections: productDetails?.collections,
     boxQuantity: productDetails?.caseSize?.toString() || '-',
+    stockOnHand: productDetails?.stock?.toString() ?? '-',
     categories: productDetails?.categories || [],
     facets: productDetails?.facets || [],
     // headerDivsion: productDetails.division?.[0]?.headDivision,

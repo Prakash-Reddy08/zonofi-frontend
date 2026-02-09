@@ -1,5 +1,4 @@
 import {
-  getNavigateFunctions,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
@@ -18,6 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { convertUTCtoISTISOString } from '@zonofi/common';
 import {
+  useNavigationService,
   useReactTableCell,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
@@ -75,7 +75,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   const [popup, setPopup] = useState<boolean>(false);
   const [selectedAction, setSelectedAction] = useState('');
   const [openCalender, setOpenCalender] = useState(false);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
   const navigate = useNavigate();
 
   const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllGroupsQuery();

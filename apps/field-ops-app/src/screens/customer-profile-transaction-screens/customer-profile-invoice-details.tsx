@@ -16,7 +16,7 @@ import {
   BottomModal,
   FIELD_OPS_ROUTES,
   handleShare,
-  InvoiceActions,
+  SendActionTooltip,
   InvoiceDetailsScreenContent,
   NetworkStatus,
   SendInvoiceSuccessDrawer,
@@ -89,7 +89,8 @@ export const CustomerProfileInvoiceDetails: React.FC = () => {
           },
           {
             icon: (
-              <InvoiceActions
+              <SendActionTooltip
+                type="INVOICE"
                 onInvoicePress={onInvoicePress}
                 onPaymentRequest={onPaymentRequest}
                 onShareInvoice={() => {

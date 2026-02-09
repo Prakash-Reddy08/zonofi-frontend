@@ -48,7 +48,7 @@ export const ReplaceProductDrawer: React.FC<{
               onClose();
             }}
           >
-            <span className="replace-product-modal__header-text font-semibold">
+            <span className="replace-product-modal__header-text close-text font-semibold">
               {'Close'}
             </span>
           </TouchableOpacity>

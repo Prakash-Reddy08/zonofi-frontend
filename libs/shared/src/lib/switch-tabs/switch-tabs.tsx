@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router-dom';
 
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import _ from 'lodash';
 import { textInputValidate } from '@zonofi/common';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -282,7 +282,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
 
 export default SwitchTabs;
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   dropDown: {
     borderWidth: 1,
     maxHeight: 200,

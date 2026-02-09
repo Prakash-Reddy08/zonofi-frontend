@@ -22,6 +22,8 @@ import {
   SiftScreenEnum,
   ListInputItemOptions,
   ColumnKey,
+  clearSearch,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -41,6 +43,7 @@ import {
   TurnOverInvoiceValidationStatus,
   useTurnoverPendingInvoices,
 } from './hooks/use-turnover-pending-invoices';
+import { getValidationStatusClass } from '../constants/turnover-validation-status';
 
 type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
@@ -59,31 +62,6 @@ const getInvoiceStatusClass = (status: TurnOverInvoiceStatus) => {
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
     default:
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
-  }
-};
-
-const getValidationStatusClass = (
-  validationStatus: TurnOverInvoiceValidationStatus | null
-) => {
-  if (!validationStatus) {
-    return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
-  }
-  switch (validationStatus) {
-    case 'Successful':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success approved-chip';
-    case 'Parsing Failed':
-    case 'Distributor Not Found':
-    case 'Buyer Not Found':
-    case 'Invoice Data Incomplete':
-    case 'Products Unmapped':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
-    case 'Duplicate Invoice':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
-    case 'Partially Mapped':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
-    case 'Parsing the invoice':
-    default:
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
   }
 };
 
@@ -152,8 +130,10 @@ export const TurnoverPendingInvoices: React.FC<
     []
   );
 
+  const schemeType = useAppSelector(getSchemeType);
+
   const toCapitalized = (text = '') =>
-    text.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+    text?.toLowerCase().replace(/\b\w/g, (char) => char?.toUpperCase());
 
   // Filter config based on column visibility (including additional columns)
   const filteredColumnConfig = useMemo(() => {
@@ -237,6 +217,7 @@ export const TurnoverPendingInvoices: React.FC<
                     inv.id
                   )
                 );
+                dispatch(clearSearch());
               }}
             >
               <GetString
@@ -268,9 +249,38 @@ export const TurnoverPendingInvoices: React.FC<
           </span>
         ),
         validationStatus: (
-          <span className={getValidationStatusClass(inv.validationStatus)}>
-            <GetString text={inv.validationStatus || '-'} fontSize="12px" />
-          </span>
+          <div className="turnover-pending-invoices-validation-status-cell">
+            {inv.validationStatuses.length === 0 ? (
+              <span
+                className={getValidationStatusClass(
+                  inv.validationStatus || 'Successful'
+                )}
+              >
+                <GetString
+                  text={inv.validationStatus || 'Successful'}
+                  fontSize="12px"
+                />
+              </span>
+            ) : (
+              <>
+                <span
+                  className={getValidationStatusClass(
+                    inv.validationStatuses[0]
+                  )}
+                >
+                  <GetString text={inv.validationStatuses[0]} fontSize="12px" />
+                </span>
+                {inv.validationStatuses.length > 1 && (
+                  <span
+                    className="turnover-pending-invoices-validation-status-more"
+                    title={inv.validationStatuses.slice(1).join(', ')}
+                  >
+                    +{inv.validationStatuses.length - 1}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
         ),
         distributorCfa: (
           <div className="turnover-pending-invoices-name-cell">
@@ -283,7 +293,7 @@ export const TurnoverPendingInvoices: React.FC<
             <div className="turnover-pending-invoices-name-cell-text">
               <GetString
                 // text={inv.distributorName}
-                text={toCapitalized(inv.distributorName)}
+                text={toCapitalized(inv?.distributorName || '')}
                 fontSize="14px"
                 fontColor="#595959"
                 fontStyle="semibold"
@@ -298,9 +308,9 @@ export const TurnoverPendingInvoices: React.FC<
           </div>
         ),
         // buyerName: inv.buyerName,
-        buyerName: toCapitalized(inv.buyerName),
+        buyerName: toCapitalized(inv?.buyerName || ''),
         invoiceSkus: String(inv.invoiceSkus),
-        invoiceAmount: getFormattedAmount(inv.invoiceAmount),
+        invoiceAmount: getFormattedAmount(inv?.invoiceAmount || 0),
         taxableValue:
           inv.taxableValue !== null
             ? getFormattedAmount(inv.taxableValue)
@@ -309,8 +319,7 @@ export const TurnoverPendingInvoices: React.FC<
           inv.gst_percentage !== null ? `${inv.gst_percentage}%` : '-',
         gst_amount:
           inv.gst_amount !== null ? getFormattedAmount(inv.gst_amount) : '-',
-        discount:
-          inv.discount !== null ? getFormattedAmount(inv.discount) : '-',
+        discount: inv.discount !== null ? `${inv.discount} %` : '-',
         secondary_discount:
           inv.secondary_discount !== null
             ? getFormattedAmount(inv.secondary_discount)
@@ -326,7 +335,10 @@ export const TurnoverPendingInvoices: React.FC<
         cess: inv.cess !== null ? String(inv.cess) : '-',
         approved_rejected_by: inv.approved_rejected_by || '-',
         contributionSkus: inv.contributionSkus || '-',
-        contributionAmount: getFormattedAmount(inv.contributionAmount) || '-',
+        contributionAmount:
+          schemeType === 'POINTS'
+            ? inv.contributionAmount?.toString() || '-'
+            : getFormattedAmount(inv.contributionAmount) || '-',
       };
     });
   }, [invoices, navigate]);

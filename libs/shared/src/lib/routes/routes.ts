@@ -501,6 +501,10 @@ export const ALL_ROUTES = {
     method: (funnelName: string) =>
       `/admin/grow-dashboard/${funnelName}/customer`,
   },
+  GROW_QUERY_DETAILS: {
+    path: '/admin/grow-dashboard/queries/details',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {

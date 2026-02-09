@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -6,6 +6,7 @@ import {
   TurnoverSchemeData,
   useLazyGetTurnoverCustomersQuery,
   useLazyGetTurnoverInvoicesQuery,
+  useGetWorkspaceSlabsQuery,
 } from '@zonofi/graph-ql-store';
 import {
   useAppSelector,
@@ -17,11 +18,16 @@ import {
   addListInputItems,
   updateListInputItem,
   dispatch,
+  updateAppliedFilters,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 import { turnoverSchemeCustomerConfig } from '../configs/turnover-scheme-customers';
 import { turnoverSchemeInvoicesConfig } from '../configs/turnover-scheme-invoices';
+import { mapValidationStatus } from '../../constants/turnover-validation-status';
+import { TurnOverInvoiceValidationStatus } from '../../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
 
 export type TurnOverSchemeSlab = {
   slabId: 'slab-1' | 'slab-2' | 'slab-3';
@@ -32,7 +38,7 @@ export type TurnOverSchemeSlab = {
 
 export type TurnOverSchemeSummaryDetails = {
   schemeName: string;
-  status: 'Active' | 'Expired' | 'Upcoming';
+  status: 'Active' | 'Expired' | 'Upcoming' | 'Disabled';
   schemeCode: string;
   startDate: string;
   endDate: string;
@@ -74,6 +80,7 @@ export type TurnOverSchemeInvoice = {
   invoiceNumber: string;
   invoiceDate: string;
   status: TurnOverSchemeInvoiceStatus;
+  validationStatus: TurnOverInvoiceValidationStatus | null;
   seller: {
     name: string;
     contactName: string;
@@ -121,7 +128,8 @@ const getDurationLabel = (
 // Helper to determine which slab a customer belongs to based on contribution amount
 const getCustomerSlab = (
   contributionAmount: number,
-  slabs: TurnOverSchemeSlab[]
+  slabs: TurnOverSchemeSlab[],
+  schemeType?: string
 ): { slabName: string; slabTargetAmount: number } => {
   if (!slabs || slabs.length === 0) {
     return { slabName: 'Slab 1', slabTargetAmount: 0 };
@@ -130,10 +138,13 @@ const getCustomerSlab = (
   // Sort slabs by reachAmount in ascending order
   const sortedSlabs = [...slabs].sort((a, b) => a.reachAmount - b.reachAmount);
 
+  // For POINTS schemes, reachAmount is already in display units
+  // For other schemes, multiply by 100 to get display units
+  const multiplier = schemeType === 'POINTS' ? 1 : 100;
+
   // Find the highest slab the customer has reached
-  // Slab target amount is reachAmount * 100 (as seen in the component)
   for (let i = sortedSlabs.length - 1; i >= 0; i--) {
-    const slabTargetAmount = sortedSlabs[i].reachAmount * 100;
+    const slabTargetAmount = sortedSlabs[i].reachAmount * multiplier;
     if (contributionAmount >= slabTargetAmount) {
       return {
         slabName: sortedSlabs[i].slabName,
@@ -146,7 +157,7 @@ const getCustomerSlab = (
   const firstSlab = sortedSlabs[0];
   return {
     slabName: firstSlab.slabName,
-    slabTargetAmount: firstSlab.reachAmount * 100,
+    slabTargetAmount: firstSlab.reachAmount * multiplier,
   };
 };
 
@@ -166,7 +177,9 @@ const transformToSummaryDetails = (
 
   return {
     schemeName: scheme.name,
-    status: getSchemeStatus(scheme.start_date, scheme.end_date),
+    status: scheme.is_disabled
+      ? 'Disabled'
+      : getSchemeStatus(scheme.start_date, scheme.end_date),
     schemeCode: scheme.code,
     startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
     endDate: scheme.end_date
@@ -185,7 +198,7 @@ const transformToSummaryDetails = (
   };
 };
 
-export const useTurnoverSchemeDetails = () => {
+export const useTurnoverSchemeDetails = (schemeType?: string) => {
   const { id: schemeId } = useParams<{ id: string }>();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -222,6 +235,75 @@ export const useTurnoverSchemeDetails = () => {
   const [fetchInvoiceFilterOptions, { data: invoiceFilterOptionsData }] =
     useLazyGetTurnoverInvoicesQuery();
 
+  // Fetch workspace-level slabs (slabs were moved from scheme-level to workspace-level)
+  const { data: workspaceSlabs = [] } = useGetWorkspaceSlabsQuery(
+    {
+      sellerWorkspaceId: workspaceId,
+      workspaceId: workspaceId,
+    },
+    { skip: !workspaceId }
+  );
+
+  // Convert workspace slabs to TurnOverSchemeSlab format for filter, summary, and customer slab calculation
+  const slabsFromWorkspace: TurnOverSchemeSlab[] = useMemo(() => {
+    if (!workspaceSlabs || workspaceSlabs.length === 0) return [];
+    return workspaceSlabs.map((ws, index) => ({
+      slabId: `slab-${index + 1}` as 'slab-1' | 'slab-2' | 'slab-3',
+      slabName: `Slab ${index + 1}`,
+      reachAmount: ws.contribution || 0,
+      rewardTitle: `Reward: ${ws.reward || ''}`,
+    }));
+  }, [workspaceSlabs]);
+
+  // Derive slabs from customer tab data when workspace slabs is empty (no extra API call - uses same data as customer list)
+  const selectedSlabIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.slab
+  );
+  const derivedSlabsRef = useRef<TurnOverSchemeSlab[]>([]);
+
+  useEffect(() => {
+    derivedSlabsRef.current = [];
+  }, [schemeId]);
+
+  const slabsFromCustomerData: TurnOverSchemeSlab[] = useMemo(() => {
+    if (workspaceSlabs.length > 0) return [];
+
+    // Only derive from unfiltered data - when slab filter is applied, keep previous slabs
+    if (selectedSlabIds.length > 0) return derivedSlabsRef.current;
+
+    const data = (customersData as any)?.data || customersData;
+    const customers = data?.turnover_customer || [];
+
+    const contributions = customers
+      .map((c: any) => Number(c.contribution_amount) || 0)
+      .filter((c: number) => c > 0);
+
+    if (contributions.length === 0) return derivedSlabsRef.current;
+
+    const sorted = [...contributions].sort((a, b) => a - b);
+    const n = Math.min(3, sorted.length);
+    const slabs: TurnOverSchemeSlab[] = [];
+
+    for (let i = 0; i < n; i++) {
+      const startIdx = Math.floor((i * sorted.length) / n);
+      const minContrib = sorted[startIdx] ?? 0;
+      slabs.push({
+        slabId: `slab-${i + 1}` as 'slab-1' | 'slab-2' | 'slab-3',
+        slabName: `Slab ${i + 1}`,
+        reachAmount: Math.floor(minContrib / 100),
+        rewardTitle: '',
+      });
+    }
+
+    derivedSlabsRef.current = slabs;
+    return slabs;
+  }, [workspaceSlabs.length, customersData, selectedSlabIds.length]);
+
+  // Use workspace slabs when available, otherwise slabs derived from customer data
+  const effectiveSlabs: TurnOverSchemeSlab[] =
+    slabsFromWorkspace.length > 0 ? slabsFromWorkspace : slabsFromCustomerData;
+
   // State for customer IDs from scheme contributions
   const [schemeCustomerIds, setSchemeCustomerIds] = useState<string[]>([]);
   // State for invoice IDs from invoice lines
@@ -239,6 +321,8 @@ export const useTurnoverSchemeDetails = () => {
     startDate: new Date(),
     endDate: new Date(),
   });
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
 
   useEffect(() => {
     setSelectedTab(type);
@@ -374,16 +458,14 @@ export const useTurnoverSchemeDetails = () => {
     });
   }, [schemeId, workspaceId, fetchSummaryAggregates]);
 
-  // Populate slab filter options when scheme data is loaded
+  // Populate slab filter options from workspace slabs or customer-derived slabs
   useEffect(() => {
-    if (schemeData && schemeData.turnover_scheme_slabs) {
-      const slabInputItems = schemeData.turnover_scheme_slabs.map(
-        (slab, index) => ({
-          id: `slab-${index + 1}`,
-          value: `Slab ${index + 1}`,
-          selected: false,
-        })
-      );
+    if (effectiveSlabs.length > 0) {
+      const slabInputItems = effectiveSlabs.map((slab, index) => ({
+        id: `slab-${index + 1}`,
+        value: `Slab ${index + 1}`,
+        selected: false,
+      }));
 
       dispatch(
         addListInputItems({
@@ -392,7 +474,7 @@ export const useTurnoverSchemeDetails = () => {
         })
       );
     }
-  }, [schemeData, dispatch]);
+  }, [effectiveSlabs, dispatch]);
 
   // Transform API data to summary details with aggregated KPIs
   const turnOverSchemeSummaryDetails = useMemo(() => {
@@ -414,6 +496,12 @@ export const useTurnoverSchemeDetails = () => {
         totalContributionAmount: 0,
       },
       slabs: [],
+    };
+
+    // Use workspace-level slabs or customer-derived slabs for summary
+    const summaryWithSlabs = {
+      ...baseSummary,
+      slabs: effectiveSlabs,
     };
 
     // Calculate KPIs from aggregated data
@@ -455,7 +543,7 @@ export const useTurnoverSchemeDetails = () => {
       const ourProductsAmount = totalContributionAmount;
 
       return {
-        ...baseSummary,
+        ...summaryWithSlabs,
         kpis: {
           totalCustomers,
           totalInvoices,
@@ -467,8 +555,8 @@ export const useTurnoverSchemeDetails = () => {
       };
     }
 
-    return baseSummary;
-  }, [schemeData, summaryAggregatesData]);
+    return summaryWithSlabs;
+  }, [schemeData, summaryAggregatesData, effectiveSlabs]);
 
   // Build where clause for customers query
   const buildCustomersWhereClause = useCallback(() => {
@@ -543,7 +631,8 @@ export const useTurnoverSchemeDetails = () => {
           const slabIndex = parseInt(slabId.replace('slab-', '')) - 1;
           if (slabIndex >= 0 && slabIndex < sortedSlabs.length) {
             const slab = sortedSlabs[slabIndex];
-            const slabTargetAmount = slab.reachAmount * 100;
+            const multiplier = schemeType === 'POINTS' ? 1 : 100;
+            const slabTargetAmount = slab.reachAmount * multiplier;
 
             if (slabIndex === sortedSlabs.length - 1) {
               // Last slab: >= target amount
@@ -551,7 +640,7 @@ export const useTurnoverSchemeDetails = () => {
             } else {
               // Intermediate slab: >= current target and < next target
               const nextSlab = sortedSlabs[slabIndex + 1];
-              const nextTargetAmount = nextSlab.reachAmount * 100;
+              const nextTargetAmount = nextSlab.reachAmount * multiplier;
               contributionRanges.push({
                 _gte: slabTargetAmount,
                 _lt: nextTargetAmount,
@@ -592,6 +681,40 @@ export const useTurnoverSchemeDetails = () => {
     turnOverSchemeSummaryDetails.slabs,
   ]);
 
+  // Build GraphQL order_by for customers from sort column and direction
+  const getCustomersOrderBy = useCallback(() => {
+    const dir = sortDirection === 'ASC' ? ('asc' as const) : ('desc' as const);
+    if (selectedTab !== 'customers') return [{ customer_name: 'asc' as const }];
+    switch (sortBy) {
+      case 'totalInvoices':
+        return [{ total_invoice: dir }];
+      case 'invoicesAmount':
+        return [{ total_invoice_amount: dir }];
+      case 'contributionSKUs':
+        return [{ scheme_sku_count: dir }];
+      case 'contributionAmount':
+        return [{ contribution_amount: dir }];
+      default:
+        return [{ customer_name: 'asc' as const }];
+    }
+  }, [sortBy, sortDirection, selectedTab]);
+
+  // Build GraphQL order_by for invoices from sort column and direction
+  const getInvoicesOrderBy = useCallback(() => {
+    const dir = sortDirection === 'ASC' ? ('asc' as const) : ('desc' as const);
+    if (selectedTab !== 'invoices') return [{ created_at: 'desc' as const }];
+    switch (sortBy) {
+      case 'invoicesAmount':
+        return [{ invoice_amount: dir }];
+      case 'orderedSKUs':
+        return [{ turnoverinvoice_lines_aggregate: { count: dir } }];
+      case 'contributionSKUs':
+        return [{ turnoverinvoice_lines_aggregate: { count: dir } }];
+      default:
+        return [{ created_at: 'desc' as const }];
+    }
+  }, [sortBy, sortDirection, selectedTab]);
+
   // Fetch customers when dependencies change
   const fetchCustomersList = useCallback(
     (resetPage = false) => {
@@ -604,6 +727,7 @@ export const useTurnoverSchemeDetails = () => {
 
       const offset = (currentPage - 1) * pageSize;
       const whereClause = buildCustomersWhereClause();
+      const orderBy = getCustomersOrderBy();
 
       fetchCustomers({
         sellerWorkspaceId: workspaceId,
@@ -611,7 +735,7 @@ export const useTurnoverSchemeDetails = () => {
           turnover_customer: {
             __args: {
               ...(whereClause && { where: whereClause }),
-              order_by: [{ customer_name: 'asc' }],
+              order_by: orderBy,
               limit: pageSize,
               offset: offset,
             },
@@ -642,6 +766,7 @@ export const useTurnoverSchemeDetails = () => {
       pageNo,
       pageSize,
       buildCustomersWhereClause,
+      getCustomersOrderBy,
       fetchCustomers,
     ]
   );
@@ -813,6 +938,7 @@ export const useTurnoverSchemeDetails = () => {
 
       const offset = (currentPage - 1) * pageSize;
       const whereClause = buildInvoicesWhereClause();
+      const orderBy = getInvoicesOrderBy();
 
       fetchInvoices({
         sellerWorkspaceId: workspaceId,
@@ -820,7 +946,7 @@ export const useTurnoverSchemeDetails = () => {
           turnoverinvoice: {
             __args: {
               ...(whereClause && { where: whereClause }),
-              order_by: [{ created_at: 'desc' }],
+              order_by: orderBy,
               limit: pageSize,
               offset: offset,
             },
@@ -859,6 +985,7 @@ export const useTurnoverSchemeDetails = () => {
       pageNo,
       pageSize,
       buildInvoicesWhereClause,
+      getInvoicesOrderBy,
       fetchInvoices,
     ]
   );
@@ -1032,7 +1159,7 @@ export const useTurnoverSchemeDetails = () => {
 
     const transformed = customers.map((customer: any) => {
       const contributionAmount = Number(customer.contribution_amount) || 0;
-      const slab = getCustomerSlab(contributionAmount, slabs);
+      const slab = getCustomerSlab(contributionAmount, slabs, schemeType);
 
       return {
         id: customer.id || customer.customer_id || '',
@@ -1088,6 +1215,7 @@ export const useTurnoverSchemeDetails = () => {
         invoiceNumber: invoice.invoice_number || '-',
         invoiceDate,
         status: mapInvoiceStatus(invoice.status),
+        validationStatus: mapValidationStatus(invoice.validationStatus),
         seller: {
           name: invoice.sellername || '-',
           contactName: invoice.sellername || '-', // Using sellername as contactName if available
@@ -1099,87 +1227,6 @@ export const useTurnoverSchemeDetails = () => {
       };
     });
   }, [invoicesData, schemeId]);
-
-  // Mock data - remove this after integration is complete
-  const turnOverSchemeInvoicesMock: TurnOverSchemeInvoice[] = [
-    {
-      id: 'inv-1',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'PENDING',
-      seller: { name: 'Agra Chemicals Pvt Ltd', contactName: 'Nisha Patel' },
-      buyerName: 'Vihaan Bhat',
-      invoicesAmount: 20000,
-      orderedSKUs: 25,
-      contributionSKUs: 6,
-    },
-    {
-      id: 'inv-2',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'REJECTED',
-      seller: { name: 'Haldirams Foods Ltd', contactName: 'Saanvi Sharma' },
-      buyerName: 'Aditya Iyer',
-      invoicesAmount: 70000,
-      orderedSKUs: 15,
-      contributionSKUs: 1,
-    },
-    {
-      id: 'inv-3',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'APPROVED',
-      seller: { name: 'Durables India Pvt Ltd', contactName: 'Atharv Reddy' },
-      buyerName: 'Nisha Saxena',
-      invoicesAmount: 53415,
-      orderedSKUs: 7,
-      contributionSKUs: 2,
-    },
-    {
-      id: 'inv-4',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'APPROVED',
-      seller: { name: 'Federal Mogul Goetze India Ltd', contactName: 'Phone' },
-      buyerName: 'Navya Sharma',
-      invoicesAmount: 32394,
-      orderedSKUs: 15,
-      contributionSKUs: 1,
-    },
-    {
-      id: 'inv-5',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'APPROVED',
-      seller: { name: 'Emami Agrotech Ltd', contactName: 'Diya Singh' },
-      buyerName: 'Diya Menon',
-      invoicesAmount: 50377,
-      orderedSKUs: 9,
-      contributionSKUs: 4,
-    },
-    {
-      id: 'inv-6',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'Pending (Duplicate)',
-      seller: { name: 'Kwality Limited', contactName: 'Meera Verma' },
-      buyerName: 'Tara Gupta',
-      invoicesAmount: 82562,
-      orderedSKUs: 16,
-      contributionSKUs: 4,
-    },
-    {
-      id: 'inv-7',
-      invoiceNumber: 'INV001',
-      invoiceDate: '10/11/2025',
-      status: 'APPROVED',
-      seller: { name: 'Jindal Stainless Ltd', contactName: 'Aditi Nair' },
-      buyerName: 'Pari Nair',
-      invoicesAmount: 80618,
-      orderedSKUs: 8,
-      contributionSKUs: 2,
-    },
-  ];
 
   // Filtering is now handled in GraphQL query, so no need for in-memory filtering
   const filteredInvoices = turnOverSchemeInvoices;
@@ -1204,11 +1251,26 @@ export const useTurnoverSchemeDetails = () => {
   const startRecord = totalCount === 0 ? 0 : (safePageNo - 1) * pageSize + 1;
   const endRecord = Math.min(totalCount, safePageNo * pageSize);
 
-  // For both customers and invoices, pagination is handled by API
+  // For both customers and invoices, pagination and sorting are handled by API
   const paginatedList = useMemo(() => {
-    // API already handles pagination, return full list
     return activeList;
   }, [activeList, selectedTab]);
+
+  // Re-fetch when sort column/direction changes (reset to page 1)
+  const isSortInitialMount = useRef(true);
+  useEffect(() => {
+    if (isSortInitialMount.current) {
+      isSortInitialMount.current = false;
+      return;
+    }
+    if (schemeCustomerIds.length > 0 && selectedTab === 'customers') {
+      fetchCustomersList(true);
+    }
+    if (schemeInvoiceIds.length > 0 && selectedTab === 'invoices') {
+      fetchInvoicesList(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sortBy, sortDirection]);
 
   const onSelectPageSize = (size: number) => {
     setPageSize(size);
@@ -1216,9 +1278,13 @@ export const useTurnoverSchemeDetails = () => {
   };
 
   const handleTabChange = (tab: TurnoverSchemeDetailsTab) => {
+    // Clear applied filters when switching tabs so customers-tab filters don't show on invoices tab and vice versa
+    dispatch(clearAppliedFilter());
     setSelectedTab(tab);
     setPageNo(1);
     setInvoiceFilter('all');
+    setSortBy('');
+    setSortDirection('ASC');
     // Fetch invoices when switching to invoices tab
     if (tab === 'invoices' && schemeInvoiceIds.length > 0) {
       fetchInvoicesList(true);
@@ -1271,23 +1337,25 @@ export const useTurnoverSchemeDetails = () => {
           value: updatedCustomerFilters,
         })
       );
+      // Sync filters to appliedFilters so the invoice query uses the selected customer (same as clicking Apply in filter drawer)
+      dispatch(updateAppliedFilters());
 
-      // Fetch invoices when switching to invoices tab
-      // Use a longer timeout to ensure filter options are populated first
-      if (schemeInvoiceIds.length > 0) {
-        setTimeout(() => {
-          fetchInvoicesList(true);
-        }, 300);
-      }
+      // Invoice list will refetch via the effect that depends on appliedFilters.listInputItem.customers
     },
-    [appliedFilters, schemeInvoiceIds, fetchInvoicesList, dispatch]
+    [appliedFilters, schemeInvoiceIds, dispatch]
   );
 
   const activeColumnConfig =
     selectedTab === 'customers'
       ? (turnoverSchemeCustomerConfig as any)
       : (turnoverSchemeInvoicesConfig as any);
-  const columns = useReactTableCell(activeColumnConfig);
+  const columns = useReactTableCell(
+    activeColumnConfig,
+    setSortBy,
+    sortDirection,
+    (dir: string) => setSortDirection(dir),
+    SHARED_SVGS.SortIcon
+  );
 
   return {
     turnOverSchemeSummaryDetails,

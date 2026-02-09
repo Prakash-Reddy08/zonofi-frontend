@@ -74,12 +74,14 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
           <div className="billing-summary-bill-section font-semibold">
             <div className="billing-summary-bill-section-content">
               <div className="billing-summary-bill-section-content-total">
-                <span className="font-semibold">Estimated Order Value</span>
-                <span className="billing-summary-bill-section-content-total-subKey">
+                <span className="billing-summary-bill-section-content-total-key font-bold">
+                  Estimated Order Value
+                </span>
+                <span className="billing-summary-bill-section-content-total-subKey font-regular">
                   Incl. all taxes and charges
                 </span>
               </div>
-              <span className="billing-summary-bill-section-content-totalValue font-semibold">
+              <span className="billing-summary-bill-section-content-totalValue font-bold">
                 {getFormattedAmount(orderValue)}
               </span>
             </div>

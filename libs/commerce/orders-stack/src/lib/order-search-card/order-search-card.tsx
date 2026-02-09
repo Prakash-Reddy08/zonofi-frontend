@@ -18,7 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import { ActivityIndicator } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import { downloadOrder } from '../orders-list/download-order';
@@ -193,7 +193,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   right: {
     gap: 20,
     flexDirection: 'row',

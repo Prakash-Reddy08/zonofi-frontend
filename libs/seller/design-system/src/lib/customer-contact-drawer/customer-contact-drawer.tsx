@@ -38,17 +38,27 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     searchText,
     setSearchText,
     activecustomerContactDetails,
+    isSubmitting,
   } = useCustomerContactDrawer({ onClose, open, module });
+  // Stack above SearchSelectCustomersDrawer (DrawerWrapperNew uses zIndex: 999999)
+  const drawerZIndex = 1000000;
+
   return (
     <Drawer
       open={open?.isOpen}
       onClose={onClose}
       anchor="right"
+      ModalProps={{
+        slotProps: {
+          root: { style: { zIndex: drawerZIndex } },
+          backdrop: { style: { zIndex: drawerZIndex } },
+        },
+      }}
       PaperProps={{
         sx: {
           width: module === 'comms' ? '28%' : '35%',
           overflowX: 'hidden',
-          zIndex: 999999999,
+          zIndex: drawerZIndex,
         },
       }}
     >
@@ -95,7 +105,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
               >
                 <ZoAvatar
-                  title={activecustomerContactDetails.companyName}
+                  title={activecustomerContactDetails?.companyName ?? ''}
                   variant={AvatarSizeVariants.LARGE}
                   shape="round"
                 />
@@ -132,6 +142,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                   title="To which customer would you like to tag this contact?"
                   value={customerSelection.name}
                   placeholder="Select Customer"
+                  menuZIndex={drawerZIndex + 1}
                   onSelectValue={(val: string) => {
                     const findOption = options?.find(
                       (each) => each?.title === val
@@ -184,7 +195,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                     }}
                     showIcon={true}
                     inputFieldProps={{
-                      name: 'Name',
+                      name: each?.label,
                       ...(each?.inputVariant !== 'phone'
                         ? {
                             value: each.value,
@@ -302,7 +313,8 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
               size="medium"
               shape="squared"
               startIcon={<Check size={20} />}
-              isLoading={false}
+              isLoading={isSubmitting}
+              disabled={isSubmitting}
               onClick={() => {
                 addContactFn();
               }}

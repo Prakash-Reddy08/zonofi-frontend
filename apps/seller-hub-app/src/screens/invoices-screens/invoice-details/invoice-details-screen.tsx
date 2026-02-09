@@ -7,7 +7,7 @@ import {
   BottomModal,
   createBlobObj,
   handleShare,
-  InvoiceActions,
+  SendActionTooltip,
   InvoiceDetailsScreenContent,
   SELLER_WEBAPP_ROUTES,
   SendInvoiceSuccessDrawer,
@@ -114,7 +114,8 @@ export const InvoiceDetailsScreen: React.FC = () => {
               : []),
             {
               icon: (
-                <InvoiceActions
+                <SendActionTooltip
+                  type="INVOICE"
                   onInvoicePress={onInvoicePress}
                   onPaymentRequest={onPaymentRequest}
                   onShareInvoice={onShareInvoice}

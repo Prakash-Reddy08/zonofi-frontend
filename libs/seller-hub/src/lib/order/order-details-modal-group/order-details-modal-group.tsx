@@ -15,6 +15,7 @@ import {
 import { OrderDiscountLevel } from '../../constants';
 import { SuccessModal } from '../../components';
 import { ConfirmModal } from './confrim-modal';
+import { LocationModal } from '../../modals';
 
 interface ModalBaseProps {
   open: boolean;
@@ -61,6 +62,13 @@ interface OrderDetailsModalGroupProps {
     showShareButton?: boolean;
     onMainTextPress?: () => void;
   };
+  location?: ModalBaseProps & {
+    posCords: {
+      latitude: number;
+      longitude: number;
+    };
+    onLocationSelected?: (location: string) => void;
+  };
 }
 
 export const OrderDetailsModalGroup: React.FC<OrderDetailsModalGroupProps> = ({
@@ -70,6 +78,7 @@ export const OrderDetailsModalGroup: React.FC<OrderDetailsModalGroupProps> = ({
   uom,
   comfirm,
   success,
+  location,
 }) => {
   return (
     <>
@@ -91,6 +100,7 @@ export const OrderDetailsModalGroup: React.FC<OrderDetailsModalGroupProps> = ({
         />
       )}
       {comfirm && <ConfirmModal {...comfirm} />}
+      {location && <LocationModal {...location} />}
     </>
   );
 };

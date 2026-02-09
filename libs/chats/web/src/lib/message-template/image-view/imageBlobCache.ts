@@ -72,7 +72,11 @@ const enforceLRULimit = async () => {
 
   const entries: { key: string; size: number; lastUsed: number }[] = [];
 
-  for await (const cursor of metaStore) {
+  for (
+    let cursor = await metaStore.openCursor();
+    cursor;
+    cursor = await cursor.continue()
+  ) {
     entries.push({
       key: String(cursor.key),
       size: cursor.value.size,

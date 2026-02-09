@@ -12,15 +12,31 @@
   background-color: #ebf6fd;
 }
 
+.fixActionColumn.scheme-data-table
+  .generic-table.table
+  tr
+  .scheme-list-name-container-title {
+  color: #000;
+  text-transform: capitalize;
+}
+
+.fixActionColumn.scheme-data-table
+  .generic-table.table
+  tr:hover
+  .scheme-list-name-container-title {
+  color: #32a7e8;
+  text-decoration: underline;
+}
+
 .scheme-list-name-container {
   display: flex;
   flex-direction: column;
 
   &-title {
-    color: #32a7e8;
+    // color: #32a7e8;
     font-size: 14px;
     line-height: 20px;
-    text-decoration: underline;
+    // text-decoration: underline;
 
     &:hover {
       cursor: pointer;

@@ -48,6 +48,10 @@ export const useTemplates = (
 
   const [languagePopup, setLanguagePopup] = useState(false);
 
+  const [journeyActiveTab, setJourneyActiveTab] = React.useState<
+    'Default' | 'Custom'
+  >('Custom');
+
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
 
@@ -75,10 +79,11 @@ export const useTemplates = (
       sellerWorkspaceId: workspaceId,
       includeAdditionalSettings: true,
       includeAnalytics: true,
-      isPlatForm: true,
-      isTemplate: true,
+      ...(journeyActiveTab === 'Default'
+        ? { isPlatForm: true, isTemplate: true }
+        : {}),
     });
-  }, []);
+  }, [journeyActiveTab]);
 
   const getCampaignTemplateResponse = (
     templateType: SelectedTemplate,
@@ -279,5 +284,7 @@ export const useTemplates = (
     handleKeyEnter,
     getTemplates,
     botLibraryData,
+    journeyActiveTab,
+    setJourneyActiveTab,
   };
 };

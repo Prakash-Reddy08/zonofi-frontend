@@ -48,6 +48,17 @@ export const useGrowDashboard = () => {
     });
     return conversationId;
   }, [getCustomerFunnelAPIResponse]);
+
+  const queriesId = useMemo(() => {
+    let queriesId = '';
+    getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
+      if (i.name === 'Queries') {
+        queriesId = i.id;
+      }
+    });
+    return queriesId;
+  }, [getCustomerFunnelAPIResponse]);
+
   const updateFunnelName = (newFunnelName: string) => {
     if (params.funnelName !== newFunnelName) {
       navigate(`/admin/grow-dashboard/${newFunnelName}`);
@@ -72,6 +83,7 @@ export const useGrowDashboard = () => {
       sellerWorkspaceId: workspaceId,
     });
   };
+
   useEffect(() => {
     if (
       !getCustomerFunnelAPIResponse.isSuccess &&
@@ -303,5 +315,6 @@ export const useGrowDashboard = () => {
     setOpenFunnelSettings,
     pinnedFunnelId,
     onPinnedFunnelClick,
+    queriesId,
   };
 };

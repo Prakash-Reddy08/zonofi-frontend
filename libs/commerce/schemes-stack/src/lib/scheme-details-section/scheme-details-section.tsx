@@ -45,9 +45,9 @@ export const SchemeDetailsSection: React.FC<SchemeDetailsSectionProps> = ({
     </View>
   );
 };
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   heading: {
     fontSize: 16,
     paddingLeft: 10,

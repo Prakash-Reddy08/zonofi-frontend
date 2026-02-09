@@ -178,11 +178,6 @@ export const PriceList: React.FC = () => {
     });
   }, []);
 
-  // const navigateFunctions = useAppSelector(getNavigateFunctions);
-  // const goToUploadCfa = () => {
-  //   return navigateFunctions.navigateToUploadCfa();
-  // };
-
   const onSelectPage = (pageSize: number) => {
     // dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);

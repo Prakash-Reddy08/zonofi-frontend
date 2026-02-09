@@ -52,25 +52,6 @@ export const Octicons_export = Octicons;
 export const SimpleLineIcons_export = SimpleLineIcons;
 export const Zocial_export = Zocial;
 
-export {
-  MaterialIcons,
-  MaterialCommunityIcons,
-  FontAwesome,
-  FontAwesome5,
-  Ionicons,
-  Feather,
-  AntDesign,
-  Entypo,
-  EvilIcons,
-  Foundation,
-  Octicons,
-  SimpleLineIcons,
-  Zocial,
-  createIconSet,
-  createIconSetFromFontello,
-  createIconSetFromIcoMoon,
-};
-
 export default Icon;
 export {
   MaterialIcons,

@@ -3,11 +3,13 @@ import { ColumnConfig, CFAListColumnKey } from '../model';
 export const listCfaConfig: Record<CFAListColumnKey, ColumnConfig> = {
   cfaName: {
     name: 'CFA Name',
-    field: 'avatarNameStatus',
+    // field: 'avatarNameStatus',
+    field: 'component',
+    // size: 300,
   },
-  status: {
-    name: 'Status',
-    field: 'customerListStatusTag',
+  gst: {
+    name: 'GST',
+    minSize: 200,
   },
   mobile: {
     name: 'Mobile Number',

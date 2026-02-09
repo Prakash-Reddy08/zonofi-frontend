@@ -228,7 +228,7 @@ export const useSalesTeamCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     checkins: '',
     noOfOrders: renderFooterContentItem(
@@ -238,7 +238,7 @@ export const useSalesTeamCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     paymentCollected: renderFooterContentItem(
       {
@@ -256,7 +256,7 @@ export const useSalesTeamCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     payments: renderFooterContentItem(
       {
@@ -265,7 +265,7 @@ export const useSalesTeamCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     paymentCollectedByUpi: renderFooterContentItem(
       {
@@ -280,7 +280,7 @@ export const useSalesTeamCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     paymentCollectedByCash: renderFooterContentItem(
       {
@@ -295,7 +295,7 @@ export const useSalesTeamCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
     paymentCollectedByCheque: renderFooterContentItem(
       {
@@ -311,7 +311,7 @@ export const useSalesTeamCheckinReport = () => {
       },
       theme,
       false,
-      -30
+      0
     ),
   };
 

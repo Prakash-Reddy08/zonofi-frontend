@@ -4,13 +4,14 @@ import {
   DispatchNoteDetailsContent,
   useDispatchNoteDetails,
 } from '@zonofi/seller-hub';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 
 export const DispatchNoteDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const dispatchDocNo = searchParams.get('dispatchDocNo');
   const dispatchStatus = searchParams.get('dispatchStatus');
+  const navigate = useNavigate();
 
   const {
     dispatchNoteDetails,
@@ -32,6 +33,11 @@ export const DispatchNoteDetailsScreen: React.FC = () => {
             ),
           }),
         subtitle: 'Dispatch Note',
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
         rightIcons: [
           ...(hideDownload
             ? []

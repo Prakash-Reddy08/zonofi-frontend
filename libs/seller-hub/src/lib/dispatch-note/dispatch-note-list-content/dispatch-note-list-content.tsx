@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useDispatchNoteList } from '../hooks/use-dispatch-note-list';
 import {
   APP_TYPE,
@@ -6,12 +6,15 @@ import {
   DispatchList,
   getAppType,
   getSearchKey,
+  getSelectedItemIds,
+  getSendType,
   updateExtraDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useScroll } from '../../hooks';
 import {
   ChipFilters,
+  CommonButton,
   EmptyStateView,
   EndListView,
   ListSkeleton,
@@ -30,12 +33,17 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 interface DispatchNoteListContentProps {
+  setDispatchNoteData?: React.Dispatch<React.SetStateAction<DispatchList[]>>;
   searchConfig?: SearchConfig;
   setShowSearch?: (val: boolean) => void;
 }
 export const DispatchNoteListContent: React.FC<
   DispatchNoteListContentProps
-> = ({ searchConfig = {} as SearchConfig, setShowSearch = () => {} }) => {
+> = ({
+  setDispatchNoteData = () => {},
+  searchConfig = {} as SearchConfig,
+  setShowSearch = () => {},
+}) => {
   const navigate = useNavigate();
   const {
     dispatchNoteListData,
@@ -49,6 +57,8 @@ export const DispatchNoteListContent: React.FC<
 
   const apptype = useAppSelector(getAppType);
   const searchKey = useAppSelector(getSearchKey);
+  const sendType = useAppSelector(getSendType);
+  const selectedDispatchIds = useAppSelector(getSelectedItemIds);
 
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
@@ -57,6 +67,16 @@ export const DispatchNoteListContent: React.FC<
     apptype === APP_TYPE.FIELDS_OPS
       ? { search: searchComponents({ searchConfig, setShowSearch }) }
       : undefined;
+
+  useEffect(() => {
+    setDispatchNoteData(dispatchNoteListData ?? []);
+  }, [dispatchNoteListData]);
+
+  const onContinuePress = () => {
+    const routeToNavigate =
+      apptype === APP_TYPE.SELLER_HUB ? SELLER_WEBAPP_ROUTES : FIELD_OPS_ROUTES;
+    navigate(routeToNavigate.VIEW_SELECTED_DISPATCH_NOTES);
+  };
 
   const onDispatchNotePress = (dispatchNote: DispatchList) => {
     if (!dispatchNote?.id) return;
@@ -82,66 +102,77 @@ export const DispatchNoteListContent: React.FC<
   };
 
   return (
-    <div
-      className="dispatch-note-list-content"
-      onScroll={onScroll}
-      ref={scrollRef}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-    >
-      {chips && (
-        <ChipFilters
-          sections={chips}
-          chipFilterStyles={{
-            marginTop: '-12px',
-            marginLeft: '-16px',
-            alignSelf: 'flex-start',
-            width: 'calc(100% + 32px)',
-            position: 'sticky',
-            top: '-16px',
-            left: '-16px',
-            ...(apptype === APP_TYPE.FIELDS_OPS &&
-              searchConfig?.enabled && { padding: 0 }),
-          }}
-          {...(searchProp && searchProp)}
-        />
-      )}
-      {!searchConfig?.enabled && searchKey.length > 0 && (
-        <div className="dispatch-note-search-info font-regular">
-          <span className="">
-            RESULTS FOR{' '}
-            <span className="font-semibold">{`"${searchKey}"`}</span>
-          </span>
-          <span className="clear-btn font-semibold" onClick={onSearchCancel}>
-            CLEAR
-          </span>
+    <>
+      <div
+        className="dispatch-note-list-content"
+        onScroll={onScroll}
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        {chips && (
+          <ChipFilters
+            sections={chips}
+            chipFilterStyles={{
+              marginTop: '-12px',
+              marginLeft: '-16px',
+              alignSelf: 'flex-start',
+              width: 'calc(100% + 32px)',
+              position: 'sticky',
+              top: '-16px',
+              left: '-16px',
+              ...(apptype === APP_TYPE.FIELDS_OPS &&
+                searchConfig?.enabled && { padding: 0 }),
+            }}
+            {...(searchProp && searchProp)}
+          />
+        )}
+        {!searchConfig?.enabled && searchKey.length > 0 && (
+          <div className="dispatch-note-search-info font-regular">
+            <span className="">
+              RESULTS FOR{' '}
+              <span className="font-semibold">{`"${searchKey}"`}</span>
+            </span>
+            <span className="clear-btn font-semibold" onClick={onSearchCancel}>
+              CLEAR
+            </span>
+          </div>
+        )}
+        {isLoading ? (
+          <ListSkeleton className="dispatch-note-list-screen-skeleton" />
+        ) : isEmpty(dispatchNoteListData) ? (
+          <EmptyStateView
+            imageSrc={SVGS.NoInvoicesFound}
+            message={'No Dispatch Notes Found'}
+          />
+        ) : (
+          <>
+            {dispatchNoteListData?.map((dispatchNote) => (
+              <DispatchNoteCard
+                key={dispatchNote?.id}
+                item={dispatchNote}
+                onDeletePress={() => {}}
+                isDisable={false}
+                showDeletion={false}
+                onDispatchNotePress={() => onDispatchNotePress(dispatchNote)}
+                showSelection={sendType?.length !== 0}
+              />
+            ))}
+            <div ref={lastItemRef} className="dispatch-note-last-item" />
+            {!isEndOfList && <SpinnerLoader />}
+            {isEndOfList && <EndListView />}
+          </>
+        )}
+      </div>
+      {selectedDispatchIds?.length > 0 && (
+        <div className="continue-bottom-button">
+          <CommonButton
+            text="View Selected Dispatch Notes"
+            onPress={onContinuePress}
+          />
         </div>
       )}
-      {isLoading ? (
-        <ListSkeleton className="dispatch-note-list-screen-skeleton" />
-      ) : isEmpty(dispatchNoteListData) ? (
-        <EmptyStateView
-          imageSrc={SVGS.NoInvoicesFound}
-          message={'No Dispatch Notes Found'}
-        />
-      ) : (
-        <>
-          {dispatchNoteListData?.map((dispatchNote) => (
-            <DispatchNoteCard
-              key={dispatchNote?.id}
-              dispatchNoteItem={dispatchNote}
-              onDeletePress={() => {}}
-              isDisable={false}
-              showDeletion={false}
-              onDispatchNotePress={() => onDispatchNotePress(dispatchNote)}
-            />
-          ))}
-          <div ref={lastItemRef} className="dispatch-note-last-item" />
-          {!isEndOfList && <SpinnerLoader />}
-          {isEndOfList && <EndListView />}
-        </>
-      )}
-    </div>
+    </>
   );
 };

@@ -6,6 +6,7 @@ import {
   GrowDashboardFunnelView,
   GrowDashboardInitView,
   FunnelSettings,
+  GrowQueries,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
 import { LoadingSpinner } from '@zonofi/shared';
@@ -32,6 +33,7 @@ export const GrowDashboard: React.FC = () => {
     openFunnelSettings,
     setOpenFunnelSettings,
     pinnedFunnelId,
+    queriesId,
     onPinnedFunnelClick,
   } = useGrowDashboard();
 
@@ -74,6 +76,8 @@ export const GrowDashboard: React.FC = () => {
               id={conversationId}
               isListView={isListView}
             />
+          ) : activeTabId === queriesId ? (
+            <GrowQueries />
           ) : (
             <GrowDashboardFunnelView
               id={activeTabId}
@@ -83,6 +87,7 @@ export const GrowDashboard: React.FC = () => {
               openFunnelSettings={() => setOpenFunnelSettings(true)}
             />
           )}
+          {/* <GrowQueryDetails /> */}
           {openFunnelSettings && (
             <FunnelSettings
               onClose={() => setOpenFunnelSettings(false)}
