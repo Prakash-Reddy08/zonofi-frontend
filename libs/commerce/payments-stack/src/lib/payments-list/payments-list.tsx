@@ -115,67 +115,131 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
   const getRowCellDataMap = (PaymentsList: PaymentList[]) => {
     return PaymentsList.map((item: PaymentList) => {
       return {
-        paymentId: {
-          title: (
-            <span
-              onClick={() => {
-                onOpenDetails(item?.id, item?.customerName);
-              }}
-              className="payment-screen-title primary-font-regular"
-            >
-              {item?.paymentRefCode ? item?.paymentRefCode : '<Not Available>'}
-            </span>
-          ),
-          image: checkBoxEnable ? (
-            <img
-              src={
-                selectedPaymentIds.some(
-                  (obj) => obj?.paymentId === item.paymentRefCode
-                )
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.CheckBoxDefault
-              }
-              alt="selectedPayment"
-              width={'15px'}
-              height={'15px'}
-              onClick={() => {
-                selectedPaymentIds?.some(
-                  (obj) => obj.paymentId === item?.paymentRefCode
-                )
-                  ? setSelectedPaymentIds(
-                      selectedPaymentIds.filter(
-                        (x) => x.paymentId !== item?.paymentRefCode
+        // paymentId: {
+        //   title: (
+        //     <span
+        //       onClick={() => {
+        //         onOpenDetails(item?.id, item?.customerName);
+        //       }}
+        //       className="payment-screen-title primary-font-regular"
+        //     >
+        //       {item?.paymentRefCode ? item?.paymentRefCode : '<Not Available>'}
+        //     </span>
+        //   ),
+        //   image: checkBoxEnable ? (
+        //     <img
+        //       src={
+        //         selectedPaymentIds.some(
+        //           (obj) => obj?.paymentId === item.paymentRefCode
+        //         )
+        //           ? SHARED_SVGS.CheckBoxBlueSVG
+        //           : SHARED_SVGS.CheckBoxDefault
+        //       }
+        //       alt="selectedPayment"
+        //       width={'15px'}
+        //       height={'15px'}
+        //       onClick={() => {
+        //         selectedPaymentIds?.some(
+        //           (obj) => obj.paymentId === item?.paymentRefCode
+        //         )
+        //           ? setSelectedPaymentIds(
+        //               selectedPaymentIds.filter(
+        //                 (x) => x.paymentId !== item?.paymentRefCode
+        //               )
+        //             )
+        //           : setSelectedPaymentIds([
+        //               ...selectedPaymentIds,
+        //               {
+        //                 paymentId: item?.paymentRefCode,
+        //                 paymentDate: item?.paymentDate,
+        //                 amount: item?.amountPaid,
+        //                 paymentType: item?.paymentType,
+        //                 invoiceRefCode: item?.invoices
+        //                   ?.map((x) => x.docNumber)
+        //                   .join(','),
+        //                 paymentRefCode: item?.paymentRefCode,
+        //                 status: item?.status,
+        //                 inviteId: item?.inviteId,
+        //               } as SelectedPaymentsList,
+        //             ]);
+        //       }}
+        //       style={{
+        //         marginLeft: 4,
+        //       }}
+        //     />
+        //   ) : null,
+        //   isHyperLink: true,
+        //   navigate: () =>
+        //     // handleNavigate(
+        //     //   item?.id
+        //     //   // item?.paymentRefCode
+        //     // ),
+        //     onOpenDetails(item?.id, item?.customerName),
+        // },
+
+        paymentId: (
+          <div
+            id="generic-table-cell-text"
+            className="payment-id-container"
+            onClick={() => {
+              onOpenDetails(item?.id, item?.customerName);
+            }}
+          >
+            {checkBoxEnable && (
+              <div
+                className="payment-checkbox"
+                onClick={(e) => {
+                  e.stopPropagation();
+
+                  selectedPaymentIds.some(
+                    (obj) => obj.paymentId === item?.paymentRefCode
+                  )
+                    ? setSelectedPaymentIds(
+                        selectedPaymentIds.filter(
+                          (x) => x.paymentId !== item?.paymentRefCode
+                        )
                       )
+                    : setSelectedPaymentIds([
+                        ...selectedPaymentIds,
+                        {
+                          paymentId: item?.paymentRefCode,
+                          paymentDate: item?.paymentDate,
+                          amount: item?.amountPaid,
+                          paymentType: item?.paymentType,
+                          invoiceRefCode: item?.invoices
+                            ?.map((x) => x.docNumber)
+                            .filter(Boolean)
+                            .join(','),
+                          paymentRefCode: item?.paymentRefCode,
+                          status: item?.status,
+                          inviteId: item?.inviteId,
+                        },
+                      ]);
+                }}
+              >
+                <img
+                  src={
+                    selectedPaymentIds.some(
+                      (obj) => obj.paymentId === item?.paymentRefCode
                     )
-                  : setSelectedPaymentIds([
-                      ...selectedPaymentIds,
-                      {
-                        paymentId: item?.paymentRefCode,
-                        paymentDate: item?.paymentDate,
-                        amount: item?.amountPaid,
-                        paymentType: item?.paymentType,
-                        invoiceRefCode: item?.invoices
-                          ?.map((x) => x.docNumber)
-                          .join(','),
-                        paymentRefCode: item?.paymentRefCode,
-                        status: item?.status,
-                        inviteId: item?.inviteId,
-                      } as SelectedPaymentsList,
-                    ]);
-              }}
-              style={{
-                marginLeft: 4,
-              }}
-            />
-          ) : null,
-          isHyperLink: true,
-          navigate: () =>
-            // handleNavigate(
-            //   item?.id
-            //   // item?.paymentRefCode
-            // ),
-            onOpenDetails(item?.id, item?.customerName),
-        },
+                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      : SHARED_SVGS.CheckBoxDefault
+                  }
+                  width={15}
+                  height={15}
+                />
+              </div>
+            )}
+
+            <span
+              className="payment-id-text primary-font-regular"
+              title={item?.paymentRefCode || 'Not Available'}
+            >
+              {item?.paymentRefCode || '<Not Available>'}
+            </span>
+          </div>
+        ),
+
         docType:
           item?.doctype === 'PYMNT'
             ? 'Payment'

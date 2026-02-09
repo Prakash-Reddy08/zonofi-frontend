@@ -271,8 +271,8 @@ export const useGrowCustomerDetailsScreen = () => {
       saveTrigger?.timestamp !== previousTimestamp.current
     ) {
       previousTimestamp.current = saveTrigger.timestamp;
+      dispatch(resetSaveTrigger()); // Reset first so duplicate effect run won't call onSave again
       onSave();
-      dispatch(resetSaveTrigger());
     }
   }, [saveTrigger]);
 
@@ -311,11 +311,17 @@ export const useGrowCustomerDetailsScreen = () => {
             communicationPreferences: item.communicationPreferences ?? [],
             new: false,
           })) ?? [];
-      // Preserve contacts added locally (new: true) so they stay visible until refetch after save returns them
+      // Preserve contacts added locally (new: true) that are not already in the API response (avoid duplicates)
       const newContacts =
         getCustomerContactsDetails?.filter((c) => c?.new === true) ?? [];
+      const newContactsToAdd = newContacts.filter(
+        (nc) =>
+          !customerContactList.some(
+            (c) => c?.mobile && nc?.mobile && c.mobile === nc.mobile
+          )
+      );
       dispatch(
-        addAllCustomerContacts([...customerContactList, ...newContacts])
+        addAllCustomerContacts([...customerContactList, ...newContactsToAdd])
       );
       setCustomerData({
         ...getCustomerDetailsAPIResponse?.data,

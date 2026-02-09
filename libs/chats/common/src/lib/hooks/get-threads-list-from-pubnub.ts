@@ -1,4 +1,10 @@
-import { ChannelDetails, getUserId, store } from '@zonofi/seller-rtk-store';
+import {
+  ChannelDetails,
+  getUserId,
+  getWorkspaceId,
+  store,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { useCallback } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
@@ -16,6 +22,7 @@ interface FetchChannelDataFromPubnubPayload {
 export const useGetThreadsListFromPubnub = () => {
   const pubnub = usePubNub();
   const uuid = getUserId(store.getState());
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const getFilter = useCallback(
     (type: ChannelCustomType, channelIds?: string[]) => {
@@ -32,11 +39,13 @@ export const useGetThreadsListFromPubnub = () => {
         channelIds && channelIds?.length > 0
           ? channelIds.map((x) => `channel.id == "${x}"`).join(' || ')
           : undefined;
-
-      const filter = `${filterType} && ${constantFilter}`;
+      const workspaceIdFilter = sellerWorkspaceId
+        ? `channel.custom.sellerWorkspaceId == "${sellerWorkspaceId}"`
+        : undefined;
+      const filter = `${filterType} && ${constantFilter} && ${workspaceIdFilter}`;
       return channelIdFilter ? `(${filter}) && (${channelIdFilter})` : filter;
     },
-    []
+    [sellerWorkspaceId]
   );
 
   const fetchChannelDataFromPubnub = useCallback(

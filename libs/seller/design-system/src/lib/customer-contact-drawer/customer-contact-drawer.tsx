@@ -38,6 +38,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     searchText,
     setSearchText,
     activecustomerContactDetails,
+    isSubmitting,
   } = useCustomerContactDrawer({ onClose, open, module });
   // Stack above SearchSelectCustomersDrawer (DrawerWrapperNew uses zIndex: 999999)
   const drawerZIndex = 1000000;
@@ -312,7 +313,8 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
               size="medium"
               shape="squared"
               startIcon={<Check size={20} />}
-              isLoading={false}
+              isLoading={isSubmitting}
+              disabled={isSubmitting}
               onClick={() => {
                 addContactFn();
               }}

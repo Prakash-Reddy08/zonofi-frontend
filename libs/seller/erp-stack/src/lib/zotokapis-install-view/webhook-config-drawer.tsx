@@ -32,11 +32,14 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
     columns,
     updateWebhookConfig,
     isUpdating,
+    mode,
+    setMode,
+    openCreate,
+    resetDrawer,
   } = useWebhookConfigDrawer({
     clientId,
   });
 
-  // Lifted states
   const [selectedModule, setSelectedModule] = useState('');
   const [url, setUrl] = useState('');
   const [parameters, setParameters] = useState<KeyValuePair[]>([
@@ -52,9 +55,8 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
     "...": "..."
   }
 }`);
-  const [isSecured, setIsSecured] = useState(true); // Add this state if you need a toggle
+  const [isSecured, setIsSecured] = useState(true);
 
-  // Reset states when selectedEntity changes
   useEffect(() => {
     if (selectedEntity) {
       const selectedEntityData =
@@ -66,7 +68,6 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
         setUrl(config.webhookUrl || '');
         setIsSecured(config.isSecured ?? true);
 
-        // Convert headers object to array
         const headersArray = Object.entries(config.headers || {}).map(
           ([key, value]) => ({ key, value })
         );
@@ -74,7 +75,6 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
           headersArray.length > 0 ? headersArray : [{ key: '', value: '' }]
         );
 
-        // Convert parameters object to array
         const parametersArray = Object.entries(config.parameters || {}).map(
           ([key, value]) => ({ key, value })
         );
@@ -137,19 +137,21 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
     >
       <div className="zoapis-webhook-config-drawer-header">
         <span className="zoapis-webhook-config-drawer-header-title primary-font-semibold">
-          Webhooks
+          {mode === 'list' && 'Webhooks'}
+          {mode === 'create' && 'Create Webhook'}
+          {mode === 'update' && 'Update Webhook'}
         </span>
+
         <div className="zoapis-webhook-config-drawer-header-right">
-          {columnsData?.length === 0 && (
+          {mode === 'list' && (
             <ZoButton
               label={'Add'}
               size="small"
               startIcon={<img src={SHARED_SVGS.IconPlus} />}
-              onClick={() => {
-                setSelectedEntity('order');
-              }}
+              onClick={openCreate}
             />
           )}
+
           <img
             src={SHARED_SVGS.CloseIconNew}
             className={`zoapis-webhook-config-drawer-header-close-button`}
@@ -161,7 +163,7 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
         </div>
       </div>
       <div className="zoapis-webhook-config-drawer-body">
-        {!selectedEntity ? (
+        {mode === 'list' ? (
           getZoApiWebhookConfigEntitiesResponse?.isLoading ? (
             <TableSkeleton columnCount={5} />
           ) : columnsData?.length === 0 ? (
@@ -190,17 +192,15 @@ export const WebhookConfigDrawer: React.FC<WebhookConfigDrawerProps> = ({
           />
         )}
       </div>
-      {selectedEntity && (
+      {mode !== 'list' && (
         <div className="zoapis-webhook-config-drawer-footer">
           <ZoButton
             label={'Cancel'}
             variant="secondaryDanger"
-            onClick={() => {
-              setSelectedEntity('');
-            }}
+            onClick={resetDrawer}
           />
           <ZoButton
-            label={'Update'}
+            label={mode === 'create' ? 'Create' : 'Update'}
             disabled={isUpdating}
             onClick={handleUpdate}
           />

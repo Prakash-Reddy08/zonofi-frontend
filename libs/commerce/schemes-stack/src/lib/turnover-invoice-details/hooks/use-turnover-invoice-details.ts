@@ -49,6 +49,22 @@ type UiInvoiceObj = {
   rejectedDate?: string;
   remarks?: string;
   validationStatus?: string;
+  // Footer fields
+  taxableValue?: number | null;
+  cgst?: number | null;
+  sgst?: number | null;
+  igst?: number | null;
+  gst_percentage?: number | null;
+  gst_amount?: number | null;
+  discount?: number | null;
+  secondary_discount?: number | null;
+  cumulative_discount?: number | null;
+  discount_amount?: number | null;
+  cess?: number | null;
+  roundOff?: number | null;
+  freight_charges?: number | null;
+  total_quantity?: number | null;
+  invoice_amount?: number | null;
 };
 
 type UiPartyDetails = {
@@ -209,6 +225,21 @@ export const useTurnoverInvoiceDetails = () => {
             issues: true,
             lastUpdatedBy: true,
             evaluate_status: true,
+            // Footer fields
+            taxableValue: true,
+            cgst: true,
+            sgst: true,
+            igst: true,
+            gst_percentage: true,
+            gst_amount: true,
+            discount: true,
+            secondary_discount: true,
+            cumulative_discount: true,
+            discount_amount: true,
+            cess: true,
+            roundOff: true,
+            freight_charges: true,
+            total_quantity: true,
             turnoverinvoice_lines: {
               serial_no: true,
               created_at: true,
@@ -231,6 +262,9 @@ export const useTurnoverInvoiceDetails = () => {
               cgst: true,
               sgst: true,
               igst: true,
+              cgst_percentage: true,
+              sgst_percentage: true,
+              igst_percentage: true,
               uom: true,
               unit_price_with_tax: true,
               secondary_discount: true,
@@ -703,6 +737,9 @@ export const useTurnoverInvoiceDetails = () => {
       cgst: line?.cgst ?? null,
       sgst: line?.sgst ?? null,
       igst: line?.igst ?? null,
+      cgst_percentage: line?.cgst_percentage ?? null,
+      sgst_percentage: line?.sgst_percentage ?? null,
+      igst_percentage: line?.igst_percentage ?? null,
       uom: line?.uom ?? null,
       unit_price_with_tax: line?.unit_price_with_tax ?? null,
       secondary_discount: line?.secondary_discount ?? null,
@@ -827,6 +864,22 @@ export const useTurnoverInvoiceDetails = () => {
         invoiceDate,
         approvedBy: approvedRejectedBy,
         approvedDate: approvedRejectedDate,
+        // Footer fields
+        taxableValue: apiInvoice?.taxableValue,
+        cgst: apiInvoice?.cgst,
+        sgst: apiInvoice?.sgst,
+        igst: apiInvoice?.igst,
+        gst_percentage: apiInvoice?.gst_percentage,
+        gst_amount: apiInvoice?.gst_amount,
+        discount: apiInvoice?.discount,
+        secondary_discount: apiInvoice?.secondary_discount,
+        cumulative_discount: apiInvoice?.cumulative_discount,
+        discount_amount: apiInvoice?.discount_amount,
+        cess: apiInvoice?.cess,
+        roundOff: apiInvoice?.roundOff,
+        freight_charges: apiInvoice?.freight_charges,
+        total_quantity: apiInvoice?.total_quantity,
+        invoice_amount: apiInvoice?.invoice_amount,
       };
     }
 
@@ -841,6 +894,22 @@ export const useTurnoverInvoiceDetails = () => {
         rejectedBy: approvedRejectedBy,
         rejectedDate: approvedRejectedDate,
         remarks,
+        // Footer fields
+        taxableValue: apiInvoice?.taxableValue,
+        cgst: apiInvoice?.cgst,
+        sgst: apiInvoice?.sgst,
+        igst: apiInvoice?.igst,
+        gst_percentage: apiInvoice?.gst_percentage,
+        gst_amount: apiInvoice?.gst_amount,
+        discount: apiInvoice?.discount,
+        secondary_discount: apiInvoice?.secondary_discount,
+        cumulative_discount: apiInvoice?.cumulative_discount,
+        discount_amount: apiInvoice?.discount_amount,
+        cess: apiInvoice?.cess,
+        roundOff: apiInvoice?.roundOff,
+        freight_charges: apiInvoice?.freight_charges,
+        total_quantity: apiInvoice?.total_quantity,
+        invoice_amount: apiInvoice?.invoice_amount,
       };
     }
 
@@ -852,6 +921,22 @@ export const useTurnoverInvoiceDetails = () => {
       submittedDate,
       invoiceDate,
       remarks,
+      // Footer fields
+      taxableValue: apiInvoice?.taxableValue,
+      cgst: apiInvoice?.cgst,
+      sgst: apiInvoice?.sgst,
+      igst: apiInvoice?.igst,
+      gst_percentage: apiInvoice?.gst_percentage,
+      gst_amount: apiInvoice?.gst_amount,
+      discount: apiInvoice?.discount,
+      secondary_discount: apiInvoice?.secondary_discount,
+      cumulative_discount: apiInvoice?.cumulative_discount,
+      discount_amount: apiInvoice?.discount_amount,
+      cess: apiInvoice?.cess,
+      roundOff: apiInvoice?.roundOff,
+      freight_charges: apiInvoice?.freight_charges,
+      total_quantity: apiInvoice?.total_quantity,
+      invoice_amount: apiInvoice?.invoice_amount,
     };
   }, [apiInvoice, invoiceId, isDuplicateInvoice]);
 
@@ -1042,6 +1127,73 @@ export const useTurnoverInvoiceDetails = () => {
       }
     },
     [invoiceId, refetchInvoiceDetails]
+  );
+
+  const updateInvoiceFooterFields = useCallback(
+    async (
+      footerData: Partial<{
+        freight_charges?: number | null;
+        discount_amount?: number | null;
+        gst_amount?: number | null;
+        total_quantity?: number | null;
+      }>
+    ) => {
+      try {
+        const setClause: Record<string, any> = {
+          lastUpdatedBy:
+            userData.email ||
+            (userData.firstName
+              ? userData.lastName
+                ? `${userData.firstName} ${userData.lastName}`
+                : userData.firstName
+              : null),
+        };
+
+        // Convert currency values to minor currency (paise)
+        const currencyFields = [
+          'freight_charges',
+          'discount_amount',
+          'gst_amount',
+        ];
+
+        Object.entries(footerData).forEach(([key, value]) => {
+          if (value !== undefined) {
+            if (currencyFields.includes(key) && value !== null) {
+              setClause[key] = toMinorCurrency(value);
+            } else {
+              setClause[key] = value;
+            }
+          }
+        });
+
+        const query = {
+          update_turnoverinvoice_by_pk: {
+            __args: {
+              pk_columns: {
+                id: invoiceId,
+              },
+              _set: setClause,
+            },
+            // Return footer fields
+            freight_charges: true,
+            discount_amount: true,
+            gst_amount: true,
+            total_quantity: true,
+            lastUpdatedBy: true,
+          },
+        };
+
+        await updateTurnoverInvoice({
+          sellerWorkspaceId: workspaceId,
+          query: query,
+        }).unwrap();
+
+        refetchInvoiceDetails();
+      } catch (error) {
+        throw error; // Re-throw to let the component handle the error
+      }
+    },
+    [invoiceId, refetchInvoiceDetails, userData]
   );
 
   const normalizeValue = (
@@ -1342,6 +1494,7 @@ export const useTurnoverInvoiceDetails = () => {
       false,
     onEvaluateClick,
     updateTotalInvoiceAmount,
+    updateInvoiceFooterFields,
     isDistributorNotFound,
     isBuyerNotFound,
   };

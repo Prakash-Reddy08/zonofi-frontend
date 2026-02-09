@@ -1235,7 +1235,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               styles.filterButton,
 
               highlight
-                ? theme.filterButton.selected
+                ? {
+                    backgroundColor: '#e8f4fb',
+                    borderColor: '#e8f4fb',
+                  }
                 : baseColor
                   ? { backgroundColor: baseColor, borderColor: baseColor }
                   : theme.filterButton.unselected,
@@ -1247,7 +1250,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : '#262626',
+                  fill: highlight ? '#32A7E8' : '#262626',
                 }}
               />
             )}

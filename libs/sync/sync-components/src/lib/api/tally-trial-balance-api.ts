@@ -14,6 +14,7 @@ import {
   getFiscalYearStartDate,
   getFiscalStartDateForDate,
 } from '../helpers/xml-helpers';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyTrialBalanceAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
@@ -44,6 +45,13 @@ export const TallyTrialBalanceAPI = async ({
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
 
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = pref?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    resolvedCompanyName || '',
+    defaultWorkspaceId
+  );
+
   console.log(
     'Request Payload TrialBalance: ',
     getTallyTrailBalanceWithDateRange(
@@ -62,7 +70,7 @@ export const TallyTrialBalanceAPI = async ({
       newFromDate,
       replacedCompanyName
     ),
-    workspaceId: pref?.userData?.workspaceId,
+    workspaceId: mappedWorkspaceId,
   });
   console.log('trialBalanceResponse', trialBalanceResponse);
 

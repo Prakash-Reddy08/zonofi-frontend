@@ -39,6 +39,8 @@ import {
   InvoiceStatusChip,
   ParsingStatusChip,
   ProductRemapDrawer,
+  InvoiceFooterStrip,
+  EditInvoiceFooterModal,
 } from './components';
 import Menu from '@mui/material/Menu';
 import { Dialog, Button } from '@mui/material';
@@ -117,6 +119,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     isDistributorNotFound,
     isBuyerNotFound,
     updateTotalInvoiceAmount,
+    updateInvoiceFooterFields,
   } = useTurnoverInvoiceDetails();
 
   const [openActivityLogDrawer, setOpenActivityLogDrawer] = useState(false);
@@ -125,6 +128,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const [isCfaDetailsDrawerOpen, setIsCfaDetailsDrawerOpen] = useState(false);
   const [invoiceMenuAnchor, setInvoiceMenuAnchor] =
     useState<null | HTMLElement>(null);
+  const [isFooterEditModalOpen, setIsFooterEditModalOpen] = useState(false);
+  const [editingField, setEditingField] = useState<{
+    fieldName: string;
+    currentValue: any;
+  } | null>(null);
 
   const invoiceLinks =
     (getWorkspaceDocumentAPIResponse?.data?.data as
@@ -223,6 +231,31 @@ export const TurnoverInvoiceDetails: React.FC = () => {
       setIsCustomerDetailsDrawerOpen(true);
   };
 
+  const handleFooterFieldClick = (fieldName: string, currentValue: any) => {
+    if (isEditable) {
+      setEditingField({ fieldName, currentValue });
+      setIsFooterEditModalOpen(true);
+    }
+  };
+
+  const handleFooterSave = async (footerData: any) => {
+    try {
+      await updateInvoiceFooterFields(footerData);
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Invoice footer updated successfully',
+        type: 'success',
+      });
+    } catch (error) {
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Failed to update invoice footer',
+        type: 'error',
+      });
+      throw error; // Re-throw to let modal handle the error state
+    }
+  };
+
   const renderWithTruncation = (text?: string, maxLength = 12) => {
     if (!text || text.length <= maxLength) {
       return text || '-';
@@ -240,6 +273,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   };
 
   const getColumnData = useMemo(() => {
+    console.log('currentInvoicedItems', currentInvoicedItems);
     return currentInvoicedItems?.map((item) => {
       return {
         sNo: item?.sNo || '-',
@@ -342,7 +376,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.cgst !== null && item?.cgst !== undefined ? (
-          getFormattedAmount(item.cgst ? item?.cgst / 100 : 0)
+          getFormattedAmount(item.cgst ? item?.cgst : 0)
         ) : (
           '-'
         ),
@@ -355,7 +389,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.sgst !== null && item?.sgst !== undefined ? (
-          getFormattedAmount(item.sgst ? item?.sgst / 100 : 0)
+          getFormattedAmount(item.sgst ? item?.sgst : 0)
         ) : (
           '-'
         ),
@@ -373,28 +407,16 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           '-'
         ),
         cgst_percentage:
-          item?.cgst !== null &&
-          item?.cgst !== undefined &&
-          item?.taxable_value !== null &&
-          item?.taxable_value !== undefined &&
-          item?.taxable_value !== 0
-            ? `${((item.cgst / item.taxable_value) * 100).toFixed(2)}%`
+          item?.cgst_percentage !== null && item?.cgst_percentage !== undefined
+            ? `${item.cgst_percentage.toFixed(2)}%`
             : '-',
         sgst_percentage:
-          item?.sgst !== null &&
-          item?.sgst !== undefined &&
-          item?.taxable_value !== null &&
-          item?.taxable_value !== undefined &&
-          item?.taxable_value !== 0
-            ? `${((item.sgst / item.taxable_value) * 100).toFixed(2)}%`
+          item?.sgst_percentage !== null && item?.sgst_percentage !== undefined
+            ? `${item.sgst_percentage.toFixed(2)}%`
             : '-',
         igst_percentage:
-          item?.igst !== null &&
-          item?.igst !== undefined &&
-          item?.taxable_value !== null &&
-          item?.taxable_value !== undefined &&
-          item?.taxable_value !== 0
-            ? `${((item.igst / item.taxable_value) * 100).toFixed(2)}%`
+          item?.igst_percentage !== null && item?.igst_percentage !== undefined
+            ? `${item.igst_percentage.toFixed(2)}%`
             : '-',
         uom: isEditable ? (
           <EditableCell
@@ -519,7 +541,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : item?.total_amount_with_tax !== null &&
           item?.total_amount_with_tax !== undefined ? (
           getFormattedAmount(
-            item.total_amount_with_tax ? item?.total_amount_with_tax / 100 : 0
+            item.total_amount_with_tax ? item?.total_amount_with_tax : 0
           )
         ) : (
           '-'
@@ -534,7 +556,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           />
         ) : item?.taxable_value !== null &&
           item?.taxable_value !== undefined ? (
-          getFormattedAmount(item.taxable_value ? item?.taxable_value / 100 : 0)
+          getFormattedAmount(item.taxable_value ? item?.taxable_value : 0)
         ) : (
           '-'
         ),
@@ -576,6 +598,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     });
   }, [currentInvoicedItems, isEditable, updateItem]);
 
+  console.log('get column data', getColumnData);
   return (
     <div className="turnover-invoice-details">
       <div className="turnover-invoice-details-header">
@@ -1150,6 +1173,18 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
+
+      <InvoiceFooterStrip
+        data={{
+          freight_charges: invoiceObj?.freight_charges,
+          discount_amount: invoiceObj?.discount_amount,
+          gst_amount: invoiceObj?.gst_amount,
+          total_quantity: invoiceObj?.total_quantity,
+        }}
+        isEditable={isEditable}
+        onFieldClick={handleFooterFieldClick}
+      />
+
       {/* {!evaluationStatus && (
         <div className="turnover-invoice-details-footer">
           <span className="turnover-invoice-details-footer-text primary-font-regular">
@@ -1442,6 +1477,23 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           locationId={distributorDetails.id}
         />
       )}
+
+      <EditInvoiceFooterModal
+        open={isFooterEditModalOpen}
+        onClose={() => {
+          setIsFooterEditModalOpen(false);
+          setEditingField(null);
+        }}
+        initialData={{
+          freight_charges: invoiceObj?.freight_charges,
+          discount_amount: invoiceObj?.discount_amount,
+          gst_amount: invoiceObj?.gst_amount,
+          total_quantity: invoiceObj?.total_quantity,
+        }}
+        editingField={editingField}
+        onSave={handleFooterSave}
+        isLoading={isUpdating}
+      />
     </div>
   );
 };

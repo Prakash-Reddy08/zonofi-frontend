@@ -4,3 +4,6 @@ export * from './parsing-status-chip/parsing-status-chip';
 export * from './activity-log-drawer/activity-log-drawer';
 export * from './product-remap-drawer/product-remap-drawer';
 export * from './secondary-scheme-invoice-approved-modal/secondary-scheme-invoice-approved-modal';
+export * from './invoice-footer-strip/invoice-footer-strip';
+export * from './editable-footer-field/editable-footer-field';
+export * from './edit-invoice-footer-modal/edit-invoice-footer-modal';

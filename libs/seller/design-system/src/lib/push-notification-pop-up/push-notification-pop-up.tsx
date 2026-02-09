@@ -251,6 +251,22 @@ export const ToastContent: React.FC<any> = ({
   );
 };
 
+// Above Customer Contact drawer (z-index 1000000) and other high z-index overlays
+const TOAST_Z_INDEX = 1000001;
+
 export const PushNotificationPopUp = () => {
-  return <ToastContainer />;
+  return (
+    <ToastContainer
+      style={{ position: 'fixed', zIndex: TOAST_Z_INDEX }}
+      position="top-right"
+      autoClose={5000}
+      hideProgressBar={false}
+      closeOnClick={false}
+      newestOnTop={true}
+      pauseOnFocusLoss
+      draggable
+      pauseOnHover
+      theme="light"
+    />
+  );
 };
