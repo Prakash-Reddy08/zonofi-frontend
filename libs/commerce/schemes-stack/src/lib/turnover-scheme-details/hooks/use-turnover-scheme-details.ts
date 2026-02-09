@@ -6,6 +6,7 @@ import {
   TurnoverSchemeData,
   useLazyGetTurnoverCustomersQuery,
   useLazyGetTurnoverInvoicesQuery,
+  useGetWorkspaceSlabsQuery,
 } from '@zonofi/graph-ql-store';
 import {
   useAppSelector,
@@ -127,7 +128,8 @@ const getDurationLabel = (
 // Helper to determine which slab a customer belongs to based on contribution amount
 const getCustomerSlab = (
   contributionAmount: number,
-  slabs: TurnOverSchemeSlab[]
+  slabs: TurnOverSchemeSlab[],
+  schemeType?: string
 ): { slabName: string; slabTargetAmount: number } => {
   if (!slabs || slabs.length === 0) {
     return { slabName: 'Slab 1', slabTargetAmount: 0 };
@@ -136,10 +138,13 @@ const getCustomerSlab = (
   // Sort slabs by reachAmount in ascending order
   const sortedSlabs = [...slabs].sort((a, b) => a.reachAmount - b.reachAmount);
 
+  // For POINTS schemes, reachAmount is already in display units
+  // For other schemes, multiply by 100 to get display units
+  const multiplier = schemeType === 'POINTS' ? 1 : 100;
+
   // Find the highest slab the customer has reached
-  // Slab target amount is reachAmount * 100 (as seen in the component)
   for (let i = sortedSlabs.length - 1; i >= 0; i--) {
-    const slabTargetAmount = sortedSlabs[i].reachAmount * 100;
+    const slabTargetAmount = sortedSlabs[i].reachAmount * multiplier;
     if (contributionAmount >= slabTargetAmount) {
       return {
         slabName: sortedSlabs[i].slabName,
@@ -152,7 +157,7 @@ const getCustomerSlab = (
   const firstSlab = sortedSlabs[0];
   return {
     slabName: firstSlab.slabName,
-    slabTargetAmount: firstSlab.reachAmount * 100,
+    slabTargetAmount: firstSlab.reachAmount * multiplier,
   };
 };
 
@@ -193,7 +198,7 @@ const transformToSummaryDetails = (
   };
 };
 
-export const useTurnoverSchemeDetails = () => {
+export const useTurnoverSchemeDetails = (schemeType?: string) => {
   const { id: schemeId } = useParams<{ id: string }>();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -229,6 +234,75 @@ export const useTurnoverSchemeDetails = () => {
   ] = useLazyGetTurnoverCustomersQuery();
   const [fetchInvoiceFilterOptions, { data: invoiceFilterOptionsData }] =
     useLazyGetTurnoverInvoicesQuery();
+
+  // Fetch workspace-level slabs (slabs were moved from scheme-level to workspace-level)
+  const { data: workspaceSlabs = [] } = useGetWorkspaceSlabsQuery(
+    {
+      sellerWorkspaceId: workspaceId,
+      workspaceId: workspaceId,
+    },
+    { skip: !workspaceId }
+  );
+
+  // Convert workspace slabs to TurnOverSchemeSlab format for filter, summary, and customer slab calculation
+  const slabsFromWorkspace: TurnOverSchemeSlab[] = useMemo(() => {
+    if (!workspaceSlabs || workspaceSlabs.length === 0) return [];
+    return workspaceSlabs.map((ws, index) => ({
+      slabId: `slab-${index + 1}` as 'slab-1' | 'slab-2' | 'slab-3',
+      slabName: `Slab ${index + 1}`,
+      reachAmount: ws.contribution || 0,
+      rewardTitle: `Reward: ${ws.reward || ''}`,
+    }));
+  }, [workspaceSlabs]);
+
+  // Derive slabs from customer tab data when workspace slabs is empty (no extra API call - uses same data as customer list)
+  const selectedSlabIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.slab
+  );
+  const derivedSlabsRef = useRef<TurnOverSchemeSlab[]>([]);
+
+  useEffect(() => {
+    derivedSlabsRef.current = [];
+  }, [schemeId]);
+
+  const slabsFromCustomerData: TurnOverSchemeSlab[] = useMemo(() => {
+    if (workspaceSlabs.length > 0) return [];
+
+    // Only derive from unfiltered data - when slab filter is applied, keep previous slabs
+    if (selectedSlabIds.length > 0) return derivedSlabsRef.current;
+
+    const data = (customersData as any)?.data || customersData;
+    const customers = data?.turnover_customer || [];
+
+    const contributions = customers
+      .map((c: any) => Number(c.contribution_amount) || 0)
+      .filter((c: number) => c > 0);
+
+    if (contributions.length === 0) return derivedSlabsRef.current;
+
+    const sorted = [...contributions].sort((a, b) => a - b);
+    const n = Math.min(3, sorted.length);
+    const slabs: TurnOverSchemeSlab[] = [];
+
+    for (let i = 0; i < n; i++) {
+      const startIdx = Math.floor((i * sorted.length) / n);
+      const minContrib = sorted[startIdx] ?? 0;
+      slabs.push({
+        slabId: `slab-${i + 1}` as 'slab-1' | 'slab-2' | 'slab-3',
+        slabName: `Slab ${i + 1}`,
+        reachAmount: Math.floor(minContrib / 100),
+        rewardTitle: '',
+      });
+    }
+
+    derivedSlabsRef.current = slabs;
+    return slabs;
+  }, [workspaceSlabs.length, customersData, selectedSlabIds.length]);
+
+  // Use workspace slabs when available, otherwise slabs derived from customer data
+  const effectiveSlabs: TurnOverSchemeSlab[] =
+    slabsFromWorkspace.length > 0 ? slabsFromWorkspace : slabsFromCustomerData;
 
   // State for customer IDs from scheme contributions
   const [schemeCustomerIds, setSchemeCustomerIds] = useState<string[]>([]);
@@ -384,16 +458,14 @@ export const useTurnoverSchemeDetails = () => {
     });
   }, [schemeId, workspaceId, fetchSummaryAggregates]);
 
-  // Populate slab filter options when scheme data is loaded
+  // Populate slab filter options from workspace slabs or customer-derived slabs
   useEffect(() => {
-    if (schemeData && schemeData.turnover_scheme_slabs) {
-      const slabInputItems = schemeData.turnover_scheme_slabs.map(
-        (slab, index) => ({
-          id: `slab-${index + 1}`,
-          value: `Slab ${index + 1}`,
-          selected: false,
-        })
-      );
+    if (effectiveSlabs.length > 0) {
+      const slabInputItems = effectiveSlabs.map((slab, index) => ({
+        id: `slab-${index + 1}`,
+        value: `Slab ${index + 1}`,
+        selected: false,
+      }));
 
       dispatch(
         addListInputItems({
@@ -402,7 +474,7 @@ export const useTurnoverSchemeDetails = () => {
         })
       );
     }
-  }, [schemeData, dispatch]);
+  }, [effectiveSlabs, dispatch]);
 
   // Transform API data to summary details with aggregated KPIs
   const turnOverSchemeSummaryDetails = useMemo(() => {
@@ -424,6 +496,12 @@ export const useTurnoverSchemeDetails = () => {
         totalContributionAmount: 0,
       },
       slabs: [],
+    };
+
+    // Use workspace-level slabs or customer-derived slabs for summary
+    const summaryWithSlabs = {
+      ...baseSummary,
+      slabs: effectiveSlabs,
     };
 
     // Calculate KPIs from aggregated data
@@ -465,7 +543,7 @@ export const useTurnoverSchemeDetails = () => {
       const ourProductsAmount = totalContributionAmount;
 
       return {
-        ...baseSummary,
+        ...summaryWithSlabs,
         kpis: {
           totalCustomers,
           totalInvoices,
@@ -477,8 +555,8 @@ export const useTurnoverSchemeDetails = () => {
       };
     }
 
-    return baseSummary;
-  }, [schemeData, summaryAggregatesData]);
+    return summaryWithSlabs;
+  }, [schemeData, summaryAggregatesData, effectiveSlabs]);
 
   // Build where clause for customers query
   const buildCustomersWhereClause = useCallback(() => {
@@ -553,7 +631,8 @@ export const useTurnoverSchemeDetails = () => {
           const slabIndex = parseInt(slabId.replace('slab-', '')) - 1;
           if (slabIndex >= 0 && slabIndex < sortedSlabs.length) {
             const slab = sortedSlabs[slabIndex];
-            const slabTargetAmount = slab.reachAmount * 100;
+            const multiplier = schemeType === 'POINTS' ? 1 : 100;
+            const slabTargetAmount = slab.reachAmount * multiplier;
 
             if (slabIndex === sortedSlabs.length - 1) {
               // Last slab: >= target amount
@@ -561,7 +640,7 @@ export const useTurnoverSchemeDetails = () => {
             } else {
               // Intermediate slab: >= current target and < next target
               const nextSlab = sortedSlabs[slabIndex + 1];
-              const nextTargetAmount = nextSlab.reachAmount * 100;
+              const nextTargetAmount = nextSlab.reachAmount * multiplier;
               contributionRanges.push({
                 _gte: slabTargetAmount,
                 _lt: nextTargetAmount,
@@ -1080,7 +1159,7 @@ export const useTurnoverSchemeDetails = () => {
 
     const transformed = customers.map((customer: any) => {
       const contributionAmount = Number(customer.contribution_amount) || 0;
-      const slab = getCustomerSlab(contributionAmount, slabs);
+      const slab = getCustomerSlab(contributionAmount, slabs, schemeType);
 
       return {
         id: customer.id || customer.customer_id || '',

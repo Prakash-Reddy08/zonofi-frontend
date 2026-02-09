@@ -52,6 +52,14 @@ export interface Miscellaneous {
   isAssignTags: boolean;
   successOrderModal: SuccessOrderModal;
   turnoverInvoiceSuccessModal: TurnoverInvoiceSuccessModal;
+  schemeType: 'POINTS' | 'VALUE';
+  growQueryType: string;
+  growQueryConversationThread: {
+    startTimeToken: string;
+    endTimeToken: string;
+    channelId: string;
+    isGrowConversation: boolean;
+  };
 }
 
 export interface AppParams {

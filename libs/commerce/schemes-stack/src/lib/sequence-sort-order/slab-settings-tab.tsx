@@ -3,7 +3,9 @@ import React, {
   useEffect,
   useImperativeHandle,
   forwardRef,
+  useRef,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { SHARED_SVGS, PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
@@ -36,7 +38,46 @@ interface Slab {
   points?: string;
   reward: string;
   rewardType?: string;
+  emoji?: string;
+  isRewardDropdownOpen?: boolean;
 }
+
+export interface RewardOption {
+  label?: string;
+  value: string;
+  icon?: string;
+  emoji?: string;
+  type: 'emoji' | 'icon';
+}
+
+// Emoji options (first row)
+const EMOJI_OPTIONS: RewardOption[] = [
+  { value: 'diamond', emoji: '💎', type: 'emoji' },
+  { value: 'chip', emoji: '⛃', type: 'emoji' },
+  { value: 'coin-emoji', emoji: '🪙', type: 'emoji' },
+  { value: 'gift', emoji: '🎁', type: 'emoji' },
+  { value: 'heart-gift', emoji: '💝', type: 'emoji' },
+  { value: 'rocket', emoji: '🚀', type: 'emoji' },
+  { value: 'trophy', emoji: '🏆', type: 'emoji' },
+  { value: 'package', emoji: '📦', type: 'emoji' },
+  { value: 'airplane', emoji: '✈️', type: 'emoji' },
+  { value: 'map', emoji: '🗺️', type: 'emoji' },
+  { value: 'briefcase', emoji: '🧳', type: 'emoji' },
+];
+
+// Icon options (second row)
+const ICON_OPTIONS: RewardOption[] = [
+  { value: 'coin-gold', icon: SHARED_SVGS.ZoCoinIcon, type: 'icon' },
+  { value: 'coin-silver', icon: SHARED_SVGS.ZoCoinIcon, type: 'icon' },
+  { value: 'coin-star', icon: SHARED_SVGS.ZoCoinIcon, type: 'icon' },
+  { value: 'scooter', icon: SHARED_SVGS.ZoCoinIcon, type: 'icon' },
+  { value: 'motorcycle', icon: SHARED_SVGS.ZoCoinIcon, type: 'icon' },
+  { value: 'car', icon: SHARED_SVGS.ZoCoinIcon, type: 'icon' },
+  { value: 'refrigerator', icon: SHARED_SVGS.ZoCoinIcon, type: 'icon' },
+  { value: 'television', icon: SHARED_SVGS.ZoCoinIcon, type: 'icon' },
+];
+
+const ALL_REWARD_OPTIONS = [...EMOJI_OPTIONS, ...ICON_OPTIONS];
 
 export const SlabSettingsTab = forwardRef<
   SlabSettingsTabRef,
@@ -53,6 +94,10 @@ export const SlabSettingsTab = forwardRef<
     const [slabs, setSlabs] = useState<Slab[]>([]);
     const [originalSlabs, setOriginalSlabs] = useState<Slab[]>([]);
     const schemeTypeText = isPointBased ? 'point based' : 'amount based';
+    const dropdownRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+    const [dropdownPositions, setDropdownPositions] = useState<{
+      [key: string]: { top: number; left: number; width: number };
+    }>({});
 
     // Fetch workspace slabs
     const {
@@ -78,13 +123,29 @@ export const SlabSettingsTab = forwardRef<
       if (isEditMode) return; // Don't overwrite slabs while editing
 
       if (workspaceSlabs && workspaceSlabs.length > 0) {
-        const convertedSlabs: Slab[] = workspaceSlabs.map((ws, index) => ({
-          id: ws.id,
-          name: `Slab ${index + 1}`,
-          amount: isPointBased ? undefined : String(ws.contribution),
-          points: isPointBased ? String(ws.contribution) : undefined,
-          reward: ws.reward || '',
-        }));
+        const convertedSlabs: Slab[] = workspaceSlabs.map((ws, index) => {
+          // Derive rewardType from emoji if available
+          let rewardType = '';
+          if (ws.emoji) {
+            const matchingOption = ALL_REWARD_OPTIONS.find(
+              (opt) => opt.emoji === ws.emoji
+            );
+            if (matchingOption) {
+              rewardType = matchingOption.value;
+            }
+          }
+
+          return {
+            id: ws.id,
+            name: `Slab ${index + 1}`,
+            amount: isPointBased ? undefined : String(ws.contribution),
+            points: isPointBased ? String(ws.contribution) : undefined,
+            reward: ws.reward || '',
+            rewardType,
+            emoji: ws.emoji || undefined,
+            isRewardDropdownOpen: false,
+          };
+        });
         setSlabs(convertedSlabs);
       } else if (!isLoadingSlabs) {
         // If no slabs exist, initialize with empty array
@@ -135,9 +196,17 @@ export const SlabSettingsTab = forwardRef<
               ? parseFloat(slab.points || '0')
               : parseFloat(slab.amount?.replace(/[^0-9.]/g, '') || '0');
 
+            // Get the emoji value from the selected reward option
+            const selectedOption = ALL_REWARD_OPTIONS.find(
+              (opt) => opt.value === slab.rewardType
+            );
+            const emojiValue =
+              selectedOption?.type === 'emoji' ? selectedOption.emoji : null;
+
             return {
               contribution,
               reward: slab.reward || null,
+              emoji: emojiValue,
             };
           });
 
@@ -190,6 +259,9 @@ export const SlabSettingsTab = forwardRef<
           amount: isPointBased ? undefined : '',
           points: isPointBased ? '' : undefined,
           reward: '',
+          rewardType: '',
+          emoji: undefined,
+          isRewardDropdownOpen: false,
         },
       ];
       // Update names for all slabs to ensure correct numbering
@@ -214,8 +286,13 @@ export const SlabSettingsTab = forwardRef<
 
     const updateSlab = (
       id: string,
-      field: 'amount' | 'points' | 'reward',
-      value: string
+      field:
+        | 'amount'
+        | 'points'
+        | 'reward'
+        | 'rewardType'
+        | 'isRewardDropdownOpen',
+      value: string | boolean
     ) => {
       setSlabs(
         slabs.map((slab) =>
@@ -223,6 +300,111 @@ export const SlabSettingsTab = forwardRef<
         )
       );
     };
+
+    const toggleRewardDropdown = (id: string, event?: React.MouseEvent) => {
+      // Calculate position BEFORE state update to avoid stale event
+      let newPosition: { top: number; left: number; width: number } | null =
+        null;
+
+      if (event) {
+        const target = event.currentTarget as HTMLElement;
+        if (target) {
+          const rect = target.getBoundingClientRect();
+          newPosition = {
+            top: rect.bottom + 4,
+            left: rect.left,
+            width: 400,
+          };
+        }
+      }
+
+      setSlabs((prevSlabs) => {
+        const currentSlab = prevSlabs.find((s) => s.id === id);
+        const isOpening = !currentSlab?.isRewardDropdownOpen;
+
+        // Update dropdown position if opening and we have a valid position
+        if (isOpening && newPosition) {
+          setDropdownPositions((prevPositions) => ({
+            ...prevPositions,
+            [id]: newPosition!,
+          }));
+        }
+
+        return prevSlabs.map((slab) =>
+          slab.id === id
+            ? { ...slab, isRewardDropdownOpen: !slab.isRewardDropdownOpen }
+            : { ...slab, isRewardDropdownOpen: false }
+        );
+      });
+    };
+
+    const getSelectedRewardOption = (slab: Slab) => {
+      if (slab.rewardType) {
+        return ALL_REWARD_OPTIONS.find((opt) => opt.value === slab.rewardType);
+      }
+      return null;
+    };
+
+    const getImageIcon = (src: string, size?: string) => {
+      return (
+        <img
+          alt="icon"
+          src={src}
+          width={size || '20px'}
+          height={size || '20px'}
+          style={{ display: 'block' }}
+        />
+      );
+    };
+
+    // Close dropdowns when clicking outside, scrolling, or resizing
+    useEffect(() => {
+      const handleClickOutside = (event: MouseEvent) => {
+        const target = event.target as HTMLElement;
+        if (
+          !target.closest('.slab-settings-tab-reward-input-wrapper') &&
+          !target.closest('.reward-dropdown-menu-portal')
+        ) {
+          setSlabs((prevSlabs) =>
+            prevSlabs.map((slab) => ({
+              ...slab,
+              isRewardDropdownOpen: false,
+            }))
+          );
+          setDropdownPositions({});
+        }
+      };
+
+      const handleScroll = () => {
+        setSlabs((prevSlabs) =>
+          prevSlabs.map((slab) => ({
+            ...slab,
+            isRewardDropdownOpen: false,
+          }))
+        );
+        setDropdownPositions({});
+      };
+
+      const handleResize = () => {
+        setSlabs((prevSlabs) =>
+          prevSlabs.map((slab) => ({
+            ...slab,
+            isRewardDropdownOpen: false,
+          }))
+        );
+        setDropdownPositions({});
+      };
+
+      document.addEventListener('mousedown', handleClickOutside);
+      window.addEventListener('scroll', handleScroll, true);
+      window.addEventListener('resize', handleResize);
+
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+        window.removeEventListener('scroll', handleScroll, true);
+        window.removeEventListener('resize', handleResize);
+      };
+    }, []);
 
     const formatAmount = (value: string) => {
       if (!value) return '';
@@ -244,36 +426,6 @@ export const SlabSettingsTab = forwardRef<
 
     return (
       <div className="slab-settings-tab">
-        <div className="slab-settings-tab-info">
-          <img
-            src={SHARED_SVGS.InfoIcon as string}
-            alt="info"
-            width={16}
-            height={16}
-            style={{ display: 'block' }}
-          />
-          <GetString
-            text={`Configured ${schemeTypeText} slabs in config settings. To change go to `}
-            fontSize="12px"
-            fontColor="#262626"
-            style={{ lineHeight: '16px' }}
-          />
-          <a
-            href={PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS}
-            onClick={(e) => {
-              e.preventDefault();
-              if (onOpenConfigSettings) {
-                onOpenConfigSettings();
-              } else {
-                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS);
-              }
-            }}
-            className="slab-settings-tab-link"
-          >
-            config settings
-          </a>
-        </div>
-
         <div className="slab-settings-tab-table-container">
           <div className="slab-settings-tab-table">
             {/* Header */}
@@ -369,15 +521,52 @@ export const SlabSettingsTab = forwardRef<
                     {isEditMode ? (
                       <div className="slab-settings-tab-reward-input-wrapper">
                         <div className="slab-settings-tab-reward-input-container">
-                          <div className="slab-settings-tab-reward-icon-selector">
+                          <div
+                            ref={(el) => {
+                              dropdownRefs.current[slab.id] = el;
+                            }}
+                            className={`slab-settings-tab-reward-icon-selector ${
+                              slab.isRewardDropdownOpen ? 'dropdown-open' : ''
+                            }`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleRewardDropdown(slab.id, e);
+                            }}
+                          >
+                            {getSelectedRewardOption(slab) ? (
+                              getSelectedRewardOption(slab)!.type ===
+                              'emoji' ? (
+                                <span
+                                  style={{
+                                    fontSize: '20px',
+                                    lineHeight: '20px',
+                                  }}
+                                >
+                                  {getSelectedRewardOption(slab)!.emoji}
+                                </span>
+                              ) : (
+                                getImageIcon(
+                                  getSelectedRewardOption(slab)!.icon ||
+                                    SHARED_SVGS.ZoCoinIcon,
+                                  '20px'
+                                )
+                              )
+                            ) : (
+                              <img
+                                src={SHARED_SVGS.ZoCoinIcon as string}
+                                alt="coin"
+                                width={20}
+                                height={20}
+                              />
+                            )}
                             <img
-                              src={SHARED_SVGS.ZoCoinIcon as string}
-                              alt="coin"
-                              width={20}
-                              height={20}
-                            />
-                            <img
-                              src={SHARED_SVGS.SelectArrowDown as string}
+                              src={
+                                (slab.isRewardDropdownOpen
+                                  ? SHARED_SVGS.SelectArrowUp ||
+                                    SHARED_SVGS.ArrowUpNew
+                                  : SHARED_SVGS.SelectArrowDown ||
+                                    SHARED_SVGS.DownArrowBlue) as string
+                              }
                               alt="dropdown"
                               width={16}
                               height={16}
@@ -404,13 +593,95 @@ export const SlabSettingsTab = forwardRef<
                             onClick={() => handleDeleteSlab(slab.id)}
                           />
                         )}
+                        {slab.isRewardDropdownOpen &&
+                          dropdownPositions[slab.id] &&
+                          createPortal(
+                            <div
+                              className="reward-dropdown-menu reward-dropdown-menu-portal"
+                              style={{
+                                position: 'fixed',
+                                top: `${dropdownPositions[slab.id].top}px`,
+                                left: `${dropdownPositions[slab.id].left}px`,
+                                width: `400px`,
+                                zIndex: 9999,
+                              }}
+                            >
+                              <div className="reward-dropdown-header">
+                                <span>Pick any icon</span>
+                              </div>
+                              <div className="reward-dropdown-content">
+                                <div className="reward-emoji-row">
+                                  {EMOJI_OPTIONS.map((option) => (
+                                    <div
+                                      key={option.value}
+                                      className={`reward-icon-item ${
+                                        slab.rewardType === option.value
+                                          ? 'selected'
+                                          : ''
+                                      }`}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        updateSlab(
+                                          slab.id,
+                                          'rewardType',
+                                          option.value
+                                        );
+                                        // Close dropdown after selection
+                                        setSlabs((prevSlabs) =>
+                                          prevSlabs.map((s) =>
+                                            s.id === slab.id
+                                              ? {
+                                                  ...s,
+                                                  isRewardDropdownOpen: false,
+                                                }
+                                              : s
+                                          )
+                                        );
+                                      }}
+                                      title={option.value}
+                                    >
+                                      <span className="reward-emoji">
+                                        {option.emoji}
+                                      </span>
+                                      <div className="reward-selection-indicator" />
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>,
+                            document.body
+                          )}
                       </div>
                     ) : (
-                      <GetString
-                        text={slab.reward}
-                        fontSize="14px"
-                        fontColor="#454545"
-                      />
+                      <div className="slab-settings-tab-reward-display">
+                        {getSelectedRewardOption(slab) &&
+                        getSelectedRewardOption(slab)!.type === 'emoji' ? (
+                          <span
+                            style={{
+                              fontSize: '20px',
+                              lineHeight: '20px',
+                            }}
+                          >
+                            {getSelectedRewardOption(slab)!.emoji}
+                          </span>
+                        ) : getSelectedRewardOption(slab) &&
+                          getSelectedRewardOption(slab)!.type === 'icon' ? (
+                          <img
+                            src={
+                              getSelectedRewardOption(slab)!.icon ||
+                              SHARED_SVGS.ZoCoinIcon
+                            }
+                            alt="icon"
+                            width={20}
+                            height={20}
+                          />
+                        ) : null}
+                        <GetString
+                          text={slab.reward}
+                          fontSize="14px"
+                          fontColor="#454545"
+                        />
+                      </div>
                     )}
                   </div>
                 </div>

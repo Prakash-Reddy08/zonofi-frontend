@@ -6,6 +6,7 @@
 export interface WorkspaceSlabInput {
   contribution: number; // The contribution value (points or amount based on scheme type)
   reward: string | null; // Reward description text
+  emoji: string | null; // Emoji for the reward
 }
 
 /**
@@ -34,6 +35,7 @@ export interface WorkspaceSlab {
   id: string;
   contribution: number;
   reward: string | null;
+  emoji: string | null;
   workspaceId: string;
 }
 
@@ -46,6 +48,7 @@ export interface GetWorkspaceSlabsResponse {
     id: string;
     value: number;
     reward: string | null;
+    emoji: string | null;
     workspaceId: string;
   }>;
 }

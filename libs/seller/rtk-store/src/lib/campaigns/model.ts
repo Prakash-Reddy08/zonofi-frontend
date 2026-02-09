@@ -94,6 +94,7 @@ export enum CampaignMessageEnum {
   IMPRESSIONS = 'IMPRESSIONS',
   error = 'error',
   ERROR_2 = 'error',
+  isCompleted = 'isCompleted',
 }
 
 export enum AdSource {
@@ -257,6 +258,8 @@ export interface CampaignItem {
   };
   name: string;
   isCTWAEnabled?: boolean;
+  isRecurring?: boolean;
+  scheduleScope?: 'CAMPAIGN' | 'CUSTOMER';
   customers?: customer[];
   adSource?: AdSource;
   description: string;
@@ -1117,6 +1120,7 @@ export interface CampaignAttemptCustomer {
   impressions?: JSX.Element;
   engaged?: JSX.Element;
   ordered?: JSX.Element;
+  isCompleted?: JSX.Element;
   isFooter?: boolean;
   addedDate?: string;
 }

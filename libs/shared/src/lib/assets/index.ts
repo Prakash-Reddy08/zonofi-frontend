@@ -932,6 +932,7 @@ import PaymentReceiptOutline from './svgs/payment-outline.svg';
 import DiscountTag from './svgs/discount-tag.svg';
 import AddCustomerIcon from './svgs/add-customer-icon.svg';
 import CircleMinusRedIcon from './svgs/circle-minus-red.svg';
+import CircleMinusRedIconComponent from './svgs/circle-minus-red.svg?component';
 import AddCircleBlackIcon from './svgs/add-circle-black.svg';
 import RestApiIcon from './svgs/rest-api-icon.svg';
 import InternalGroupIcon from './svgs/internal-group-icon.svg';
@@ -959,7 +960,7 @@ import SaveIconWhite from './svgs/save-icon-white.svg';
 import CalenderScheduleIcon from './svgs/calendar-schedule.svg?component';
 import CampaignImpressionIcon from './svgs/campaign-view.svg';
 import CampaignEngagementIcon from './svgs/campaign-engage.svg';
-
+import ConfigIcon from './svgs/config-icon.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1885,6 +1886,7 @@ export const SHARED_SVGS = {
   customHtmlIcon,
   DiscountTag,
   CircleMinusRedIcon,
+  CircleMinusRedIconComponent,
   AddCircleBlackIcon,
   RestApiIcon,
   InternalGroupIcon,
@@ -1909,6 +1911,7 @@ export const SHARED_SVGS = {
   SaveIconWhite,
   CampaignImpressionIcon,
   CampaignEngagementIcon,
+  ConfigIcon,
 };
 
 export * from './svgs/sidebar-icons';

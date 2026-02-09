@@ -46,7 +46,7 @@ interface CreateCampaignProps {
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
-  setTemplate?: React.Dispatch<React.SetStateAction<any>>;
+  setBotId?: React.Dispatch<React.SetStateAction<string>>;
   productsData?: Product[];
   selectedDraftCampaign?: CampaignItem;
 }
@@ -73,7 +73,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     selectedDraftCampaign,
     successModal,
     setCampaignId,
-    setTemplate,
+    setBotId,
     productsData,
   } = props;
   const location = useLocation();
@@ -119,6 +119,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
   const [params, setSearchParams] = useSearchParams();
   const journeyId = params?.get('journeyId');
+  const isJouneyEdit = params?.get('details');
   const step = params?.get('step');
   const botName = params?.get('botName');
   const botId = params?.get('botId');
@@ -169,7 +170,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const steps = React.useMemo(
     () =>
       journeyId
-        ? ['Templates', 'Designer', 'Audience', 'Settings']
+        ? isJouneyEdit
+          ? ['Designer', 'Audience', 'Settings']
+          : ['Templates', 'Designer', 'Audience', 'Settings']
         : ['Templates', 'Details', 'Products', 'Audience', 'Settings'],
     [journeyId]
   );
@@ -640,17 +643,24 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           triggerOnWeekDay: data_?.schedules?.[0]?.triggerOnWeekDay ?? '',
         },
         scheduleEnable:
-          data_?.scheduleScope === 'CUSTOMER'
+          data_?.scheduleScope === 'CUSTOMER' || _.isEmpty(data_?.schedules)
             ? false
             : _.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
               !_.isNull(data_?.schedules?.[0]?.startDate) &&
               !_.isEmpty(data_?.schedules?.[0]?.startDate),
-        campaignFrequencyEnable:
-          !_.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
-          !_.isNull(data_?.schedules?.[0]?.startDate),
+        campaignFrequencyEnable: _.isEmpty(data_?.schedules)
+          ? false
+          : !_.isNull(data_?.schedules?.[0]?.repeatFrequency) &&
+            !_.isNull(data_?.schedules?.[0]?.startDate),
         customerLevelCampaignFrequency: data_?.schedules?.map((x, index) => ({
-          startDate: x?.startDate,
-          startTime: x?.startDate,
+          startDate: moment
+            .utc(x?.startDate)
+            .tz('Asia/Kolkata')
+            .format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
+          startTime: moment
+            .utc(x?.startDate)
+            .tz('Asia/Kolkata')
+            .format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
           repeatFrequency: x?.repeatFrequency?.toString(),
           repeatType: x?.repeatType as RepeatTypeEnum,
           endDate: x?.endDate,
@@ -912,7 +922,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         fileName: '',
       });
       setCampaignId && setCampaignId(data_.id);
-      setTemplate && setTemplate(data_.template);
+      setBotId && setBotId(data_.botDetails?.id ?? data_.botId);
       setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
     }
   }, [selectedDraftCampaign]);
@@ -1012,6 +1022,20 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append('template', JSON.stringify(template));
         formData.append('type', campaignData?.campaignType);
       }
+      if (
+        campaignData?.selectedCampaignId ||
+        !_.isEmpty(campaignId) ||
+        journeyId
+      ) {
+        const idToAppend = String(
+          campaignData?.selectedCampaignId || journeyId || campaignId || ''
+        );
+        formData.append('id', idToAppend);
+      } else if (campId && !_.isEmpty(campId)) {
+        formData.append('id', campId);
+      }
+
+      formData.append('type', campaignData?.campaignType);
 
       formData.append(
         'imagePreview',
@@ -1056,11 +1080,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     } else if (campId && !_.isEmpty(campId)) {
       requestBody = { ...requestBody, id: campId };
     }
+
     if (currentStep === 'Audience') {
       if (campaignData?.audienceType === 'ctwa') {
         requestBody = {
           ...requestBody,
-          isCTWAEnabled: true,
+          isCTWAEnabled: 'true',
           adSource: campaignData?.adSource ?? '',
         };
         if (campaignData?.adSource !== AdSource.INDIAMART) {
@@ -1075,7 +1100,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           requestBody = {
             ...requestBody,
             audienceType: campaignData?.audienceType,
-            isCTWAEnabled: false,
+            isCTWAEnabled: 'false',
             scheduleScope: campaignData?.scheduleCustomerLevel
               ? 'CUSTOMER'
               : 'CAMPAIGN',
@@ -1103,7 +1128,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             ...requestBody,
             audienceType:
               campaignData?.selectedTab === 1 ? 'dynamic_algo' : 'dynamic_rule',
-            isCTWAEnabled: false,
+            isCTWAEnabled: 'false',
             ...(campaignData?.selectedTab === 0 ||
             campaignData?.selectedTab === 1
               ? {
@@ -1112,7 +1137,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               : {}),
             ...(campaignData?.selectedTab === 2
               ? {
-                  customerSegmentIds: campaignData?.customerSegmentIds?.map(
+                  customerGroups: campaignData?.customerSegmentIds?.map(
                     (x) => ({ id: x, type: 'segments' })
                   ),
                 }
@@ -1149,7 +1174,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         //@ts-ignore
         requestBody = {
           ...requestBody,
-          isRecurring: true,
           ...(!_.isEmpty(campaignData?.startDate)
             ? {
                 startDate:

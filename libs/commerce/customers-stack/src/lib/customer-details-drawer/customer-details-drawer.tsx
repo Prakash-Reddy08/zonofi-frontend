@@ -131,6 +131,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           id: item.id,
           email: item.email,
           mobile: item.mobile,
+          name: item.name ?? item.displayName ?? item.profileName ?? '',
           displayName: item.displayName,
           profileName: item.profileName,
           communicationPreferences: item.communicationPreferences ?? [],
@@ -194,8 +195,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         ...(!each?.new ? { id: each?.id } : {}),
         email: each?.email,
         mobile: each?.mobile,
-        displayName: each?.displayName,
-        profileName: each?.profileName,
+        name: each?.name,
         communicationPreferences: each?.communicationPreferences,
       };
     });

@@ -1373,3 +1373,44 @@ export interface UpdateZosyncSettingsRequest {
     tax_mapping: Record<string, string>;
   };
 }
+
+export interface GetZoApiWebhookConfigRequest {
+  params: {
+    entity?: string;
+    clientId: string;
+  };
+  sellerWorkspaceId: string;
+}
+export type GetZoApiWebhookConfigResponse = {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  workspaceId: string;
+  entity: string;
+  webhookUrl: string;
+  clientId: string;
+  headers: Record<string, string>;
+  parameters: Record<string, string>;
+}[];
+
+export type UpdateZoApiWebhookConfigRequest = {
+  workspaceId: string;
+  clientId: string;
+  entity: string;
+  webhookUrl: string;
+  headers: Record<string, string>;
+  parameters: Record<string, string>;
+  isSecured: boolean;
+};
+
+export type UpdateZoApiWebhookConfigResponse = {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  workspaceId: string;
+  entity: string;
+  webhookUrl: string;
+  clientId: string;
+  headers: Record<string, string>;
+  parameters: Record<string, string>;
+};

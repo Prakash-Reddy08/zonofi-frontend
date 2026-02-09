@@ -4,6 +4,7 @@ import {
   getWorkspaceId,
   getSearchKey,
   getUserData,
+  getSchemeType,
   useLazyGetWorkspaceDocumentQuery,
   useUpdateTurnoverInvoiceStatusMutation,
   dispatch,
@@ -84,6 +85,7 @@ export const useTurnoverInvoiceDetails = () => {
   const params = new URLSearchParams(window.location.search);
   const type = params.get('type');
   const fromSchemeId = params.get('fromScheme');
+  const fromCustomerId = params.get('fromCustomer');
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
     useLazyGetTurnoverInvoicesDetailsQuery();
@@ -101,8 +103,16 @@ export const useTurnoverInvoiceDetails = () => {
     useEvaluateTurnoverInvoiceMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const schemeType = useAppSelector(getSchemeType);
 
-  const searchText = useAppSelector(getSearchKey);
+  // When remap drawer search is active, ignore searchKey changes so the page doesn't re-render on every keystroke (avoids input delay)
+  const searchText = useAppSelector((state) => {
+    const activeScreen = getSearchActiveScreen(state);
+    return activeScreen === 'distributor-remap-drawer' ||
+      activeScreen === 'buyer-remap-drawer'
+      ? ''
+      : getSearchKey(state);
+  });
   const searchActiveScreen = useAppSelector(getSearchActiveScreen);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const location = useLocation();
@@ -187,6 +197,9 @@ export const useTurnoverInvoiceDetails = () => {
             sellername: true,
             status: true,
             validationStatus: true,
+            invoice_validation_status: {
+              validation_status: true,
+            },
             cfa_id: true,
             submittedby: true,
             invoice_file: true,
@@ -199,6 +212,7 @@ export const useTurnoverInvoiceDetails = () => {
             turnoverinvoice_lines: {
               serial_no: true,
               created_at: true,
+              contribution: true,
               discount: true,
               hsn_code: true,
               id: true,
@@ -361,6 +375,7 @@ export const useTurnoverInvoiceDetails = () => {
                 sum: {
                   total_amount: true,
                   total_amount_with_tax: true,
+                  contribution: true,
                 },
               },
               __args: {
@@ -477,16 +492,22 @@ export const useTurnoverInvoiceDetails = () => {
       // Close confirmation dialog
       setApproveConfirmDialogOpen(false);
 
-      // Get current contribution amount before refetch
+      // Get current contribution amount before refetch (use contribution sum for value-based schemes with custom value, else line total)
+      const sumAgg = getContributionAmountRes?.data?.turnoverinvoice?.[0]
+        ?.turnoverinvoice_detail?.turnoverinvoice
+        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum as
+        | {
+            contribution?: number | null;
+            total_amount?: number;
+            total_amount_with_tax?: number;
+          }
+        | null
+        | undefined;
+      const contributionSum = sumAgg?.contribution;
       const currentContributionAmount =
-        (getContributionAmountRes?.data?.turnoverinvoice?.[0]
-          ?.turnoverinvoice_detail?.turnoverinvoice
-          ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ||
-          getContributionAmountRes?.data?.turnoverinvoice?.[0]
-            ?.turnoverinvoice_detail?.turnoverinvoice
-            ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
-            ?.total_amount_with_tax) ??
-        0;
+        (contributionSum != null
+          ? Number(contributionSum)
+          : (sumAgg?.total_amount ?? sumAgg?.total_amount_with_tax)) ?? 0;
 
       // Get invoice number using helper
       const { invoiceNumber } = getInvoiceDetails();
@@ -606,6 +627,7 @@ export const useTurnoverInvoiceDetails = () => {
   }, []);
 
   useEffect(() => {
+    if (openDistributorRemapDrawer || openBuyerRemapDrawer) return;
     refetchInvoiceDetails();
     getProductsAmount();
     getContributionAmount();
@@ -616,6 +638,8 @@ export const useTurnoverInvoiceDetails = () => {
     pageSize,
     searchText,
     workspaceId,
+    openDistributorRemapDrawer,
+    openBuyerRemapDrawer,
   ]);
 
   const apiDetail =
@@ -670,6 +694,10 @@ export const useTurnoverInvoiceDetails = () => {
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
       totalAmount: getFormattedAmount(Number(line?.total_amount ?? 0)),
+      contribution:
+        (line as { contribution?: number | null })?.contribution != null
+          ? Number((line as { contribution?: number | null }).contribution)
+          : null,
       parsingStatus: line?.status,
       remarks: line?.remark ?? '-',
       cgst: line?.cgst ?? null,
@@ -721,25 +749,54 @@ export const useTurnoverInvoiceDetails = () => {
     );
   }, []);
 
+  // Normalize invoice_file to flat array of strings (schema supports single string or text[]; API expects suffix as string)
+  const invoiceFileList = useMemo(() => {
+    const raw = apiInvoice?.invoice_file;
+    if (!raw) return [];
+    const arr = Array.isArray(raw) ? raw : [raw];
+    return arr.flatMap((item) =>
+      Array.isArray(item)
+        ? item.filter((s): s is string => typeof s === 'string')
+        : typeof item === 'string'
+          ? [item]
+          : []
+    );
+  }, [apiInvoice?.invoice_file]);
+
   useEffect(() => {
-    if (!apiInvoice?.invoice_file) return;
+    if (invoiceFileList.length === 0) return;
     getWorkspaceDocumentAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        request: [
-          {
-            suffix: apiInvoice?.invoice_file,
-            action: 'view',
-            subType: 'turnover_invoices',
-            documentType: 'turnover_schemes',
-            type: 'file',
-          },
-        ],
+        request: invoiceFileList.map((suffix) => ({
+          suffix:
+            typeof suffix === 'string'
+              ? suffix
+              : Array.isArray(suffix)
+                ? suffix[0]
+                : String(suffix),
+          action: 'view',
+          subType: 'turnover_invoices',
+          documentType: 'turnover_schemes',
+          type: 'file',
+        })),
       },
     });
+  }, [invoiceFileList, workspaceId]);
+  const isDuplicateInvoice = useMemo(() => {
+    const direct = apiInvoice?.validationStatus === 'DUPLICATE_INVOICE';
+    const fromRelation = (
+      apiInvoice as {
+        invoice_validation_status?: Array<{ validation_status?: string }>;
+      }
+    )?.invoice_validation_status?.some(
+      (s) => (s?.validation_status ?? '').toUpperCase() === 'DUPLICATE_INVOICE'
+    );
+    return direct || fromRelation === true;
   }, [apiInvoice]);
+
   const invoiceObj: UiInvoiceObj = useMemo(() => {
     const name =
       apiInvoice?.invoice_number ||
@@ -747,7 +804,9 @@ export const useTurnoverInvoiceDetails = () => {
       (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
 
     const status = apiInvoice?.status || 'PENDING';
-    const validationStatus = apiInvoice?.validationStatus;
+    const validationStatus = isDuplicateInvoice
+      ? 'DUPLICATE_INVOICE'
+      : apiInvoice?.validationStatus;
     const submittedBy = apiInvoice?.submittedby ?? '-';
     const submittedDate = apiInvoice?.created_at ?? '-';
 
@@ -794,21 +853,39 @@ export const useTurnoverInvoiceDetails = () => {
       invoiceDate,
       remarks,
     };
-  }, [apiInvoice, invoiceId]);
+  }, [apiInvoice, invoiceId, isDuplicateInvoice]);
 
   const isEditable = useMemo(() => {
-    return (
-      apiInvoice?.status === 'PENDING' &&
-      apiInvoice?.validationStatus !== 'DUPLICATE_INVOICE'
-    );
-  }, [apiInvoice]);
+    return apiInvoice?.status === 'PENDING' && !isDuplicateInvoice;
+  }, [apiInvoice, isDuplicateInvoice]);
 
   const navigateBack = () => {
-    let routeUrl =
-      type !== 'customer_invoices'
-        ? CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES
-        : CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(fromSchemeId);
-    const url = `${routeUrl}${type === 'invoices' || type === 'customer_invoices' ? '?type=' + type : ''}`;
+    let routeUrl: string;
+    let additionalParams: string = '';
+
+    if (fromCustomerId) {
+      routeUrl =
+        CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_CUSTOMERS_DETAILS(
+          fromCustomerId
+        );
+      additionalParams = '&tab=invoices';
+    } else if (fromSchemeId) {
+      routeUrl =
+        CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(fromSchemeId);
+    } else {
+      routeUrl = CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES;
+    }
+
+    let url = type ? `${routeUrl}?type=${type}` : routeUrl;
+
+    if (additionalParams) {
+      if (url.includes('?')) {
+        url += additionalParams;
+      } else {
+        url += '?' + additionalParams.substring(1);
+      }
+    }
+
     navigate(url);
     dispatch(clearSearch());
   };
@@ -883,22 +960,42 @@ export const useTurnoverInvoiceDetails = () => {
         ?.turnoverinvoice?.turnoverinvoice_lines_aggregate?.aggregate?.sum
         ?.total_amount ??
       0;
+    // Use contribution sum for value-based schemes (actions with custom value); fallback to line total
+    const summarySumAgg = getContributionAmountRes?.data?.turnoverinvoice?.[0]
+      ?.turnoverinvoice_detail?.turnoverinvoice?.turnoverinvoice_lines_aggregate
+      ?.aggregate?.sum as
+      | {
+          contribution?: number | null;
+          total_amount?: number;
+          total_amount_with_tax?: number;
+        }
+      | null
+      | undefined;
+    const contributionSum = summarySumAgg?.contribution;
     const contributedAmount =
-      getContributionAmountRes?.data?.turnoverinvoice?.[0]
-        ?.turnoverinvoice_detail?.turnoverinvoice
-        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum
-        ?.total_amount_with_tax ??
-      getContributionAmountRes?.data?.turnoverinvoice?.[0]
-        ?.turnoverinvoice_detail?.turnoverinvoice
-        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ??
-      0;
+      (contributionSum != null
+        ? Number(contributionSum)
+        : (summarySumAgg?.total_amount_with_tax ??
+          summarySumAgg?.total_amount)) ?? 0;
+
+    // For POINTS scheme, contribution is raw points (e.g. 40) - do not convert.
+    // Our Products Amount and value-based amounts are in paise - convert to rupees (÷100).
+    const isPointsScheme = schemeType === 'POINTS';
+    const formatContribution = (val: number) =>
+      isPointsScheme ? String(val) : String(toMajorCurrency(val));
 
     return {
       totalAmount: String(invoiceAmount),
-      productsAmount: String(toMajorCurrency(productsAmount)),
-      contributedAmount: String(toMajorCurrency(contributedAmount)),
+      productsAmount: String(toMajorCurrency(Number(productsAmount))),
+      contributedAmount: formatContribution(contributedAmount),
     };
-  }, [apiInvoice, apiLines, getProductsAmountRes, getContributionAmountRes]);
+  }, [
+    apiInvoice,
+    apiLines,
+    getProductsAmountRes,
+    getContributionAmountRes,
+    schemeType,
+  ]);
 
   const currentInvoicedItems = useMemo(() => {
     const items = invoicedItems?.map((item) => ({
@@ -977,6 +1074,61 @@ export const useTurnoverInvoiceDetails = () => {
         return Number.isFinite(v) ? toMinorCurrency(v) : null;
       }
 
+      case 'unit_price_with_tax': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'gst_amount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'total_amount_with_tax': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'taxable_value': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'header_discount_amount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'cgst': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'sgst': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'igst': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'secondary_discount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'cumulative_discount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
+      case 'discount_amount': {
+        const v = typeof value === 'string' ? parseFloat(value) : value;
+        return Number.isFinite(v) ? toMinorCurrency(v) : null;
+      }
+
       default:
         return value;
     }
@@ -1039,12 +1191,11 @@ export const useTurnoverInvoiceDetails = () => {
 
       if (userData) {
         updatePayload.lastUpdatedBy =
-          userData.email ||
           (userData.firstName
             ? userData.lastName
               ? `${userData.firstName} ${userData.lastName}`
               : userData.firstName
-            : null);
+            : null) || userData.email;
       }
 
       if (Object.keys(updatePayload).length === 0) return;
@@ -1131,6 +1282,9 @@ export const useTurnoverInvoiceDetails = () => {
 
   const { invoiceNumber } = getInvoiceDetails();
 
+  const isDistributorNotFound = !distributorDetails?.id;
+  const isBuyerNotFound = !buyerDetails?.id;
+
   return {
     buyerDetails,
     closeRejectPopup,
@@ -1188,5 +1342,7 @@ export const useTurnoverInvoiceDetails = () => {
       false,
     onEvaluateClick,
     updateTotalInvoiceAmount,
+    isDistributorNotFound,
+    isBuyerNotFound,
   };
 };

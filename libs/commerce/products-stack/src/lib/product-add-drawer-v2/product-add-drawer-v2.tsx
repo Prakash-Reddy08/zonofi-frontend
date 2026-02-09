@@ -134,7 +134,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
     additionalUOM: '',
     weightUOM: '',
-    stockOnHand: '1',
+    stockOnHand: '1', // Create: display default 1 (user can edit)
   });
 
   React.useEffect(() => {
@@ -190,7 +190,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         facets: [],
         additionalUOM: '',
         weightUOM: '',
-        stockOnHand: '1',
+        stockOnHand: '1', // Create: show 1 in input (edit flow overwrites from API)
       });
     }
   }, [isOpenDrawer]);
@@ -209,22 +209,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         })
       );
       return;
-    }
-
-    // Create: stockOnHand must be > 1
-    if (isOpenDrawer?.type !== 'edit') {
-      const stockVal = Number(formData?.stockOnHand);
-      if (isNaN(stockVal) || stockVal <= 1) {
-        dispatch(
-          showToast({
-            message: 'Stock on Hand must be a number greater than 1',
-            type: ErrorVariants.DANGER,
-            canDisplay: true,
-            responseStatus: 'Error',
-          })
-        );
-        return;
-      }
     }
 
     const updatedFacets = (formData?.facets || [])
@@ -280,14 +264,16 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         caseSize: Number(formData?.boxQty),
         additionalUOM: formData?.additionalUOM,
         weightUOM: formData?.weightUOM,
+        // Create: default 1 when empty. Edit: default 0 when empty.
         stockOnHand:
           isOpenDrawer?.type === 'edit'
             ? formData?.stockOnHand === '' ||
               formData?.stockOnHand === undefined
               ? 0
-              : Number(formData?.stockOnHand)
-            : (Number(formData?.stockOnHand) || 0) > 0
-              ? Number(formData?.stockOnHand)
+              : Number(formData?.stockOnHand) || 0
+            : formData?.stockOnHand !== '' &&
+                formData?.stockOnHand !== undefined
+              ? Number(formData?.stockOnHand) || 1
               : 1,
       };
 

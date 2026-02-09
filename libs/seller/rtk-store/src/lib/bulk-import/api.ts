@@ -45,6 +45,10 @@ import {
   UpdatePdfTemplateMappingRequest,
   GetZosyncSettingsResponse,
   UpdateZosyncSettingsRequest,
+  GetZoApiWebhookConfigRequest,
+  GetZoApiWebhookConfigResponse,
+  UpdateZoApiWebhookConfigResponse,
+  UpdateZoApiWebhookConfigRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -620,6 +624,30 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getZoApiWebhookConfig: builder.query<
+      GetZoApiWebhookConfigResponse,
+      GetZoApiWebhookConfigRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/webhooks/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    updateZoApiWebhookConfig: builder.mutation<
+      UpdateZoApiWebhookConfigResponse,
+      UpdateZoApiWebhookConfigRequest
+    >({
+      query(body) {
+        return {
+          url: `/mdm-integration/webhooks`,
+          method: 'POST',
+          body,
+        };
+      },
+    }),
   }),
 });
 
@@ -658,4 +686,6 @@ export const {
   useLazyGetZohoAuthUrlQuery,
   useLazyGetZosyncSettingsQuery,
   useUpdateZosyncSettingsMutation,
+  useLazyGetZoApiWebhookConfigQuery,
+  useUpdateZoApiWebhookConfigMutation,
 } = bulkImportApi;
