@@ -489,14 +489,24 @@ export const useMessageListCore = ({
     setInternalNotesPaginationEnd(false);
     setShouldFetchMoreNotes(false);
 
-    if (!initMessagesLoaded[channelId]) {
+    if (
+      growQueryConversationThread?.isGrowConversation ||
+      !initMessagesLoaded[channelId]
+    ) {
       fetchHistory()
         .then(() => {
           setInitMessagesLoaded((curr) => ({ ...curr, [channelId]: true }));
         })
         .catch((e) => console.error('Failed to initialize messages:', e));
     }
-  }, [channelId, prevChannelId, pubnub, initMessagesLoaded, fetchHistory]);
+  }, [
+    channelId,
+    growQueryConversationThread,
+    prevChannelId,
+    pubnub,
+    initMessagesLoaded,
+    fetchHistory,
+  ]);
 
   // Track unread messages
   useEffect(() => {

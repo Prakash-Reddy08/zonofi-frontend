@@ -123,8 +123,8 @@ export const useGrowQueryDetails = () => {
     dispatch(
       updateGrowQueryConversationThread({
         isGrowConversation: true,
-        startTimeToken: item?.startMessageTimetoken,
-        endTimeToken: item?.endMessageTimetoken,
+        startTimeToken: item?.endMessageTimetoken,
+        endTimeToken: item?.startMessageTimetoken,
         channelId: item?.channelId,
       })
     );
