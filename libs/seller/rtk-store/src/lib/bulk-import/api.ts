@@ -606,10 +606,7 @@ export const bulkImportApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/mdm-integration/zosync-settings/${arg.sellerWorkspaceId}`,
-          params: {
-            sellerWorkspaceId: arg.sellerWorkspaceId,
-          },
+          url: `/mdm-integration/zosync/${arg.sellerWorkspaceId}/settings`,
           method: 'GET',
         };
       },
@@ -617,7 +614,7 @@ export const bulkImportApi = Api.injectEndpoints({
     updateZosyncSettings: builder.mutation<any, UpdateZosyncSettingsRequest>({
       query(arg) {
         return {
-          url: `/mdm-integration/zosync-settings/${arg.params.sellerWorkspaceId}`,
+          url: `/mdm-integration/zosync/${arg.params.sellerWorkspaceId}/settings`,
           method: 'POST',
           params: arg.params,
           body: arg.body,
