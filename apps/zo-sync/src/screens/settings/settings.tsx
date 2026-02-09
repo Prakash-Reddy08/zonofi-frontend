@@ -72,7 +72,7 @@ export const Settings: React.FC = () => {
                   isChanged={isChanged}
                   salesOrderDate={salesOrderDate}
                   setSalesOrderDate={setSalesOrderDate}
-                  latestAuditLogDate={config.latestAuditLogDate}
+                  latestAuditLogDate={config.soLastSynctAt}
                   productHideAlterId={productHideAlterId}
                   voucherProductHideAlterId={voucherProductHideAlterId}
                   customerHideAlterId={customerHideAlterId}
@@ -90,7 +90,7 @@ export const Settings: React.FC = () => {
                   isChanged={isChanged}
                   salesOrderDate={salesOrderDate}
                   setSalesOrderDate={setSalesOrderDate}
-                  latestAuditLogDate={config.latestAuditLogDate}
+                  latestAuditLogDate={config.soLastSynctAt}
                   handleGoToWebApp={handleGoToWebApp}
                   handleCheckConfiguration={handleCheckConfiguration}
                   isCustomerMapped={isCustomerMapped}

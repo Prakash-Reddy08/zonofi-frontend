@@ -12,9 +12,10 @@ import {
   extractExcludedStockGroupNames,
 } from '../helpers/xml-helpers';
 import { getTallyStockGroups } from '../helpers/tally-product-payload';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyAPIVoucherProductsProps {
-  VOUCHERS_PRODUCTS_ALTERID: string;
+  VOUCHERS_PRODUCTS_ALTERID?: string | number | null;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -37,6 +38,20 @@ export const TallyAPIVoucherProducts = async ({
   const SPECIAL_PREFIX = '&#4;';
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
+  const companies = Array.isArray(pref?.settings?.companies)
+    ? pref.settings.companies
+    : [];
+  const companySettings =
+    companies.find((company: any) => company?.name === resolvedCompanyName) ||
+    {};
+  const resolvedVoucherProductAlterId =
+    VOUCHERS_PRODUCTS_ALTERID ??
+    companySettings?.alterIds?.mapping?.voucher_product_alterid ??
+    companySettings?.alterIds?.mapping?.temp_voucher_products_alterid;
+
+  console.log('resolvedVoucherProductAlterId', resolvedVoucherProductAlterId);
+  console.log('companySettings', companySettings);
+  console.log('VOUCHERS_PRODUCTS_ALTERID', VOUCHERS_PRODUCTS_ALTERID);
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
   const newFromDate = moment(fromDate).subtract(1, 'years').format('YYYYMMDD');
@@ -76,29 +91,34 @@ export const TallyAPIVoucherProducts = async ({
   ]);
   const finalExcluded = Array.from(unique);
 
-  if (
-    VOUCHERS_PRODUCTS_ALTERID &&
-    VOUCHERS_PRODUCTS_ALTERID !== undefined &&
-    VOUCHERS_PRODUCTS_ALTERID > '0'
-  ) {
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = pref?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    resolvedCompanyName || '',
+    defaultWorkspaceId
+  );
+
+  if (Number(resolvedVoucherProductAlterId) > 0) {
+    const alterIdValue = String(resolvedVoucherProductAlterId);
     console.log(
       'Request Payload voucherProducts(Stock Items) with AlterId: ',
       getTallyVoucherProductsWithAlterId(
-        VOUCHERS_PRODUCTS_ALTERID,
+        alterIdValue,
         replacedCompanyName,
         finalExcluded
       )
     );
+    console.log('mappedWorkspaceId', mappedWorkspaceId);
 
     //@ts-ignore
     voucherProductsResponse = await window.electron.getVoucherStockItems({
       hostname,
       xmlReqData: getTallyVoucherProductsWithAlterId(
-        VOUCHERS_PRODUCTS_ALTERID,
+        alterIdValue,
         replacedCompanyName,
         finalExcluded
       ),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       companyGuid: replacedCompanyName,
     });
   } else {
@@ -119,7 +139,7 @@ export const TallyAPIVoucherProducts = async ({
         replacedCompanyName,
         finalExcluded
       ),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       companyGuid: replacedCompanyName,
     });
   }
