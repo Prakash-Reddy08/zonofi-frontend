@@ -1484,6 +1484,7 @@ export const useTurnoverInvoiceDetails = () => {
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
     refetchInvoiceDetails,
+    getContributionAmount,
     isEditable,
     navigateBack,
     setToastObj,
