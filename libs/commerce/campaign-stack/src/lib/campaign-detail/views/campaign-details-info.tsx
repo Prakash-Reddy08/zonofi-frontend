@@ -311,7 +311,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       <>
         <div className="campaign-detail-info-desc">
           <GetString
-            text="Assign To"
+            text="Assigned To"
             fontStyle="semibold"
             fontSize="12px"
             fontColor="#8C8C8C"
@@ -421,7 +421,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Bot Name"
+          text="Assigned bot"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"

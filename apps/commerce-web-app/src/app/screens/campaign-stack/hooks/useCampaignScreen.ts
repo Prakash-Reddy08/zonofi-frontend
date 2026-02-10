@@ -369,9 +369,24 @@ export const useCampaingScreen = () => {
         bgColor: '#dfe0e0',
         fontColor: '#000',
       };
+    } else if (status === 'Active') {
+      return {
+        bgColor: '#F4ECFF',
+        fontColor: '#8C3CFF',
+      };
+    } else if (status === 'Scheduled') {
+      return {
+        bgColor: '#E6F0FF',
+        fontColor: '#0067FF',
+      };
+    } else if (status === 'Expired') {
+      return {
+        bgColor: '#FCEBE7',
+        fontColor: '#BC2E0A',
+      };
+    } else {
+      return { bgColor: '#CCEFE0', fontColor: '#135439' };
     }
-
-    return { bgColor: '#CCEFE0', fontColor: '#135439' };
   };
 
   const getAllCampaignList = () => {
