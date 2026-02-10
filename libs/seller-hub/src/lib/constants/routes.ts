@@ -104,6 +104,7 @@ export const FIELD_OPS_ROUTES = {
     '/customers/profile/:customerId/payment/:paymentId',
   ADD_CUSTOMER_LIST: '/customers/list',
   ADD_CUSTOMER: '/customer/add',
+  CUSTOMER_LOCATION: '/customer/location',
   ADD_CFA: '/customer/add/cfa',
   ASSIGN_ROUTES: '/customer/assign/routes',
   ASSIGN_BEAT_PLAN: '/customer/assign/beat-plan',

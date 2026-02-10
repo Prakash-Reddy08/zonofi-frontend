@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import Box from '@mui/material/Box';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
-import { GoogleMap, MarkerF } from '@react-google-maps/api';
+import { GoogleMap, MarkerF, useJsApiLoader } from '@react-google-maps/api';
 import { SVGS } from '../../assets';
 import moment from 'moment';
 import { CommonButton } from '../../components';
@@ -10,11 +10,13 @@ import { useClockInLogic } from '../../hooks';
 import { ClockInSkeleton } from './clock-in-skeleton';
 import { NoInternetView } from './no-internet-view';
 import './clock-in-modal.scss';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value';
 
 interface ClockInModalProps {
   open: boolean;
   onClose: () => void;
 }
+const GOOGLE_MAP_API_KEY = getConfigValue('GOOGLE_MAP_API_KEY');
 
 export const ClockInModal: React.FC<ClockInModalProps> = ({
   open,
@@ -24,10 +26,14 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
     isOnline,
     clockInInfo,
     currentLocation,
-    isMapLoaded,
     onClockInOutPress,
     buttonLoading,
   } = useClockInLogic({ open, onClose });
+
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: GOOGLE_MAP_API_KEY,
+  });
 
   const infoItems = useMemo(
     () => [
@@ -68,7 +74,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
               {clockInInfo?.tripId ? 'Confirm Clock Out' : 'Clock In'}
             </div>
 
-            {!isMapLoaded || !currentLocation ? (
+            {!isLoaded || !currentLocation ? (
               <ClockInSkeleton />
             ) : (
               <>
@@ -138,7 +144,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
               onPress={onClockInOutPress}
               buttonStyle={'clockin-modal__confirm-btn'}
               loading={buttonLoading}
-              disabled={!isMapLoaded || !currentLocation}
+              disabled={!isLoaded || !currentLocation}
               spinnerColor={'white'}
               spinnerStyle="clockin-modal__btn-spinner"
             />
