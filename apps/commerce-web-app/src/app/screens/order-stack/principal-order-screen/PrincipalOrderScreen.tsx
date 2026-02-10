@@ -715,6 +715,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         }}
       >
         <div
+          className="order-header-section"
           style={{ paddingLeft: 12, paddingRight: 12, boxSizing: 'border-box' }}
         >
           <CustomHeader

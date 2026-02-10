@@ -477,9 +477,13 @@ export const InvoicesScreen: React.FC = () => {
         >
           <span
             style={{
-              ...theme.fontConfig.semiBold,
+              // ...theme.fontConfig.semiBold,
+              fontFamily:
+                selectedTab === 0
+                  ? theme.fontConfig.semiBold.fontFamily
+                  : theme.fontConfig.regular.fontFamily,
               fontSize: '16px',
-              color: selectedTab === 0 ? '#2C9AD9' : '#626F86',
+              color: selectedTab === 0 ? '#2C9AD9' : '#242B35',
             }}
           >
             Invoices
@@ -495,9 +499,13 @@ export const InvoicesScreen: React.FC = () => {
         >
           <span
             style={{
-              ...theme.fontConfig.semiBold,
+              // ...theme.fontConfig.semiBold,
+              fontFamily:
+                selectedTab === 1
+                  ? theme.fontConfig.semiBold.fontFamily
+                  : theme.fontConfig.regular.fontFamily,
               fontSize: '16px',
-              color: selectedTab === 1 ? '#2C9AD9' : '#626F86',
+              color: selectedTab === 1 ? '#2C9AD9' : '#242B35',
             }}
           >
             Dispatch Note
@@ -528,11 +536,12 @@ export const InvoicesScreen: React.FC = () => {
           </View>
           <div
             style={{
-              padding: '4px 20px',
+              padding: '0px 0px',
               marginLeft: 8,
               marginRight: 8,
               backgroundColor: '#ffffff',
               borderRadius: 4,
+              boxSizing: 'border-box',
               // zIndex: 999,
             }}
           >

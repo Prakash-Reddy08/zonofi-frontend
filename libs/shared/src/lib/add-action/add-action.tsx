@@ -44,21 +44,25 @@ export const AddAction: React.FC<AddActionProps> = ({
         onMouseEnter={handlePressIn}
         onMouseLeave={handlePressOut}
         style={{
-          color: theme.secondary,
-          ...theme.fontConfig.medium,
+          // color: theme.secondary,
+          color: '#33a7e8',
+          ...theme.fontConfig.semiBold,
           fontSize: 14,
+          fontWeight: 500,
           textDecoration: 'underline',
           cursor: !hide ? 'pointer' : undefined,
           backgroundColor:
             !hide && isHovered ? colors.aliceBlue.color : undefined,
           border:
             !hide && isHovered
-              ? `1px solid ${theme.secondary}`
+              ? // ? `1px solid ${theme.secondary}`
+                '1px solid #33A7E8'
               : `1px solid transparent`,
-          padding: 8,
+          padding: '8px 12px',
           display: 'flex',
           gap: '4px',
-          borderRadius: 4,
+          borderRadius: 6,
+          alignItems: 'center',
           justifyContent: alignment ? alignment : 'flex-start',
         }}
       >
@@ -80,13 +84,15 @@ export const AddAction: React.FC<AddActionProps> = ({
         style={{
           backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
           border: isHovered
-            ? `1px solid ${theme.secondary}`
+            ? // ? `1px solid ${theme.secondary}`
+              '1px solid #33A7E8'
             : `1px solid transparent`,
-          padding: 8,
+          padding: '8px 12px',
           display: 'flex',
           gap: '4px',
           cursor: 'pointer',
-          borderRadius: 4,
+          borderRadius: 6,
+          alignItems: 'center',
         }}
       >
         {/* <Icon
@@ -95,12 +101,13 @@ export const AddAction: React.FC<AddActionProps> = ({
           color={theme.secondary}
           size={16}
         /> */}
-        <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
+        <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" width={16} height={16} />
         <Text
           style={[
             {
-              color: theme.secondary,
+              color: '#33a7e8',
               ...theme.fontConfig.semiBold,
+              fontWeight: 500,
               fontSize: 14,
               marginTop: -1.5,
             },

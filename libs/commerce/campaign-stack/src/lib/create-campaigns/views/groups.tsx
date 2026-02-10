@@ -104,10 +104,10 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
                 lineHeight: '22px',
               },
               tabButtonStyle: {
-                minWidth: '195px',
-                height: '58px',
+                // minWidth: '195px',
+                // height: '58px',
               },
-              tabHeight: 58,
+              // tabHeight: 58,
               changeHoverState: true,
             }}
             filter={{

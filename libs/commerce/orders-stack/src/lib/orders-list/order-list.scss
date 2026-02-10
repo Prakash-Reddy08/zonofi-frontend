@@ -60,3 +60,12 @@
   display: flex;
   align-items: center;
 }
+
+.order-header-section .switch-tab-button-container {
+  padding-left: 0 !important;
+}
+
+.order-header-section .switch-tab-button-container .swicth-tab-button {
+  min-width: auto;
+  padding: 0 16px;
+}

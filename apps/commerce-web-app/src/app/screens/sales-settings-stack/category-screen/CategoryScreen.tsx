@@ -52,6 +52,7 @@ import {
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
+import './category-screen.scss';
 
 export interface CategoryProps {
   setSelectedTab: React.Dispatch<number>;
@@ -462,8 +463,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                   styles.buttonStyle,
                   {
                     width: 160,
-                    backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
                     borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                   },
                 ]}
@@ -661,16 +661,20 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         width: '100%',
       }}
     >
-      <View
+      <div
+        className="category-header-section"
         style={{
-          paddingLeft: 0,
+          paddingLeft: 12,
           paddingRight: 12,
+          boxSizing: 'border-box',
         }}
       >
         <CustomHeader
           left={['heading', 'newTabs']}
           right={
-            selectedTab === 0 ? ['other'] : ['search', 'other', 'break', 'text']
+            selectedTab === 0
+              ? ['other']
+              : ['search', 'break', 'other', 'break', 'text']
           }
           heading={{ text: '' }}
           pagination={{
@@ -710,7 +714,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             placeholderText: 'Search by Category Name, Category Code ....',
             isLoading: false,
           }}
-          customHeight={50}
+          customHeight={58}
           iconViewColor={theme.table.linearGradient.primary}
           textJsxElement={renderTotalCount()}
           extraJSXElements={
@@ -721,7 +725,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           }
         />
         <AppliedSmartFilterView />
-      </View>
+      </div>
       <LinearGradientCard
         cardStyle={{
           borderRadius: 4,

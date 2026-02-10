@@ -8,6 +8,13 @@
   border-radius: 8px;
   border: 1px solid #d9d9d9;
   // z-index: -1;
+
+  .switch-tab-button-container {
+    .swicth-tab-button {
+      min-width: auto;
+      padding: 0 16px;
+    }
+  }
 }
 
 .dynamic-segments-table-view {

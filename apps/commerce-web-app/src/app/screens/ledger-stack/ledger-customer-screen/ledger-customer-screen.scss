@@ -9,7 +9,7 @@
   background-color: #fff;
 
   &-header {
-    padding: 0 20px;
+    padding: 0 16px;
 
     &-search-card {
       display: flex;
@@ -76,7 +76,10 @@
   background-color: #fff !important;
 }
 
-.fixActionColumn.ledger-data-table .generic-table.table tr:hover td:first-child {
+.fixActionColumn.ledger-data-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
   background-color: #ebf6fd !important;
 }
 
@@ -88,20 +91,36 @@
   background-color: #ebf6fd !important;
 }
 
-.fixActionColumn.ledger-data-table .generic-table.table .customer-details_sec .customer_informaion .avatar_icon {
+.fixActionColumn.ledger-data-table
+  .generic-table.table
+  .customer-details_sec
+  .customer_informaion
+  .avatar_icon {
   cursor: default !important;
 }
 
-.fixActionColumn.ledger-data-table .generic-table.table .customer-details_sec:hover .company_name {
+.fixActionColumn.ledger-data-table
+  .generic-table.table
+  .customer-details_sec:hover
+  .company_name {
   color: #000 !important;
   text-decoration: none;
   cursor: text !important;
 }
 
-.fixActionColumn.ledger-data-table .generic-table.table .customer-details_sec .customer_informaion {
+.fixActionColumn.ledger-data-table
+  .generic-table.table
+  .customer-details_sec
+  .customer_informaion {
   cursor: default !important;
 }
 
-.fixActionColumn.ledger-data-table .generic-table.table .customer-details_sec .customer_informaion .custmerdata .bottom_sec .customer_name {
+.fixActionColumn.ledger-data-table
+  .generic-table.table
+  .customer-details_sec
+  .customer_informaion
+  .custmerdata
+  .bottom_sec
+  .customer_name {
   cursor: text !important;
 }
