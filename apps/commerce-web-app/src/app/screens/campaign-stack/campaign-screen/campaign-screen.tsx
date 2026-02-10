@@ -232,6 +232,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
                   gap: 4,
+                  flexWrap: 'wrap',
                 }}
               >
                 {item?.scheduleScope === 'CUSTOMER' ? (
@@ -315,25 +316,27 @@ export const CampaignScreen: React.FC<{}> = () => {
                   style={{ whiteSpace: 'nowrap' }}
                 />
 
-                {!item?.isCTWAEnabled && _.isNull(item?.adSource) && (
-                  <>
-                    <div className="campaign-screen-container-vr-line" />
-                    <CustomSvg
-                      svg={SHARED_SVGS.CustomersIcon}
-                      height={16}
-                      width={16}
-                      colors={{
-                        fill: '#8C8C8C',
-                      }}
-                    />
-                    <GetString
-                      text={`${item?.customersCount}  `}
-                      fontSize="12px"
-                      fontColor="#8C8C8C"
-                      style={{ whiteSpace: 'nowrap' }}
-                    />
-                  </>
-                )}
+                {!item?.isCTWAEnabled &&
+                  _.isNull(item?.adSource) &&
+                  _.isNull(item?.eventTriggers) && (
+                    <>
+                      <div className="campaign-screen-container-vr-line" />
+                      <CustomSvg
+                        svg={SHARED_SVGS.CustomersIcon}
+                        height={16}
+                        width={16}
+                        colors={{
+                          fill: '#8C8C8C',
+                        }}
+                      />
+                      <GetString
+                        text={`${item?.customersCount}  `}
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                        style={{ whiteSpace: 'nowrap' }}
+                      />
+                    </>
+                  )}
 
                 <div className="campaign-screen-container-vr-line" />
                 <CustomSvg
@@ -471,7 +474,9 @@ export const CampaignScreen: React.FC<{}> = () => {
         ),
 
         target:
-          item?.isCTWAEnabled || !_.isNull(item?.adSource) ? (
+          item?.isCTWAEnabled ||
+          !_.isNull(item?.adSource) ||
+          !_.isNull(item?.eventTriggers) ? (
             <GetString text="None" fontColor="#BFBFBF" />
           ) : (
             item?.customersCount || '-'
@@ -483,9 +488,14 @@ export const CampaignScreen: React.FC<{}> = () => {
         roi: '-',
         status: (
           <GetStatus
-            text={item?.status}
-            bgColor={getColor(item?.status).bgColor}
-            fontColor={getColor(item?.status).fontColor}
+            text={!_.isNull(item?.botId) ? 'Active' : item?.status}
+            bgColor={
+              getColor(!_.isNull(item?.botId) ? 'Active' : item?.status).bgColor
+            }
+            fontColor={
+              getColor(!_.isNull(item?.botId) ? 'Active' : item?.status)
+                .fontColor
+            }
           />
         ),
         actions: (
