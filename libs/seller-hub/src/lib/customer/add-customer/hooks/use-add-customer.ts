@@ -110,7 +110,7 @@ export const useAddCustomer = () => {
 
   useEffect(() => {
     return () => {
-      dispatch(updateCurrentCustomerLocation());
+      dispatch(updateCurrentCustomerLocation(undefined));
     };
   }, []);
 

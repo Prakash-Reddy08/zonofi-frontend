@@ -87,7 +87,7 @@ export const tripSlice = createSlice({
       state,
       action: PayloadAction<FormattedLocation | undefined>
     ) {
-      if (isUndefined(action.payload) || isEmpty(action.payload)) {
+      if (isUndefined(action.payload)) {
         state.currentCustomerLocation = {};
       } else {
         state.currentCustomerLocation = action.payload;
