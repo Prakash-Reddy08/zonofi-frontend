@@ -117,13 +117,23 @@ export const CampaignScreen: React.FC<{}> = () => {
     if (!status) {
       return (
         <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
-          <span className="seller-font-size-small">Inactive</span>
+          <span
+            className="primary-font-regular"
+            style={{ ...globalStyles.font12 }}
+          >
+            Inactive
+          </span>
         </div>
       );
     }
     return (
       <div className="message-bots-list-status-tag message-bots-list-status-tag-active">
-        <span className="seller-font-size-small">Active</span>
+        <span
+          className="primary-font-regular"
+          style={{ ...globalStyles.font12 }}
+        >
+          Active
+        </span>
       </div>
     );
   };
@@ -226,7 +236,10 @@ export const CampaignScreen: React.FC<{}> = () => {
                 }}
               >
                 {item?.scheduleScope === 'CUSTOMER' ? (
-                  <span className="campaign-schedule-container-details-schedule primary-font-regular">
+                  <span
+                    className="primary-font-regular"
+                    style={{ color: '#454545', ...globalStyles.font12 }}
+                  >
                     {`${item?.isRecurring ? 'Recurring' : 'Scheduling'}: Customer Level`}
                   </span>
                 ) : (
@@ -237,18 +250,23 @@ export const CampaignScreen: React.FC<{}> = () => {
                         ...globalStyles.flexRowAlCenter,
                       }}
                     >
-                      <span className="campaign-schedule-container-details-schedule primary-font-regular">
-                        {item?.endDate ? 'Recurring:' : 'Scheduled:'}
+                      <span
+                        className="primary-font-regular"
+                        style={{ color: '#454545', ...globalStyles.font12 }}
+                      >
+                        {item?.endDate ? 'Recurring: ' : 'Scheduled: '}
                       </span>
-                      <span className="campaign-schedule-container-details-date primary-font-regular">
+                      <span
+                        className="campaign-schedule-container-details-date primary-font-regular"
+                        style={{ color: '#454545', ...globalStyles.font12 }}
+                      >
                         {moment(item?.startDate)
                           .tz('Asia/Kolkata')
-                          .format('DD MMM, hh:mm A')}
-                        -{' '}
+                          .format('DD MMM, hh:mm A')}{' '}
                         {item?.endDate
-                          ? moment(item?.endDate)
+                          ? `- ${moment(item?.endDate)
                               .tz('Asia/Kolkata')
-                              .format('DD MMM, hh:mm A')
+                              .format('DD MMM, hh:mm A')}`
                           : ''}
                       </span>
                     </div>
@@ -263,13 +281,16 @@ export const CampaignScreen: React.FC<{}> = () => {
                       gap: '4px',
                     }}
                   >
-                    <span className="primary-font-regular">Bot:</span>
+                    <span
+                      className="primary-font-regular"
+                      style={{ color: '#454545', ...globalStyles.font12 }}
+                    >{` ${!_.isNull(item?.startDate) ? '•' : ''} Bot: `}</span>
                     <TexWithTruncate
                       title={item?.botDetails?.name}
                       truncateValue={16}
-                      color={'#000'}
+                      color={'#454545'}
                       textWithHover={false}
-                      fontSize={14}
+                      fontSize={12}
                       fontStyle="regular"
                     />
                     {item?.botDetails?.name &&
