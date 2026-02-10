@@ -272,7 +272,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (selectedAllCustomers) {
       reqPayload = {
         ...reqPayload,
-        isSelectAllCustomer: true,
+        isSelectAllCustomers: true,
         filters: appliedFilterpayload,
       };
     } else if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
