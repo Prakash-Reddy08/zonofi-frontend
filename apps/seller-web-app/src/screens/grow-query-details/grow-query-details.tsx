@@ -2,7 +2,10 @@ import React from 'react';
 import './grow-query-details.scss';
 import { useGrowQueryDetails } from './hooks/use-grow-query-details';
 import { Avatar, SHARED_SVGS } from '@zonofi/shared';
-import { ConversationThreadCardSkeleton } from '@zonofi/grow-stack';
+import {
+  ConversationThreadCardSkeleton,
+  getSafeIcon,
+} from '@zonofi/grow-stack';
 import { ConversationView } from '../conversation/conversation-view';
 
 export const GrowQueryDetails: React.FC = () => {
@@ -16,7 +19,7 @@ export const GrowQueryDetails: React.FC = () => {
     navigateBack,
     onConversationThreadClick,
     onQueryClick,
-    selectedChannelId,
+    selectedConversationId,
     selectedQueryType,
     startResize,
     queryAnalysisList,
@@ -72,13 +75,26 @@ export const GrowQueryDetails: React.FC = () => {
                         onQueryClick(item?.queryType);
                       }}
                     >
-                      <div className="query-analysis-body-item-left"></div>
+                      <div
+                        className="query-analysis-body-item-left"
+                        style={{
+                          backgroundColor: `${item?.iconColor || '#9CA3AF'}1f`,
+                        }}
+                      >
+                        <i
+                          className={`fa-solid fa-${getSafeIcon(item?.icon)} seller-font-size-heading`}
+                          style={{
+                            color: item?.iconColor || '#9CA3AF',
+                          }}
+                          aria-hidden
+                        />
+                      </div>
                       <div className="query-analysis-body-item-right">
                         <div className="query-analysis-body-item-right-text">
-                          <span className="query-analysis-body-item-right-text-title primary-font-semibold">
+                          <span className="query-analysis-body-item-right-text-title primary-font-semibold seller-font-size-regular">
                             {item?.queryType}
                           </span>
-                          <span className="query-analysis-body-item-right-text-description primary-font-regular">
+                          <span className="query-analysis-body-item-right-text-description primary-font-regular seller-font-size-small">
                             {item?.description}
                           </span>
                         </div>
@@ -128,7 +144,7 @@ export const GrowQueryDetails: React.FC = () => {
               : conversationThreadsList?.map((item, index) => {
                   return (
                     <div
-                      className={`grow-threads-body-item ${selectedChannelId === item?.channelId ? 'selected' : ''}`}
+                      className={`grow-threads-body-item ${selectedConversationId === item?.conversationId ? 'selected' : ''}`}
                       key={index}
                       onClick={() => {
                         onConversationThreadClick(item);
@@ -139,10 +155,10 @@ export const GrowQueryDetails: React.FC = () => {
                       </div>
                       <div className="grow-threads-body-item-right">
                         <div className="grow-threads-body-item-right-text">
-                          <span className="grow-threads-body-item-right-text-title primary-font-semibold">
+                          <span className="grow-threads-body-item-right-text-title primary-font-semibold seller-font-size-regular">
                             {item?.channelName}
                           </span>
-                          <span className="grow-threads-body-item-right-text-description primary-font-regular">
+                          <span className="grow-threads-body-item-right-text-description primary-font-regular seller-font-size-small">
                             {item?.msg}
                           </span>
                         </div>

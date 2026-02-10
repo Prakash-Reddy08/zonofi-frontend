@@ -107,7 +107,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
       gap: 12px;
-      flex: 1;
+      // flex: 1;
       overflow-y: auto;
 
       &-item {
@@ -130,10 +130,12 @@
             align-items: center;
 
             .analysis-icon {
+              display: flex;
+              align-items: center;
+              justify-content: center;
               width: 46px;
               height: 46px;
               border-radius: 8px;
-              background-color: #ebf6fd;
             }
 
             &-right {
@@ -160,6 +162,12 @@
           }
 
           &-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            max-height: calc(1.4em * 3);
             color: #8c8c8c;
           }
 
