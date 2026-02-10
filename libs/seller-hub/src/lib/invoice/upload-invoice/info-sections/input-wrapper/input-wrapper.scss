@@ -19,7 +19,6 @@
     font-size: 16px;
     color: #000;
     resize: none;
-    line-height: 24px;
 
     &::placeholder {
       color: #d9d9d9;
@@ -31,7 +30,7 @@
   }
 
   &--textarea {
-    min-height: 24px;
+    padding: 1px 0;
     overflow-y: auto;
   }
 }
