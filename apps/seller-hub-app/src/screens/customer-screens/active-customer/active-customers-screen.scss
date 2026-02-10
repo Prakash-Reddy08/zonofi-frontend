@@ -7,6 +7,13 @@
   }
 }
 
+.active-customers-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 6px 16px 40px 16px;
+}
+
 .active-customers-overlay {
   position: fixed;
   top: 0;

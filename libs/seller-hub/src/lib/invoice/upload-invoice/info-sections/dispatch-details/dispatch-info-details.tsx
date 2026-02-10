@@ -66,21 +66,6 @@ const dispatch_Vehicle_Details = [
   },
 ];
 
-const dispatch_package_Details = [
-  {
-    key: 'destination',
-    label: '',
-    placeholder: 'Total Box',
-    icon: SVGS.Assets,
-  },
-  {
-    key: 'vehicleNumber',
-    label: '',
-    placeholder: 'Total Weight',
-    icon: SVGS.Weight,
-  },
-];
-
 interface DispatchInfoDetailsProps {
   formData: Record<string, string | string[]>;
   onChange: (key: string, value: string) => void;
@@ -150,15 +135,21 @@ export const DispatchInfoDetails: React.FC<DispatchInfoDetailsProps> = ({
         </span>
 
         <div className="dispatch-details--bottom-view">
-          {dispatch_package_Details?.map((field, index) => (
-            <InputWrapper
-              icon={field.icon}
-              placeholder={field.placeholder}
-              value={(formData[field.key] as string) ?? ''}
-              onChange={(value) => onChange(field.key, value)}
-            />
-          ))}
-          {/* */}
+          <InputWrapper
+            icon={SVGS.Assets}
+            placeholder={'Total Box'}
+            value={(formData['totalBox'] as string) ?? ''}
+            onChange={(value) => onChange('totalBox', value)}
+          />
+          <span className="dispatch-details--bottom-text font-medium">
+            {'OR'}
+          </span>
+          <InputWrapper
+            icon={SVGS.Weight}
+            placeholder={'Total Weight'}
+            value={(formData['totalWeight'] as string) ?? ''}
+            onChange={(value) => onChange('totalWeight', value)}
+          />
         </div>
       </div>
     </div>

@@ -88,14 +88,16 @@ export const ActiveCustomersScreen: React.FC = () => {
         }}
         screenProps={{ onScroll }}
       >
-        <CustomersList
-          customerData={activeCustomer}
-          lastItemRef={lastItemRef}
-          onCheckboxToggle={onCustomerCheckBox}
-          onCustomerSelect={onCustomerItemPress}
-          selectionMode={'multiple'}
-          isEndOfList={isEndOfList}
-        />
+        <div className="active-customers-container">
+          <CustomersList
+            customerData={activeCustomer}
+            lastItemRef={lastItemRef}
+            onCheckboxToggle={onCustomerCheckBox}
+            onCustomerSelect={onCustomerItemPress}
+            selectionMode={'multiple'}
+            isEndOfList={isEndOfList}
+          />
+        </div>
       </BaseLayout>
       {excludedCustomerIds?.length > 0 && (
         <View className="active-customers-button-view">
