@@ -179,6 +179,30 @@ export const AddCustomerScreen: React.FC = () => {
                       InputLabelProps={{
                         shrink: true,
                       }}
+                      SelectProps={{
+                        displayEmpty: true,
+                        renderValue: (selected) => {
+                          if (!selected) {
+                            return (
+                              <span
+                                style={{
+                                  color: '#BFBFBF',
+                                  fontSize: '16px',
+                                  fontFamily: 'Segoe-UI-VF',
+                                  fontWeight: 500,
+                                }}
+                              >
+                                {field.placeholder}
+                              </span>
+                            );
+                          }
+
+                          const selectedOption = statesList.find(
+                            (opt) => opt.value === selected
+                          );
+                          return selectedOption?.label ?? '';
+                        },
+                      }}
                     >
                       {statesList.map((opt) => (
                         <MenuItem key={opt.value} value={opt.value}>
