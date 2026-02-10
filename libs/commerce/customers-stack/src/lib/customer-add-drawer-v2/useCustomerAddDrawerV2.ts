@@ -671,6 +671,17 @@ export const useCustomerAddDrawerV2 = ({
         };
       });
 
+      const cfaArray = Array.isArray(filterCFAData)
+        ? filterCFAData
+        : formData?.cfas?.map((cfa) => ({
+            ...cfa,
+            divisionCodes:
+              cfa?.divisions?.map((division) => ({
+                code: division?.code,
+                isActive: division?.isActive,
+              })) || [],
+          })) || [];
+
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
         phone: processedPhone,
@@ -729,22 +740,7 @@ export const useCustomerAddDrawerV2 = ({
         },
         priceListCode: data?.priceList?.code || undefined,
         priceListCriteria: data?.priceList?.criteria || undefined,
-        cfa: Array.isArray(filterCFAData)
-          ? filterCFAData.length === 0
-            ? []
-            : filterCFAData
-          : formData?.cfas?.map((cfa) => {
-              return {
-                ...cfa,
-                divisionCodes:
-                  cfa?.divisions?.map((division) => {
-                    return {
-                      code: division?.code,
-                      isActive: division?.isActive,
-                    };
-                  }) || [],
-              };
-            }) || [],
+        ...(cfaArray.length > 0 && { cfa: cfaArray }),
         customAttributes: customAttributes,
         contacts: contactsDetails,
       };
