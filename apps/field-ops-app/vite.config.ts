@@ -112,6 +112,7 @@ export default createViteConfig({
         },
       },
     },
+    sourcemap: true,
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
