@@ -286,6 +286,7 @@ export const useSettings = () => {
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
           companies,
+          defaultWorkspaceId: pref?.userData?.defaultWorkspaceId,
           startDate: companySettings?.startDate || pref?.settings?.startDate,
           soDate,
           folderPath:

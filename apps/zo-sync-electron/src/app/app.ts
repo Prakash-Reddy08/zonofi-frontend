@@ -2460,6 +2460,7 @@ export default class App {
           const spaceName = existingUserData.spaceName;
           const companyCode = existingUserData.code;
           const companyInviteId = existingUserData.inviteId;
+          const defaultWorkspaceId = existingUserData.workSpaceId;
 
           newCompanies.forEach((company: any) => {
             // Auto-select connected companies: prefer companyNamePrev if available,
@@ -2485,8 +2486,12 @@ export default class App {
               if (companyCode && !company.companyCode) {
                 company.companyCode = companyCode;
               }
-              if (companyInviteId && !company.companyInviteId)
+              if (companyInviteId && !company.companyInviteId) {
                 company.companyInviteId = companyInviteId;
+              }
+              if (defaultWorkspaceId && !company.defaultWorkspaceId) {
+                company.defaultWorkspaceId = defaultWorkspaceId;
+              }
             }
           });
         }
@@ -2518,6 +2523,10 @@ export default class App {
           newSettings.syncType = oldSettings.syncType || 'Manual Sync';
           newSettings.frequency = oldSettings.frequency || '5';
           newSettings.batchSize = oldSettings.batchSize || 2000;
+          newSettings.defaultWorkspaceId =
+            existingUserData?.defaultWorkspaceId ||
+            existingUserData?.workspaceId ||
+            existingUserData?.workSpaceId;
           newSettings.isTallyConnected = oldSettings.isTallyConnected ?? true;
           newSettings.isSyncCustomerMaster =
             getLegacySetting(

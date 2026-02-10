@@ -538,7 +538,7 @@ export const Login: React.FC = () => {
             ...pref,
             userData: {
               ...verifyOtpResponse.data,
-              DefaultWorkSpaceId: verifyOtpResponse.data?.workspaceId,
+              defaultWorkspaceId: verifyOtpResponse.data?.workspaceId,
               code: workspaceCode,
               spaceName: spaceName,
               workSpaceId: workSpaceId,
