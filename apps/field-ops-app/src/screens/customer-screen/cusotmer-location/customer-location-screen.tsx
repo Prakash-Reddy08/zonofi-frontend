@@ -60,7 +60,7 @@ export const CustomerLocationScreen: React.FC = () => {
               Your Location
             </div>
           </div>
-          {!currentLocation ? (
+          {currentLocation ? (
             <div className="location-info__description font-regular">
               <div>{currentLocation.formatted_address}</div>
               <div>{`Lat & Lng: ${currentLocation.lat} & ${currentLocation.lng}`}</div>
