@@ -37,6 +37,7 @@ export const useGrowQueryDetails = () => {
       endMessageTimetoken: string;
       startTime: string;
       endTime: string;
+      conversationId: string;
     }[]
   >([]);
   const [conversationPagination, setConversationPagination] = useState<{
@@ -64,7 +65,8 @@ export const useGrowQueryDetails = () => {
     total: number;
   }>({ hasMore: false, nextCursor: '', total: 0 });
   const [selectedQueryType, setSelectedQueryType] = useState<string>(queryType);
-  const [selectedChannelId, setSelectedChannelId] = useState<string>('');
+  const [selectedConversationId, setSelectedConversationId] =
+    useState<string>('');
 
   const [getConversationThreadsReq, getConversationThreadsRes] =
     useLazyGetConversationTypeQuery();
@@ -117,8 +119,9 @@ export const useGrowQueryDetails = () => {
     endMessageTimetoken: string;
     startTime: string;
     endTime: string;
+    conversationId: string;
   }) => {
-    setSelectedChannelId(item?.channelId);
+    setSelectedConversationId(item?.conversationId);
     dispatch(
       updateGrowQueryConversationThread({
         isGrowConversation: true,
@@ -183,6 +186,7 @@ export const useGrowQueryDetails = () => {
           endMessageTimetoken: thread?.endMessageTimetoken,
           startTime: thread?.startTime,
           endTime: thread?.endTime,
+          conversationId: thread?.conversationId ?? '-',
         };
       });
       setConversationPagination({
@@ -253,7 +257,7 @@ export const useGrowQueryDetails = () => {
     navigateBack,
     onConversationThreadClick,
     onQueryClick,
-    selectedChannelId,
+    selectedConversationId,
     selectedQueryType,
     startResize,
     queryAnalysisList,

@@ -16,7 +16,7 @@ export const GrowQueryDetails: React.FC = () => {
     navigateBack,
     onConversationThreadClick,
     onQueryClick,
-    selectedChannelId,
+    selectedConversationId,
     selectedQueryType,
     startResize,
     queryAnalysisList,
@@ -128,7 +128,7 @@ export const GrowQueryDetails: React.FC = () => {
               : conversationThreadsList?.map((item, index) => {
                   return (
                     <div
-                      className={`grow-threads-body-item ${selectedChannelId === item?.channelId ? 'selected' : ''}`}
+                      className={`grow-threads-body-item ${selectedConversationId === item?.conversationId ? 'selected' : ''}`}
                       key={index}
                       onClick={() => {
                         onConversationThreadClick(item);
