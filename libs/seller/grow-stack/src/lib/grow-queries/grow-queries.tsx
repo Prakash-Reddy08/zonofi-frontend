@@ -7,7 +7,7 @@ import { isEmpty } from 'lodash';
 
 const SAFE_ICON_REGEX = /^[a-z0-9-]+$/;
 
-function getSafeIcon(icon: string) {
+export function getSafeIcon(icon: string) {
   if (!icon) return 'question';
 
   return SAFE_ICON_REGEX.test(icon) ? icon : 'question';

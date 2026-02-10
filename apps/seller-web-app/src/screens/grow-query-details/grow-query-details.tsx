@@ -2,7 +2,10 @@ import React from 'react';
 import './grow-query-details.scss';
 import { useGrowQueryDetails } from './hooks/use-grow-query-details';
 import { Avatar, SHARED_SVGS } from '@zonofi/shared';
-import { ConversationThreadCardSkeleton } from '@zonofi/grow-stack';
+import {
+  ConversationThreadCardSkeleton,
+  getSafeIcon,
+} from '@zonofi/grow-stack';
 import { ConversationView } from '../conversation/conversation-view';
 
 export const GrowQueryDetails: React.FC = () => {
@@ -72,7 +75,20 @@ export const GrowQueryDetails: React.FC = () => {
                         onQueryClick(item?.queryType);
                       }}
                     >
-                      <div className="query-analysis-body-item-left"></div>
+                      <div
+                        className="query-analysis-body-item-left"
+                        style={{
+                          backgroundColor: `${item?.iconColor || '#9CA3AF'}1f`,
+                        }}
+                      >
+                        <i
+                          className={`fa-solid fa-${getSafeIcon(item?.icon)} seller-font-size-heading`}
+                          style={{
+                            color: item?.iconColor || '#9CA3AF',
+                          }}
+                          aria-hidden
+                        />
+                      </div>
                       <div className="query-analysis-body-item-right">
                         <div className="query-analysis-body-item-right-text">
                           <span className="query-analysis-body-item-right-text-title primary-font-semibold">
