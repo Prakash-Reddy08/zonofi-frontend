@@ -256,7 +256,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
                               .toDate(),
                             'DD-MM-YYYY HH:mm:ss'
                           ).format('DD MMM, hh:mm A')
-                        : 'NA'
+                        : ''
                     }`}
                   />
                   {campaginDetails?.data?.schedules?.[0]?.endDate && (

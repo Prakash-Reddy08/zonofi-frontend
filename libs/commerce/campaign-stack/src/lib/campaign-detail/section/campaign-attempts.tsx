@@ -197,7 +197,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
                     moment.utc(schedule?.endDate).tz('Asia/Kolkata').toDate(),
                     'DD-MM-YYYY HH:mm:ss'
                   ).format('DD MMM, hh:mm A')
-                : 'NA'
+                : ''
             }`}
           />
         ),
