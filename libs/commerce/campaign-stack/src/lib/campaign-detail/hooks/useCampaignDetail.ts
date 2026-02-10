@@ -25,6 +25,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import dayjs from 'dayjs';
+import moment from 'moment';
 
 export interface PublishCampaignPayload {
   sendAll: boolean;
@@ -231,22 +232,7 @@ export const useCampaignDetail = ({
     const campaignFrequency =
       getCampaignDetailsResponse?.data?.data?.schedules?.[0];
 
-    const datePart = dayjs(
-      campaignFrequency?.startDate,
-      'DD/MM/YYYY HH:mm:ss'
-    ).format('DD/MM/YYYY');
-
-    const timePart = dayjs(campaignFrequency?.startDate, 'HH:mm:ss').format(
-      'HH:mm:ss'
-    );
-
-    const dateTimeString = `${datePart} ${
-      timePart === 'Invalid Date' ? '00:00:00' : timePart
-    }`;
-
-    console.log('dateTimeString', dateTimeString);
-
-    const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss').format(
+    const startDate = moment(campaignFrequency?.startDate).format(
       'DD/MM/YYYY hh:mm A'
     );
 

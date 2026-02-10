@@ -326,7 +326,6 @@
 }
 
 .analytics-mobile-preview {
-  width: 40%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -334,7 +333,6 @@
   flex: 0.6;
   gap: 32px;
   border-radius: 8px;
-  height: 100%;
   &-header {
     display: flex;
     padding: 8px 12px;
