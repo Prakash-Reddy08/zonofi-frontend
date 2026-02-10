@@ -19,8 +19,6 @@ export const CampaignDatePicker: React.FC<CampaignDatePicker> = ({
 }) => {
   const popupRef = useRef() as any;
 
-  //console.log('startDate, endDate', startDate, endDate)
-
   return (
     <CustomPopUp
       open={popup}
