@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './pdf-template.scss';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu, ZoButton, ZoInputText } from '@zonofi/zo-components';
@@ -9,6 +9,7 @@ import { usePdfTemplate } from './usePdfTemplate';
 import {
   FileRenameModal,
   HtmlTemplateContainer,
+  SelectPdfTemplateDrawer,
 } from '@zonofi/seller-components';
 import { invoiceDynamicParams } from './constants';
 import { triggerToastMessage } from '@zonofi/seller-design-system';
@@ -105,7 +106,59 @@ const TreeNode: React.FC<{
   );
 };
 
+const InvoicePreviewHeader = ({
+  activeTemplate,
+  setIsSelectPdfDrawerOpen,
+}: {
+  activeTemplate: any;
+  setIsSelectPdfDrawerOpen: (flag: boolean) => void;
+}) => {
+  return (
+    <div className="invoice-preview-header">
+      {/* Left Section */}
+      <div className="invoice-preview-header-left">
+        <img
+          src={SHARED_SVGS.PdfIcon}
+          alt="pdf"
+          width={40}
+          height={40}
+          className="invoice-preview-header-left-icon"
+        />
+
+        <div className="invoice-preview-header-left-text">
+          <div className="title">Invoice Preview</div>
+          <div className="subtitle">
+            Selected Invoice {activeTemplate?.id || activeTemplate?.name || ''}
+          </div>
+        </div>
+      </div>
+
+      {/* Right Section */}
+      <div className="invoice-preview-header-right">
+        <button className="refresh-btn">
+          <img
+            src={SHARED_SVGS.RefreshIconCampaign}
+            alt="refresh"
+            width={18}
+            height={18}
+          />
+          Refresh
+        </button>
+
+        <button
+          onClick={() => setIsSelectPdfDrawerOpen(true)}
+          className="change-btn"
+        >
+          Change Invoice
+        </button>
+      </div>
+    </div>
+  );
+};
+
 export const PdfTemplate: React.FC = () => {
+  const [isSelectPdfDrawerOpen, setIsSelectPdfDrawerOpen] = useState(false);
+
   const {
     items,
     isDropdownOpen,
@@ -137,6 +190,7 @@ export const PdfTemplate: React.FC = () => {
     setShowSearch,
   } = usePdfTemplate();
   const navigate = useNavigate();
+
   return (
     <div className="pdf-template-container">
       <div className="pdf-template-container-left">
@@ -331,6 +385,10 @@ export const PdfTemplate: React.FC = () => {
         </div>
       </div>
       <div className="template-container-body">
+        <InvoicePreviewHeader
+          activeTemplate={activeTemplate}
+          setIsSelectPdfDrawerOpen={setIsSelectPdfDrawerOpen}
+        />
         {activeTemplate?.url ? (
           <HtmlTemplateContainer
             activeTemplate={activeTemplate}
@@ -441,6 +499,12 @@ export const PdfTemplate: React.FC = () => {
         open={renameModal}
         renameInput={renameInput}
         setRenameInput={setRenameInput}
+      />
+      <SelectPdfTemplateDrawer
+        open={isSelectPdfDrawerOpen}
+        onClose={() => setIsSelectPdfDrawerOpen(false)}
+        activeTemplate={activeTemplate}
+        setActiveTemplate={setActiveTemplate}
       />
     </div>
   );

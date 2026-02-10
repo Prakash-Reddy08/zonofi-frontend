@@ -124,3 +124,17 @@ export interface IndexedFileObj {
   s3Key: string;
   tags: { Key: string; Value: string }[];
 }
+
+export interface DocumentPreviewRequest {
+  params: {
+    workspaceId: string;
+  };
+  body: {
+    documentType: string;
+    documentNumber: string;
+  };
+}
+
+export interface DocumentPreviewResponse {
+  data: any;
+}
