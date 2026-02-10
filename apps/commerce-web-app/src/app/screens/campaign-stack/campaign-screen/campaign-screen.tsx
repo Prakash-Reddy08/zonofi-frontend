@@ -314,26 +314,12 @@ export const CampaignScreen: React.FC<{}> = () => {
                   fontColor="#8C8C8C"
                   style={{ whiteSpace: 'nowrap' }}
                 />
-                <div className="campaign-screen-container-vr-line" />
-                <CustomSvg
-                  svg={SHARED_SVGS.CustomersIcon}
-                  height={16}
-                  width={16}
-                  colors={{
-                    fill: '#8C8C8C',
-                  }}
-                />
-                <GetString
-                  text={`${item?.customersCount}  `}
-                  fontSize="12px"
-                  fontColor="#8C8C8C"
-                  style={{ whiteSpace: 'nowrap' }}
-                />
+
                 {!item?.isCTWAEnabled && _.isNull(item?.adSource) && (
                   <>
                     <div className="campaign-screen-container-vr-line" />
                     <CustomSvg
-                      svg={SHARED_SVGS.ProductIcon}
+                      svg={SHARED_SVGS.CustomersIcon}
                       height={16}
                       width={16}
                       colors={{
@@ -341,13 +327,29 @@ export const CampaignScreen: React.FC<{}> = () => {
                       }}
                     />
                     <GetString
-                      text={` ${item?.productVariantsCount}`}
+                      text={`${item?.customersCount}  `}
                       fontSize="12px"
                       fontColor="#8C8C8C"
                       style={{ whiteSpace: 'nowrap' }}
                     />
                   </>
                 )}
+
+                <div className="campaign-screen-container-vr-line" />
+                <CustomSvg
+                  svg={SHARED_SVGS.ProductIcon}
+                  height={16}
+                  width={16}
+                  colors={{
+                    fill: '#8C8C8C',
+                  }}
+                />
+                <GetString
+                  text={` ${item?.productVariantsCount}`}
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                  style={{ whiteSpace: 'nowrap' }}
+                />
               </div>
             </div>
             {isTourActive &&
