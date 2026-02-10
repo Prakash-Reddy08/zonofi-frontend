@@ -329,7 +329,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   fontColor="#8C8C8C"
                   style={{ whiteSpace: 'nowrap' }}
                 />
-                {!item?.isCTWAEnabled && (
+                {!item?.isCTWAEnabled && _.isNull(item?.adSource) && (
                   <>
                     <div className="campaign-screen-container-vr-line" />
                     <CustomSvg
