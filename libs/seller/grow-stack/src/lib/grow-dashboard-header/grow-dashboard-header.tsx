@@ -1,6 +1,7 @@
 import React from 'react';
 import './grow-dashboard-header.scss';
 import { SHARED_SVGS, globalStyles, CustomSvg } from '@zonofi/shared';
+import { SummaryTimeRangeSelector } from '../summary-time-range-selector/summary-time-range-selector';
 
 export interface GrowDashboardTabs {
   id: string;
@@ -197,6 +198,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
           </div>
         </div>
       )}
+      {!showViewType && <SummaryTimeRangeSelector />}
     </div>
   );
 };

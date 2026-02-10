@@ -1,6 +1,8 @@
 import {
   dispatch,
+  getThreadSummaryTimeRange,
   getWorkspaceId,
+  ThreadSummaryTimeRange,
   updateGrowQueryType,
   useAppSelector,
   useLazyGetQueryTypesQuery,
@@ -10,8 +12,18 @@ import { getIsoWithMicroseconds } from '../../helpers';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
+const RANGE_TO_DAYS: Record<ThreadSummaryTimeRange, number> = {
+  LAST_24_HOURS: 1,
+  LAST_3_DAYS: 3,
+  LAST_7_DAYS: 7,
+  LAST_15_DAYS: 15,
+  LAST_30_DAYS: 30,
+  LAST_60_DAYS: 60,
+};
+
 export const useGrowQueries = () => {
   const navigate = useNavigate();
+  const threadSummaryTimeRange = useAppSelector(getThreadSummaryTimeRange);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [queryAnalysisList, setQueryAnalysisList] = useState<
@@ -31,18 +43,17 @@ export const useGrowQueries = () => {
 
   const [getQueryTypesReq, getQueryTypesRes] = useLazyGetQueryTypesQuery();
 
-  const getQueryTypes = () => {
+  const getQueryTypes = (range: ThreadSummaryTimeRange) => {
     const now = new Date();
-    const before24hrs = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const days = RANGE_TO_DAYS[range];
 
-    const startTime = getIsoWithMicroseconds(before24hrs);
-    const endTime = getIsoWithMicroseconds(now);
+    const startDate = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
     getQueryTypesReq({
       params: {
         sellerWorkspaceId: workspaceId,
-        startTime: startTime,
-        endTime: endTime,
+        startTime: getIsoWithMicroseconds(startDate),
+        endTime: getIsoWithMicroseconds(now),
       },
     });
   };
@@ -53,8 +64,8 @@ export const useGrowQueries = () => {
   }, []);
 
   useEffect(() => {
-    getQueryTypes();
-  }, []);
+    getQueryTypes(threadSummaryTimeRange);
+  }, [threadSummaryTimeRange]);
 
   useEffect(() => {
     if (getQueryTypesRes?.isSuccess) {
@@ -67,8 +78,8 @@ export const useGrowQueries = () => {
           replied: false,
           threads: query?.conversationThreads?.data?.map((thread) => {
             return {
-              name: thread?.participantNames?.[0],
-              msg: thread?.title,
+              name: thread?.channelName ?? '-',
+              msg: thread?.title ?? '-',
               startTime: thread?.startTime,
               endTime: thread?.endTime,
             };
@@ -112,61 +123,8 @@ export const useGrowQueries = () => {
     },
   ];
 
-  const analysisList = [
-    {
-      id: 'order-analysis',
-      analysisType: 'order',
-      noOfThreads: 12,
-      replied: false,
-      title: 'Order placement with quick stock confirmation',
-      body: 'Queries regarding payment status, requests to clear outstanding balances, or settlement issues that require manual verification of financial records.',
-    },
-    {
-      id: 'payment-analysis',
-      analysisType: 'payment',
-      noOfThreads: 5,
-      replied: true,
-      title: 'Payment clarification & bill settlement',
-      body: 'Queries regarding payment status, requests to clear outstanding balances, or settlement issues that require manual verification of financial records.',
-    },
-    {
-      id: 'report-analysis',
-      analysisType: 'report',
-      noOfThreads: 2,
-      replied: true,
-      title: 'Report & Document Requests with Follow-up',
-      body: 'Queries regarding payment status, requests to clear outstanding balances, or settlement issues that require manual verification of financial records.',
-    },
-    {
-      id: 'media-analysis',
-      analysisType: 'media',
-      noOfThreads: 2,
-      replied: true,
-      title: 'Media-only exchanges: photos, proofs, and docs',
-      body: 'Queries regarding payment status, requests to clear outstanding balances, or settlement issues that require manual verification of financial records.',
-    },
-  ];
-
-  const latestThreads = [
-    {
-      threadType: 'urgent',
-      threadName: 'BASF India Ltd: ',
-      threadMsg: 'Can dispatch tomorrow',
-    },
-    {
-      threadType: 'important',
-      threadName: 'City Line Dresses Studio: ',
-      threadMsg: 'Please share stock for Friskies Adult Chicken',
-    },
-    {
-      threadType: 'active',
-      threadName: 'City Fashion Store: ',
-      threadMsg: 'Planning to order 20 units',
-    },
-  ];
   return {
-    analysisList,
-    latestThreads,
+    isFetching: getQueryTypesRes?.isFetching || getQueryTypesRes?.isLoading,
     metrics,
     queryAnalysisList,
     viewThreadsForQueryType,

@@ -66,6 +66,7 @@ export const initialMiscellaneousState: Miscellaneous = {
     channelId: '',
     isGrowConversation: false,
   },
+  threadSummaryTimeRange: 'LAST_24_HOURS',
 };
 
 export const miscellaneousSlice = createSlice({
@@ -222,6 +223,12 @@ export const miscellaneousSlice = createSlice({
     ) {
       state.growQueryConversationThread = action.payload;
     },
+    updateThreadSummaryTimeRangeSelection(
+      state,
+      action: PayloadAction<Miscellaneous['threadSummaryTimeRange']>
+    ) {
+      state.threadSummaryTimeRange = action.payload;
+    },
   },
 });
 
@@ -260,6 +267,7 @@ export const {
   updateSchemeType,
   updateGrowQueryType,
   updateGrowQueryConversationThread,
+  updateThreadSummaryTimeRangeSelection,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -405,4 +413,9 @@ export const getGrowQueryType = createSelector(
 export const getGrowQueryConversationThread = createSelector(
   getMiscellaneousSliceState,
   (state) => state.growQueryConversationThread
+);
+
+export const getThreadSummaryTimeRange = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.threadSummaryTimeRange
 );

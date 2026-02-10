@@ -59,6 +59,10 @@ export const useGrowDashboard = () => {
     return queriesId;
   }, [getCustomerFunnelAPIResponse]);
 
+  const showViewType = useMemo(() => {
+    return activeTabId !== queriesId;
+  }, [activeTabId, queriesId]);
+
   const updateFunnelName = (newFunnelName: string) => {
     if (params.funnelName !== newFunnelName) {
       navigate(`/admin/grow-dashboard/${newFunnelName}`);
@@ -316,5 +320,6 @@ export const useGrowDashboard = () => {
     pinnedFunnelId,
     onPinnedFunnelClick,
     queriesId,
+    showViewType,
   };
 };
