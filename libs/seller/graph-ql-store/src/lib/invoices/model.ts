@@ -28,6 +28,9 @@ export interface Turnoverinvoice {
   };
   updated_at: string;
   validationStatus?: string | null;
+  turnover_invoice_validation_status?: {
+    value: string;
+  } | null;
   taxableValue?: number | null;
   gst_percentage?: number | null;
   gst_amount?: number | null;
