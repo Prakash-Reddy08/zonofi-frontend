@@ -335,8 +335,9 @@ const MobilePreview = ({
         className="campaign-mobile-preview-msg-template"
         style={{
           ...globalStyles.mR8,
+          ...globalStyles.mL0,
+          ...globalStyles.mB16,
           minWidth: 210,
-          marginLeft: 0,
           width: '100%',
         }}
       >
