@@ -107,7 +107,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
       gap: 12px;
-      flex: 1;
+      // flex: 1;
       overflow-y: auto;
 
       &-item {
