@@ -561,17 +561,18 @@ export const SchemesScreen: React.FC = () => {
               </View>
             }
             iconStyles={{
-              padding: 10,
+              padding: 4,
               marginHorizontal: 2,
               marginVertical: 4,
               fontFamily: theme.fontConfig.bold.fontFamily,
               color: colors.steelBlue.color,
               cursor: 'pointer',
               flexDirection: 'row',
-              alignItems: 'baseline',
+              alignItems: 'center',
               justifyContent: 'space-between',
               borderRadius: 4,
               backgroundColor: 'inherit',
+              display: 'flex',
             }}
             event="click"
             arrow={false}
@@ -694,7 +695,8 @@ export const SchemesScreen: React.FC = () => {
           >
             <span
               style={{
-                ...theme.fontConfig.semiBold,
+                // ...theme.fontConfig.semiBold,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
                 fontSize: '16px',
                 color: '#2C9AD9',
               }}
@@ -709,9 +711,10 @@ export const SchemesScreen: React.FC = () => {
           >
             <span
               style={{
-                ...theme.fontConfig.semiBold,
+                // ...theme.fontConfig.semiBold,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: '16px',
-                color: '#626F86',
+                color: '#242B35',
               }}
             >
               Turnover Schemes
@@ -731,7 +734,7 @@ export const SchemesScreen: React.FC = () => {
         >
           <View
             style={{
-              paddingVertical: 8,
+              paddingVertical: 0,
               paddingHorizontal: 12,
               paddingLeft: 16,
             }}
