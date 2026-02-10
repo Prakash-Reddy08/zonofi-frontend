@@ -144,7 +144,6 @@ export const CampaignScreen: React.FC<{}> = () => {
         (x) => x?.type === 'HEADER'
       )?.format;
 
-      console.log(item?.startDate, item?.endDate, 'return the createDate');
       return {
         name: (
           <div
@@ -240,7 +239,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                     className="primary-font-regular"
                     style={{ color: '#454545', ...globalStyles.font12 }}
                   >
-                    {`${item?.isRecurring ? 'Recurring' : 'Scheduling'}: Customer Level`}
+                    {`${item?.endDate ? 'Recurring' : 'Scheduled'}: Customer Level`}
                   </span>
                 ) : (
                   !_.isNull(item?.startDate) && (
@@ -330,21 +329,25 @@ export const CampaignScreen: React.FC<{}> = () => {
                   fontColor="#8C8C8C"
                   style={{ whiteSpace: 'nowrap' }}
                 />
-                <div className="campaign-screen-container-vr-line" />
-                <CustomSvg
-                  svg={SHARED_SVGS.ProductIcon}
-                  height={16}
-                  width={16}
-                  colors={{
-                    fill: '#8C8C8C',
-                  }}
-                />
-                <GetString
-                  text={` ${item?.productVariantsCount}`}
-                  fontSize="12px"
-                  fontColor="#8C8C8C"
-                  style={{ whiteSpace: 'nowrap' }}
-                />
+                {!item?.isCTWAEnabled && (
+                  <>
+                    <div className="campaign-screen-container-vr-line" />
+                    <CustomSvg
+                      svg={SHARED_SVGS.ProductIcon}
+                      height={16}
+                      width={16}
+                      colors={{
+                        fill: '#8C8C8C',
+                      }}
+                    />
+                    <GetString
+                      text={` ${item?.productVariantsCount}`}
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                      style={{ whiteSpace: 'nowrap' }}
+                    />
+                  </>
+                )}
               </div>
             </div>
             {isTourActive &&
@@ -466,9 +469,11 @@ export const CampaignScreen: React.FC<{}> = () => {
         ),
 
         target:
-          item?.isCTWAEnabled || !_.isNull(item?.adSource)
-            ? '-'
-            : item?.customersCount || '-',
+          item?.isCTWAEnabled || !_.isNull(item?.adSource) ? (
+            <GetString text="None" fontColor="#BFBFBF" />
+          ) : (
+            item?.customersCount || '-'
+          ),
         sent: item?.metric.sent || '-',
         impressions: item?.metric?.impressions || '-',
         engaged: item?.metric?.engaged || '-',
