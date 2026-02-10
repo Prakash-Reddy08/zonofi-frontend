@@ -78,6 +78,7 @@ const styles = {
   m4: { margin: 4 },
   m8: { margin: 8 },
   m12: { margin: 12 },
+  m16: { margin: 16 },
   mB0: { marginBottom: 0 },
   mB2: { marginBottom: 2 },
   mB3: { marginBottom: 3 },
