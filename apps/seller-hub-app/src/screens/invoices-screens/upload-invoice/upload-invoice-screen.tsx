@@ -11,6 +11,7 @@ import './upload-invoice-screen.scss';
 import { HeaderCard, UploadMediaView } from '@zonofi/seller-hub/components';
 import {
   DestinationDetails,
+  DispatchInfoDetails,
   InvoiceInfoToggleSection,
   PaymentModalGroup,
   SortDirection,
@@ -68,7 +69,9 @@ export const UploadInvoiceScreen: React.FC = () => {
     {
       key: 'dispatch',
       title: 'Dispatch Details',
-      component: <div>Dispatch Details Form</div>,
+      component: (
+        <DispatchInfoDetails formData={formData} onChange={handleChange} />
+      ),
     },
     {
       key: 'transporter',

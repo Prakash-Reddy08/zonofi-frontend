@@ -23,7 +23,6 @@ export const InputWrapper: React.FC<InputWrapperProps> = ({
 
   useEffect(() => {
     if (!multiline || !textareaRef.current) return;
-
     const textarea = textareaRef.current;
     textarea.style.height = 'auto';
 
