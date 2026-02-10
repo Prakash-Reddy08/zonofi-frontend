@@ -244,10 +244,10 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
                         .tz('Asia/Kolkata')
                         .toDate(),
                       'DD-MM-YYYY HH:mm:ss'
-                    ).format('DD MMM, hh:mm A')} - ${
+                    ).format('DD MMM, hh:mm A')} ${
                       (campaginDetails?.data?.schedules?.[0]?.endDate ??
                       campaginDetails?.data?.endDate)
-                        ? moment(
+                        ? `- ${moment(
                             moment
                               .utc(
                                 campaginDetails?.data?.schedules?.[0]?.endDate
@@ -255,10 +255,11 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
                               .tz('Asia/Kolkata')
                               .toDate(),
                             'DD-MM-YYYY HH:mm:ss'
-                          ).format('DD MMM, hh:mm A')
-                        : 'NA'
+                          ).format('DD MMM, hh:mm A')}`
+                        : ''
                     }`}
                   />
+
                   {campaginDetails?.data?.schedules?.[0]?.endDate && (
                     <GetString
                       text={getCampaignFrequencyText()}
