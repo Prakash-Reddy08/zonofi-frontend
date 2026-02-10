@@ -107,8 +107,8 @@ export const useAttempts = (props: AttemptsProps) => {
     ? campaignAttemptResponse?.data?.data?.attemptsSummary?.map((x) => ({
         id: x?.id,
         attemptDate: moment(x?.attemptDate).isSame(moment(), 'day')
-          ? moment(x?.attemptDate).format('[Today] D MMMM h:mma')
-          : moment(x?.attemptDate).format('D MMMM h:mma'),
+          ? moment(x?.attemptDate).format('[Today] D MMMM h:mm:ss.SSSa')
+          : moment(x?.attemptDate).format('D MMMM h:mm:ss.SSSa'),
       }))
     : [];
 

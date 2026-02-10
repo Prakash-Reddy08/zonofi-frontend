@@ -102,9 +102,9 @@ export const useProductsList = (props: ProductListHookProps) => {
   const getCampaignProduct = (searchKey?: string) => {
     const categoryCodes = getSelectedIds(ListInputItemOptions.categories) ?? [];
     const divisionIds = getSelectedIds(ListInputItemOptions.divisions) ?? [];
-    if (campaignData?.selectedCampaignId || campaignId) {
+    if (campaignData?.selectedCampaignId || journeyId || campaignId) {
       fetchCampaignProduct({
-        campaignId: campaignData?.selectedCampaignId || campaignId,
+        campaignId: campaignData?.selectedCampaignId || journeyId || campaignId,
         ...(searchKey ? { searchKey } : {}),
         workspaceId: workspace.id,
         ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
@@ -657,10 +657,11 @@ export const useProductsList = (props: ProductListHookProps) => {
     if (
       (campaignData?.selectedCampaignId &&
         !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      journeyId ||
       campaignId
     ) {
       await removeProductFromCampaign({
-        campaignId: campaignId || campaignData?.selectedCampaignId || '',
+        campaignId: campaignData?.selectedCampaignId || journeyId || campaignId,
         sellerWorkspaceId: workspace.id,
         body: {
           productVariantIds: productIds,

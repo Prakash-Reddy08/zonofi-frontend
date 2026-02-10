@@ -99,7 +99,6 @@ export interface TripModalGroupRef {
   openTripInfoModal: (type: TripInfoTaskType) => void;
 }
 export interface AddCustomerModalGroupRef {
-  openLocationModal: () => void;
   openSuccessModal: () => void;
   openFilterModal: () => void;
 }

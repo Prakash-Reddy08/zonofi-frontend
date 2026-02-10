@@ -18,6 +18,7 @@ interface CustomerCardProps {
   titleKey?: string;
   fallbackKeys?: string[];
   dividerStyle?: string;
+  needArrowRight?: boolean;
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
@@ -31,6 +32,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   titleKey = '',
   fallbackKeys = [''],
   dividerStyle,
+  needArrowRight = true,
 }) => {
   const getDisplayTitle = (data: any): string => {
     if (data[titleKey]) return data[titleKey];
@@ -116,7 +118,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
             </span>
           </div>
         </TouchableOpacity>
-        <ArrowRight width={20} height={20} />
+        {needArrowRight && <ArrowRight width={20} height={20} />}
       </div>
 
       {!isLast && (
