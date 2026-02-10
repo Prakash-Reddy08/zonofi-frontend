@@ -626,8 +626,8 @@ export const useTurnoverPendingInvoices = (
             submittedby: true,
             status: true,
             validationStatus: true,
-            turnover_invoice_validation_status: {
-              value: true,
+            invoice_validation_status: {
+              validation_status: true,
             },
             buyername: true,
             customerId: true,
@@ -929,15 +929,20 @@ export const useTurnoverPendingInvoices = (
           return null;
         };
 
-        // Build validationStatuses from turnover_invoice_validation_status table (many per invoice)
-        const rawStatuses = (inv as any).turnover_invoice_validation_status
-          ?.value
-          ? [(inv as any).turnover_invoice_validation_status.value]
+        // Build validationStatuses from invoice_validation_status table (many per invoice)
+        const rawStatuses = Array.isArray(
+          (inv as any).invoice_validation_status
+        )
+          ? (inv as any).invoice_validation_status.map(
+              (statusObj: any) => statusObj.validation_status
+            )
           : [];
         const validationStatusesDisplay = rawStatuses
           .map(mapOneValidationStatus)
           .filter(
-            (s): s is TurnOverInvoiceValidationStatus => s != null
+            (
+              s: TurnOverInvoiceValidationStatus | null
+            ): s is TurnOverInvoiceValidationStatus => s != null
           ) as TurnOverInvoiceValidationStatus[];
         // Deduplicate while preserving order
         const validationStatusesUnique = _.uniq(validationStatusesDisplay);

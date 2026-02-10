@@ -10,16 +10,16 @@ export interface TurnoverCustomersRequest {
 
 export interface TurnoverCustomer {
   id: string;
-  customer_id: string | null;
-  customer_name: string | null;
-  company_name: string | null;
-  total_invoice: number | null;
-  total_invoice_amount: number | null;
-  mapped_amount: number | null;
-  scheme_sku_count: number | null;
-  contribution_amount: number | null;
-  scheme_count: number | null;
-  workspaceId: string | null;
+  customer_id: string;
+  customer_name: string;
+  company_name: string;
+  total_invoice: number;
+  total_invoice_amount: number;
+  mapped_amount: number;
+  scheme_sku_count: number;
+  contribution_amount: number;
+  scheme_count: number;
+  workspaceId: string;
 }
 
 export type TurnoverCustomersResponse = {

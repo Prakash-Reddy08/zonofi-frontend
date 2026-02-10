@@ -35,7 +35,7 @@ export interface Client {
 
 export const createClient = function (options?: ClientOptions): Client {
   return createClientOriginal({
-    url: 'https://hasura.zotok.ai:8443/v1/graphql',
+    url: 'https://hasura-qa.zotok.ai:8443/v1/graphql',
 
     ...options,
     queryRoot: typeMap.Query!,
