@@ -689,7 +689,7 @@ export const SchemesScreen: React.FC = () => {
           <div
             className="invoice-tab"
             style={{
-              borderBottom: '2px solid #2C9AD9',
+              borderBottom: '3px solid #2C9AD9',
               cursor: 'pointer',
             }}
           >
