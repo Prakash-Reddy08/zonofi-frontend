@@ -162,6 +162,12 @@
           }
 
           &-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            max-height: calc(1.4em * 3);
             color: #8c8c8c;
           }
 

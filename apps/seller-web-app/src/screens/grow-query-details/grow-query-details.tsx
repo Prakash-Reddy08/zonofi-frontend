@@ -91,10 +91,10 @@ export const GrowQueryDetails: React.FC = () => {
                       </div>
                       <div className="query-analysis-body-item-right">
                         <div className="query-analysis-body-item-right-text">
-                          <span className="query-analysis-body-item-right-text-title primary-font-semibold">
+                          <span className="query-analysis-body-item-right-text-title primary-font-semibold seller-font-size-regular">
                             {item?.queryType}
                           </span>
-                          <span className="query-analysis-body-item-right-text-description primary-font-regular">
+                          <span className="query-analysis-body-item-right-text-description primary-font-regular seller-font-size-small">
                             {item?.description}
                           </span>
                         </div>
@@ -155,10 +155,10 @@ export const GrowQueryDetails: React.FC = () => {
                       </div>
                       <div className="grow-threads-body-item-right">
                         <div className="grow-threads-body-item-right-text">
-                          <span className="grow-threads-body-item-right-text-title primary-font-semibold">
+                          <span className="grow-threads-body-item-right-text-title primary-font-semibold seller-font-size-regular">
                             {item?.channelName}
                           </span>
-                          <span className="grow-threads-body-item-right-text-description primary-font-regular">
+                          <span className="grow-threads-body-item-right-text-description primary-font-regular seller-font-size-small">
                             {item?.msg}
                           </span>
                         </div>

@@ -136,15 +136,17 @@
               @include flexGap(column, 0px);
 
               &-title {
-                font-size: 14px;
-                line-height: 20px;
                 color: #262626;
               }
 
               &-description {
-                font-size: 12px;
-                line-height: 16px;
                 color: #8c8c8c;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 3;
+                max-height: calc(1.4em * 3);
               }
             }
 
