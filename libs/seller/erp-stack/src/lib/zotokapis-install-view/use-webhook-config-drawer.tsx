@@ -13,6 +13,8 @@ interface UseWebhookConfigDrawerProps {
   clientId: string;
 }
 
+type DrawerMode = 'list' | 'create' | 'update';
+
 const tableConfig: Record<any, ColumnConfig> = {
   entity: {
     name: 'Webhook',
@@ -28,6 +30,8 @@ export const useWebhookConfigDrawer = ({
   const [getZoApiWebhookConfigEntities, getZoApiWebhookConfigEntitiesResponse] =
     useLazyGetZoApiWebhookConfigQuery();
   const [selectedEntity, setSelectedEntity] = useState('');
+  const [mode, setMode] = useState<DrawerMode>('list');
+
   useEffect(() => {
     getZoApiWebhookConfigEntities({
       params: {
@@ -46,7 +50,10 @@ export const useWebhookConfigDrawer = ({
         return {
           entity: (
             <div
-              onClick={() => setSelectedEntity(item?.entity)}
+              onClick={() => {
+                setSelectedEntity(item?.entity);
+                setMode('update');
+              }}
               className="zoapi-webhook-entity-name"
             >
               {item?.entity}
@@ -57,6 +64,17 @@ export const useWebhookConfigDrawer = ({
       }) || []
     );
   }, [getZoApiWebhookConfigEntitiesResponse]);
+
+  const openCreate = () => {
+    setSelectedEntity('');
+    setMode('create');
+  };
+
+  const resetDrawer = () => {
+    setSelectedEntity('');
+    setMode('list');
+  };
+
   return {
     columns,
     selectedEntity,
@@ -65,5 +83,9 @@ export const useWebhookConfigDrawer = ({
     getZoApiWebhookConfigEntitiesResponse,
     updateWebhookConfig,
     isUpdating,
+    mode,
+    setMode,
+    openCreate,
+    resetDrawer,
   };
 };

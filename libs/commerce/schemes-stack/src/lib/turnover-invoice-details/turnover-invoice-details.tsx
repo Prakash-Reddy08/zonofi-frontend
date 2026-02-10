@@ -110,6 +110,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
     refetchInvoiceDetails,
+    getContributionAmount,
     isEditable,
     navigateBack,
     setToastObj,
@@ -273,6 +274,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   };
 
   const getColumnData = useMemo(() => {
+    console.log('currentInvoicedItems', currentInvoicedItems);
     return currentInvoicedItems?.map((item) => {
       return {
         sNo: item?.sNo || '-',
@@ -375,7 +377,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.cgst !== null && item?.cgst !== undefined ? (
-          getFormattedAmount(item.cgst ? item?.cgst / 100 : 0)
+          getFormattedAmount(item.cgst ? item?.cgst : 0)
         ) : (
           '-'
         ),
@@ -388,7 +390,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : item?.sgst !== null && item?.sgst !== undefined ? (
-          getFormattedAmount(item.sgst ? item?.sgst / 100 : 0)
+          getFormattedAmount(item.sgst ? item?.sgst : 0)
         ) : (
           '-'
         ),
@@ -540,7 +542,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : item?.total_amount_with_tax !== null &&
           item?.total_amount_with_tax !== undefined ? (
           getFormattedAmount(
-            item.total_amount_with_tax ? item?.total_amount_with_tax / 100 : 0
+            item.total_amount_with_tax ? item?.total_amount_with_tax : 0
           )
         ) : (
           '-'
@@ -555,7 +557,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           />
         ) : item?.taxable_value !== null &&
           item?.taxable_value !== undefined ? (
-          getFormattedAmount(item.taxable_value ? item?.taxable_value / 100 : 0)
+          getFormattedAmount(item.taxable_value ? item?.taxable_value : 0)
         ) : (
           '-'
         ),
@@ -597,6 +599,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     });
   }, [currentInvoicedItems, isEditable, updateItem]);
 
+  console.log('get column data', getColumnData);
   return (
     <div className="turnover-invoice-details">
       <div className="turnover-invoice-details-header">
@@ -1454,6 +1457,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             type: 'success',
           });
           refetchInvoiceDetails();
+          getContributionAmount();
           // Automatically evaluate invoice after successful product remapping
           if (invoiceNumber) {
             onEvaluateClick(invoiceNumber);

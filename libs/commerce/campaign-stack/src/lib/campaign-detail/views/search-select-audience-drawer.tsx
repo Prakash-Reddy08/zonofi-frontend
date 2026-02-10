@@ -34,6 +34,7 @@ export const SearchSelectAudienceDrawer: React.FC<
   assignedAudienceIds,
   isMappingLoading = false,
 }) => {
+  console.log('audienceType', audienceType);
   return (
     <DrawerWrapperNew
       width="auto"
@@ -49,6 +50,8 @@ export const SearchSelectAudienceDrawer: React.FC<
               setAudienceIds(val);
             }}
             showFooter={false}
+            fromDetails={true}
+            selectedTab={audienceType === 'Dynamic Rule' ? 0 : 1}
             dynamicSegmentIds={audienceIds}
           />
         )}

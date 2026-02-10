@@ -93,12 +93,12 @@ export const PaymentDetailsScreen: React.FC = () => {
       ];
     }
     return [
-      {
-        key: 'sendPayment',
-        icon: SVGS.SendPayment,
-        text: 'Send Payment',
-        onPress: sendPayment,
-      },
+      // {
+      //   key: 'sendPayment',
+      //   icon: SVGS.SendPayment,
+      //   text: 'Send Payment',
+      //   onPress: sendPayment,
+      // },
     ];
   }, [
     isPermittedToAcceptReject,
@@ -113,36 +113,40 @@ export const PaymentDetailsScreen: React.FC = () => {
       headerProps={{
         title: 'Payment Details',
         rightIcons: [
-          {
-            icon: (
-              <Popup
-                trigger={
-                  <div className="popup-trigger">
-                    <ThreeDot color="#ffffff" />
-                  </div>
-                }
-                position="bottom right"
-                closeOnDocumentClick
-                nested
-                arrow={false}
-              >
-                <View className="tool-tip-view">
-                  {toolTipAction.map((item, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      className="tool-tip-view--content"
-                      onPress={item.onPress}
+          ...(toolTipAction.length > 0
+            ? [
+                {
+                  icon: (
+                    <Popup
+                      trigger={
+                        <div className="popup-trigger">
+                          <ThreeDot color="#ffffff" />
+                        </div>
+                      }
+                      position="bottom right"
+                      closeOnDocumentClick
+                      nested
+                      arrow={false}
                     >
-                      <img src={item.icon} alt="" />
-                      <Text className="tool-tip-view--text font-semibold">
-                        {item.text}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </Popup>
-            ),
-          },
+                      <View className="tool-tip-view">
+                        {toolTipAction.map((item, index) => (
+                          <TouchableOpacity
+                            key={index}
+                            className="tool-tip-view--content"
+                            onPress={item.onPress}
+                          >
+                            <img src={item.icon} alt="" />
+                            <Text className="tool-tip-view--text font-semibold">
+                              {item.text}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </Popup>
+                  ),
+                },
+              ]
+            : []),
         ],
       }}
     >

@@ -109,9 +109,9 @@ export interface campaignBotsType {
 }
 
 export enum RepeatTypeEnum {
-  DAY = 'Day',
-  WEEK = 'Week',
-  MONTH = 'Month',
+  DAY = 'DAY',
+  WEEK = 'WEEK',
+  MONTH = 'MONTH',
   // YEAR = 'YEAR',
 }
 

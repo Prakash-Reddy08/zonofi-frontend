@@ -7,6 +7,7 @@ interface DrawerWrapperProps {
   children: React.ReactNode | React.ReactNode[];
   variant?: 'default' | 'small';
   width?: string;
+  backgroundColor?: string;
 }
 
 export const DrawerWrapperNew: React.FC<DrawerWrapperProps> = ({
@@ -15,6 +16,7 @@ export const DrawerWrapperNew: React.FC<DrawerWrapperProps> = ({
   children,
   variant = 'default',
   width = '50%',
+  backgroundColor,
 }) => {
   return (
     <Drawer
@@ -27,6 +29,7 @@ export const DrawerWrapperNew: React.FC<DrawerWrapperProps> = ({
           overflowX: 'hidden',
           zIndex: 999999,
           height: '100%',
+          ...(backgroundColor ? { backgroundColor } : {}),
           // display: 'flex',
         },
       }}

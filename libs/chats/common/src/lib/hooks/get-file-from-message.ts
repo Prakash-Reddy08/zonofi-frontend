@@ -3,6 +3,31 @@ import { useEffect, useMemo, useState } from 'react';
 import { isS3Media } from '../functions';
 import { ImageFileExtensions } from '@zonofi/common/schema/message/enum';
 import { MediaAction, useHandleMediaDownload } from './handling-media-download';
+import { FileUploadOutput } from '@zonofi/common';
+
+export const convertFileToFileUploadOutput = (
+  file: File
+): Promise<FileUploadOutput> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onerror = () => reject('File read failed');
+
+    reader.onload = () => {
+      resolve({
+        uri: reader.result,
+        data: reader.result,
+        name: file.name,
+        file,
+        lastModified: file.lastModified,
+        size: file.size,
+        type: file.type,
+      });
+    };
+
+    reader.readAsDataURL(file);
+  });
+};
 
 export const getFileFromMessage = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);

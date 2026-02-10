@@ -25,6 +25,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import dayjs from 'dayjs';
+import moment from 'moment';
 
 export interface PublishCampaignPayload {
   sendAll: boolean;
@@ -33,6 +34,7 @@ export interface PublishCampaignPayload {
   customerGroupIds?: string[];
   segmentIds?: string[];
 }
+
 export interface DetailsDrawerData {
   openCustomersDrawer?: boolean;
   openCustomerUploadDrawer?: boolean;
@@ -54,22 +56,30 @@ export const useCampaignDetail = ({
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
+
   const [searchParams] = useSearchParams();
   const journeyId = searchParams.get('journeyId');
+
   const isTourActive = useAppSelector(getIsTourActive);
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
-  const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
-  const [openAudienceDrawer, setOpenAudienceDrawer] = useState<boolean>(false);
+
+  const [openCampaignDrawer, setOpenCampaignDrawer] = useState(false);
+  const [openAudienceDrawer, setOpenAudienceDrawer] = useState(false);
+
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.CREATE_CAMPAIGN
   );
+
   const [deleteCampaign, deleteCampaignResponse] = useDeleteCampaignMutation();
+
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [isScheduled, setIsScheduled] = useState(false);
   const [selectedTab, setSelectedTab] = useState('Customers Stats');
   const [selectedStatusFilter, setSelectedStatusFilter] = useState('');
+
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
@@ -88,14 +98,33 @@ export const useCampaignDetail = ({
   const navigate = useNavigate();
   const [successModal, setSuccessModal] = useState(false);
   const [selectedVarient, setSelectedVarient] = useState('');
+
   const [warningModal, setWarningModal] = useState({
     open: false,
     heading: '',
     description: '',
     onClick: () => {},
   });
+
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
+
+  useEffect(() => {
+    if (
+      getCampaignDetailsResponse?.isSuccess &&
+      getCampaignDetailsResponse?.data?.data
+    ) {
+      if (!_.isNull(getCampaignDetailsResponse?.data?.data?.botId)) {
+        navigate(
+          `/admin/campaign/details/${getCampaignDetailsResponse?.originalArgs?.campaignId}?journeyId=${getCampaignDetailsResponse?.originalArgs?.campaignId}`
+        );
+      } else {
+        navigate(
+          `/admin/campaign/details/${getCampaignDetailsResponse?.originalArgs?.campaignId}`
+        );
+      }
+    }
+  }, [getCampaignDetailsResponse]);
 
   const campaignDetails = {
     isLoading: getCampaignDetailsResponse?.isLoading,
@@ -103,14 +132,9 @@ export const useCampaignDetail = ({
   };
 
   const location = useLocation();
-
   const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const tabs = [
-    // {
-    //   tabName: 'Analytics',
-    //   tabIcon: SHARED_SVGS.GraphIcon,
-    // },
     {
       tabName: 'Customers Stats',
       tabIcon: SHARED_SVGS.dynamicSegment,
@@ -138,18 +162,15 @@ export const useCampaignDetail = ({
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
       updateEpochTimeWithScreen({
-        startDate: val?.startDate,
-        endDate: val?.endDate,
+        startDate: val.startDate,
+        endDate: val.endDate,
         screen: EpochScreenType.CAMPAIGN_DETAIL,
       })
     );
   };
 
   const deleteCampaignItem = () => {
-    deleteCampaign({
-      workspaceId: workspaceId,
-      campaignId,
-    });
+    deleteCampaign({ workspaceId, campaignId });
   };
 
   useEffect(() => {
@@ -168,17 +189,16 @@ export const useCampaignDetail = ({
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
-      if (selectedVarient === 'customer') {
-        setRecentAddedCustomerIds([]);
-      } else if (selectedVarient === 'product') {
-        setRecentAddedProductIds([]);
-      } else if (selectedVarient === 'details') {
-        setIsDetailsUpdated(false);
-      }
+      if (selectedVarient === 'customer') setRecentAddedCustomerIds([]);
+      else if (selectedVarient === 'product') setRecentAddedProductIds([]);
+      else if (selectedVarient === 'details') setIsDetailsUpdated(false);
+
       setSuccessModal(true);
-      isTourActive &&
-        currentTourStepIndex === 11 &&
+
+      if (isTourActive && currentTourStepIndex === 11) {
         dispatch(updateShowChecklistCompletionModal(4));
+      }
+
       getCampaignDetails();
     }
   }, [publishCampaignResponse, removalSuccess]);
@@ -186,83 +206,62 @@ export const useCampaignDetail = ({
   useEffect(() => {
     getCampaignDetails();
     dispatch(clearAppliedFilter());
-    dispatch(
-      updateCalendarInputItem({
-        value: '',
-        key: '',
-      })
-    );
+    dispatch(updateCalendarInputItem({ value: '', key: '' }));
   }, []);
 
   const onClickPublish = (data: PublishCampaignPayload) => {
     const { sendAll, customerIds, varient, customerGroupIds, segmentIds } =
       data;
+
     publishCampaign({
       workspaceId,
       sellerWorkspaceId: workspaceId,
       body: {
         campaignId,
-        ...(customerIds && !_.isEmpty(customerIds) ? { customerIds } : {}),
-        ...(customerGroupIds && !_.isEmpty(customerGroupIds)
-          ? { customerGroupIds }
-          : {}),
-        ...(segmentIds && !_.isEmpty(segmentIds)
-          ? { dynamicSegmentId: segmentIds }
-          : {}),
+        ...(customerIds?.length ? { customerIds } : {}),
+        ...(customerGroupIds?.length ? { customerGroupIds } : {}),
+        ...(segmentIds?.length ? { dynamicSegmentId: segmentIds } : {}),
         ...(sendAll ? { sendAll: true } : {}),
       },
     });
-    varient && setSelectedVarient(varient);
+
+    if (varient) setSelectedVarient(varient);
   };
 
   const getCampaignFrequencyText = () => {
     const campaignFrequency =
       getCampaignDetailsResponse?.data?.data?.schedules?.[0];
-    const datePart = dayjs(
-      campaignFrequency?.startDate,
-      'DD/MM/YYYY HH:mm:ss'
-    )?.format('DD/MM/YYYY');
-    const timePart = dayjs(campaignFrequency?.startDate, 'HH:mm:ss')?.format(
-      'HH:mm:ss'
-    );
-    const dateTimeString = `${datePart} ${
-      timePart === 'Invalid Date' ? '00:00:00' : timePart
-    }`;
 
-    const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')?.format(
+    const startDate = moment(campaignFrequency?.startDate).format(
       'DD/MM/YYYY hh:mm A'
     );
+
     switch (campaignFrequency?.repeatType) {
       case RepeatTypeEnum.DAY:
+        console.log('triggered');
         return campaignFrequency?.repeatFrequency === 1
           ? `Recurring every day starting ${startDate}`
-          : `Recurring every ${campaignFrequency?.repeatFrequency} days starting ${startDate}
-        `;
+          : `Recurring every ${campaignFrequency.repeatFrequency} days starting ${startDate}`;
+
       case RepeatTypeEnum.WEEK:
-        return campaignFrequency?.repeatFrequency === 1 ||
-          _.isNull(campaignFrequency?.repeatFrequency)
-          ? `Recurring every ${campaignFrequency?.weekDays
-              .split('')
-              .map(
-                (char) => TriggerFinders[char as keyof typeof TriggerFinders]
-              )
-              .join(', ')} starting ${startDate}`
-          : `
-         Recurring every 3 weeks on ${campaignFrequency?.weekDays
-           .split('')
-           .map((char) => TriggerFinders[char as keyof typeof TriggerFinders])
-           .join(', ')} starting ${startDate}`;
+        return `Recurring every ${
+          campaignFrequency?.repeatFrequency || 1
+        } week(s) on ${campaignFrequency?.weekDays
+          .split('')
+          .map((char) => TriggerFinders[char as keyof typeof TriggerFinders])
+          .join(', ')} starting ${startDate}`;
+
       case RepeatTypeEnum.MONTH:
         return campaignFrequency?.triggerOnDay
-          ? campaignFrequency?.repeatFrequency === 1 ||
-            _.isNull(campaignFrequency?.repeatFrequency)
-            ? `Recurring every month on day ${campaignFrequency?.triggerOnDay} starting ${startDate}`
-            : `Recurring every ${campaignFrequency?.repeatFrequency} months on day ${campaignFrequency?.triggerOnDay} starting ${startDate}`
-          : campaignFrequency?.repeatFrequency === 1 ||
-              _.isNull(campaignFrequency?.repeatFrequency)
-            ? `Recurring every month on ${campaignFrequency?.triggerOnWeekDay} ${campaignFrequency?.weekDays} starting ${startDate}
-          `
-            : `Recurring every ${campaignFrequency?.repeatFrequency} months on ${campaignFrequency?.triggerOnWeekDay} ${campaignFrequency?.weekDays} starting ${startDate}`;
+          ? `Recurring every ${
+              campaignFrequency?.repeatFrequency || 1
+            } month(s) on day ${campaignFrequency.triggerOnDay} starting ${startDate}`
+          : `Recurring every ${
+              campaignFrequency?.repeatFrequency || 1
+            } month(s) on ${campaignFrequency.triggerOnWeekDay} ${
+              campaignFrequency.weekDays
+            } starting ${startDate}`;
+
       default:
         return '';
     }

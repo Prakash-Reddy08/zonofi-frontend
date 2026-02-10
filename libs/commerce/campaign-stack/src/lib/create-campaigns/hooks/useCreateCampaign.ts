@@ -1511,7 +1511,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       campaignData?.campaignFrequency?.startDate,
       'DD/MM/YYYY HH:mm:ss'
     )?.format('DD/MM/YYYY');
-    const timePart = dayjs(
+    const timePart = moment(
       campaignData?.campaignFrequency?.startTime,
       'HH:mm:ss'
     )?.format('HH:mm:ss');
@@ -1519,9 +1519,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       timePart === 'Invalid Date' ? '00:00:00' : timePart
     }`;
 
-    const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')?.format(
-      'DD/MM/YYYY hh:mm A'
-    );
+    const startDate = moment(dateTimeString)?.format('DD/MM/YYYY hh:mm A');
     switch (campaignData?.campaignFrequency?.repeatType) {
       case RepeatTypeEnum.DAY:
         return campaignData?.campaignFrequency?.repeatFrequency === '1'

@@ -39,12 +39,7 @@ export const WebhookConfigEntityView = ({
 }: WebhookConfigEntityParas) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const moduleOptions = [
-    { label: 'Order', value: 'Order' },
-    { label: 'Customer', value: 'Customer' },
-    { label: 'Product', value: 'Product' },
-    { label: 'Payment', value: 'Payment' },
-  ];
+  const moduleOptions = [{ label: 'Order', value: 'Order' }];
 
   const generateUrlPreview = () => {
     if (!url) return 'URL preview appears here';
