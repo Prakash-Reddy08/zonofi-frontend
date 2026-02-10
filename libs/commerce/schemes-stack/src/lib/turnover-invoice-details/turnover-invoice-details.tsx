@@ -1173,7 +1173,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               fontSize: 14,
             }}
           />
-          <AppliedSmartFilterView />
+          {!productRemapDrawerData?.open && <AppliedSmartFilterView />}
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>

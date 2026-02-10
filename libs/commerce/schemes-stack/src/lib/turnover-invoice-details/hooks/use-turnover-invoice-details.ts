@@ -122,11 +122,12 @@ export const useTurnoverInvoiceDetails = () => {
   const userData = useAppSelector(getUserData);
   const schemeType = useAppSelector(getSchemeType);
 
-  // When remap drawer search is active, ignore searchKey changes so the page doesn't re-render on every keystroke (avoids input delay)
+  // When remap drawer search is active, ignore searchKey so invoice details GraphQL is not triggered
   const searchText = useAppSelector((state) => {
     const activeScreen = getSearchActiveScreen(state);
     return activeScreen === 'distributor-remap-drawer' ||
-      activeScreen === 'buyer-remap-drawer'
+      activeScreen === 'buyer-remap-drawer' ||
+      activeScreen === 'product-remap-drawer'
       ? ''
       : getSearchKey(state);
   });
@@ -665,7 +666,12 @@ export const useTurnoverInvoiceDetails = () => {
   }, []);
 
   useEffect(() => {
-    if (openDistributorRemapDrawer || openBuyerRemapDrawer) return;
+    if (
+      openDistributorRemapDrawer ||
+      openBuyerRemapDrawer ||
+      productRemapDrawerData?.open
+    )
+      return;
     refetchInvoiceDetails();
     getProductsAmount();
     getContributionAmount();
@@ -678,6 +684,7 @@ export const useTurnoverInvoiceDetails = () => {
     workspaceId,
     openDistributorRemapDrawer,
     openBuyerRemapDrawer,
+    productRemapDrawerData?.open,
   ]);
 
   const apiDetail =
