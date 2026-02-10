@@ -419,3 +419,17 @@ export interface EvaluateTurnoverInvoiceRequest {
 }
 
 export interface EvaluateTurnoverInvoiceResponse {}
+
+export interface RemapCustomerProductRequest {
+  invoiceId: string;
+  productName: string;
+  productVariantId: string;
+  skuCode: string;
+  mappedProductName: string;
+  mappedSkuCode: string;
+}
+
+export interface RemapCustomerProductResponse {
+  success: boolean;
+  message?: string;
+}
