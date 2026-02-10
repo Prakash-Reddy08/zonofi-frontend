@@ -85,7 +85,7 @@ export const useCustomerAddDrawerV2 = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { generateFileUrlPayload, messageText } = actionDrawer;
+  const { messageText } = actionDrawer;
   const { blobFile, error } = getFileFromMessage();
 
   // Country selection state - separate for each mobile number
@@ -187,10 +187,10 @@ export const useCustomerAddDrawerV2 = ({
               firmName: response.companyName || prev.firmName,
               name: response.name || prev.name,
               mobile: response.mobile_number_1
-                ? `91${response.mobile_number_1.toString()}`
+                ? response.mobile_number_1.toString()
                 : prev.mobile,
               mobile2: response.mobile_number_2
-                ? `91${response.mobile_number_2.toString()}`
+                ? response.mobile_number_2.toString()
                 : prev.mobile2,
               email: response.email || prev.email,
               address1: response.address || prev.address1,
@@ -1143,9 +1143,7 @@ export const useCustomerAddDrawerV2 = ({
   };
 
   const isLoading =
-    updateCustomerResponse.isLoading ||
-    createNewCustomerAPIResponse.isLoading ||
-    isParsingCustomer;
+    updateCustomerResponse.isLoading || createNewCustomerAPIResponse.isLoading;
 
   return {
     formData,
