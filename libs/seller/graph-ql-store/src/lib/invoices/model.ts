@@ -28,6 +28,9 @@ export interface Turnoverinvoice {
   };
   updated_at: string;
   validationStatus?: string | null;
+  invoice_validation_status?: Array<{
+    validation_status: string;
+  }> | null;
   taxableValue?: number | null;
   gst_percentage?: number | null;
   gst_amount?: number | null;
@@ -92,6 +95,10 @@ export interface TurnoverInvoiceLine {
   cgst?: number | null;
   sgst?: number | null;
   igst?: number | null;
+  cgst_percentage?: number | null;
+  sgst_percentage?: number | null;
+  igst_percentage?: number | null;
+  contribution?: number | null;
   uom?: string | null;
   unit_price_with_tax?: number | null;
   secondary_discount?: number | null;
@@ -103,10 +110,12 @@ export interface TurnoverInvoiceLine {
   taxable_value?: number | null;
   header_discount_percentage?: number | null;
   header_discount_amount?: number | null;
-  turnover_scheme: {
+  mapped_product_name?: string | null;
+  product_variant_id?: string | null;
+  turnover_scheme?: {
     code: string;
     name: string;
-  };
+  } | null;
 }
 
 export interface TurnoverInvoiceDetail {
@@ -135,6 +144,22 @@ export interface TurnoverInvoiceDetail {
     evaluate_status?: boolean | null;
     approved_rejected_date?: string | null;
     approved_rejected_by_name?: string | null;
+    invoice_validation_status?: Array<{ validation_status?: string }>;
+    // Footer fields
+    taxableValue?: number | null;
+    cgst?: number | null;
+    sgst?: number | null;
+    igst?: number | null;
+    gst_percentage?: number | null;
+    gst_amount?: number | null;
+    discount?: number | null;
+    secondary_discount?: number | null;
+    cumulative_discount?: number | null;
+    discount_amount?: number | null;
+    cess?: number | null;
+    roundOff?: number | null;
+    freight_charges?: number | null;
+    total_quantity?: number | null;
     turnoverinvoice_lines_aggregate: {
       aggregate: {
         count: number;
