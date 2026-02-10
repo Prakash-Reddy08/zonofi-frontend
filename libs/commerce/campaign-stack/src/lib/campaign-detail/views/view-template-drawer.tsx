@@ -245,13 +245,13 @@ export const ViewTemplateDrawer: React.FC<ViewTemplateDrawerProps> = ({
           style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
         >
           <GetString
-            text={data?.data?.campaignName ?? '-'}
+            text={'Template'}
             fontColor="#000"
             fontStyle="semibold"
             fontSize="16px"
           />
 
-          <GetString text={data?.data?.description ?? '-'} fontSize="14px" />
+          <GetString text={data?.data?.template?.name ?? '-'} fontSize="14px" />
         </div>
 
         <img
