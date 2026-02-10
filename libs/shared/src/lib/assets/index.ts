@@ -961,6 +961,8 @@ import CalenderScheduleIcon from './svgs/calendar-schedule.svg?component';
 import CampaignImpressionIcon from './svgs/campaign-view.svg';
 import CampaignEngagementIcon from './svgs/campaign-engage.svg';
 import ConfigIcon from './svgs/config-icon.svg';
+import NoQueriesImage from './pngs/no-queries-image.png';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1131,6 +1133,7 @@ export const SHARED_PNGS = {
   EmptyApiKeys,
   CalendarNew,
   Unavailable,
+  NoQueriesImage,
 };
 
 export const SHARED_SVGS = {

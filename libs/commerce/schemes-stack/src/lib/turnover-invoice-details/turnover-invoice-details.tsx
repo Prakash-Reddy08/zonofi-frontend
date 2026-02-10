@@ -110,6 +110,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
     refetchInvoiceDetails,
+    getContributionAmount,
     isEditable,
     navigateBack,
     setToastObj,
@@ -1456,6 +1457,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             type: 'success',
           });
           refetchInvoiceDetails();
+          getContributionAmount();
           // Automatically evaluate invoice after successful product remapping
           if (invoiceNumber) {
             onEvaluateClick(invoiceNumber);

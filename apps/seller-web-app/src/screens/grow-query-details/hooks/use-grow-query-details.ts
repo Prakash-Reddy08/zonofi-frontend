@@ -10,7 +10,6 @@ import {
   useLazyGetConversationTypeQuery,
   useLazyGetQueryTypesQuery,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES } from '@zonofi/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -75,7 +74,7 @@ export const useGrowQueryDetails = () => {
 
   const getConversationThreads = useCallback(() => {
     const now = new Date();
-    const before24hrs = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const before24hrs = new Date(now.getTime() - 8 * 24 * 60 * 60 * 1000);
 
     const startTime = getIsoWithMicroseconds(before24hrs);
     const endTime = getIsoWithMicroseconds(now);
@@ -92,7 +91,7 @@ export const useGrowQueryDetails = () => {
 
   const getQueryTypes = () => {
     const now = new Date();
-    const before24hrs = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const before24hrs = new Date(now.getTime() - 8 * 24 * 60 * 60 * 1000);
 
     const startTime = getIsoWithMicroseconds(before24hrs);
     const endTime = getIsoWithMicroseconds(now);
@@ -107,7 +106,7 @@ export const useGrowQueryDetails = () => {
   };
 
   const navigateBack = useCallback(() => {
-    navigate(`/admin/grow-dashboard/${'queries'}`, { replace: true });
+    navigate(`/admin/grow-dashboard/${'Summary'}`, { replace: true });
   }, []);
 
   const onConversationThreadClick = (item: {
@@ -123,8 +122,8 @@ export const useGrowQueryDetails = () => {
     dispatch(
       updateGrowQueryConversationThread({
         isGrowConversation: true,
-        startTimeToken: item?.startMessageTimetoken,
-        endTimeToken: item?.endMessageTimetoken,
+        startTimeToken: item?.endMessageTimetoken,
+        endTimeToken: item?.startMessageTimetoken,
         channelId: item?.channelId,
       })
     );
@@ -245,6 +244,11 @@ export const useGrowQueryDetails = () => {
     analysisRef,
     conversationPagination,
     conversationThreadsList,
+    isFetchingConversationThreads:
+      getConversationThreadsRes?.isFetching ||
+      getConversationThreadsRes?.isLoading,
+    isFetchingQueryTypes:
+      getQueryTypesRes?.isFetching || getQueryTypesRes?.isLoading,
     leftRef,
     navigateBack,
     onConversationThreadClick,

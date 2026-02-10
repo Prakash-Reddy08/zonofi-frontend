@@ -52,12 +52,16 @@ export const useGrowDashboard = () => {
   const queriesId = useMemo(() => {
     let queriesId = '';
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
-      if (i.name === 'Queries') {
+      if (i.name === 'Summary') {
         queriesId = i.id;
       }
     });
     return queriesId;
   }, [getCustomerFunnelAPIResponse]);
+
+  const showViewType = useMemo(() => {
+    return activeTabId !== queriesId;
+  }, [activeTabId, queriesId]);
 
   const updateFunnelName = (newFunnelName: string) => {
     if (params.funnelName !== newFunnelName) {
@@ -316,5 +320,6 @@ export const useGrowDashboard = () => {
     pinnedFunnelId,
     onPinnedFunnelClick,
     queriesId,
+    showViewType,
   };
 };

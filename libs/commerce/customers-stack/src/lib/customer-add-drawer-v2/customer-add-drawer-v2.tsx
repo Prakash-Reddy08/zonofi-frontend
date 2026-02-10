@@ -37,6 +37,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     onCloseAddCustomerDrawer,
     selectedCountryMobile1,
     selectedCountryMobile2,
+    isParsingCustomer,
   } = useCustomerAddDrawerV2({
     isOpenDrawer,
     setIsOpenDrawer,
@@ -90,6 +91,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             openCustomFieldsDrawer={openCustomFieldsDrawer}
             selectedCountryMobile1={selectedCountryMobile1}
             selectedCountryMobile2={selectedCountryMobile2}
+            isParsingCustomer={isParsingCustomer}
           />
           <WarningModal
             open={errorModal.show}

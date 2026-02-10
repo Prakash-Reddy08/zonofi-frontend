@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FormattedLocation } from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
-import { useJsApiLoader } from '@react-google-maps/api';
 import { useNetworkContext } from '../network';
 
 const GOOGLE_MAP_API_KEY = getConfigValue('GOOGLE_MAP_API_KEY');
@@ -24,18 +23,12 @@ const extractAddressFields = (result: any) => {
     city: find('locality') || find('administrative_area_level_2') || '',
     state: find('administrative_area_level_1') || '',
     pincode: find('postal_code') || '',
-    // country: find('country') || '',
   };
 };
 
 export const useCurrentLocation = (shouldFetch: boolean) => {
   const [currentLocation, setCurrentLocation] = useState<FormattedLocation>();
   const { networkStatus: isOnline } = useNetworkContext();
-
-  const { isLoaded } = useJsApiLoader({
-    id: 'google-map-script',
-    googleMapsApiKey: GOOGLE_MAP_API_KEY,
-  });
 
   const reverseGeocode = useCallback(async (lat: number, lng: number) => {
     try {
@@ -46,9 +39,9 @@ export const useCurrentLocation = (shouldFetch: boolean) => {
       if (
         data?.status === 'OK' &&
         Array.isArray(data.results) &&
-        data.results.length > 1
+        data.results.length > 0
       ) {
-        const item = data.results[1];
+        const item = data.results[0];
         const completeAddress = extractAddressFields(item);
 
         setCurrentLocation({
@@ -90,7 +83,6 @@ export const useCurrentLocation = (shouldFetch: boolean) => {
 
   return {
     currentLocation,
-    isLoaded,
     fetchLocation,
     isOnline,
   };

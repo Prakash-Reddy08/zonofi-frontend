@@ -29,7 +29,7 @@ export const CustomerCheckInScreen: React.FC = () => {
   const { customerId } = useParams();
   const navigate = useNavigate();
   const customerInfo = useAppSelector(getCustomerInfo);
-  const { currentLocation, isLoaded } = useCurrentLocation(true);
+  const { currentLocation } = useCurrentLocation(true);
   const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
   const currentCustomer = useAppSelector(getCurrentCustomer);
   const [isLoading, setIsLoading] = useState(false);
@@ -100,7 +100,7 @@ export const CustomerCheckInScreen: React.FC = () => {
     >
       <div className="check-in__container">
         <MapComponent
-          isAvailable={isLoaded && !!center?.lat && !!center?.lng}
+          isAvailable={!!center?.lat && !!center?.lng}
           center={center}
           radius={radius}
         />

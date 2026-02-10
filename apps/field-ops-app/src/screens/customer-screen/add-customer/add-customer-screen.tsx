@@ -75,14 +75,13 @@ export const AddCustomerScreen: React.FC = () => {
     showCountryListModal,
     setShowCountryListModal,
     onCountrySelect,
-    onLocationSelect,
     onAddCustomerPress,
     isFormValid,
     loading,
     addressDetails,
     customerDetails,
     customerName,
-    onUseLocationModal,
+    onUseLocationPress,
     addCustomerModalGroupRef,
   } = useAddCustomer();
 
@@ -229,7 +228,7 @@ export const AddCustomerScreen: React.FC = () => {
 
               <TouchableOpacity
                 className="add-customer-details-container__location-view"
-                onPress={onUseLocationModal}
+                onPress={onUseLocationPress}
               >
                 <img src={SVGS.CurrentLocation} />
                 <span className="add-customer-details-container__location-text font-semibold">
@@ -250,10 +249,7 @@ export const AddCustomerScreen: React.FC = () => {
           spinnerSize={20}
         />
       </div>
-      <AddCustomerModalGroup
-        ref={addCustomerModalGroupRef}
-        onLocationSelect={onLocationSelect}
-      />
+      <AddCustomerModalGroup ref={addCustomerModalGroupRef} />
       <CountryListModal
         open={showCountryListModal}
         onClose={() => setShowCountryListModal(false)}

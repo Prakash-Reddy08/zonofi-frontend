@@ -236,6 +236,7 @@ export const CampaignDetail = () => {
             campaginDetails={campaginDetails}
             isRefreshing={isRefreshing}
             getCampaignFrequencyText={getCampaignFrequencyText}
+            productsData={productsdata?.productList}
           />
           <div className="campaign-analytics-top">
             <div className="campaign-analytics-analytics-ab-test">

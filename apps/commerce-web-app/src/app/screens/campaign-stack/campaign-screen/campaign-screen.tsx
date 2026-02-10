@@ -117,13 +117,23 @@ export const CampaignScreen: React.FC<{}> = () => {
     if (!status) {
       return (
         <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
-          <span className="seller-font-size-small">Inactive</span>
+          <span
+            className="primary-font-regular"
+            style={{ ...globalStyles.font12 }}
+          >
+            Inactive
+          </span>
         </div>
       );
     }
     return (
       <div className="message-bots-list-status-tag message-bots-list-status-tag-active">
-        <span className="seller-font-size-small">Active</span>
+        <span
+          className="primary-font-regular"
+          style={{ ...globalStyles.font12 }}
+        >
+          Active
+        </span>
       </div>
     );
   };
@@ -216,46 +226,6 @@ export const CampaignScreen: React.FC<{}> = () => {
                   fontSize={14}
                   fontStyle="semibold"
                 />
-                {item?.isCTWAEnabled && (
-                  <Popup
-                    trigger={
-                      <div style={{}}>
-                        {' '}
-                        <img
-                          src={SHARED_SVGS?.CampaignFacebook}
-                          alt="campaignFacebook"
-                        />
-                      </div>
-                    }
-                    on={['hover']}
-                    closeOnEscape
-                    arrow={false}
-                    arrowStyle={{ display: 'none' }}
-                    position={['bottom left', 'top left']}
-                  >
-                    <div className="campaign-ctwa-container-details">
-                      <span className="campaign-ctwa-container-details-header primary-font-regular">
-                        CTWA Enabled
-                      </span>
-                      <div className="campaign-ctwa-container-details-ad">
-                        <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
-                          Ad Id
-                        </span>
-                        <span className="campaign-ctwa-container-details-add-value primary-font-regular">
-                          {item?.adId ?? '-'}
-                        </span>
-                      </div>
-                      <div className="campaign-ctwa-container-details-ad">
-                        <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
-                          Post Id
-                        </span>
-                        <span className="campaign-ctwa-container-details-add-value primary-font-regular">
-                          {item?.postId ?? '-'}
-                        </span>
-                      </div>
-                    </div>
-                  </Popup>
-                )}
               </div>
 
               <div
@@ -266,7 +236,10 @@ export const CampaignScreen: React.FC<{}> = () => {
                 }}
               >
                 {item?.scheduleScope === 'CUSTOMER' ? (
-                  <span className="campaign-schedule-container-details-schedule primary-font-regular">
+                  <span
+                    className="primary-font-regular"
+                    style={{ color: '#454545', ...globalStyles.font12 }}
+                  >
                     {`${item?.isRecurring ? 'Recurring' : 'Scheduling'}: Customer Level`}
                   </span>
                 ) : (
@@ -277,18 +250,23 @@ export const CampaignScreen: React.FC<{}> = () => {
                         ...globalStyles.flexRowAlCenter,
                       }}
                     >
-                      <span className="campaign-schedule-container-details-schedule primary-font-regular">
-                        {item?.endDate ? 'Recurring:' : 'Scheduled:'}
+                      <span
+                        className="primary-font-regular"
+                        style={{ color: '#454545', ...globalStyles.font12 }}
+                      >
+                        {item?.endDate ? 'Recurring: ' : 'Scheduled: '}
                       </span>
-                      <span className="campaign-schedule-container-details-date primary-font-regular">
+                      <span
+                        className="campaign-schedule-container-details-date primary-font-regular"
+                        style={{ color: '#454545', ...globalStyles.font12 }}
+                      >
                         {moment(item?.startDate)
                           .tz('Asia/Kolkata')
-                          .format('DD MMM, hh:mm A')}
-                        -{' '}
+                          .format('DD MMM, hh:mm A')}{' '}
                         {item?.endDate
-                          ? moment(item?.endDate)
+                          ? `- ${moment(item?.endDate)
                               .tz('Asia/Kolkata')
-                              .format('DD MMM, hh:mm A')
+                              .format('DD MMM, hh:mm A')}`
                           : ''}
                       </span>
                     </div>
@@ -303,13 +281,16 @@ export const CampaignScreen: React.FC<{}> = () => {
                       gap: '4px',
                     }}
                   >
-                    <span className="primary-font-regular">Bot:</span>
+                    <span
+                      className="primary-font-regular"
+                      style={{ color: '#454545', ...globalStyles.font12 }}
+                    >{` ${!_.isNull(item?.startDate) ? '•' : ''} Bot: `}</span>
                     <TexWithTruncate
                       title={item?.botDetails?.name}
                       truncateValue={16}
-                      color={'#000'}
+                      color={'#454545'}
                       textWithHover={false}
-                      fontSize={14}
+                      fontSize={12}
                       fontStyle="regular"
                     />
                     {item?.botDetails?.name &&
@@ -378,7 +359,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
-              gap: '4px',
+              gap: '6px',
             }}
           >
             <img
@@ -392,17 +373,53 @@ export const CampaignScreen: React.FC<{}> = () => {
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
-              gap: '4px',
+              gap: '6px',
             }}
           >
-            <img
-              src={
-                item?.adSource === 'CTWA' || item?.adSource === 'METALEADGEN'
-                  ? SHARED_SVGS.MetaIcon
-                  : SHARED_PNGS.IndiaMartIcon
-              }
-              style={{ width: 20, height: 20 }}
-            />
+            {item?.adSource === 'CTWA' || item?.adSource === 'METALEADGEN' ? (
+              <Popup
+                trigger={
+                  <img
+                    style={{ width: 20, height: 20, cursor: 'pointer' }}
+                    src={SHARED_SVGS.MetaIcon}
+                    alt="campaignFacebook"
+                  />
+                }
+                on={['hover']}
+                closeOnEscape
+                arrow={false}
+                arrowStyle={{ display: 'none' }}
+                position={['bottom left', 'top left']}
+              >
+                <div className="campaign-ctwa-container-details">
+                  <span className="campaign-ctwa-container-details-header primary-font-regular">
+                    CTWA Enabled
+                  </span>
+                  <div className="campaign-ctwa-container-details-ad">
+                    <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
+                      Ad Id
+                    </span>
+                    <span className="campaign-ctwa-container-details-add-value primary-font-regular">
+                      {item?.adId ?? '-'}
+                    </span>
+                  </div>
+                  <div className="campaign-ctwa-container-details-ad">
+                    <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
+                      Post Id
+                    </span>
+                    <span className="campaign-ctwa-container-details-add-value primary-font-regular">
+                      {item?.postId ?? '-'}
+                    </span>
+                  </div>
+                </div>
+              </Popup>
+            ) : (
+              <img
+                src={SHARED_PNGS.IndiaMartIcon}
+                style={{ width: 20, height: 20 }}
+              />
+            )}
+
             <GetString text={`${item?.adSource}`} />
           </div>
         ) : item?.audienceType === 'static' ? (
@@ -410,7 +427,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
-              gap: '4px',
+              gap: '6px',
             }}
           >
             <img src={SHARED_SVGS.Standard} style={{ width: 20, height: 20 }} />
@@ -421,10 +438,13 @@ export const CampaignScreen: React.FC<{}> = () => {
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
-              gap: '4px',
+              gap: '6px',
             }}
           >
-            <img src={SHARED_SVGS.Standard} style={{ width: 20, height: 20 }} />
+            <img
+              src={SHARED_SVGS.Bysegments}
+              style={{ width: 20, height: 20 }}
+            />
             <GetString text="Dynamic Algo" />
           </div>
         ) : item?.audienceType === 'dynamic_rule' ? (
@@ -432,7 +452,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
-              gap: '4px',
+              gap: '6px',
             }}
           >
             <img

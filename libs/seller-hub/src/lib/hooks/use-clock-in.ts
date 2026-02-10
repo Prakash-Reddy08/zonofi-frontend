@@ -29,7 +29,7 @@ export const useClockInLogic = (props: ClockInModalProps) => {
   const [tripClockIn, tripClockInResponse] = useTripClockinMutation();
   const [tripClockOut, tripClockOutResponse] = useTripClockoutMutation();
 
-  const { currentLocation, isLoaded, isOnline } = useCurrentLocation(open);
+  const { currentLocation, isOnline } = useCurrentLocation(open);
 
   const handleSuccess = (
     message: string,
@@ -136,7 +136,6 @@ export const useClockInLogic = (props: ClockInModalProps) => {
     isOnline,
     clockInInfo,
     currentLocation,
-    isMapLoaded: isLoaded,
     onClockInOutPress,
     buttonLoading,
   };

@@ -60,7 +60,16 @@ export interface Miscellaneous {
     channelId: string;
     isGrowConversation: boolean;
   };
+  threadSummaryTimeRange: ThreadSummaryTimeRange;
 }
+
+export type ThreadSummaryTimeRange =
+  | 'LAST_24_HOURS'
+  | 'LAST_3_DAYS'
+  | 'LAST_7_DAYS'
+  | 'LAST_15_DAYS'
+  | 'LAST_30_DAYS'
+  | 'LAST_60_DAYS';
 
 export interface AppParams {
   route: string;

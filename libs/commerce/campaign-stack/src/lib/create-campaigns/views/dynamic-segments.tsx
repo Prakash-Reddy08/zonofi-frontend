@@ -39,6 +39,7 @@ interface DynamicSegmentsScreenProps {
   onChange: (key: string, val: any) => void;
   dynamicSegmentIds?: string[];
   selectedTab?: number;
+  fromDetails?: boolean;
   onClose?: () => void;
   showFooter?: boolean;
 }
@@ -47,6 +48,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   dynamicSegmentIds,
   onChange,
   selectedTab,
+  fromDetails,
   onClose,
   showFooter,
 }) => {
@@ -181,7 +183,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
       style={{
         flex: 1,
         overflow: 'hidden',
-        ...(_.isUndefined(selectedTab) ? { ...globalStyles.mR0 } : {}),
+        ...(fromDetails ? { ...globalStyles.mR0 } : {}),
       }}
     >
       <div
@@ -190,12 +192,10 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
         }}
       >
         <CustomHeader
-          left={
-            !_.isUndefined(selectedTab) ? ['newTabs'] : ['other', 'heading']
-          }
+          left={!fromDetails ? ['newTabs'] : ['other', 'heading']}
           right={['search', 'calendar', 'break', 'pagination']}
           heading={
-            _.isUndefined(selectedTab)
+            fromDetails
               ? { text: 'Search and Select Dynamic Segments', fontSize: 16 }
               : { text: '' }
           }
