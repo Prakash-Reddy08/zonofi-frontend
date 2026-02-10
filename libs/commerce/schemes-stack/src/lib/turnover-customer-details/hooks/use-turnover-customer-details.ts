@@ -615,13 +615,13 @@ export const useTurnoverCustomerDetails = () => {
       where.invoice_number = { _ilike: `%${appliedSearch.trim()}%` };
     }
 
-    // Add date filter
+    // Add date filter (dynamic date with static time: start of day for gte, end of day for lte)
     if (dateRange.startDate && dateRange.endDate) {
       const startDate = moment(dateRange.startDate).format('YYYY-MM-DD');
       const endDate = moment(dateRange.endDate).format('YYYY-MM-DD');
       where.created_at = {
-        _gte: startDate,
-        _lte: endDate,
+        _gte: `${startDate}T00:00:00`,
+        _lte: `${endDate}T23:59:59`,
       };
     }
 
