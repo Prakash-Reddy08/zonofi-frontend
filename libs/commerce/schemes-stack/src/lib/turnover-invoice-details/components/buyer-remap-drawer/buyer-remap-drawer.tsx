@@ -10,6 +10,7 @@ import { useBuyerRemapDrawer } from './hooks/use-buyer-remap-drawer';
 import { splitPhoneNumber } from '@zonofi/common';
 import {
   ListInputItemOptions,
+  SiftScreenEnum,
   StringInputItemOptions,
   TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
@@ -82,6 +83,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
                 showEnterIcon: true,
                 searchActiveScreen: 'buyer-remap-drawer',
               }}
+              SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
               filter={{
                 listInputItemOptions: [
                   ListInputItemOptions.cfa,
