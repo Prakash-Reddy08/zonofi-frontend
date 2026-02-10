@@ -69,46 +69,48 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         ];
   return (
     <div className="campaign-detail-info">
-      <div className="campaign-detail-info-desc">
-        <GetString
-          text={'Template Name'}
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-        {isRefreshing ? (
-          <Skeleton width={50} />
-        ) : (
-          <Hoverable>
-            {(hovered) => (
-              <GetString
-                text={titleTruncate(
-                  campaginDetails?.data?.campaignName ?? '-',
-                  30
-                )}
-                fontSize={'14px'}
-                onClick={() => {
-                  if (_.isNull(campaginDetails?.data?.botId)) {
-                    setOpenDrawer(true);
-                  }
-                }}
-                style={{
-                  cursor: _.isNull(campaginDetails?.data?.botId)
-                    ? 'pointer'
-                    : 'default',
-                  ...(hovered
-                    ? {
-                        color: '#32A7E8',
-                        textDecoration: 'underline',
-                        textDecorationColor: '#32A7E8',
-                      }
-                    : {}),
-                }}
-              />
-            )}
-          </Hoverable>
-        )}
-      </div>
+      {campaginDetails?.data?.template?.name && (
+        <div className="campaign-detail-info-desc">
+          <GetString
+            text={'Template Name'}
+            fontStyle="semibold"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+          {isRefreshing ? (
+            <Skeleton width={50} />
+          ) : (
+            <Hoverable>
+              {(hovered) => (
+                <GetString
+                  text={titleTruncate(
+                    campaginDetails?.data?.template?.name ?? '-',
+                    30
+                  )}
+                  fontSize={'14px'}
+                  onClick={() => {
+                    if (_.isNull(campaginDetails?.data?.botId)) {
+                      setOpenDrawer(true);
+                    }
+                  }}
+                  style={{
+                    cursor: _.isNull(campaginDetails?.data?.botId)
+                      ? 'pointer'
+                      : 'default',
+                    ...(hovered
+                      ? {
+                          color: '#32A7E8',
+                          textDecoration: 'underline',
+                          textDecorationColor: '#32A7E8',
+                        }
+                      : {}),
+                  }}
+                />
+              )}
+            </Hoverable>
+          )}
+        </div>
+      )}
 
       <div className="campaign-detail-info-desc">
         <GetString
