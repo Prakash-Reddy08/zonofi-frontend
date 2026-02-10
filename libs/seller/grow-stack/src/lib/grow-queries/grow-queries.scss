@@ -8,6 +8,7 @@
   @include flexGap(column, 12px);
   overflow: hidden;
   margin-top: 12px;
+  flex: 1;
 
   &-metrics {
     @include flexGap(column, 10px);
@@ -67,6 +68,7 @@
   &-analysis {
     @include flexGap(column, 10px);
     overflow: hidden;
+    flex: 1;
 
     &-header {
       @include flexGap(row, 8px);
@@ -80,6 +82,25 @@
       @include flexGap(column, 0px);
       flex: 1;
       overflow: auto;
+    }
+
+    &-empty {
+      @include flexGap(column, 8px);
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+
+      &-image {
+        width: 168px;
+        height: 168px;
+      }
+
+      &-text {
+        color: #262626;
+      }
     }
 
     &-content {
@@ -168,7 +189,7 @@
               overflow: hidden;
 
               &-text {
-                @include flexGap(row, 2px);
+                @include flexGap(row, 4px);
                 width: 100%;
                 overflow: hidden;
 
