@@ -4,8 +4,10 @@ import {
   ClockInInfo,
   CustomerInfo,
   FieldAutomationConfig,
+  FormattedLocation,
 } from './trip-model';
 import { RootState } from '../root/root-types';
+import { isEmpty, isUndefined } from 'lodash';
 
 export const TRIP_FEATURE_KEY = 'trip';
 
@@ -18,6 +20,7 @@ export interface TripState {
     beatPlanScheduleCustomerId: string | null;
     beatPlanScheduleRouteId: string | null;
   };
+  currentCustomerLocation: FormattedLocation;
 }
 
 export const initialTripState: TripState = {
@@ -33,6 +36,7 @@ export const initialTripState: TripState = {
   },
   checkInInfo: undefined,
   customerInfo: undefined,
+  currentCustomerLocation: {},
 };
 
 export const tripSlice = createSlice({
@@ -79,6 +83,16 @@ export const tripSlice = createSlice({
         state.checkInInfo = undefined;
       }
     },
+    updateCurrentCustomerLocation(
+      state,
+      action: PayloadAction<FormattedLocation | undefined>
+    ) {
+      if (isUndefined(action.payload) || isEmpty(action.payload)) {
+        state.currentCustomerLocation = {};
+      } else {
+        state.currentCustomerLocation = action.payload;
+      }
+    },
   },
 });
 
@@ -90,6 +104,7 @@ export const {
   updateBeatPlanScheduleIds,
   updateCheckInInfo,
   updateCustomerInfo,
+  updateCurrentCustomerLocation,
 } = tripSlice.actions;
 
 export const getTripState = (rootState: RootState): TripState =>
@@ -118,4 +133,9 @@ export const getCustomerInfo = createSelector(
 export const getBeatPlanScheduleIds = createSelector(
   getTripState,
   (state) => state.beatPlanScheduleIds
+);
+
+export const getCurrentCustomerLocation = createSelector(
+  getTripState,
+  (state) => state.currentCustomerLocation
 );

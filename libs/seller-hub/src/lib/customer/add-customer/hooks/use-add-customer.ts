@@ -4,13 +4,14 @@ import {
   BeatPlanTypeEnum,
   dispatch,
   ErrorVariants,
-  FormattedLocation,
+  getCurrentCustomerLocation,
   getHasDefaultCfas,
   getHasDefaultDivision,
   getNonPeriodicBeatPlanInfo,
   getPeriodicBeatPlanInfo,
   getWorkspace,
   showToast,
+  updateCurrentCustomerLocation,
   updateExtraDetails,
   updateNewCustomerPayload,
   useAppSelector,
@@ -105,6 +106,13 @@ export const useAddCustomer = () => {
   const hasDefaultDivision = useAppSelector(getHasDefaultDivision);
   const nonPeriodicBeatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
   const periodicBeatPlanInfo = useAppSelector(getPeriodicBeatPlanInfo);
+  const currentCustomerLocation = useAppSelector(getCurrentCustomerLocation);
+
+  useEffect(() => {
+    return () => {
+      dispatch(updateCurrentCustomerLocation());
+    };
+  }, []);
 
   const [formData, setFormData] =
     useState<Record<string, string>>(DEFAULT_FORM_DATA);
@@ -257,18 +265,20 @@ export const useAddCustomer = () => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
-  const onLocationSelect = (location: FormattedLocation) => {
-    setFormData((prev) => {
-      const updated = { ...prev };
-      addressDetails.forEach(({ key }) => {
-        const value = (location as Record<string, string | undefined>)?.[
-          key.toLowerCase()
-        ];
-        if (value !== undefined) updated[key] = value;
+  useEffect(() => {
+    if (currentCustomerLocation) {
+      setFormData((prev) => {
+        const updated = { ...prev };
+        addressDetails.forEach(({ key }) => {
+          const value = (
+            currentCustomerLocation as Record<string, string | undefined>
+          )?.[key.toLowerCase()];
+          if (value !== undefined) updated[key] = value;
+        });
+        return updated;
       });
-      return updated;
-    });
-  };
+    }
+  }, [currentCustomerLocation]);
 
   const onCountrySelect = (item: CountryObject) => {
     setSelectedCountry(item);
@@ -276,9 +286,7 @@ export const useAddCustomer = () => {
     setShowCountryListModal(false);
   };
 
-  const onUseLocationModal = () => {
-    addCustomerModalGroupRef?.current?.openLocationModal();
-  };
+  const onUseLocationPress = () => navigate(FIELD_OPS_ROUTES.CUSTOMER_LOCATION);
 
   return {
     formData,
@@ -290,14 +298,13 @@ export const useAddCustomer = () => {
     showCountryListModal,
     setShowCountryListModal,
     onCountrySelect,
-    onLocationSelect,
     onAddCustomerPress,
     isFormValid,
     loading: createCustomerResponse.isLoading,
     addressDetails,
     customerDetails,
     customerName: workspace?.spaceName,
-    onUseLocationModal,
+    onUseLocationPress,
     addCustomerModalGroupRef,
   };
 };
