@@ -74,9 +74,23 @@ module.exports = function (options, context) {
           },
         },
 
-        // 🔴 SCSS / CSS
+        // CSS (runtime injection – MF safe)
         {
-          test: /\.(scss|sass|css)$/,
+          test: /\.css$/,
+          use: [
+            'style-loader',
+            {
+              loader: 'css-loader',
+              options: {
+                sourceMap: true,
+              },
+            },
+          ],
+        },
+
+        // SCSS / SASS
+        {
+          test: /\.(scss|sass)$/,
           use: [
             'style-loader',
             {
