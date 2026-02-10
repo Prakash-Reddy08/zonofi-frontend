@@ -1,10 +1,8 @@
 const path = require('path');
 const rnWebAliases = require('../rn-web-alias');
 const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 module.exports = function (options, context) {
-  const isProd = ['prod', 'qa'].includes(context.configurationName);
   return {
     entry: path.resolve(context.root, options.main),
 
@@ -15,17 +13,6 @@ module.exports = function (options, context) {
       publicPath: 'auto',
       clean: true,
     },
-
-    plugins: [
-      ...(isProd
-        ? [
-            new MiniCssExtractPlugin({
-              filename: '[name].[contenthash].css',
-              chunkFilename: '[name].[contenthash].css',
-            }),
-          ]
-        : []),
-    ],
 
     module: {
       rules: [
@@ -91,7 +78,7 @@ module.exports = function (options, context) {
         {
           test: /\.(scss|sass|css)$/,
           use: [
-            isProd ? MiniCssExtractPlugin.loader : 'style-loader',
+            'style-loader',
             {
               loader: 'css-loader',
               options: {
