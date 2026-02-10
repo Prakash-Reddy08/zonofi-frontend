@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AddLineItems,
   getProductLineItems,
+  POLine,
   ProductCardVariant,
   ProductVariant,
   useAppSelector,
@@ -20,6 +22,7 @@ interface OrderActionsProps {
     product: ProductVariant,
     action: OrderProductActionType
   ) => void;
+  lineItems?: AddLineItems[];
 }
 
 export const OrderActions: React.FC<OrderActionsProps> = ({
@@ -29,8 +32,10 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
   onAddProductPress,
   onReplaceProductPress,
   onProductRemoveAndUpdate,
+  lineItems,
 }) => {
-  const productLineItems = useAppSelector(getProductLineItems);
+  const lineItemsFromStore = useAppSelector(getProductLineItems);
+  const productLineItems = lineItems ?? lineItemsFromStore ?? [];
   const matchedItem = useMemo(
     () =>
       productLineItems.find(

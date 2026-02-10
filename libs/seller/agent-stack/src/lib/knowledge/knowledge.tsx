@@ -39,9 +39,9 @@ export const Knowledge: React.FC<KnowledgeProps> = ({
             wrapper={(children) => (
               <div className="loader-wrapper-transparent">
                 {children}
-                <div className="loader">
-                  <Spinner color="var(--secondary-green-p-g6)" size="medium" />
-                </div>
+                {/* <div className="loader"> */}
+                <Spinner color="var(--secondary-green-p-g6)" size="medium" />
+                {/* </div> */}
               </div>
             )}
           >

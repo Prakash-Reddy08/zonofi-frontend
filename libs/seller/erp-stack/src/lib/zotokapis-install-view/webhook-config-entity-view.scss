@@ -1,0 +1,248 @@
+.webhook-config-entity-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .config-section {
+    background: white;
+    border: 1px solid #d9d9d9;
+    border-color: #d9d9d9;
+    padding: 16px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    color: #000;
+    padding: 0;
+    margin: 0;
+  }
+
+  .subsection-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    margin: 0 0 8px 0;
+  }
+
+  .url-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .url-method-input {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .parameters-section {
+    margin-top: 12px;
+  }
+
+  .key-value-section {
+    border: 1px solid #d9d9d9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .key-value-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 48px;
+    gap: 12px;
+    padding: 12px 16px;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #d9d9d9;
+
+    .header-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #8c8c8c;
+    }
+  }
+
+  .key-value-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 48px;
+    gap: 12px;
+    padding: 12px 16px;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-of-type {
+      border-bottom: none;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      justify-self: flex-end;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+      height: 32px;
+      width: 32px;
+
+      &:hover {
+        background-color: #fff1f0;
+      }
+
+      img {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  .url-preview {
+    background: #fff7e6;
+    border-top: 1px solid #ffe7ba;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #454545;
+    word-break: break-all;
+    line-height: 1.5;
+  }
+
+  .add-btn {
+    background: none;
+    border: none;
+    color: #32a7e8;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    margin-top: 8px;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+
+    .plus-icon {
+      font-size: 18px;
+      font-weight: 600;
+    }
+  }
+
+  .webhook-details-div {
+    display: flex;
+    flex-direction: column;
+    // gap: 8px;
+    // padding: 12px 16px;
+    // background: #f9f9f9;
+    border-radius: 8px;
+
+    .webhook-heading {
+      font-size: 12px;
+      color: #8c8c8c;
+      font-weight: 500;
+    }
+
+    .webhook-content-wrapper {
+      word-wrap: break-word;
+    }
+
+    .webhook-content {
+      font-size: 14px;
+      color: #000;
+      font-weight: 400;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+  }
+  .body-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 16px;
+
+    .body-header-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .body-label {
+      font-size: 12px;
+      color: #8c8c8c;
+      font-weight: 500;
+    }
+
+    .body-value {
+      font-size: 14px;
+      color: #000;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.7;
+      }
+
+      img {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  .json-editor-container {
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f5f5f5;
+  }
+
+  .json-editor {
+    width: 100%;
+    min-height: 200px;
+    padding: 16px;
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #000;
+    background: #f5f5f5;
+    border: none;
+    outline: none;
+    resize: vertical;
+    white-space: pre;
+    overflow-x: auto;
+
+    &::placeholder {
+      color: #8c8c8c;
+    }
+
+    &:focus {
+      background: #fff;
+    }
+  }
+}

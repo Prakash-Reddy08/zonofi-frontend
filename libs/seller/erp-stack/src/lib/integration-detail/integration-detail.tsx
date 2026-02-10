@@ -21,6 +21,8 @@ import { ZoSyncInstallView } from '../zo-sync-install-view/zo-sync-install-view'
 import { SFTPCredentialsDrawer } from '../sftp-credentials-drawer/sftp-credentials-drawer';
 import { RazorPayInstallView } from '../razorpay-install-view/razorpay-install-view';
 import { ZohoInstallView } from '../zoho-install-view/zoho-install-view';
+import { ZoTallyConfigModal } from '../zo-tally-config/zo-tally-config-modal';
+import { WebhookConfigDrawer } from '../zotokapis-install-view/webhook-config-drawer';
 
 interface MetadataItemProps {
   label: string;
@@ -103,6 +105,10 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     generateSFTPPasswordAPIResponse,
     triggerToastMessage,
     onOpenPdfPreview,
+    openTallyConfigSettings,
+    setOpenTallyConfigSettings,
+    webhookConfigDrawerState,
+    setWebhookConfigDrawerState,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -135,17 +141,28 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
               installed
             ) {
               setOpenConfigSettings(true);
+            } else if ([AppListCodes.TALLY].includes(id) && installed) {
+              setOpenTallyConfigSettings(true);
             } else {
               handleInstall();
             }
           }}
           showPrimaryButton={
             !installed ||
-            [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id)
+            [
+              AppListCodes.ZOSYNC,
+              AppListCodes.CUSTOM,
+              AppListCodes.TALLY,
+            ].includes(id)
           }
           showSecondaryButton={installed}
           primaryButtonText={
-            installed && [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id)
+            installed &&
+            [
+              AppListCodes.ZOSYNC,
+              AppListCodes.CUSTOM,
+              AppListCodes.TALLY,
+            ].includes(id)
               ? 'Configure'
               : 'Install'
           }
@@ -164,7 +181,11 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           }}
           isGenerateLoading={generateCredentialsResponse?.isLoading}
           primaryButtonIcon={
-            [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id)
+            [
+              AppListCodes.ZOSYNC,
+              AppListCodes.CUSTOM,
+              AppListCodes.TALLY,
+            ].includes(id)
               ? undefined
               : SHARED_SVGS.DownloadWhiteIcon
           }
@@ -284,14 +305,32 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           selectedMaster={selectedMaster}
         />
       )}
+      {openTallyConfigSettings && (
+        <ZoTallyConfigModal
+          onCloseDrawer={() => setOpenTallyConfigSettings(false)}
+        />
+      )}
       {showSFTPCredentialsDrawer && (
         <SFTPCredentialsDrawer
           onClose={() => setShowSFTPCredentialsDrawer(false)}
           host={getSFTPCredentialsAPIResponse?.data?.host || ''}
           port={getSFTPCredentialsAPIResponse?.data?.port || 0}
           username={getSFTPCredentialsAPIResponse?.data?.username || ''}
-          generatedPassword={
-            generateSFTPPasswordAPIResponse?.data?.password || ''
+          // generatedPassword={
+          //   generateSFTPPasswordAPIResponse?.data?.password || ''
+          // }?pdfType=invoice
+        />
+      )}
+      {webhookConfigDrawerState.isOpen && (
+        <WebhookConfigDrawer
+          clientId={webhookConfigDrawerState.clientId}
+          clientSecret={webhookConfigDrawerState.clientSecret}
+          onCloseDrawer={() =>
+            setWebhookConfigDrawerState({
+              isOpen: false,
+              clientId: '',
+              clientSecret: '',
+            })
           }
         />
       )}

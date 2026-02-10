@@ -211,6 +211,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    width: 72%;
   }
 
   &-card {
@@ -324,6 +325,7 @@
   align-items: center;
   margin-top: 16px;
   flex: 1;
+  overflow: hidden;
 
   &--journey {
     width: 100%;
@@ -378,6 +380,9 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
+    overflow: scroll;
+    scrollbar-width: thin;
+    -ms-overflow-style: none;
   }
 
   .campaign-template-journey-card {
@@ -386,7 +391,11 @@
     border: 1px solid #d9d9d9;
     overflow: hidden;
     cursor: pointer;
+    height: 251px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
 
   .campaign-template-journey-card--selected {
@@ -396,7 +405,8 @@
 
   .campaign-template-journey-card-top {
     position: relative;
-    height: 150px;
+    height: 100px;
+    min-height: 100px;
     background: #eef2f7;
     display: flex;
     align-items: center;

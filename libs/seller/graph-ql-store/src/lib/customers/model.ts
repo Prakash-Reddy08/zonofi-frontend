@@ -15,6 +15,7 @@ export interface TurnoverCustomer {
   company_name: string | null;
   total_invoice: number | null;
   total_invoice_amount: number | null;
+  mapped_amount: number | null;
   scheme_sku_count: number | null;
   contribution_amount: number | null;
   scheme_count: number | null;

@@ -20,6 +20,9 @@ import {
   useNotifyToBuyerMutation,
   UOM,
   getOrderPricelist,
+  showToast,
+  ErrorVariants,
+  updateOrderDetailsData,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -32,6 +35,7 @@ import {
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
 import { useCustomNavigate } from '../../helper';
+import { useOrderNote } from '../order-note';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -57,6 +61,7 @@ export const useOrderDetailsApi = ({
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
   const [notifyBuyerApi, notifyBuyerApiResponse] = useNotifyToBuyerMutation();
   const selectedPricelist = useAppSelector(getOrderPricelist);
+  const { orderNoteFromEditor: orderNote } = useOrderNote();
 
   const PODetailsApiCall = () => {
     fetchPODetailsApi({
@@ -95,12 +100,35 @@ export const useOrderDetailsApi = ({
 
         dispatch(updateProductLineItems(lineItems));
       }
+      dispatch(
+        updateOrderDetailsData({
+          data: {
+            poNumber: pODetailsApiResponse?.data?.poNumber || '',
+            termsAndConditions: pODetailsApiResponse?.data?.deliveryTerms || '',
+            address:
+              pODetailsApiResponse?.data?.shippingAddress?.streetLine1 || '',
+            location:
+              pODetailsApiResponse?.data?.shippingAddress?.latitude ||
+              pODetailsApiResponse?.data?.shippingAddress?.longitude
+                ? `${pODetailsApiResponse?.data?.shippingAddress?.latitude || '-'}, ${
+                    pODetailsApiResponse?.data?.shippingAddress?.longitude ||
+                    '-'
+                  }`
+                : '',
+            ...(pODetailsApiResponse?.data?.notes ?? {}),
+          },
+          includePaymentLink:
+            pODetailsApiResponse?.data?.includePaymentLink || false,
+        })
+      );
     }
   }, [pODetailsApiResponse]);
 
   const currentOrderId = useMemo(() => {
     const { lines = [] } = poDetailsData || {};
-    const mappedLines = lines.filter(({ orderId }) => orderId !== undefined);
+    const mappedLines = lines.filter(
+      ({ orderId }) => orderId !== undefined && orderId !== null
+    );
     return mappedLines?.[0]?.orderId?.toString() || '';
   }, [poDetailsData]);
 
@@ -327,6 +355,67 @@ export const useOrderDetailsApi = ({
     setOpenReplaceProductDrawer?.(true);
   };
 
+  const buildNotesPayload = (
+    orderNote: {
+      properties?: Record<string, unknown>;
+    },
+    values: Record<string, string>
+  ) => {
+    if (!orderNote?.properties) return undefined;
+    const notes: Record<string, string> = {};
+    Object.keys(orderNote.properties).forEach((key) => {
+      notes[key] = values[key] ?? '';
+    });
+
+    return notes;
+  };
+
+  const onSaveDetails = (
+    values: Record<string, string>,
+    includePaymentLink: boolean
+  ) => {
+    const lines = poDetailsData?.lines?.map((line) => ({
+      orderId: line?.orderId,
+      productVariantId: line?.productVariantId,
+      quantity: line?.MOQ || 1,
+      unitPrice: Number(line?.unitPrice),
+      customerId: poDetailsData?.customerId ?? '',
+    }));
+
+    const notes = buildNotesPayload(orderNote, values);
+    const [lat, lng] = values?.location.split(',');
+    const payload = {
+      workspaceId: sellerWorkspaceId!,
+      body: {
+        customerId: poDetailsData?.customerId ?? '',
+        lines: lines,
+        orderId: currentOrderId,
+        deliveryTerms: values?.termsAndConditions || '',
+        includePaymentLink,
+        poNumber: values?.poNumber || '',
+        shippingAddress: {
+          latitude: lat ? Number(lat?.trim()) : null,
+          longitude: lng ? Number(lng?.trim()) : null,
+          streetLine1: values?.address || '',
+        },
+        ...(orderNote?.properties ? { notes } : {}),
+      },
+    };
+
+    editRemoveOrderApi(payload)
+      .unwrap()
+      .then(() => {
+        dispatch(
+          showToast({
+            message: 'Order Details Updated Successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'success',
+          })
+        );
+      });
+  };
+
   return {
     poDetailsData,
     setPoDetailsData,
@@ -346,5 +435,7 @@ export const useOrderDetailsApi = ({
     onNotifyBuyer,
     notifyBuyerApiResponse,
     triggerRefetch: PODetailsApiCall,
+    onSaveDetails,
+    savingDetailsLoader: editRemoveOrderResponse.isLoading,
   };
 };

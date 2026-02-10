@@ -25,6 +25,7 @@ export interface Product {
   baseUom: string;
   packSizeValue: string;
   boxQuantity: string;
+  stockOnHand?: string;
   isFreeProduct?: boolean;
   segments: ProductSegment[];
   qtyMultiplier?: any;
@@ -474,6 +475,24 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             </span>
             <span className="details-tab-item-product-container-item-value seller-font-size-regular">
               {product?.sortOrder ? product?.sortOrder : '-'}
+            </span>
+          </div>
+          <div className="details-tab-item-product-container-item">
+            <span className="details-tab-item-product-container-item-heading">
+              Shelf-life in days
+            </span>
+            <span className="details-tab-item-product-container-item-value seller-font-size-regular">
+              {product?.minRemShelfLife ? product?.minRemShelfLife : '-'}
+            </span>
+          </div>
+          <div className="details-tab-item-product-container-item">
+            <div className="details-tab-item-product-container-item-tooltip">
+              <span className="details-tab-item-product-container-item-heading">
+                Stock on Hand
+              </span>
+            </div>
+            <span className="details-tab-item-product-container-item-value seller-font-size-regular">
+              {product?.stockOnHand ?? '-'}
             </span>
           </div>
         </div>

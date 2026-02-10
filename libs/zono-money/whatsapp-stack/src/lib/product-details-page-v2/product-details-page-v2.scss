@@ -25,12 +25,15 @@
 
     &-images {
       padding-top: 50px;
+      position: sticky;
+      top: 0;
+      z-index: 9;
     }
 
     &-content {
       @include flexGap(column, 12px);
       padding: 16px 12px;
-      padding-top: 0px;
+      padding-top: 26px;
 
       .content-description {
         @include flexGap(column, 4px);
@@ -53,13 +56,13 @@
       }
 
       .product-variants {
-        @include flexGap(column, 10px);
+        @include flexGap(column, 6px);
 
         &-header {
           position: sticky;
 
           &-text {
-            font-size: 10px;
+            font-size: 12px;
             color: #091e42;
           }
         }
@@ -68,21 +71,17 @@
           @include flexGap(column, 6px);
 
           .product-variant-item {
-            @include flexGap(row, 10px);
-            padding: 10px 12px;
+            @include flexGap(row, 5px);
+            padding: 10px;
             justify-content: space-between;
             align-items: center;
             background-color: #ffffff;
             border-radius: 8px;
+            min-height: 35px;
 
             &-left {
               @include flexGap(row, 10px);
               align-items: center;
-
-              .checkbox-icon {
-                width: 20px;
-                height: 20px;
-              }
 
               &-text {
                 @include flexGap(column, 0px);
@@ -92,6 +91,7 @@
                   font-size: 14px;
                   line-height: 20px;
                   color: #000000;
+                  text-transform: capitalize;
                 }
 
                 &-price {
@@ -103,17 +103,24 @@
             }
 
             &-right {
-              @include flexGap(row, 10px);
+              @include flexGap(row, 6px);
               align-items: center;
 
               &-button {
-                @include flexGap(row, 8px);
+                @include flexGap(row, 2px);
                 padding: 6px 12px;
-                border-radius: 6px;
+                border-radius: 20px;
                 border: 1px solid #0067ff;
                 border-bottom: 2px solid #0067ff;
                 background-color: #e6f0ff;
                 align-items: center;
+
+                &-text {
+                  font-size: 14px;
+                  text-align: center;
+                  padding: 0px 2px;
+                  width: 35px;
+                }
               }
             }
           }
@@ -128,7 +135,7 @@
     bottom: 0;
     left: 0;
     right: 0;
-    padding: 12px;
+    padding: 8px 12px;
     background-color: white;
     box-shadow: 0px -3px 4px 0px rgba(0, 0, 0, 0.25);
     z-index: 1;
@@ -166,10 +173,11 @@
       padding: 8px 12px;
       gap: 6px;
       flex: 1;
+      font-size: 14px;
       justify-content: center;
 
       &:disabled {
-        background-color: #8c8c8c;
+        background-color: #8c8c8c !important;
       }
 
       .btn-text {
@@ -189,4 +197,49 @@
       }
     }
   }
+
+  &-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 999;
+  }
+
+  &-description {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    height: 40vh;
+    background: #fff;
+    padding: 16px;
+    border-radius: 16px 16px 0 0;
+    transform: translateY(100%);
+    transition: transform 0.3s ease-in-out;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    &.open {
+      transform: translateY(0);
+    }
+
+    &-heading {
+      font-size: 14px;
+      line-height: 20px;
+      color: #091e42;
+      text-transform: uppercase;
+    }
+
+    &-title {
+      color: #172b4d;
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+}
+
+button:disabled {
+  background-color: #8c8c8c;
 }

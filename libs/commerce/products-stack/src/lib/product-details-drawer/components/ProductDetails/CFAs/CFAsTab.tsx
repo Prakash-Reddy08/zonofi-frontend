@@ -9,6 +9,7 @@ import React, {
 import './CFAsTab.scss';
 import {
   ColumnConfig,
+  CreateProductRequest,
   getIsTourActive,
   ProductCFATabTabelKey,
   Products,
@@ -163,7 +164,10 @@ const CFAsTab: React.FC<{
         volume: productVariant.volume,
         warrentyInformation: productVariant.warrentyInformation || '',
         condition: productVariant.condition,
-        facets: productVariant.facets || [],
+        facets: (productVariant.facets || []).map(({ values, ...rest }) => ({
+          ...rest,
+          facetValues: values ?? [],
+        })),
         MRP: productVariant.MRP,
         PTR: productVariant.PTR || 0,
         price: productVariant.price,
@@ -215,11 +219,10 @@ const CFAsTab: React.FC<{
         }),
         customFields: {},
       };
-
       // Update product
       await updateProduct({
         workspaceId: selectedPrincipal?.sellerId,
-        body: updateBody,
+        body: updateBody as CreateProductRequest,
       })
         .unwrap()
         .then(() => {

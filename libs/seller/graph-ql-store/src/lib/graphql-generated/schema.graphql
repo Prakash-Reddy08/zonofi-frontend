@@ -14,6 +14,21 @@ directive @cached(
 ) on QUERY
 
 """
+Boolean expression to compare columns of type "Boolean". All fields are combined with logical 'AND'.
+"""
+input Boolean_comparison_exp {
+  _eq: Boolean
+  _gt: Boolean
+  _gte: Boolean
+  _in: [Boolean!]
+  _is_null: Boolean
+  _lt: Boolean
+  _lte: Boolean
+  _neq: Boolean
+  _nin: [Boolean!]
+}
+
+"""
 Boolean expression to compare columns of type "Int". All fields are combined with logical 'AND'.
 """
 input Int_comparison_exp {
@@ -102,9 +117,6 @@ type customer_scheme_contribution {
   customer_name: String
   id: uuid!
   scheme_id: uuid!
-
-  """An object relationship"""
-  turnover_scheme: turnover_scheme!
   workspaceId: String!
 }
 
@@ -200,7 +212,6 @@ input customer_scheme_contribution_bool_exp {
   customer_name: String_comparison_exp
   id: uuid_comparison_exp
   scheme_id: uuid_comparison_exp
-  turnover_scheme: turnover_scheme_bool_exp
   workspaceId: String_comparison_exp
 }
 
@@ -239,7 +250,6 @@ input customer_scheme_contribution_insert_input {
   customer_name: String
   id: uuid
   scheme_id: uuid
-  turnover_scheme: turnover_scheme_obj_rel_insert_input
   workspaceId: String
 }
 
@@ -331,7 +341,6 @@ input customer_scheme_contribution_order_by {
   customer_name: order_by
   id: order_by
   scheme_id: order_by
-  turnover_scheme: turnover_scheme_order_by
   workspaceId: order_by
 }
 
@@ -717,6 +726,19 @@ type mutation_root {
   delete_turnoverinvoice_details_by_pk(id: uuid!): turnoverinvoice_details
 
   """
+  delete data from the table: "turnoverinvoice_history"
+  """
+  delete_turnoverinvoice_history(
+    """filter the rows which have to be deleted"""
+    where: turnoverinvoice_history_bool_exp!
+  ): turnoverinvoice_history_mutation_response
+
+  """
+  delete single row from the table: "turnoverinvoice_history"
+  """
+  delete_turnoverinvoice_history_by_pk(id: uuid!): turnoverinvoice_history
+
+  """
   delete data from the table: "turnoverinvoice_line"
   """
   delete_turnoverinvoice_line(
@@ -728,6 +750,19 @@ type mutation_root {
   delete single row from the table: "turnoverinvoice_line"
   """
   delete_turnoverinvoice_line_by_pk(id: uuid!): turnoverinvoice_line
+
+  """
+  delete data from the table: "turnoverline_history"
+  """
+  delete_turnoverline_history(
+    """filter the rows which have to be deleted"""
+    where: turnoverline_history_bool_exp!
+  ): turnoverline_history_mutation_response
+
+  """
+  delete single row from the table: "turnoverline_history"
+  """
+  delete_turnoverline_history_by_pk(id: uuid!): turnoverline_history
 
   """
   insert data into the table: "customer_scheme_contribution"
@@ -873,6 +908,28 @@ type mutation_root {
   ): turnoverinvoice_details
 
   """
+  insert data into the table: "turnoverinvoice_history"
+  """
+  insert_turnoverinvoice_history(
+    """the rows to be inserted"""
+    objects: [turnoverinvoice_history_insert_input!]!
+
+    """upsert condition"""
+    on_conflict: turnoverinvoice_history_on_conflict
+  ): turnoverinvoice_history_mutation_response
+
+  """
+  insert a single row into the table: "turnoverinvoice_history"
+  """
+  insert_turnoverinvoice_history_one(
+    """the row to be inserted"""
+    object: turnoverinvoice_history_insert_input!
+
+    """upsert condition"""
+    on_conflict: turnoverinvoice_history_on_conflict
+  ): turnoverinvoice_history
+
+  """
   insert data into the table: "turnoverinvoice_line"
   """
   insert_turnoverinvoice_line(
@@ -904,6 +961,28 @@ type mutation_root {
     """upsert condition"""
     on_conflict: turnoverinvoice_on_conflict
   ): turnoverinvoice
+
+  """
+  insert data into the table: "turnoverline_history"
+  """
+  insert_turnoverline_history(
+    """the rows to be inserted"""
+    objects: [turnoverline_history_insert_input!]!
+
+    """upsert condition"""
+    on_conflict: turnoverline_history_on_conflict
+  ): turnoverline_history_mutation_response
+
+  """
+  insert a single row into the table: "turnoverline_history"
+  """
+  insert_turnoverline_history_one(
+    """the row to be inserted"""
+    object: turnoverline_history_insert_input!
+
+    """upsert condition"""
+    on_conflict: turnoverline_history_on_conflict
+  ): turnoverline_history
 
   """
   update data of the table: "customer_scheme_contribution"
@@ -1166,6 +1245,76 @@ type mutation_root {
   ): [turnoverinvoice_details_mutation_response]
 
   """
+  update data of the table: "turnoverinvoice_history"
+  """
+  update_turnoverinvoice_history(
+    """append existing jsonb value of filtered columns with new jsonb value"""
+    _append: turnoverinvoice_history_append_input
+
+    """
+    delete the field or element with specified path (for JSON arrays, negative integers count from the end)
+    """
+    _delete_at_path: turnoverinvoice_history_delete_at_path_input
+
+    """
+    delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array
+    """
+    _delete_elem: turnoverinvoice_history_delete_elem_input
+
+    """
+    delete key/value pair or string element. key/value pairs are matched based on their key value
+    """
+    _delete_key: turnoverinvoice_history_delete_key_input
+
+    """prepend existing jsonb value of filtered columns with new jsonb value"""
+    _prepend: turnoverinvoice_history_prepend_input
+
+    """sets the columns of the filtered rows to the given values"""
+    _set: turnoverinvoice_history_set_input
+
+    """filter the rows which have to be updated"""
+    where: turnoverinvoice_history_bool_exp!
+  ): turnoverinvoice_history_mutation_response
+
+  """
+  update single row of the table: "turnoverinvoice_history"
+  """
+  update_turnoverinvoice_history_by_pk(
+    """append existing jsonb value of filtered columns with new jsonb value"""
+    _append: turnoverinvoice_history_append_input
+
+    """
+    delete the field or element with specified path (for JSON arrays, negative integers count from the end)
+    """
+    _delete_at_path: turnoverinvoice_history_delete_at_path_input
+
+    """
+    delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array
+    """
+    _delete_elem: turnoverinvoice_history_delete_elem_input
+
+    """
+    delete key/value pair or string element. key/value pairs are matched based on their key value
+    """
+    _delete_key: turnoverinvoice_history_delete_key_input
+
+    """prepend existing jsonb value of filtered columns with new jsonb value"""
+    _prepend: turnoverinvoice_history_prepend_input
+
+    """sets the columns of the filtered rows to the given values"""
+    _set: turnoverinvoice_history_set_input
+    pk_columns: turnoverinvoice_history_pk_columns_input!
+  ): turnoverinvoice_history
+
+  """
+  update multiples rows of table: "turnoverinvoice_history"
+  """
+  update_turnoverinvoice_history_many(
+    """updates to execute, in order"""
+    updates: [turnoverinvoice_history_updates!]!
+  ): [turnoverinvoice_history_mutation_response]
+
+  """
   update data of the table: "turnoverinvoice_line"
   """
   update_turnoverinvoice_line(
@@ -1206,6 +1355,76 @@ type mutation_root {
     """updates to execute, in order"""
     updates: [turnoverinvoice_updates!]!
   ): [turnoverinvoice_mutation_response]
+
+  """
+  update data of the table: "turnoverline_history"
+  """
+  update_turnoverline_history(
+    """append existing jsonb value of filtered columns with new jsonb value"""
+    _append: turnoverline_history_append_input
+
+    """
+    delete the field or element with specified path (for JSON arrays, negative integers count from the end)
+    """
+    _delete_at_path: turnoverline_history_delete_at_path_input
+
+    """
+    delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array
+    """
+    _delete_elem: turnoverline_history_delete_elem_input
+
+    """
+    delete key/value pair or string element. key/value pairs are matched based on their key value
+    """
+    _delete_key: turnoverline_history_delete_key_input
+
+    """prepend existing jsonb value of filtered columns with new jsonb value"""
+    _prepend: turnoverline_history_prepend_input
+
+    """sets the columns of the filtered rows to the given values"""
+    _set: turnoverline_history_set_input
+
+    """filter the rows which have to be updated"""
+    where: turnoverline_history_bool_exp!
+  ): turnoverline_history_mutation_response
+
+  """
+  update single row of the table: "turnoverline_history"
+  """
+  update_turnoverline_history_by_pk(
+    """append existing jsonb value of filtered columns with new jsonb value"""
+    _append: turnoverline_history_append_input
+
+    """
+    delete the field or element with specified path (for JSON arrays, negative integers count from the end)
+    """
+    _delete_at_path: turnoverline_history_delete_at_path_input
+
+    """
+    delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array
+    """
+    _delete_elem: turnoverline_history_delete_elem_input
+
+    """
+    delete key/value pair or string element. key/value pairs are matched based on their key value
+    """
+    _delete_key: turnoverline_history_delete_key_input
+
+    """prepend existing jsonb value of filtered columns with new jsonb value"""
+    _prepend: turnoverline_history_prepend_input
+
+    """sets the columns of the filtered rows to the given values"""
+    _set: turnoverline_history_set_input
+    pk_columns: turnoverline_history_pk_columns_input!
+  ): turnoverline_history
+
+  """
+  update multiples rows of table: "turnoverline_history"
+  """
+  update_turnoverline_history_many(
+    """updates to execute, in order"""
+    updates: [turnoverline_history_updates!]!
+  ): [turnoverline_history_mutation_response]
 }
 
 scalar numeric
@@ -1555,6 +1774,51 @@ type query_root {
   turnoverinvoice_details_by_pk(id: uuid!): turnoverinvoice_details
 
   """
+  fetch data from the table: "turnoverinvoice_history"
+  """
+  turnoverinvoice_history(
+    """distinct select on columns"""
+    distinct_on: [turnoverinvoice_history_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverinvoice_history_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverinvoice_history_bool_exp
+  ): [turnoverinvoice_history!]!
+
+  """
+  fetch aggregated fields from the table: "turnoverinvoice_history"
+  """
+  turnoverinvoice_history_aggregate(
+    """distinct select on columns"""
+    distinct_on: [turnoverinvoice_history_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverinvoice_history_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverinvoice_history_bool_exp
+  ): turnoverinvoice_history_aggregate!
+
+  """
+  fetch data from the table: "turnoverinvoice_history" using primary key columns
+  """
+  turnoverinvoice_history_by_pk(id: uuid!): turnoverinvoice_history
+
+  """
   fetch data from the table: "turnoverinvoice_line"
   """
   turnoverinvoice_line(
@@ -1598,6 +1862,51 @@ type query_root {
   fetch data from the table: "turnoverinvoice_line" using primary key columns
   """
   turnoverinvoice_line_by_pk(id: uuid!): turnoverinvoice_line
+
+  """
+  fetch data from the table: "turnoverline_history"
+  """
+  turnoverline_history(
+    """distinct select on columns"""
+    distinct_on: [turnoverline_history_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverline_history_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverline_history_bool_exp
+  ): [turnoverline_history!]!
+
+  """
+  fetch aggregated fields from the table: "turnoverline_history"
+  """
+  turnoverline_history_aggregate(
+    """distinct select on columns"""
+    distinct_on: [turnoverline_history_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverline_history_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverline_history_bool_exp
+  ): turnoverline_history_aggregate!
+
+  """
+  fetch data from the table: "turnoverline_history" using primary key columns
+  """
+  turnoverline_history_by_pk(id: uuid!): turnoverline_history
 }
 
 type subscription_root {
@@ -1993,6 +2302,65 @@ type subscription_root {
   ): [turnoverinvoice_details!]!
 
   """
+  fetch data from the table: "turnoverinvoice_history"
+  """
+  turnoverinvoice_history(
+    """distinct select on columns"""
+    distinct_on: [turnoverinvoice_history_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverinvoice_history_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverinvoice_history_bool_exp
+  ): [turnoverinvoice_history!]!
+
+  """
+  fetch aggregated fields from the table: "turnoverinvoice_history"
+  """
+  turnoverinvoice_history_aggregate(
+    """distinct select on columns"""
+    distinct_on: [turnoverinvoice_history_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverinvoice_history_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverinvoice_history_bool_exp
+  ): turnoverinvoice_history_aggregate!
+
+  """
+  fetch data from the table: "turnoverinvoice_history" using primary key columns
+  """
+  turnoverinvoice_history_by_pk(id: uuid!): turnoverinvoice_history
+
+  """
+  fetch data from the table in a streaming manner: "turnoverinvoice_history"
+  """
+  turnoverinvoice_history_stream(
+    """maximum number of rows returned in a single batch"""
+    batch_size: Int!
+
+    """cursor to stream the results returned by the query"""
+    cursor: [turnoverinvoice_history_stream_cursor_input]!
+
+    """filter the rows returned"""
+    where: turnoverinvoice_history_bool_exp
+  ): [turnoverinvoice_history!]!
+
+  """
   fetch data from the table: "turnoverinvoice_line"
   """
   turnoverinvoice_line(
@@ -2064,6 +2432,65 @@ type subscription_root {
     """filter the rows returned"""
     where: turnoverinvoice_bool_exp
   ): [turnoverinvoice!]!
+
+  """
+  fetch data from the table: "turnoverline_history"
+  """
+  turnoverline_history(
+    """distinct select on columns"""
+    distinct_on: [turnoverline_history_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverline_history_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverline_history_bool_exp
+  ): [turnoverline_history!]!
+
+  """
+  fetch aggregated fields from the table: "turnoverline_history"
+  """
+  turnoverline_history_aggregate(
+    """distinct select on columns"""
+    distinct_on: [turnoverline_history_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverline_history_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverline_history_bool_exp
+  ): turnoverline_history_aggregate!
+
+  """
+  fetch data from the table: "turnoverline_history" using primary key columns
+  """
+  turnoverline_history_by_pk(id: uuid!): turnoverline_history
+
+  """
+  fetch data from the table in a streaming manner: "turnoverline_history"
+  """
+  turnoverline_history_stream(
+    """maximum number of rows returned in a single batch"""
+    batch_size: Int!
+
+    """cursor to stream the results returned by the query"""
+    cursor: [turnoverline_history_stream_cursor_input]!
+
+    """filter the rows returned"""
+    where: turnoverline_history_bool_exp
+  ): [turnoverline_history!]!
 }
 
 scalar timestamp
@@ -2083,6 +2510,23 @@ input timestamp_comparison_exp {
   _nin: [timestamp!]
 }
 
+scalar timestamptz
+
+"""
+Boolean expression to compare columns of type "timestamptz". All fields are combined with logical 'AND'.
+"""
+input timestamptz_comparison_exp {
+  _eq: timestamptz
+  _gt: timestamptz
+  _gte: timestamptz
+  _in: [timestamptz!]
+  _is_null: Boolean
+  _lt: timestamptz
+  _lte: timestamptz
+  _neq: timestamptz
+  _nin: [timestamptz!]
+}
+
 """
 columns and relationships of "turnover_customer"
 """
@@ -2092,6 +2536,7 @@ type turnover_customer {
   customer_id: String
   customer_name: String
   id: uuid!
+  mapped_amount: Int!
   scheme_count: Int
   scheme_sku_count: Int
   total_invoice: Int
@@ -2127,6 +2572,7 @@ type turnover_customer_aggregate_fields {
 """aggregate avg on columns"""
 type turnover_customer_avg_fields {
   contribution_amount: Float
+  mapped_amount: Float
   scheme_count: Float
   scheme_sku_count: Float
   total_invoice: Float
@@ -2145,6 +2591,7 @@ input turnover_customer_bool_exp {
   customer_id: String_comparison_exp
   customer_name: String_comparison_exp
   id: uuid_comparison_exp
+  mapped_amount: Int_comparison_exp
   scheme_count: Int_comparison_exp
   scheme_sku_count: Int_comparison_exp
   total_invoice: Int_comparison_exp
@@ -2167,6 +2614,7 @@ input type for incrementing numeric columns in table "turnover_customer"
 """
 input turnover_customer_inc_input {
   contribution_amount: numeric
+  mapped_amount: Int
   scheme_count: Int
   scheme_sku_count: Int
   total_invoice: Int
@@ -2182,6 +2630,7 @@ input turnover_customer_insert_input {
   customer_id: String
   customer_name: String
   id: uuid
+  mapped_amount: Int
   scheme_count: Int
   scheme_sku_count: Int
   total_invoice: Int
@@ -2196,6 +2645,7 @@ type turnover_customer_max_fields {
   customer_id: String
   customer_name: String
   id: uuid
+  mapped_amount: Int
   scheme_count: Int
   scheme_sku_count: Int
   total_invoice: Int
@@ -2210,6 +2660,7 @@ type turnover_customer_min_fields {
   customer_id: String
   customer_name: String
   id: uuid
+  mapped_amount: Int
   scheme_count: Int
   scheme_sku_count: Int
   total_invoice: Int
@@ -2244,6 +2695,7 @@ input turnover_customer_order_by {
   customer_id: order_by
   customer_name: order_by
   id: order_by
+  mapped_amount: order_by
   scheme_count: order_by
   scheme_sku_count: order_by
   total_invoice: order_by
@@ -2276,6 +2728,9 @@ enum turnover_customer_select_column {
   id
 
   """column name"""
+  mapped_amount
+
+  """column name"""
   scheme_count
 
   """column name"""
@@ -2300,6 +2755,7 @@ input turnover_customer_set_input {
   customer_id: String
   customer_name: String
   id: uuid
+  mapped_amount: Int
   scheme_count: Int
   scheme_sku_count: Int
   total_invoice: Int
@@ -2310,6 +2766,7 @@ input turnover_customer_set_input {
 """aggregate stddev on columns"""
 type turnover_customer_stddev_fields {
   contribution_amount: Float
+  mapped_amount: Float
   scheme_count: Float
   scheme_sku_count: Float
   total_invoice: Float
@@ -2319,6 +2776,7 @@ type turnover_customer_stddev_fields {
 """aggregate stddev_pop on columns"""
 type turnover_customer_stddev_pop_fields {
   contribution_amount: Float
+  mapped_amount: Float
   scheme_count: Float
   scheme_sku_count: Float
   total_invoice: Float
@@ -2328,6 +2786,7 @@ type turnover_customer_stddev_pop_fields {
 """aggregate stddev_samp on columns"""
 type turnover_customer_stddev_samp_fields {
   contribution_amount: Float
+  mapped_amount: Float
   scheme_count: Float
   scheme_sku_count: Float
   total_invoice: Float
@@ -2352,6 +2811,7 @@ input turnover_customer_stream_cursor_value_input {
   customer_id: String
   customer_name: String
   id: uuid
+  mapped_amount: Int
   scheme_count: Int
   scheme_sku_count: Int
   total_invoice: Int
@@ -2362,6 +2822,7 @@ input turnover_customer_stream_cursor_value_input {
 """aggregate sum on columns"""
 type turnover_customer_sum_fields {
   contribution_amount: numeric
+  mapped_amount: Int
   scheme_count: Int
   scheme_sku_count: Int
   total_invoice: Int
@@ -2386,6 +2847,9 @@ enum turnover_customer_update_column {
 
   """column name"""
   id
+
+  """column name"""
+  mapped_amount
 
   """column name"""
   scheme_count
@@ -2417,6 +2881,7 @@ input turnover_customer_updates {
 """aggregate var_pop on columns"""
 type turnover_customer_var_pop_fields {
   contribution_amount: Float
+  mapped_amount: Float
   scheme_count: Float
   scheme_sku_count: Float
   total_invoice: Float
@@ -2426,6 +2891,7 @@ type turnover_customer_var_pop_fields {
 """aggregate var_samp on columns"""
 type turnover_customer_var_samp_fields {
   contribution_amount: Float
+  mapped_amount: Float
   scheme_count: Float
   scheme_sku_count: Float
   total_invoice: Float
@@ -2435,6 +2901,7 @@ type turnover_customer_var_samp_fields {
 """aggregate variance on columns"""
 type turnover_customer_variance_fields {
   contribution_amount: Float
+  mapped_amount: Float
   scheme_count: Float
   scheme_sku_count: Float
   total_invoice: Float
@@ -2446,6 +2913,42 @@ columns and relationships of "turnover_invoice_validation_status"
 """
 type turnover_invoice_validation_status {
   comment: String
+
+  """An array relationship"""
+  turnoverinvoices(
+    """distinct select on columns"""
+    distinct_on: [turnoverinvoice_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverinvoice_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverinvoice_bool_exp
+  ): [turnoverinvoice!]!
+
+  """An aggregate relationship"""
+  turnoverinvoices_aggregate(
+    """distinct select on columns"""
+    distinct_on: [turnoverinvoice_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [turnoverinvoice_order_by!]
+
+    """filter the rows returned"""
+    where: turnoverinvoice_bool_exp
+  ): turnoverinvoice_aggregate!
   value: String!
 }
 
@@ -2474,6 +2977,8 @@ input turnover_invoice_validation_status_bool_exp {
   _not: turnover_invoice_validation_status_bool_exp
   _or: [turnover_invoice_validation_status_bool_exp!]
   comment: String_comparison_exp
+  turnoverinvoices: turnoverinvoice_bool_exp
+  turnoverinvoices_aggregate: turnoverinvoice_aggregate_bool_exp
   value: String_comparison_exp
 }
 
@@ -2514,6 +3019,7 @@ input type for inserting data into table "turnover_invoice_validation_status"
 """
 input turnover_invoice_validation_status_insert_input {
   comment: String
+  turnoverinvoices: turnoverinvoice_arr_rel_insert_input
   value: String
 }
 
@@ -2541,6 +3047,16 @@ type turnover_invoice_validation_status_mutation_response {
 }
 
 """
+input type for inserting object relation for remote table "turnover_invoice_validation_status"
+"""
+input turnover_invoice_validation_status_obj_rel_insert_input {
+  data: turnover_invoice_validation_status_insert_input!
+
+  """upsert condition"""
+  on_conflict: turnover_invoice_validation_status_on_conflict
+}
+
+"""
 on_conflict condition type for table "turnover_invoice_validation_status"
 """
 input turnover_invoice_validation_status_on_conflict {
@@ -2554,6 +3070,7 @@ Ordering options when selecting data from "turnover_invoice_validation_status".
 """
 input turnover_invoice_validation_status_order_by {
   comment: order_by
+  turnoverinvoices_aggregate: turnoverinvoice_aggregate_order_by
   value: order_by
 }
 
@@ -2665,12 +3182,13 @@ type turnover_scheme {
   end_date: date
   fileName: String
   id: uuid!
+  is_disabled: Boolean!
   name: String!
   scheme_rule(
     """JSON select path"""
     path: String
   ): jsonb
-  sort_order: Int!
+  sort_order: Int
   start_date: date!
 
   """An array relationship"""
@@ -2744,6 +3262,7 @@ type turnover_scheme {
     """filter the rows returned"""
     where: turnoverinvoice_line_bool_exp
   ): turnoverinvoice_line_aggregate!
+  type: String
   updated_at: timestamp
   workspace_id: uuid!
 }
@@ -2798,6 +3317,7 @@ input turnover_scheme_bool_exp {
   end_date: date_comparison_exp
   fileName: String_comparison_exp
   id: uuid_comparison_exp
+  is_disabled: Boolean_comparison_exp
   name: String_comparison_exp
   scheme_rule: jsonb_comparison_exp
   sort_order: Int_comparison_exp
@@ -2806,6 +3326,7 @@ input turnover_scheme_bool_exp {
   turnover_scheme_slabs_aggregate: turnover_scheme_slabs_aggregate_bool_exp
   turnoverinvoice_lines: turnoverinvoice_line_bool_exp
   turnoverinvoice_lines_aggregate: turnoverinvoice_line_aggregate_bool_exp
+  type: String_comparison_exp
   updated_at: timestamp_comparison_exp
   workspace_id: uuid_comparison_exp
 }
@@ -2864,12 +3385,14 @@ input turnover_scheme_insert_input {
   end_date: date
   fileName: String
   id: uuid
+  is_disabled: Boolean
   name: String
   scheme_rule: jsonb
   sort_order: Int
   start_date: date
   turnover_scheme_slabs: turnover_scheme_slabs_arr_rel_insert_input
   turnoverinvoice_lines: turnoverinvoice_line_arr_rel_insert_input
+  type: String
   updated_at: timestamp
   workspace_id: uuid
 }
@@ -2885,6 +3408,7 @@ type turnover_scheme_max_fields {
   name: String
   sort_order: Int
   start_date: date
+  type: String
   updated_at: timestamp
   workspace_id: uuid
 }
@@ -2900,6 +3424,7 @@ type turnover_scheme_min_fields {
   name: String
   sort_order: Int
   start_date: date
+  type: String
   updated_at: timestamp
   workspace_id: uuid
 }
@@ -2943,12 +3468,14 @@ input turnover_scheme_order_by {
   end_date: order_by
   fileName: order_by
   id: order_by
+  is_disabled: order_by
   name: order_by
   scheme_rule: order_by
   sort_order: order_by
   start_date: order_by
   turnover_scheme_slabs_aggregate: turnover_scheme_slabs_aggregate_order_by
   turnoverinvoice_lines_aggregate: turnoverinvoice_line_aggregate_order_by
+  type: order_by
   updated_at: order_by
   workspace_id: order_by
 }
@@ -2986,6 +3513,9 @@ enum turnover_scheme_select_column {
   id
 
   """column name"""
+  is_disabled
+
+  """column name"""
   name
 
   """column name"""
@@ -2996,6 +3526,9 @@ enum turnover_scheme_select_column {
 
   """column name"""
   start_date
+
+  """column name"""
+  type
 
   """column name"""
   updated_at
@@ -3014,10 +3547,12 @@ input turnover_scheme_set_input {
   end_date: date
   fileName: String
   id: uuid
+  is_disabled: Boolean
   name: String
   scheme_rule: jsonb
   sort_order: Int
   start_date: date
+  type: String
   updated_at: timestamp
   workspace_id: uuid
 }
@@ -3029,6 +3564,9 @@ type turnover_scheme_slabs {
   id: uuid!
   reward: String
   scheme_id: uuid!
+
+  """An object relationship"""
+  turnover_scheme: turnover_scheme!
   value: numeric!
 }
 
@@ -3117,6 +3655,7 @@ input turnover_scheme_slabs_bool_exp {
   id: uuid_comparison_exp
   reward: String_comparison_exp
   scheme_id: uuid_comparison_exp
+  turnover_scheme: turnover_scheme_bool_exp
   value: numeric_comparison_exp
 }
 
@@ -3144,6 +3683,7 @@ input turnover_scheme_slabs_insert_input {
   id: uuid
   reward: String
   scheme_id: uuid
+  turnover_scheme: turnover_scheme_obj_rel_insert_input
   value: numeric
 }
 
@@ -3208,6 +3748,7 @@ input turnover_scheme_slabs_order_by {
   id: order_by
   reward: order_by
   scheme_id: order_by
+  turnover_scheme: turnover_scheme_order_by
   value: order_by
 }
 
@@ -3408,10 +3949,12 @@ input turnover_scheme_stream_cursor_value_input {
   end_date: date
   fileName: String
   id: uuid
+  is_disabled: Boolean
   name: String
   scheme_rule: jsonb
   sort_order: Int
   start_date: date
+  type: String
   updated_at: timestamp
   workspace_id: uuid
 }
@@ -3444,6 +3987,9 @@ enum turnover_scheme_update_column {
   id
 
   """column name"""
+  is_disabled
+
+  """column name"""
   name
 
   """column name"""
@@ -3454,6 +4000,9 @@ enum turnover_scheme_update_column {
 
   """column name"""
   start_date
+
+  """column name"""
+  type
 
   """column name"""
   updated_at
@@ -3514,6 +4063,8 @@ columns and relationships of "turnoverinvoice"
 """
 type turnoverinvoice {
   approved_rejected_by: String
+  approved_rejected_by_name: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -3523,6 +4074,7 @@ type turnoverinvoice {
   customerId: String
   discount: numeric
   discount_amount: numeric
+  evaluate_status: Boolean!
   gst_amount: numeric
   gst_percentage: numeric
   id: uuid!
@@ -3544,6 +4096,9 @@ type turnoverinvoice {
   status: String!
   submittedby: String
   taxableValue: numeric
+
+  """An object relationship"""
+  turnover_invoice_validation_status: turnover_invoice_validation_status
 
   """An object relationship"""
   turnoverinvoice_detail: turnoverinvoice_details
@@ -3596,6 +4151,33 @@ type turnoverinvoice_aggregate {
   nodes: [turnoverinvoice!]!
 }
 
+input turnoverinvoice_aggregate_bool_exp {
+  bool_and: turnoverinvoice_aggregate_bool_exp_bool_and
+  bool_or: turnoverinvoice_aggregate_bool_exp_bool_or
+  count: turnoverinvoice_aggregate_bool_exp_count
+}
+
+input turnoverinvoice_aggregate_bool_exp_bool_and {
+  arguments: turnoverinvoice_select_column_turnoverinvoice_aggregate_bool_exp_bool_and_arguments_columns!
+  distinct: Boolean
+  filter: turnoverinvoice_bool_exp
+  predicate: Boolean_comparison_exp!
+}
+
+input turnoverinvoice_aggregate_bool_exp_bool_or {
+  arguments: turnoverinvoice_select_column_turnoverinvoice_aggregate_bool_exp_bool_or_arguments_columns!
+  distinct: Boolean
+  filter: turnoverinvoice_bool_exp
+  predicate: Boolean_comparison_exp!
+}
+
+input turnoverinvoice_aggregate_bool_exp_count {
+  arguments: [turnoverinvoice_select_column!]
+  distinct: Boolean
+  filter: turnoverinvoice_bool_exp
+  predicate: Int_comparison_exp!
+}
+
 """
 aggregate fields of "turnoverinvoice"
 """
@@ -3611,6 +4193,33 @@ type turnoverinvoice_aggregate_fields {
   var_pop: turnoverinvoice_var_pop_fields
   var_samp: turnoverinvoice_var_samp_fields
   variance: turnoverinvoice_variance_fields
+}
+
+"""
+order by aggregate values of table "turnoverinvoice"
+"""
+input turnoverinvoice_aggregate_order_by {
+  avg: turnoverinvoice_avg_order_by
+  count: order_by
+  max: turnoverinvoice_max_order_by
+  min: turnoverinvoice_min_order_by
+  stddev: turnoverinvoice_stddev_order_by
+  stddev_pop: turnoverinvoice_stddev_pop_order_by
+  stddev_samp: turnoverinvoice_stddev_samp_order_by
+  sum: turnoverinvoice_sum_order_by
+  var_pop: turnoverinvoice_var_pop_order_by
+  var_samp: turnoverinvoice_var_samp_order_by
+  variance: turnoverinvoice_variance_order_by
+}
+
+"""
+input type for inserting array relation for remote table "turnoverinvoice"
+"""
+input turnoverinvoice_arr_rel_insert_input {
+  data: [turnoverinvoice_insert_input!]!
+
+  """upsert condition"""
+  on_conflict: turnoverinvoice_on_conflict
 }
 
 """aggregate avg on columns"""
@@ -3631,6 +4240,25 @@ type turnoverinvoice_avg_fields {
 }
 
 """
+order by avg() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_avg_order_by {
+  cess: order_by
+  cgst: order_by
+  cumulative_discount: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  igst: order_by
+  invoice_amount: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sgst: order_by
+  taxableValue: order_by
+}
+
+"""
 Boolean expression to filter rows from the table "turnoverinvoice". All fields are combined with a logical 'AND'.
 """
 input turnoverinvoice_bool_exp {
@@ -3638,6 +4266,8 @@ input turnoverinvoice_bool_exp {
   _not: turnoverinvoice_bool_exp
   _or: [turnoverinvoice_bool_exp!]
   approved_rejected_by: String_comparison_exp
+  approved_rejected_by_name: String_comparison_exp
+  approved_rejected_date: date_comparison_exp
   buyername: String_comparison_exp
   cess: Int_comparison_exp
   cfa_id: String_comparison_exp
@@ -3647,6 +4277,7 @@ input turnoverinvoice_bool_exp {
   customerId: String_comparison_exp
   discount: numeric_comparison_exp
   discount_amount: numeric_comparison_exp
+  evaluate_status: Boolean_comparison_exp
   gst_amount: numeric_comparison_exp
   gst_percentage: numeric_comparison_exp
   id: uuid_comparison_exp
@@ -3665,6 +4296,7 @@ input turnoverinvoice_bool_exp {
   status: String_comparison_exp
   submittedby: String_comparison_exp
   taxableValue: numeric_comparison_exp
+  turnover_invoice_validation_status: turnover_invoice_validation_status_bool_exp
   turnoverinvoice_detail: turnoverinvoice_details_bool_exp
   turnoverinvoice_lines: turnoverinvoice_line_bool_exp
   turnoverinvoice_lines_aggregate: turnoverinvoice_line_aggregate_bool_exp
@@ -4043,6 +4675,321 @@ input turnoverinvoice_details_updates {
 }
 
 """
+columns and relationships of "turnoverinvoice_history"
+"""
+type turnoverinvoice_history {
+  action: String!
+  changed_by: String!
+  changed_by_type: String!
+  changed_fields(
+    """JSON select path"""
+    path: String
+  ): jsonb
+  created_at: timestamptz!
+  id: uuid!
+  invoiceid: uuid!
+  new_data(
+    """JSON select path"""
+    path: String
+  ): jsonb
+  old_data(
+    """JSON select path"""
+    path: String
+  ): jsonb
+}
+
+"""
+aggregated selection of "turnoverinvoice_history"
+"""
+type turnoverinvoice_history_aggregate {
+  aggregate: turnoverinvoice_history_aggregate_fields
+  nodes: [turnoverinvoice_history!]!
+}
+
+"""
+aggregate fields of "turnoverinvoice_history"
+"""
+type turnoverinvoice_history_aggregate_fields {
+  count(columns: [turnoverinvoice_history_select_column!], distinct: Boolean): Int!
+  max: turnoverinvoice_history_max_fields
+  min: turnoverinvoice_history_min_fields
+}
+
+"""append existing jsonb value of filtered columns with new jsonb value"""
+input turnoverinvoice_history_append_input {
+  changed_fields: jsonb
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""
+Boolean expression to filter rows from the table "turnoverinvoice_history". All fields are combined with a logical 'AND'.
+"""
+input turnoverinvoice_history_bool_exp {
+  _and: [turnoverinvoice_history_bool_exp!]
+  _not: turnoverinvoice_history_bool_exp
+  _or: [turnoverinvoice_history_bool_exp!]
+  action: String_comparison_exp
+  changed_by: String_comparison_exp
+  changed_by_type: String_comparison_exp
+  changed_fields: jsonb_comparison_exp
+  created_at: timestamptz_comparison_exp
+  id: uuid_comparison_exp
+  invoiceid: uuid_comparison_exp
+  new_data: jsonb_comparison_exp
+  old_data: jsonb_comparison_exp
+}
+
+"""
+unique or primary key constraints on table "turnoverinvoice_history"
+"""
+enum turnoverinvoice_history_constraint {
+  """
+  unique or primary key constraint on columns "id"
+  """
+  turnoverinvoice_history_pkey
+}
+
+"""
+delete the field or element with specified path (for JSON arrays, negative integers count from the end)
+"""
+input turnoverinvoice_history_delete_at_path_input {
+  changed_fields: [String!]
+  new_data: [String!]
+  old_data: [String!]
+}
+
+"""
+delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array
+"""
+input turnoverinvoice_history_delete_elem_input {
+  changed_fields: Int
+  new_data: Int
+  old_data: Int
+}
+
+"""
+delete key/value pair or string element. key/value pairs are matched based on their key value
+"""
+input turnoverinvoice_history_delete_key_input {
+  changed_fields: String
+  new_data: String
+  old_data: String
+}
+
+"""
+input type for inserting data into table "turnoverinvoice_history"
+"""
+input turnoverinvoice_history_insert_input {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  changed_fields: jsonb
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""aggregate max on columns"""
+type turnoverinvoice_history_max_fields {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+}
+
+"""aggregate min on columns"""
+type turnoverinvoice_history_min_fields {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+}
+
+"""
+response of any mutation on the table "turnoverinvoice_history"
+"""
+type turnoverinvoice_history_mutation_response {
+  """number of rows affected by the mutation"""
+  affected_rows: Int!
+
+  """data from the rows affected by the mutation"""
+  returning: [turnoverinvoice_history!]!
+}
+
+"""
+on_conflict condition type for table "turnoverinvoice_history"
+"""
+input turnoverinvoice_history_on_conflict {
+  constraint: turnoverinvoice_history_constraint!
+  update_columns: [turnoverinvoice_history_update_column!]! = []
+  where: turnoverinvoice_history_bool_exp
+}
+
+"""Ordering options when selecting data from "turnoverinvoice_history"."""
+input turnoverinvoice_history_order_by {
+  action: order_by
+  changed_by: order_by
+  changed_by_type: order_by
+  changed_fields: order_by
+  created_at: order_by
+  id: order_by
+  invoiceid: order_by
+  new_data: order_by
+  old_data: order_by
+}
+
+"""primary key columns input for table: turnoverinvoice_history"""
+input turnoverinvoice_history_pk_columns_input {
+  id: uuid!
+}
+
+"""prepend existing jsonb value of filtered columns with new jsonb value"""
+input turnoverinvoice_history_prepend_input {
+  changed_fields: jsonb
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""
+select columns of table "turnoverinvoice_history"
+"""
+enum turnoverinvoice_history_select_column {
+  """column name"""
+  action
+
+  """column name"""
+  changed_by
+
+  """column name"""
+  changed_by_type
+
+  """column name"""
+  changed_fields
+
+  """column name"""
+  created_at
+
+  """column name"""
+  id
+
+  """column name"""
+  invoiceid
+
+  """column name"""
+  new_data
+
+  """column name"""
+  old_data
+}
+
+"""
+input type for updating data in table "turnoverinvoice_history"
+"""
+input turnoverinvoice_history_set_input {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  changed_fields: jsonb
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""
+Streaming cursor of the table "turnoverinvoice_history"
+"""
+input turnoverinvoice_history_stream_cursor_input {
+  """Stream column input with initial value"""
+  initial_value: turnoverinvoice_history_stream_cursor_value_input!
+
+  """cursor ordering"""
+  ordering: cursor_ordering
+}
+
+"""Initial value of the column from where the streaming should start"""
+input turnoverinvoice_history_stream_cursor_value_input {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  changed_fields: jsonb
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""
+update columns of table "turnoverinvoice_history"
+"""
+enum turnoverinvoice_history_update_column {
+  """column name"""
+  action
+
+  """column name"""
+  changed_by
+
+  """column name"""
+  changed_by_type
+
+  """column name"""
+  changed_fields
+
+  """column name"""
+  created_at
+
+  """column name"""
+  id
+
+  """column name"""
+  invoiceid
+
+  """column name"""
+  new_data
+
+  """column name"""
+  old_data
+}
+
+input turnoverinvoice_history_updates {
+  """append existing jsonb value of filtered columns with new jsonb value"""
+  _append: turnoverinvoice_history_append_input
+
+  """
+  delete the field or element with specified path (for JSON arrays, negative integers count from the end)
+  """
+  _delete_at_path: turnoverinvoice_history_delete_at_path_input
+
+  """
+  delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array
+  """
+  _delete_elem: turnoverinvoice_history_delete_elem_input
+
+  """
+  delete key/value pair or string element. key/value pairs are matched based on their key value
+  """
+  _delete_key: turnoverinvoice_history_delete_key_input
+
+  """prepend existing jsonb value of filtered columns with new jsonb value"""
+  _prepend: turnoverinvoice_history_prepend_input
+
+  """sets the columns of the filtered rows to the given values"""
+  _set: turnoverinvoice_history_set_input
+
+  """filter the rows which have to be updated"""
+  where: turnoverinvoice_history_bool_exp!
+}
+
+"""
 input type for incrementing numeric columns in table "turnoverinvoice"
 """
 input turnoverinvoice_inc_input {
@@ -4066,6 +5013,8 @@ input type for inserting data into table "turnoverinvoice"
 """
 input turnoverinvoice_insert_input {
   approved_rejected_by: String
+  approved_rejected_by_name: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -4075,6 +5024,7 @@ input turnoverinvoice_insert_input {
   customerId: String
   discount: numeric
   discount_amount: numeric
+  evaluate_status: Boolean
   gst_amount: numeric
   gst_percentage: numeric
   id: uuid
@@ -4093,6 +5043,7 @@ input turnoverinvoice_insert_input {
   status: String
   submittedby: String
   taxableValue: numeric
+  turnover_invoice_validation_status: turnover_invoice_validation_status_obj_rel_insert_input
   turnoverinvoice_detail: turnoverinvoice_details_obj_rel_insert_input
   turnoverinvoice_lines: turnoverinvoice_line_arr_rel_insert_input
   updated_at: timestamp
@@ -4111,6 +5062,8 @@ type turnoverinvoice_line {
   discount_amount: numeric
   gst_amount: numeric
   gst_percentage: numeric
+  header_discount_amount: numeric
+  header_discount_percentage: numeric
   hsn_code: String
   id: uuid!
   igst: numeric
@@ -4120,16 +5073,19 @@ type turnoverinvoice_line {
     path: String
   ): json
   lastUpdatedBy: String
+  points: numeric
   product_name: String!
   product_variant_id: String
   quantity: Int!
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
-  total_amount: numeric!
+  taxable_value: numeric
+  total_amount: numeric
   total_amount_with_tax: numeric
 
   """An object relationship"""
@@ -4137,7 +5093,7 @@ type turnoverinvoice_line {
 
   """An object relationship"""
   turnoverinvoice: turnoverinvoice!
-  unit_price: numeric!
+  unit_price: numeric
   unit_price_with_tax: numeric
   uom: String
   updated_at: timestamp
@@ -4214,10 +5170,15 @@ type turnoverinvoice_line_avg_fields {
   discount_amount: Float
   gst_amount: Float
   gst_percentage: Float
+  header_discount_amount: Float
+  header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
+  taxable_value: Float
   total_amount: Float
   total_amount_with_tax: Float
   unit_price: Float
@@ -4234,10 +5195,15 @@ input turnoverinvoice_line_avg_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -4258,21 +5224,26 @@ input turnoverinvoice_line_bool_exp {
   discount_amount: numeric_comparison_exp
   gst_amount: numeric_comparison_exp
   gst_percentage: numeric_comparison_exp
+  header_discount_amount: numeric_comparison_exp
+  header_discount_percentage: numeric_comparison_exp
   hsn_code: String_comparison_exp
   id: uuid_comparison_exp
   igst: numeric_comparison_exp
   invoice_id: uuid_comparison_exp
   issues: json_comparison_exp
   lastUpdatedBy: String_comparison_exp
+  points: numeric_comparison_exp
   product_name: String_comparison_exp
   product_variant_id: String_comparison_exp
   quantity: Int_comparison_exp
   remark: String_comparison_exp
   scheme_id: uuid_comparison_exp
   secondary_discount: numeric_comparison_exp
+  serial_no: Int_comparison_exp
   sgst: numeric_comparison_exp
   sku_code: String_comparison_exp
   status: String_comparison_exp
+  taxable_value: numeric_comparison_exp
   total_amount: numeric_comparison_exp
   total_amount_with_tax: numeric_comparison_exp
   turnover_scheme: turnover_scheme_bool_exp
@@ -4303,10 +5274,15 @@ input turnoverinvoice_line_inc_input {
   discount_amount: numeric
   gst_amount: numeric
   gst_percentage: numeric
+  header_discount_amount: numeric
+  header_discount_percentage: numeric
   igst: numeric
+  points: numeric
   quantity: Int
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
+  taxable_value: numeric
   total_amount: numeric
   total_amount_with_tax: numeric
   unit_price: numeric
@@ -4324,21 +5300,26 @@ input turnoverinvoice_line_insert_input {
   discount_amount: numeric
   gst_amount: numeric
   gst_percentage: numeric
+  header_discount_amount: numeric
+  header_discount_percentage: numeric
   hsn_code: String
   id: uuid
   igst: numeric
   invoice_id: uuid
   issues: json
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
+  taxable_value: numeric
   total_amount: numeric
   total_amount_with_tax: numeric
   turnover_scheme: turnover_scheme_obj_rel_insert_input
@@ -4358,20 +5339,25 @@ type turnoverinvoice_line_max_fields {
   discount_amount: numeric
   gst_amount: numeric
   gst_percentage: numeric
+  header_discount_amount: numeric
+  header_discount_percentage: numeric
   hsn_code: String
   id: uuid
   igst: numeric
   invoice_id: uuid
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
+  taxable_value: numeric
   total_amount: numeric
   total_amount_with_tax: numeric
   unit_price: numeric
@@ -4391,20 +5377,25 @@ input turnoverinvoice_line_max_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   hsn_code: order_by
   id: order_by
   igst: order_by
   invoice_id: order_by
   lastUpdatedBy: order_by
+  points: order_by
   product_name: order_by
   product_variant_id: order_by
   quantity: order_by
   remark: order_by
   scheme_id: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   sku_code: order_by
   status: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -4422,20 +5413,25 @@ type turnoverinvoice_line_min_fields {
   discount_amount: numeric
   gst_amount: numeric
   gst_percentage: numeric
+  header_discount_amount: numeric
+  header_discount_percentage: numeric
   hsn_code: String
   id: uuid
   igst: numeric
   invoice_id: uuid
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
+  taxable_value: numeric
   total_amount: numeric
   total_amount_with_tax: numeric
   unit_price: numeric
@@ -4455,20 +5451,25 @@ input turnoverinvoice_line_min_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   hsn_code: order_by
   id: order_by
   igst: order_by
   invoice_id: order_by
   lastUpdatedBy: order_by
+  points: order_by
   product_name: order_by
   product_variant_id: order_by
   quantity: order_by
   remark: order_by
   scheme_id: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   sku_code: order_by
   status: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -4506,21 +5507,26 @@ input turnoverinvoice_line_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   hsn_code: order_by
   id: order_by
   igst: order_by
   invoice_id: order_by
   issues: order_by
   lastUpdatedBy: order_by
+  points: order_by
   product_name: order_by
   product_variant_id: order_by
   quantity: order_by
   remark: order_by
   scheme_id: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
   sku_code: order_by
   status: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   turnover_scheme: turnover_scheme_order_by
@@ -4562,6 +5568,12 @@ enum turnoverinvoice_line_select_column {
   gst_percentage
 
   """column name"""
+  header_discount_amount
+
+  """column name"""
+  header_discount_percentage
+
+  """column name"""
   hsn_code
 
   """column name"""
@@ -4578,6 +5590,9 @@ enum turnoverinvoice_line_select_column {
 
   """column name"""
   lastUpdatedBy
+
+  """column name"""
+  points
 
   """column name"""
   product_name
@@ -4598,6 +5613,9 @@ enum turnoverinvoice_line_select_column {
   secondary_discount
 
   """column name"""
+  serial_no
+
+  """column name"""
   sgst
 
   """column name"""
@@ -4605,6 +5623,9 @@ enum turnoverinvoice_line_select_column {
 
   """column name"""
   status
+
+  """column name"""
+  taxable_value
 
   """column name"""
   total_amount
@@ -4636,21 +5657,26 @@ input turnoverinvoice_line_set_input {
   discount_amount: numeric
   gst_amount: numeric
   gst_percentage: numeric
+  header_discount_amount: numeric
+  header_discount_percentage: numeric
   hsn_code: String
   id: uuid
   igst: numeric
   invoice_id: uuid
   issues: json
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
+  taxable_value: numeric
   total_amount: numeric
   total_amount_with_tax: numeric
   unit_price: numeric
@@ -4667,10 +5693,15 @@ type turnoverinvoice_line_stddev_fields {
   discount_amount: Float
   gst_amount: Float
   gst_percentage: Float
+  header_discount_amount: Float
+  header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
+  taxable_value: Float
   total_amount: Float
   total_amount_with_tax: Float
   unit_price: Float
@@ -4687,10 +5718,15 @@ input turnoverinvoice_line_stddev_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -4705,10 +5741,15 @@ type turnoverinvoice_line_stddev_pop_fields {
   discount_amount: Float
   gst_amount: Float
   gst_percentage: Float
+  header_discount_amount: Float
+  header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
+  taxable_value: Float
   total_amount: Float
   total_amount_with_tax: Float
   unit_price: Float
@@ -4725,10 +5766,15 @@ input turnoverinvoice_line_stddev_pop_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -4743,10 +5789,15 @@ type turnoverinvoice_line_stddev_samp_fields {
   discount_amount: Float
   gst_amount: Float
   gst_percentage: Float
+  header_discount_amount: Float
+  header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
+  taxable_value: Float
   total_amount: Float
   total_amount_with_tax: Float
   unit_price: Float
@@ -4763,10 +5814,15 @@ input turnoverinvoice_line_stddev_samp_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -4793,21 +5849,26 @@ input turnoverinvoice_line_stream_cursor_value_input {
   discount_amount: numeric
   gst_amount: numeric
   gst_percentage: numeric
+  header_discount_amount: numeric
+  header_discount_percentage: numeric
   hsn_code: String
   id: uuid
   igst: numeric
   invoice_id: uuid
   issues: json
   lastUpdatedBy: String
+  points: numeric
   product_name: String
   product_variant_id: String
   quantity: Int
   remark: String
   scheme_id: uuid
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
   sku_code: String
   status: String
+  taxable_value: numeric
   total_amount: numeric
   total_amount_with_tax: numeric
   unit_price: numeric
@@ -4824,10 +5885,15 @@ type turnoverinvoice_line_sum_fields {
   discount_amount: numeric
   gst_amount: numeric
   gst_percentage: numeric
+  header_discount_amount: numeric
+  header_discount_percentage: numeric
   igst: numeric
+  points: numeric
   quantity: Int
   secondary_discount: numeric
+  serial_no: Int
   sgst: numeric
+  taxable_value: numeric
   total_amount: numeric
   total_amount_with_tax: numeric
   unit_price: numeric
@@ -4844,10 +5910,15 @@ input turnoverinvoice_line_sum_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -4880,6 +5951,12 @@ enum turnoverinvoice_line_update_column {
   gst_percentage
 
   """column name"""
+  header_discount_amount
+
+  """column name"""
+  header_discount_percentage
+
+  """column name"""
   hsn_code
 
   """column name"""
@@ -4896,6 +5973,9 @@ enum turnoverinvoice_line_update_column {
 
   """column name"""
   lastUpdatedBy
+
+  """column name"""
+  points
 
   """column name"""
   product_name
@@ -4916,6 +5996,9 @@ enum turnoverinvoice_line_update_column {
   secondary_discount
 
   """column name"""
+  serial_no
+
+  """column name"""
   sgst
 
   """column name"""
@@ -4923,6 +6006,9 @@ enum turnoverinvoice_line_update_column {
 
   """column name"""
   status
+
+  """column name"""
+  taxable_value
 
   """column name"""
   total_amount
@@ -4962,10 +6048,15 @@ type turnoverinvoice_line_var_pop_fields {
   discount_amount: Float
   gst_amount: Float
   gst_percentage: Float
+  header_discount_amount: Float
+  header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
+  taxable_value: Float
   total_amount: Float
   total_amount_with_tax: Float
   unit_price: Float
@@ -4982,10 +6073,15 @@ input turnoverinvoice_line_var_pop_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -5000,10 +6096,15 @@ type turnoverinvoice_line_var_samp_fields {
   discount_amount: Float
   gst_amount: Float
   gst_percentage: Float
+  header_discount_amount: Float
+  header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
+  taxable_value: Float
   total_amount: Float
   total_amount_with_tax: Float
   unit_price: Float
@@ -5020,10 +6121,15 @@ input turnoverinvoice_line_var_samp_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -5038,10 +6144,15 @@ type turnoverinvoice_line_variance_fields {
   discount_amount: Float
   gst_amount: Float
   gst_percentage: Float
+  header_discount_amount: Float
+  header_discount_percentage: Float
   igst: Float
+  points: Float
   quantity: Float
   secondary_discount: Float
+  serial_no: Float
   sgst: Float
+  taxable_value: Float
   total_amount: Float
   total_amount_with_tax: Float
   unit_price: Float
@@ -5058,10 +6169,15 @@ input turnoverinvoice_line_variance_order_by {
   discount_amount: order_by
   gst_amount: order_by
   gst_percentage: order_by
+  header_discount_amount: order_by
+  header_discount_percentage: order_by
   igst: order_by
+  points: order_by
   quantity: order_by
   secondary_discount: order_by
+  serial_no: order_by
   sgst: order_by
+  taxable_value: order_by
   total_amount: order_by
   total_amount_with_tax: order_by
   unit_price: order_by
@@ -5071,6 +6187,8 @@ input turnoverinvoice_line_variance_order_by {
 """aggregate max on columns"""
 type turnoverinvoice_max_fields {
   approved_rejected_by: String
+  approved_rejected_by_name: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -5101,9 +6219,48 @@ type turnoverinvoice_max_fields {
   workspaceId: String
 }
 
+"""
+order by max() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_max_order_by {
+  approved_rejected_by: order_by
+  approved_rejected_by_name: order_by
+  approved_rejected_date: order_by
+  buyername: order_by
+  cess: order_by
+  cfa_id: order_by
+  cgst: order_by
+  created_at: order_by
+  cumulative_discount: order_by
+  customerId: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  id: order_by
+  igst: order_by
+  invoice_amount: order_by
+  invoice_date: order_by
+  invoice_file: order_by
+  invoice_number: order_by
+  lastUpdatedBy: order_by
+  remark: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sellername: order_by
+  sgst: order_by
+  status: order_by
+  submittedby: order_by
+  taxableValue: order_by
+  updated_at: order_by
+  workspaceId: order_by
+}
+
 """aggregate min on columns"""
 type turnoverinvoice_min_fields {
   approved_rejected_by: String
+  approved_rejected_by_name: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -5132,6 +6289,43 @@ type turnoverinvoice_min_fields {
   taxableValue: numeric
   updated_at: timestamp
   workspaceId: String
+}
+
+"""
+order by min() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_min_order_by {
+  approved_rejected_by: order_by
+  approved_rejected_by_name: order_by
+  approved_rejected_date: order_by
+  buyername: order_by
+  cess: order_by
+  cfa_id: order_by
+  cgst: order_by
+  created_at: order_by
+  cumulative_discount: order_by
+  customerId: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  id: order_by
+  igst: order_by
+  invoice_amount: order_by
+  invoice_date: order_by
+  invoice_file: order_by
+  invoice_number: order_by
+  lastUpdatedBy: order_by
+  remark: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sellername: order_by
+  sgst: order_by
+  status: order_by
+  submittedby: order_by
+  taxableValue: order_by
+  updated_at: order_by
+  workspaceId: order_by
 }
 
 """
@@ -5167,6 +6361,8 @@ input turnoverinvoice_on_conflict {
 """Ordering options when selecting data from "turnoverinvoice"."""
 input turnoverinvoice_order_by {
   approved_rejected_by: order_by
+  approved_rejected_by_name: order_by
+  approved_rejected_date: order_by
   buyername: order_by
   cess: order_by
   cfa_id: order_by
@@ -5176,6 +6372,7 @@ input turnoverinvoice_order_by {
   customerId: order_by
   discount: order_by
   discount_amount: order_by
+  evaluate_status: order_by
   gst_amount: order_by
   gst_percentage: order_by
   id: order_by
@@ -5194,6 +6391,7 @@ input turnoverinvoice_order_by {
   status: order_by
   submittedby: order_by
   taxableValue: order_by
+  turnover_invoice_validation_status: turnover_invoice_validation_status_order_by
   turnoverinvoice_detail: turnoverinvoice_details_order_by
   turnoverinvoice_lines_aggregate: turnoverinvoice_line_aggregate_order_by
   updated_at: order_by
@@ -5212,6 +6410,12 @@ select columns of table "turnoverinvoice"
 enum turnoverinvoice_select_column {
   """column name"""
   approved_rejected_by
+
+  """column name"""
+  approved_rejected_by_name
+
+  """column name"""
+  approved_rejected_date
 
   """column name"""
   buyername
@@ -5239,6 +6443,9 @@ enum turnoverinvoice_select_column {
 
   """column name"""
   discount_amount
+
+  """column name"""
+  evaluate_status
 
   """column name"""
   gst_amount
@@ -5305,10 +6512,28 @@ enum turnoverinvoice_select_column {
 }
 
 """
+select "turnoverinvoice_aggregate_bool_exp_bool_and_arguments_columns" columns of table "turnoverinvoice"
+"""
+enum turnoverinvoice_select_column_turnoverinvoice_aggregate_bool_exp_bool_and_arguments_columns {
+  """column name"""
+  evaluate_status
+}
+
+"""
+select "turnoverinvoice_aggregate_bool_exp_bool_or_arguments_columns" columns of table "turnoverinvoice"
+"""
+enum turnoverinvoice_select_column_turnoverinvoice_aggregate_bool_exp_bool_or_arguments_columns {
+  """column name"""
+  evaluate_status
+}
+
+"""
 input type for updating data in table "turnoverinvoice"
 """
 input turnoverinvoice_set_input {
   approved_rejected_by: String
+  approved_rejected_by_name: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -5318,6 +6543,7 @@ input turnoverinvoice_set_input {
   customerId: String
   discount: numeric
   discount_amount: numeric
+  evaluate_status: Boolean
   gst_amount: numeric
   gst_percentage: numeric
   id: uuid
@@ -5358,6 +6584,25 @@ type turnoverinvoice_stddev_fields {
   taxableValue: Float
 }
 
+"""
+order by stddev() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_stddev_order_by {
+  cess: order_by
+  cgst: order_by
+  cumulative_discount: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  igst: order_by
+  invoice_amount: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sgst: order_by
+  taxableValue: order_by
+}
+
 """aggregate stddev_pop on columns"""
 type turnoverinvoice_stddev_pop_fields {
   cess: Float
@@ -5373,6 +6618,25 @@ type turnoverinvoice_stddev_pop_fields {
   secondary_discount: Float
   sgst: Float
   taxableValue: Float
+}
+
+"""
+order by stddev_pop() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_stddev_pop_order_by {
+  cess: order_by
+  cgst: order_by
+  cumulative_discount: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  igst: order_by
+  invoice_amount: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sgst: order_by
+  taxableValue: order_by
 }
 
 """aggregate stddev_samp on columns"""
@@ -5393,6 +6657,25 @@ type turnoverinvoice_stddev_samp_fields {
 }
 
 """
+order by stddev_samp() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_stddev_samp_order_by {
+  cess: order_by
+  cgst: order_by
+  cumulative_discount: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  igst: order_by
+  invoice_amount: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sgst: order_by
+  taxableValue: order_by
+}
+
+"""
 Streaming cursor of the table "turnoverinvoice"
 """
 input turnoverinvoice_stream_cursor_input {
@@ -5406,6 +6689,8 @@ input turnoverinvoice_stream_cursor_input {
 """Initial value of the column from where the streaming should start"""
 input turnoverinvoice_stream_cursor_value_input {
   approved_rejected_by: String
+  approved_rejected_by_name: String
+  approved_rejected_date: date
   buyername: String
   cess: Int
   cfa_id: String
@@ -5415,6 +6700,7 @@ input turnoverinvoice_stream_cursor_value_input {
   customerId: String
   discount: numeric
   discount_amount: numeric
+  evaluate_status: Boolean
   gst_amount: numeric
   gst_percentage: numeric
   id: uuid
@@ -5456,11 +6742,36 @@ type turnoverinvoice_sum_fields {
 }
 
 """
+order by sum() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_sum_order_by {
+  cess: order_by
+  cgst: order_by
+  cumulative_discount: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  igst: order_by
+  invoice_amount: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sgst: order_by
+  taxableValue: order_by
+}
+
+"""
 update columns of table "turnoverinvoice"
 """
 enum turnoverinvoice_update_column {
   """column name"""
   approved_rejected_by
+
+  """column name"""
+  approved_rejected_by_name
+
+  """column name"""
+  approved_rejected_date
 
   """column name"""
   buyername
@@ -5488,6 +6799,9 @@ enum turnoverinvoice_update_column {
 
   """column name"""
   discount_amount
+
+  """column name"""
+  evaluate_status
 
   """column name"""
   gst_amount
@@ -5581,6 +6895,25 @@ type turnoverinvoice_var_pop_fields {
   taxableValue: Float
 }
 
+"""
+order by var_pop() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_var_pop_order_by {
+  cess: order_by
+  cgst: order_by
+  cumulative_discount: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  igst: order_by
+  invoice_amount: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sgst: order_by
+  taxableValue: order_by
+}
+
 """aggregate var_samp on columns"""
 type turnoverinvoice_var_samp_fields {
   cess: Float
@@ -5598,6 +6931,25 @@ type turnoverinvoice_var_samp_fields {
   taxableValue: Float
 }
 
+"""
+order by var_samp() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_var_samp_order_by {
+  cess: order_by
+  cgst: order_by
+  cumulative_discount: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  igst: order_by
+  invoice_amount: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sgst: order_by
+  taxableValue: order_by
+}
+
 """aggregate variance on columns"""
 type turnoverinvoice_variance_fields {
   cess: Float
@@ -5613,6 +6965,340 @@ type turnoverinvoice_variance_fields {
   secondary_discount: Float
   sgst: Float
   taxableValue: Float
+}
+
+"""
+order by variance() on columns of table "turnoverinvoice"
+"""
+input turnoverinvoice_variance_order_by {
+  cess: order_by
+  cgst: order_by
+  cumulative_discount: order_by
+  discount: order_by
+  discount_amount: order_by
+  gst_amount: order_by
+  gst_percentage: order_by
+  igst: order_by
+  invoice_amount: order_by
+  roundOff: order_by
+  secondary_discount: order_by
+  sgst: order_by
+  taxableValue: order_by
+}
+
+"""
+columns and relationships of "turnoverline_history"
+"""
+type turnoverline_history {
+  action: String!
+  changed_by: String!
+  changed_by_type: String!
+  changed_fields(
+    """JSON select path"""
+    path: String
+  ): jsonb
+  created_at: timestamptz!
+  id: uuid!
+  invoiceid: uuid!
+  new_data(
+    """JSON select path"""
+    path: String
+  ): jsonb
+  old_data(
+    """JSON select path"""
+    path: String
+  ): jsonb
+}
+
+"""
+aggregated selection of "turnoverline_history"
+"""
+type turnoverline_history_aggregate {
+  aggregate: turnoverline_history_aggregate_fields
+  nodes: [turnoverline_history!]!
+}
+
+"""
+aggregate fields of "turnoverline_history"
+"""
+type turnoverline_history_aggregate_fields {
+  count(columns: [turnoverline_history_select_column!], distinct: Boolean): Int!
+  max: turnoverline_history_max_fields
+  min: turnoverline_history_min_fields
+}
+
+"""append existing jsonb value of filtered columns with new jsonb value"""
+input turnoverline_history_append_input {
+  changed_fields: jsonb
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""
+Boolean expression to filter rows from the table "turnoverline_history". All fields are combined with a logical 'AND'.
+"""
+input turnoverline_history_bool_exp {
+  _and: [turnoverline_history_bool_exp!]
+  _not: turnoverline_history_bool_exp
+  _or: [turnoverline_history_bool_exp!]
+  action: String_comparison_exp
+  changed_by: String_comparison_exp
+  changed_by_type: String_comparison_exp
+  changed_fields: jsonb_comparison_exp
+  created_at: timestamptz_comparison_exp
+  id: uuid_comparison_exp
+  invoiceid: uuid_comparison_exp
+  new_data: jsonb_comparison_exp
+  old_data: jsonb_comparison_exp
+}
+
+"""
+unique or primary key constraints on table "turnoverline_history"
+"""
+enum turnoverline_history_constraint {
+  """
+  unique or primary key constraint on columns "id"
+  """
+  turnoverline_history_pkey
+}
+
+"""
+delete the field or element with specified path (for JSON arrays, negative integers count from the end)
+"""
+input turnoverline_history_delete_at_path_input {
+  changed_fields: [String!]
+  new_data: [String!]
+  old_data: [String!]
+}
+
+"""
+delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array
+"""
+input turnoverline_history_delete_elem_input {
+  changed_fields: Int
+  new_data: Int
+  old_data: Int
+}
+
+"""
+delete key/value pair or string element. key/value pairs are matched based on their key value
+"""
+input turnoverline_history_delete_key_input {
+  changed_fields: String
+  new_data: String
+  old_data: String
+}
+
+"""
+input type for inserting data into table "turnoverline_history"
+"""
+input turnoverline_history_insert_input {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  changed_fields: jsonb
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""aggregate max on columns"""
+type turnoverline_history_max_fields {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+}
+
+"""aggregate min on columns"""
+type turnoverline_history_min_fields {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+}
+
+"""
+response of any mutation on the table "turnoverline_history"
+"""
+type turnoverline_history_mutation_response {
+  """number of rows affected by the mutation"""
+  affected_rows: Int!
+
+  """data from the rows affected by the mutation"""
+  returning: [turnoverline_history!]!
+}
+
+"""
+on_conflict condition type for table "turnoverline_history"
+"""
+input turnoverline_history_on_conflict {
+  constraint: turnoverline_history_constraint!
+  update_columns: [turnoverline_history_update_column!]! = []
+  where: turnoverline_history_bool_exp
+}
+
+"""Ordering options when selecting data from "turnoverline_history"."""
+input turnoverline_history_order_by {
+  action: order_by
+  changed_by: order_by
+  changed_by_type: order_by
+  changed_fields: order_by
+  created_at: order_by
+  id: order_by
+  invoiceid: order_by
+  new_data: order_by
+  old_data: order_by
+}
+
+"""primary key columns input for table: turnoverline_history"""
+input turnoverline_history_pk_columns_input {
+  id: uuid!
+}
+
+"""prepend existing jsonb value of filtered columns with new jsonb value"""
+input turnoverline_history_prepend_input {
+  changed_fields: jsonb
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""
+select columns of table "turnoverline_history"
+"""
+enum turnoverline_history_select_column {
+  """column name"""
+  action
+
+  """column name"""
+  changed_by
+
+  """column name"""
+  changed_by_type
+
+  """column name"""
+  changed_fields
+
+  """column name"""
+  created_at
+
+  """column name"""
+  id
+
+  """column name"""
+  invoiceid
+
+  """column name"""
+  new_data
+
+  """column name"""
+  old_data
+}
+
+"""
+input type for updating data in table "turnoverline_history"
+"""
+input turnoverline_history_set_input {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  changed_fields: jsonb
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""
+Streaming cursor of the table "turnoverline_history"
+"""
+input turnoverline_history_stream_cursor_input {
+  """Stream column input with initial value"""
+  initial_value: turnoverline_history_stream_cursor_value_input!
+
+  """cursor ordering"""
+  ordering: cursor_ordering
+}
+
+"""Initial value of the column from where the streaming should start"""
+input turnoverline_history_stream_cursor_value_input {
+  action: String
+  changed_by: String
+  changed_by_type: String
+  changed_fields: jsonb
+  created_at: timestamptz
+  id: uuid
+  invoiceid: uuid
+  new_data: jsonb
+  old_data: jsonb
+}
+
+"""
+update columns of table "turnoverline_history"
+"""
+enum turnoverline_history_update_column {
+  """column name"""
+  action
+
+  """column name"""
+  changed_by
+
+  """column name"""
+  changed_by_type
+
+  """column name"""
+  changed_fields
+
+  """column name"""
+  created_at
+
+  """column name"""
+  id
+
+  """column name"""
+  invoiceid
+
+  """column name"""
+  new_data
+
+  """column name"""
+  old_data
+}
+
+input turnoverline_history_updates {
+  """append existing jsonb value of filtered columns with new jsonb value"""
+  _append: turnoverline_history_append_input
+
+  """
+  delete the field or element with specified path (for JSON arrays, negative integers count from the end)
+  """
+  _delete_at_path: turnoverline_history_delete_at_path_input
+
+  """
+  delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array
+  """
+  _delete_elem: turnoverline_history_delete_elem_input
+
+  """
+  delete key/value pair or string element. key/value pairs are matched based on their key value
+  """
+  _delete_key: turnoverline_history_delete_key_input
+
+  """prepend existing jsonb value of filtered columns with new jsonb value"""
+  _prepend: turnoverline_history_prepend_input
+
+  """sets the columns of the filtered rows to the given values"""
+  _set: turnoverline_history_set_input
+
+  """filter the rows which have to be updated"""
+  where: turnoverline_history_bool_exp!
 }
 
 scalar uuid

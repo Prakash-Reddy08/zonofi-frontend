@@ -10,6 +10,7 @@ import {
   addCustomersContact,
   editCustomersContact,
   triggerCustomerSave,
+  useCustomerAsContactMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -18,6 +19,7 @@ import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
 import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
 import { isEmpty } from 'lodash';
+import { triggerToastMessage } from '../trigger-toast-msg/triggr-toast-msg';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
@@ -60,33 +62,26 @@ export const useCustomerContactDrawer = ({
   const digitMaxCount = getPhoneMaxLength();
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+  const [customerAsContactReq, customerAsContactResponse] =
+    useCustomerAsContactMutation();
 
   const [addCustomerContact, addCustomerContactResponse] =
     useCreateCustomerContactMutation();
   //findCustomerContactResponse  calling twice so using ref handle it
   const hasProcessedResponse = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [searchText, setSearchText] = useState<string>('');
 
   //inital inputFiledState
   const inputFiledsList = [
     {
-      label: 'Display Name',
+      label: 'Name',
       required: true,
       value: '',
       error: false,
-      message: 'Display Name is required',
+      message: 'Name is required',
       helperText: 'Shown across lists, invoices, and WhatsApp.',
-      inputVariant: 'default',
-      inputType: 'string',
-    },
-    {
-      label: 'Profile Name',
-      required: true,
-      value: '',
-      error: false,
-      message: 'Profile Name is required',
-      helperText: 'Internal label for search and tagging.',
       inputVariant: 'default',
       inputType: 'string',
     },
@@ -122,13 +117,13 @@ export const useCustomerContactDrawer = ({
     },
     {
       text: 'Campaign',
-      icon: SHARED_SVGS?.Order,
+      icon: SHARED_SVGS?.CampaignNewIcon,
       status: false,
       para: 'If enabled, the contact will receive catalogue messages (products, prices, offers, new stock).',
     },
     {
       text: 'Finance',
-      icon: SHARED_SVGS?.Order,
+      icon: SHARED_SVGS?.FinanaceNewIcon,
       status: false,
       para: 'If enabled, the contact will receive finance messages (invoices, payment links, receipts, dues reminders).',
     },
@@ -153,21 +148,15 @@ export const useCustomerContactDrawer = ({
       return;
     }
 
-    //else drawer from edit contact
+    //else drawer from edit contact (e.g. Make as contact flow)
 
-    // ✅ Update input fields
+    // ✅ Update input fields from active contact details
     const updatedInputFields = inputFiledsList.map((field) => {
       switch (field.label) {
-        case 'Display Name':
+        case 'Name':
           return {
             ...field,
-            value: activecustomerContactDetails.displayName || '',
-            error: false,
-          };
-        case 'Profile Name':
-          return {
-            ...field,
-            value: activecustomerContactDetails.profileName || '',
+            value: activecustomerContactDetails.name ?? '',
             error: false,
           };
         case 'Mobile Number':
@@ -193,13 +182,14 @@ export const useCustomerContactDrawer = ({
     // ✅ Update communication tags
     const updatedCommunicationTags = communicationTagList.map((tag) => ({
       ...tag,
-      status: activecustomerContactDetails.communicationPreferences.includes(
-        tag.text
-      ),
+      status: activecustomerContactDetails.communicationPreferences
+        ? activecustomerContactDetails.communicationPreferences.includes(
+            tag.text
+          )
+        : false,
     }));
-
     setCommunicationTags((prev) => [...updatedCommunicationTags]);
-  }, [open]);
+  }, [open, activecustomerContactDetails]);
 
   //Thread add contact (search for customers invite - useEffect)
   useEffect(() => {
@@ -243,10 +233,17 @@ export const useCustomerContactDrawer = ({
 
   useEffect(() => {
     if (addCustomerContactResponse?.isSuccess) {
-      toast.success('Added Successfully');
+      triggerToastMessage({
+        message: `Added Successfully`,
+        type: 'success',
+      });
+
       onClose();
     } else if (addCustomerContactResponse?.isError) {
-      toast.error('Failed to add as contact');
+      triggerToastMessage({
+        message: `Added Successfully`,
+        type: 'success',
+      });
     }
   }, [addCustomerContactResponse]);
   const handleSuccess = async () => {
@@ -258,24 +255,23 @@ export const useCustomerContactDrawer = ({
 
     const customerContact: CustomerContactDetailsProps = {
       id: activeId ? activeId : uuidv4(),
-      displayName: inputFields[0]?.value ?? '',
-      profileName: inputFields[1]?.value ?? '',
-      mobile: inputFields[2]?.value ?? '',
-      email: inputFields[3]?.value ?? '',
+      name: inputFields[0]?.value ?? '',
+      mobile: inputFields[1]?.value ?? '',
+      email: inputFields[2]?.value ?? '',
       communicationPreferences,
       isPlatForm: false,
       ...(open?.status === 'new' ? { new: true } : {}),
     };
     if (module !== 'comms') {
       // For Customer drawer and Grow
-      if (open?.status !== 'new' && !isEmpty(customerContact?.displayName)) {
+      if (open?.status !== 'new' && !isEmpty(customerContact?.name)) {
         await dispatch(editCustomersContact(customerContact));
         toast.success('Updated Successfully');
         if (module === 'customerDetails') {
           await dispatch(triggerCustomerSave());
         }
         onClose();
-      } else if (!isEmpty(customerContact?.displayName)) {
+      } else if (!isEmpty(customerContact?.name)) {
         // update the new customer to rtk store
         await dispatch(addCustomersContact(customerContact));
 
@@ -292,11 +288,10 @@ export const useCustomerContactDrawer = ({
       // For Comms
       addCustomerContact({
         body: {
-          mobile: customerContact?.mobile,
+          mobile: customerContact?.mobile ?? '',
           workspaceId: workspaceId,
           ...(customerContact?.email ? { email: customerContact?.email } : {}),
-          displayName: customerContact?.displayName,
-          profileName: customerContact?.profileName,
+          name: customerContact?.name ?? '',
           communicationPreferences: communicationPreferences,
           inviteId: customerSelection?.id,
         },
@@ -368,7 +363,7 @@ export const useCustomerContactDrawer = ({
   );
 
   // ✅ Toggle communication tag status
-  const toggleCommunicationTag = useCallback((index) => {
+  const toggleCommunicationTag = useCallback((index: number) => {
     setCommunicationTags((prev) =>
       prev.map((tag, i) =>
         i === index ? { ...tag, status: !tag.status } : tag
@@ -392,21 +387,70 @@ export const useCustomerContactDrawer = ({
     setInputFields((prev) => [...updatedFields]);
     // ❌ stop dispatch if validation fails
     if (hasError) return;
-    try {
-      await findCustomerContact({
-        params: {
-          phone: `${updatedFields[2]?.value ?? ''}`,
-          workspaceId: workspaceId,
-          sellerWorkspaceId: workspaceId,
-          ...(activeId && !activecustomerContactDetails?.new
-            ? { contactId: activeId }
-            : {}),
-        },
-      }).unwrap();
-      handleSuccess();
-    } catch (error: any) {
-      hasProcessedResponse.current = false;
-      toast.error(error?.data?.message || 'Failed to add as contact');
+    if (module === 'CustomerasContact') {
+      console.log('module contact trigger');
+      try {
+        const communicationPreferences = communicationTags
+          .filter((tag) => tag?.status)
+          .map((tag) => tag?.text);
+
+        const nameValue =
+          inputFields?.find((f) => f?.label === 'Name')?.value ??
+          activecustomerContactDetails?.name ??
+          activecustomerContactDetails?.companyName ??
+          '';
+        const emailValue =
+          inputFields?.find((f) => f?.label === 'Email ID')?.value ||
+          activecustomerContactDetails?.email ||
+          '';
+
+        await customerAsContactReq({
+          body: {
+            targetCustomerInviteId: activecustomerContactDetails?.customerId,
+            sourceCustomerInviteId: activecustomerContactDetails?.id,
+            communicationPreferences,
+            isActive: true,
+            ...(nameValue ? { name: nameValue } : {}),
+            ...(emailValue ? { email: emailValue } : {}),
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        }).unwrap();
+        triggerToastMessage({
+          message: `${activecustomerContactDetails?.name} added as contact`,
+          type: 'success',
+        });
+        onClose();
+      } catch (error: any) {
+        triggerToastMessage({
+          message:
+            error?.data?.message ||
+            `${activecustomerContactDetails?.name} failed to add as contact`,
+          type: 'error',
+        });
+      }
+    } else {
+      if (isSubmitting) return;
+      setIsSubmitting(true);
+      try {
+        await findCustomerContact({
+          params: {
+            phone: `${updatedFields[1]?.value ?? ''}`,
+            workspaceId: workspaceId,
+            sellerWorkspaceId: workspaceId,
+            ...(activeId && !activecustomerContactDetails?.new
+              ? { contactId: activeId }
+              : {}),
+          },
+        }).unwrap();
+        handleSuccess();
+      } catch (error: any) {
+        hasProcessedResponse.current = false;
+        toast.error(error?.data?.message || 'Failed to add as contact');
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -421,5 +465,7 @@ export const useCustomerContactDrawer = ({
     options,
     setSearchText,
     searchText,
+    activecustomerContactDetails,
+    isSubmitting,
   };
 };

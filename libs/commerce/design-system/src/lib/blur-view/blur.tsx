@@ -1,12 +1,12 @@
 import React from 'react';
 import { View } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 export default () => {
   return <View style={styles['blur']} />;
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   blur: {
     position: 'absolute',
     top: 0,

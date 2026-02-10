@@ -111,7 +111,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     text: string,
     variables: string[]
   ): string => {
-    return text.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
+    return text?.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
       const num = parseInt(numStr, 10);
       if (num >= 1 && num <= variables.length) {
         return `{{${variables[num - 1]}}}`;
@@ -348,15 +348,13 @@ export const BodyComponentWithMarkdown: React.FC<{
   // Hydrate the markdown value once from the fetched template body.
   useEffect(() => {
     const shouldHydrate =
-      (screen === 'edit' || screen === 'view' || screen === 'add') &&
-      markdownValue?.length === 0 &&
-      foundComponentBody &&
-      'text' in foundComponentBody;
+      screen === 'edit' || screen === 'view' || screen === 'add';
 
     if (shouldHydrate) {
-      setMarkdownValue(foundComponentBody.text);
+      setMarkdownValue(foundComponentBody?.text);
+      isInitialMount.current = false;
     }
-  }, [screen, foundComponentBody]);
+  }, [screen, foundComponentBody?.text]);
 
   useEffect(() => {
     const variables = examples.map((ex) => {

@@ -38,7 +38,6 @@ export interface Miscellaneous {
   version?: string;
   selectedCartTab: OrderImportSourceEnum;
   isZonoMoney: boolean;
-  navigateFunctions: NavigateFunctions;
   runTour?: boolean;
   activeKeyboardHandler: any;
   bottomTabBarHeight: number;
@@ -52,42 +51,30 @@ export interface Miscellaneous {
   fromSellerAction: boolean;
   isAssignTags: boolean;
   successOrderModal: SuccessOrderModal;
+  turnoverInvoiceSuccessModal: TurnoverInvoiceSuccessModal;
+  schemeType: 'POINTS' | 'VALUE';
+  growQueryType: string;
+  growQueryConversationThread: {
+    startTimeToken: string;
+    endTimeToken: string;
+    channelId: string;
+    isGrowConversation: boolean;
+  };
+  threadSummaryTimeRange: ThreadSummaryTimeRange;
 }
+
+export type ThreadSummaryTimeRange =
+  | 'LAST_24_HOURS'
+  | 'LAST_3_DAYS'
+  | 'LAST_7_DAYS'
+  | 'LAST_15_DAYS'
+  | 'LAST_30_DAYS'
+  | 'LAST_60_DAYS';
 
 export interface AppParams {
   route: string;
   queryParams: string;
   cartCount?: number;
-}
-
-export interface NavigateFunctions {
-  navigateToOrders: () => void;
-  navigateToUploadOrderFromCreateOrderDropdown: () => void;
-  navigateToManualOrderFromCreateOrderDropdown: () => void;
-  navigateToCustomersManualOrder: () => void;
-  navigateToCustomersUploadOrder: () => void;
-  navigateToCreateManualReturn: () => void;
-  navigateToCustomerCreateManualReturn: () => void;
-  navigateToTrackPO: () => void;
-  navigateToCreateUploadReturn: () => void;
-  navigateToCustomerCreateUploadReturn: () => void;
-  navigateToUploadCustomers: () => void;
-  navigateToBeatPlans: () => void;
-  navigateToSegments: () => void;
-  navigateToSalesTeam: () => void;
-  navigateToCustomers: () => void;
-  navigateToGroupSegments: () => void;
-  navigateToSegmentDetails: () => void;
-  navigateToCreateSegment: () => void;
-  navigateToSyncCustomers: () => void;
-  navigateToUploadProducts: () => void;
-  navigateToUploadProductsHistory: () => void;
-  navigateToUploadCustomersHistory: () => void;
-  navigateToUploadDivisions: () => void;
-  navigateToUploadHeadDivisions: () => void;
-  navigateToUploadSchemes: () => void;
-  navigateToUploadCfa: () => void;
-  navigateToUploadLedgers: () => void;
 }
 
 export interface SharedIntent {
@@ -113,4 +100,12 @@ export interface SuccessOrderModal {
     orderNo?: string;
     customerName?: string;
   };
+}
+
+export interface TurnoverInvoiceSuccessModal {
+  isOpen: boolean;
+  invoiceNumber?: string;
+  contributionValue?: string;
+  status?: 'APPROVED' | 'REJECTED';
+  rejectionReason?: string;
 }

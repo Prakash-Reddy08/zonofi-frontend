@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
+import { colors } from '@zonofi/shared';
 
 import {
   CustomSvg,
@@ -9,7 +10,6 @@ import {
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { getFormattedAmount } from '@zonofi/common';
 import { GetString } from '@zonofi/zo-components';
 
 import {
@@ -49,14 +49,20 @@ const ValueChip: React.FC<{
   variant?: 'default' | 'plus';
   ellipsis?: boolean;
 }> = ({ text, variant = 'default', ellipsis = false }) => {
+  const backGrounds = colors.productTagColors;
+  const bgColor = backGrounds[text.length % backGrounds.length];
+
   return (
     <span
-      className={`turnover-scheme-details-drawer__value-chip turnover-scheme-details-drawer__value-chip--${variant} ${
+      className={`turnover-scheme-details-drawer__value-chip primary-font-regular turnover-scheme-details-drawer__value-chip--${variant} ${
         ellipsis ? 'turnover-scheme-details-drawer__value-chip--ellipsis' : ''
       }`}
+      style={{
+        backgroundColor: variant !== 'plus' ? bgColor.background : '',
+      }}
       title={text}
     >
-      <GetString text={text} fontSize="12px" fontStyle="regular" />
+      {text}
     </span>
   );
 };
@@ -184,7 +190,7 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const { summary, rules, slabs, fileNames, isLoading } =
+  const { summary, rules, schemeType, actions, fileNames, isLoading } =
     useTurnoverSchemeDetailsDrawer({
       schemeId,
     });
@@ -271,6 +277,16 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
         <div className="turnover-scheme-details-drawer__content">
           {selectedTab === 0 ? (
             <div className="turnover-scheme-details-drawer__details">
+              {isLoading ? (
+                <div className="turnover-scheme-details-drawer__loading">
+                  <GetString
+                    text="Loading scheme details..."
+                    fontSize="14px"
+                    fontStyle="regular"
+                    fontColor="#667085"
+                  />
+                </div>
+              ) : null}
               <div className="turnover-scheme-details-drawer__card">
                 <div className="turnover-scheme-details-drawer__card-title">
                   <GetString
@@ -387,94 +403,110 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
               <div className="turnover-scheme-details-drawer__card">
                 <div className="turnover-scheme-details-drawer__card-title">
                   <GetString
-                    text="Slabs"
+                    text="Actions"
                     fontSize="16px"
                     fontStyle="semibold"
                   />
                 </div>
                 <div className="turnover-scheme-details-drawer__card-subtitle">
                   <GetString
-                    text="Added slabs for the scheme"
+                    text="Defined reward rules based on purchase quantity and invoice value."
                     fontSize="13px"
                     fontStyle="regular"
                     fontColor="#667085"
                   />
                 </div>
 
-                <div className="turnover-scheme-details-drawer__slabs">
-                  {slabs.map((slab) => (
-                    <div
-                      key={slab.slabId}
-                      className={`turnover-scheme-details-drawer__slab-card turnover-scheme-details-drawer__slab-card--${slab.slabId}`}
-                    >
-                      <div className="turnover-scheme-details-drawer__slab-header">
-                        <GetString
-                          text={slab.slabName}
-                          fontSize="14px"
-                          fontStyle="semibold"
-                        />
-                      </div>
-
-                      <div className="turnover-scheme-details-drawer__slab-fields">
-                        <div className="turnover-scheme-details-drawer__field">
-                          <div className="turnover-scheme-details-drawer__field-label">
-                            <GetString
-                              text="Amount"
-                              fontSize="12px"
-                              fontStyle="regular"
-                              fontColor="#98A2B3"
-                            />
-                          </div>
-                          <div className="turnover-scheme-details-drawer__input">
-                            <span className="turnover-scheme-details-drawer__rupee">
-                              <GetString
-                                text="₹"
-                                fontSize="14px"
-                                fontStyle="regular"
-                                fontColor="#98A2B3"
-                              />
-                            </span>
-                            <span>
-                              <GetString
-                                text={getFormattedAmount(
-                                  slab.reachAmount * 100
-                                ).replace(/^₹\s?/, '')}
-                                fontSize="14px"
-                                fontStyle="regular"
-                                fontColor="#101828"
-                              />
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="turnover-scheme-details-drawer__field">
-                          <div className="turnover-scheme-details-drawer__field-label">
-                            <GetString
-                              text="Reward"
-                              fontSize="12px"
-                              fontStyle="regular"
-                              fontColor="#98A2B3"
-                            />
-                          </div>
-                          <div className="turnover-scheme-details-drawer__input">
-                            <img
-                              src={SHARED_SVGS.StarIconNew}
-                              className="turnover-scheme-details-drawer__reward-icon"
-                              alt=""
-                            />
-                            <span>
-                              <GetString
-                                text={slab.rewardTitle}
-                                fontSize="14px"
-                                fontStyle="regular"
-                                fontColor="#101828"
-                              />
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+                <div
+                  className={`turnover-scheme-details-drawer__actions-table ${
+                    schemeType === 'POINTS'
+                      ? 'turnover-scheme-details-drawer__actions-table--points'
+                      : 'turnover-scheme-details-drawer__actions-table--value'
+                  }`}
+                >
+                  <div className="turnover-scheme-details-drawer__actions-header">
+                    <div className="turnover-scheme-details-drawer__actions-cell turnover-scheme-details-drawer__actions-cell--header">
+                      <GetString
+                        text="Purchase Quantity"
+                        fontSize="12px"
+                        fontStyle="regular"
+                        fontColor="#667085"
+                      />
                     </div>
-                  ))}
+                    <div className="turnover-scheme-details-drawer__actions-cell turnover-scheme-details-drawer__actions-cell--header">
+                      <GetString
+                        text={
+                          schemeType === 'POINTS' ? 'Points' : 'Evaluation Rule'
+                        }
+                        fontSize="12px"
+                        fontStyle="regular"
+                        fontColor="#667085"
+                      />
+                    </div>
+                    <div className="turnover-scheme-details-drawer__actions-cell turnover-scheme-details-drawer__actions-cell--header turnover-scheme-details-drawer__actions-cell--right">
+                      <GetString
+                        text={
+                          schemeType === 'POINTS'
+                            ? 'Quantity Multiplier'
+                            : 'Amount'
+                        }
+                        fontSize="12px"
+                        fontStyle="regular"
+                        fontColor="#667085"
+                      />
+                    </div>
+                  </div>
+
+                  {(actions?.length ?? 0) === 0 ? (
+                    <div className="turnover-scheme-details-drawer__actions-empty">
+                      <GetString
+                        text="No actions added"
+                        fontSize="14px"
+                        fontStyle="regular"
+                        fontColor="#98A2B3"
+                      />
+                    </div>
+                  ) : (
+                    actions.map((action) => (
+                      <div
+                        key={action.id}
+                        className="turnover-scheme-details-drawer__actions-row"
+                      >
+                        <div className="turnover-scheme-details-drawer__actions-cell">
+                          <GetString
+                            text={String(action.purchaseQuantity)}
+                            fontSize="14px"
+                            fontStyle="regular"
+                            fontColor="#101828"
+                          />
+                        </div>
+                        <div className="turnover-scheme-details-drawer__actions-cell">
+                          <GetString
+                            text={
+                              schemeType === 'POINTS'
+                                ? (action.pointsLabel ?? '-')
+                                : (action.evaluationRuleLabel ?? '-')
+                            }
+                            fontSize="14px"
+                            fontStyle="regular"
+                            fontColor="#101828"
+                          />
+                        </div>
+                        <div className="turnover-scheme-details-drawer__actions-cell turnover-scheme-details-drawer__actions-cell--right">
+                          <GetString
+                            text={
+                              schemeType === 'POINTS'
+                                ? (action.quantityMultiplierLabel ?? '-')
+                                : (action.amountLabel ?? '-')
+                            }
+                            fontSize="14px"
+                            fontStyle="regular"
+                            fontColor="#101828"
+                          />
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             </div>

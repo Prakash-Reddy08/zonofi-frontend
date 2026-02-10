@@ -366,9 +366,57 @@ export const tallyCustomersGroupRequestPayload = (companyName?: string) => `
     </BODY>
 </ENVELOPE>`;
 
+const getTaxLedgerEntriesXml = (
+  order: GetSalesOrderResponse,
+  taxMapping?: Record<string, string>,
+  escapeXml?: (str: string) => string
+): string => {
+  if (!taxMapping || !(order as any)?.taxRates) return '';
+
+  const escape = escapeXml || ((str: string) => str);
+  const taxEntries: Array<{ ledgerName: string; amount: number }> = [];
+  const taxRates = (order as any)?.taxRates;
+
+  if (Array.isArray(taxRates)) {
+    taxRates.forEach((taxRate: any) => {
+      const categoryCode = `${taxRate?.type ?? ''}-${taxRate?.rate ?? ''}`;
+      if (categoryCode && taxMapping[categoryCode]) {
+        taxEntries.push({
+          ledgerName: taxMapping[categoryCode],
+          amount: Number(taxRate?.amount || 0),
+        });
+      }
+    });
+  } else if (taxRates) {
+    Object.values(taxRates).forEach((taxCategory: any) => {
+      Object.values(taxCategory).forEach((taxRate: any) => {
+        const categoryCode = taxRate?.categoryCode;
+        if (categoryCode && taxMapping[categoryCode]) {
+          taxEntries.push({
+            ledgerName: taxMapping[categoryCode],
+            amount: Number(taxRate?.amount || 0),
+          });
+        }
+      });
+    });
+  }
+
+  return taxEntries
+    .map(
+      ({ ledgerName, amount }) => `
+                                        <LEDGERENTRIES.LIST>
+                                        <LEDGERNAME>${escape(ledgerName)}</LEDGERNAME>
+                                        <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                                        <AMOUNT>${toMajorCurrency(amount)}</AMOUNT>
+                                    </LEDGERENTRIES.LIST>`
+    )
+    .join('');
+};
+
 export const getTallySalesOrderInsert = (
   orders: GetSalesOrderResponse[],
-  companyName: string
+  companyName: string,
+  taxMapping?: Record<string, string>
 ) => {
   const escapeXml = (str: string) => {
     return str
@@ -420,7 +468,9 @@ export const getTallySalesOrderInsert = (
                                     <REFERENCE>${
                                       order?.refOrderNumber
                                     }</REFERENCE>
-      
+                                    <PRICELEVEL>${order?.priceListCode}</PRICELEVEL>
+                                    <COUNTRYOFRESIDENCE>${order?.country || 'India'}</COUNTRYOFRESIDENCE>
+                                    <PLACEOFSUPPLY>${order?.shippingAddress?.state || ''}</PLACEOFSUPPLY>
                                     ${order.lines
                                       .map(
                                         (item) => `
@@ -429,10 +479,12 @@ export const getTallySalesOrderInsert = (
                                           item?.name || ''
                                         )}</STOCKITEMNAME>
                                         <RATE>${toMajorCurrency(
-                                          Number(item?.listPrice)
+                                          Number(
+                                            item?.unitPrice || item?.unitePrice
+                                          )
                                         )}${item?.uom || ''}</RATE>
                                         <AMOUNT>-${toMajorCurrency(
-                                          Number(item?.linePrice)
+                                          Number(item?.discountedLinePrice)
                                         )}</AMOUNT>
                                         <ACTUALQTY>${item?.quantity}${
                                           item?.uom || ''
@@ -440,6 +492,7 @@ export const getTallySalesOrderInsert = (
                                         <BILLEDQTY>${item?.quantity}${
                                           item?.uom || ''
                                         }</BILLEDQTY>
+                                        <DISCOUNT>${item?.discountPercent || '0'}</DISCOUNT>
                                         <BATCHALLOCATIONS.LIST> 
                                             <GODOWNNAME>${
                                               order?.cfaCode
@@ -448,11 +501,11 @@ export const getTallySalesOrderInsert = (
                                               Number(item?.linePrice)
                                             )}</AMOUNT>
                                             <ACTUALQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</ACTUALQTY>
+                                              item?.uom || ''
+                                            }</ACTUALQTY>
                                             <BILLEDQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</BILLEDQTY>
+                                              item?.uom || ''
+                                            }</BILLEDQTY>
                                             <ORDERDUEDATE JD="45626" P="${
                                               order?.date
                                             }">${order?.date}</ORDERDUEDATE>
@@ -461,15 +514,30 @@ export const getTallySalesOrderInsert = (
                                     `
                                       )
                                       .join('')}
+                                    ${(() => {
+                                      const taxLedgerEntriesXml =
+                                        getTaxLedgerEntriesXml(
+                                          order,
+                                          taxMapping,
+                                          escapeXml
+                                        );
+                                      const hasTaxLedgers =
+                                        taxLedgerEntriesXml.trim().length > 0;
+                                      const amount = hasTaxLedgers
+                                        ? order?.subTotalWithTax
+                                        : order?.subTotal;
+                                      return `
                                         <LEDGERENTRIES.LIST>
                                         <LEDGERNAME>${escapeXml(
                                           order?.customerFirmName || ''
                                         )}</LEDGERNAME>
                                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                         <AMOUNT>-${toMajorCurrency(
-                                          Number(order?.total)
+                                          Number(amount)
                                         )}</AMOUNT>
                                     </LEDGERENTRIES.LIST>
+                                    ${taxLedgerEntriesXml}`;
+                                    })()}
                                 </VOUCHER>
                             </TALLYMESSAGE>
                             `

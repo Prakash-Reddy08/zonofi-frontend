@@ -230,7 +230,12 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
               CamId={id}
               item={{ name: item?.name, id }}
               height={'auto'}
-              width={audienceType === 'Dynamic Segments' ? '240px' : '200px'}
+              width={
+                audienceType === 'Dynamic Algo' ||
+                audienceType === 'Dynamic Rule'
+                  ? '240px'
+                  : '200px'
+              }
             />
           </div>
         ),
@@ -266,6 +271,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
       </div>
     );
   };
+
+  console.log('audienceType', audienceType);
 
   return (
     <div className="customer-products-list">
@@ -482,7 +489,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                       ...(audienceType === 'Customers'
                         ? { customerIds: selectedIds }
                         : {}),
-                      ...(audienceType === 'Dynamic Segments'
+                      ...(audienceType === 'Dynamic Algo' ||
+                      audienceType === 'Dynamic Rule'
                         ? { segmentIds: selectedIds }
                         : {}),
                       ...(audienceType === 'Routes' ||

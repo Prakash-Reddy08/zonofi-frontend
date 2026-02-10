@@ -11,7 +11,8 @@ interface SearchSelectAudienceDrawerProps {
   audienceType:
     | 'Routes'
     | 'Customers'
-    | 'Dynamic Segments'
+    | 'Dynamic Algo'
+    | 'Dynamic Rule'
     | 'Segments'
     | 'Life Cycles';
   setAudienceIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -33,6 +34,7 @@ export const SearchSelectAudienceDrawer: React.FC<
   assignedAudienceIds,
   isMappingLoading = false,
 }) => {
+  console.log('audienceType', audienceType);
   return (
     <DrawerWrapperNew
       width="auto"
@@ -41,11 +43,15 @@ export const SearchSelectAudienceDrawer: React.FC<
       variant="default"
     >
       <div className="search-select-audience-drawer">
-        {audienceType === 'Dynamic Segments' && (
+        {(audienceType === 'Dynamic Algo' ||
+          audienceType === 'Dynamic Rule') && (
           <DynamicSegmentsScreen
             onChange={(key: string, val: any) => {
               setAudienceIds(val);
             }}
+            showFooter={false}
+            fromDetails={true}
+            selectedTab={audienceType === 'Dynamic Rule' ? 0 : 1}
             dynamicSegmentIds={audienceIds}
           />
         )}
@@ -61,10 +67,10 @@ export const SearchSelectAudienceDrawer: React.FC<
             }}
             selectedTab={
               audienceType === 'Segments'
-                ? 1
+                ? 2
                 : audienceType === 'Routes'
-                  ? 2
-                  : 3
+                  ? 3
+                  : 4
             }
             fromCreate={false}
             onClose={onClose}

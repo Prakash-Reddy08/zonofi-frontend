@@ -137,6 +137,8 @@ export const CustomerListScreen: React.FC = () => {
                     titleKey="name"
                     fallbackKeys={['companyName', 'supplierName']}
                     dividerStyle={'customer-card-divider'}
+                    selectionMode={'null'}
+                    needArrowRight={false}
                   />
                 ))}
                 <div ref={lastItemRef} className="customer-last-item" />

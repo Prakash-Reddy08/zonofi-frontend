@@ -94,6 +94,7 @@ export enum CampaignMessageEnum {
   IMPRESSIONS = 'IMPRESSIONS',
   error = 'error',
   ERROR_2 = 'error',
+  isCompleted = 'isCompleted',
 }
 
 export enum AdSource {
@@ -108,9 +109,9 @@ export interface campaignBotsType {
 }
 
 export enum RepeatTypeEnum {
-  DAY = 'Day',
-  WEEK = 'Week',
-  MONTH = 'Month',
+  DAY = 'DAY',
+  WEEK = 'WEEK',
+  MONTH = 'MONTH',
   // YEAR = 'YEAR',
 }
 
@@ -257,6 +258,8 @@ export interface CampaignItem {
   };
   name: string;
   isCTWAEnabled?: boolean;
+  isRecurring?: boolean;
+  scheduleScope?: 'CAMPAIGN' | 'CUSTOMER';
   customers?: customer[];
   adSource?: AdSource;
   description: string;
@@ -431,8 +434,9 @@ export interface CampaignDetails {
   adSource?: AdSource;
   source: string;
   botId: string;
-  audienceType: 'static' | 'dynamic';
-  schedule: CampaignScheduleDetails;
+  audienceType: 'static' | 'dynamic' | 'dynamic_algo' | 'dynamic_rule';
+  schedules: CampaignScheduleDetails[];
+  scheduleScope: 'CAMPAIGN' | 'CUSTOMER';
   imagePreview: string;
   isCTWAEnabled: boolean;
   productVariants: Product[];
@@ -459,10 +463,12 @@ export interface CampaignScheduleDetails {
   endDate: string;
   repeatFrequency: number;
   repeatType: string;
-  weekDays: null;
-  triggerOnDay: null;
+  weekDays: string;
+  triggerOnDay: string;
   isActive: number;
   scheduleId: string;
+  customerId: string;
+  triggerOnWeekDay: string;
 }
 
 export interface CampaignFunnelDetails {
@@ -947,6 +953,20 @@ export interface CampaignReportRequest {
   groupBy: 'dateRange' | 'overall';
 }
 
+export interface CampaignFrequency {
+  startDate: any;
+  startTime: any;
+  repeatFrequency: string;
+  repeatType: RepeatTypeEnum;
+  endDate: any;
+  weekDays: string;
+  isTriggerOnDay: boolean;
+  triggerOnDay: string;
+  triggerOnWeekDay: string;
+  inviteId?: string;
+  index?: number;
+}
+
 export interface CampaignDataProps {
   campaignName: string;
   campaignDescription: string;
@@ -973,6 +993,7 @@ export interface CampaignDataProps {
   publishNow: boolean;
   status?: PublishStatus;
   messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
+  scheduleCustomerLevel?: boolean;
   template?: WhatsappTemplateData;
   whatsAddEnabled?: boolean;
   AddId?: string;
@@ -990,6 +1011,10 @@ export interface CampaignDataProps {
   productsData?: Product[];
   adSource?: AdSource;
   botEnable?: boolean;
+  openCampaignReccurence?: {
+    open: boolean;
+    id: string;
+  };
   botLibraryId?: string;
   isBotEdit?: boolean;
   headerDetails?: {
@@ -1003,7 +1028,13 @@ export interface CampaignDataProps {
     triggers: string;
     botId: string;
   };
-  audienceType?: 'static' | 'dynamic' | 'ctwa' | 'events';
+  audienceType?:
+    | 'static'
+    | 'dynamic_algo'
+    | 'dynamic_rule'
+    | 'dynamic'
+    | 'ctwa'
+    | 'events';
   footerText?: string;
   isfooterIncludes?: boolean;
   teamMemberEnable?: boolean;
@@ -1020,17 +1051,8 @@ export interface CampaignDataProps {
   customerSegmentIds?: string[];
   routeIds?: string[];
   lifecycleIds?: string[];
-  campaignFrequency?: {
-    startDate: any;
-    startTime: any;
-    repeatFrequency: string;
-    repeatType: RepeatTypeEnum;
-    endDate: any;
-    weekDays: string;
-    isTriggerOnDay: boolean;
-    triggerOnDay: string;
-    triggerOnWeekDay: string;
-  };
+  customerLevelCampaignFrequency?: CampaignFrequency[];
+  campaignFrequency?: CampaignFrequency;
 }
 
 export interface CreateTrialCampaignRequest {
@@ -1086,20 +1108,19 @@ export interface CampaignAttemptCustomer {
   stats?: MetricData;
   firstName?: string;
   firmName?: string;
-  customerName?: string;
   phoneNumber?: string;
   mobileNo?: string;
   customerCode: string;
   lastName?: string;
   id: string;
-
+  schedule?: string;
   sNo?: string;
-
   sent?: JSX.Element;
-  name: JSX.Element;
+  customerName?: JSX.Element;
   impressions?: JSX.Element;
   engaged?: JSX.Element;
   ordered?: JSX.Element;
+  isCompleted?: JSX.Element;
   isFooter?: boolean;
   addedDate?: string;
 }
@@ -1166,7 +1187,7 @@ export interface DeleteCampaignAudienceRequest {
   workspaceId: string;
   sellerWorkspaceId?: string;
   body: {
-    audienceType: 'static' | 'dynamic';
+    audienceType: 'static' | 'dynamic' | 'dynamic_rule' | 'dynamic_algo';
     customerGroupIds?: string[];
     dynamicSegmentIds?: string[];
     customerIds?: string[];
@@ -1237,5 +1258,42 @@ export interface CampaignTeamMembersRequest {
     pageNo: number;
     pageSize: number;
     searchKey?: string;
+  };
+}
+
+export interface CustomerStatsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    campaignId: string;
+    pageNo: number;
+    pageSize: number;
+  };
+  attemptId: string;
+  blockId: string;
+}
+
+export interface CustomerStatsResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    attemptId: string;
+    blockId: string;
+    customers: {
+      sNo: number;
+      customerId: string;
+      customerName: string;
+      contactName: string;
+      phone: string;
+      sent: number;
+      delivered: number;
+      seen: number;
+      engaged: number;
+    }[];
+    pagination: {
+      page: number;
+      pageSize: number;
+      total: number;
+      totalPages: number;
+    };
   };
 }

@@ -3,6 +3,7 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -61,6 +62,7 @@
   position: relative;
   width: 100%;
   box-sizing: border-box;
+  margin-bottom: 8px;
 
   &-header {
     display: flex;
@@ -147,7 +149,7 @@
   position: relative;
   align-self: stretch;
   min-height: 100%;
-  
+
   // Vertical line - spans full height of container
   &::before {
     content: '';
@@ -185,6 +187,7 @@
   margin-left: 0;
   border: 1px solid transparent;
   transition: all 0.2s ease;
+  box-sizing: border-box;
 
   // Horizontal connector line for each rule - connects to vertical line
   &::before {
@@ -207,7 +210,7 @@
   &.dragging {
     background-color: #ebf6fd;
     box-shadow: 0 4px 12px rgba(50, 167, 232, 0.25);
-    border-color: #32A7E8;
+    border-color: #32a7e8;
     z-index: 100;
   }
 }
@@ -319,11 +322,11 @@
         gap: 4px;
         align-items: center;
         overflow: hidden;
-        
+
         .tag-item {
           flex-shrink: 0;
           max-width: 120px;
-          
+
           span {
             overflow: hidden;
             text-overflow: ellipsis;
@@ -388,7 +391,6 @@
   cursor: pointer;
 }
 
-
 .scheme-rule-group-divider-container {
   position: relative;
   display: flex;
@@ -427,10 +429,12 @@
   cursor: pointer;
   font-family: 'Segoe-UI-SemiBold', sans-serif;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 20px;
   color: #32a7e8;
-  transition: background-color 0.2s, opacity 0.2s;
+  transition:
+    background-color 0.2s,
+    opacity 0.2s;
 
   &:hover:not(:disabled) {
     background-color: rgba(50, 167, 232, 0.05);
@@ -459,6 +463,8 @@
 
   &.scheme-add-group-button {
     margin-top: 0;
+    justify-content: start;
+    max-width: 110px;
   }
 }
 
@@ -483,7 +489,6 @@
   width: 100%;
   box-sizing: border-box;
 }
-
 
 // Sub-group divider
 .scheme-rule-sub-group-divider-container {
@@ -629,11 +634,11 @@
     overflow-y: auto;
     font-family: 'Segoe-UI-VF';
 
-    &-item {
-      &:hover {
-        background-color: #ebf6fd;
-      }
-    }
+    // &-item {
+    //   &:hover {
+    //     background-color: #ebf6fd;
+    //   }
+    // }
 
     .category-option {
       width: 100%;
@@ -649,7 +654,7 @@
       align-items: center;
 
       &:hover {
-        background-color: #f3f4f6;
+        background-color: #ebf6fd;
       }
 
       &.selected {
@@ -780,16 +785,16 @@
     overflow-y: auto;
     font-family: 'Segoe-UI-VF';
 
-    &-item {
-      &:hover {
-        background-color: #ebf6fd;
-      }
-    }
+    // &-item {
+    //   &:hover {
+    //     background-color: #ebf6fd;
+    //   }
+    // }
 
     .segment-folder-item {
       display: flex;
       align-items: center;
-      padding: 10px 16px;
+      padding: 8px 16px;
       cursor: pointer;
       transition: all 0.2s;
       gap: 8px;
@@ -831,7 +836,7 @@
     .segment-option {
       display: flex;
       align-items: center;
-      padding: 10px 16px;
+      padding: 8px 16px;
       cursor: pointer;
       font-size: 14px;
       color: #000;
@@ -839,7 +844,7 @@
       gap: 8px;
 
       &:hover {
-        background-color: #f3f4f6;
+        background-color: #ebf6fd;
       }
 
       img {
@@ -859,14 +864,16 @@
   .frequency-number-input {
     width: 100%;
     box-sizing: border-box;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
 
     &:hover {
       border-color: #b0b0b0;
     }
 
     &:focus {
-      border-color: #32A7E8;
+      border-color: #32a7e8;
       box-shadow: 0 0 0 3px rgba(50, 167, 232, 0.1);
     }
 
@@ -880,6 +887,7 @@
       -webkit-appearance: none;
       margin: 0;
     }
+
     -moz-appearance: textfield;
   }
 }
@@ -891,7 +899,7 @@
     font-size: 14px;
     line-height: 20px;
     color: #454545;
-    margin-bottom: 4px;
+    margin-bottom: 0px;
     display: block;
     font-family: 'Segoe-UI-VF';
   }
@@ -1002,6 +1010,7 @@
     display: flex;
     flex-direction: column;
     font-family: 'Segoe-UI-VF';
+    min-width: 310px;
 
     .product-search-container {
       border-bottom: 1px solid #f0f0f0;
@@ -1037,7 +1046,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 8px 2px;
+        padding: 0px 2px;
 
         .product-select-all {
           display: flex;
@@ -1049,7 +1058,7 @@
         .product-selection-info {
           display: flex;
           align-items: center;
-          gap: 6px;
+          gap: 2px;
         }
       }
     }
@@ -1072,7 +1081,7 @@
       .product-option {
         display: flex;
         align-items: center;
-        padding: 8px;
+        padding: 8px 10px;
         cursor: pointer;
         font-size: 14px;
         color: #000;
@@ -1081,7 +1090,7 @@
         border-bottom: 1px solid #f0f0f0;
 
         &:hover {
-          background-color: #f3f4f6;
+          background-color: #ebf6fd;
         }
 
         &.selected {
@@ -1126,7 +1135,7 @@
           flex: 1;
           display: flex;
           flex-direction: column;
-          gap: 2px;
+          gap: 0px;
           min-width: 0;
 
           .product-name {
@@ -1153,4 +1162,3 @@
     }
   }
 }
-

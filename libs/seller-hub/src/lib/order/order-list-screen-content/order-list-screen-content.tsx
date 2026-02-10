@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './order-list-screen-content.scss';
 import {
   APP_TYPE,
@@ -7,9 +7,11 @@ import {
   OrderDataResponse,
   Product,
   TeamMember,
-  getAppState,
   getSearchParameter,
   useAppSelector,
+  getSendType,
+  getSelectedItemIds,
+  getAppType,
 } from '@zonofi/zono-money-store';
 import { useScroll } from '../../hooks';
 import {
@@ -23,10 +25,17 @@ import {
 } from '../../components';
 import { OrderCard } from '../order-card';
 import { useOrderList } from '../hooks';
-import { SearchConfig } from '../../constants';
-import { useLocation } from 'react-router-dom';
+import {
+  FIELD_OPS_ROUTES,
+  SearchConfig,
+  SELLER_WEBAPP_ROUTES,
+} from '../../constants';
+import { CommonButton } from '../../components';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 export interface OrderListScreenContentProps {
+  setOrderData?: React.Dispatch<React.SetStateAction<OrderDataResponse[]>>;
   searchResult?:
     | OrderDataResponse[]
     | CustomerData[]
@@ -38,11 +47,13 @@ export interface OrderListScreenContentProps {
 }
 
 export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
+  setOrderData = () => {},
   searchResult = [],
   setShowSearch = () => {},
   searchConfig = {} as SearchConfig,
   setShowFilter = () => {},
 }) => {
+  const navigate = useNavigate();
   const path = useLocation().pathname;
   const {
     ordersData,
@@ -56,8 +67,10 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
     chips,
   } = useOrderList();
 
-  const appState = useAppSelector(getAppState);
+  const apptype = useAppSelector(getAppType);
   const searchParameter = useAppSelector(getSearchParameter);
+  const sendType = useAppSelector(getSendType);
+  const selectedOrderIds = useAppSelector(getSelectedItemIds);
 
   const dataToRender =
     searchParameter?.parameterId === 'searchKeyword' &&
@@ -66,16 +79,20 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
       ? searchResult
       : ordersData;
 
+  useEffect(() => {
+    setOrderData((dataToRender as OrderDataResponse[]) ?? []);
+  }, [dataToRender]);
+
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
 
   const searchProp =
-    appState === APP_TYPE.FIELDS_OPS
+    apptype === APP_TYPE.FIELDS_OPS
       ? { search: searchComponents({ searchConfig, setShowSearch }) }
       : undefined;
 
   const filter =
-    appState === APP_TYPE.FIELDS_OPS
+    apptype === APP_TYPE.FIELDS_OPS
       ? {
           icon: (
             <div className="filter">
@@ -90,55 +107,69 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
         }
       : undefined;
 
+  const onContinuePress = () => {
+    const routeToNavigate =
+      apptype === APP_TYPE.SELLER_HUB ? SELLER_WEBAPP_ROUTES : FIELD_OPS_ROUTES;
+    navigate(routeToNavigate.VIEW_SELECTED_ORDERS);
+  };
+
   return (
-    <div
-      className="order-list-content"
-      ref={scrollRef}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onScroll={onScroll}
-    >
-      <ChipFilters
-        sections={chips}
-        chipFilterStyles={{
-          marginTop: '-12px',
-          marginLeft: '-16px',
-          alignSelf: 'flex-start',
-          width: 'calc(100% + 32px)',
-          position: 'sticky',
-          top: '-16px',
-          left: '-16px',
-          ...(appState === APP_TYPE.FIELDS_OPS &&
-            searchConfig?.enabled && { padding: 0 }),
-        }}
-        setShowSearch={setShowSearch}
-        filter={filter}
-        {...(searchProp && searchProp)}
-      />
-      {isLoading ? (
-        <ListSkeleton className="order-list-screen-skeleton" />
-      ) : dataToRender?.length > 0 ? (
-        <>
-          {(dataToRender as OrderDataResponse[])?.map(
-            (orderItem: OrderDataResponse) => (
-              <OrderCard
-                key={orderItem.id}
-                orderItem={orderItem}
-                onOrderItemPress={onOrderItemPress}
-              />
-            )
-          )}
-          <div ref={lastItemRef} />
-          {!isEndOfList && <SpinnerLoader />}
-          {isEndOfList && <EndListView />}
-        </>
-      ) : (
-        <EmptyStateView
-          imageSrc={emptyStateMap[lastPath as string]?.image}
-          message={emptyStateMap[lastPath as string]?.message}
+    <>
+      <div
+        className="order-list-content"
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onScroll={onScroll}
+      >
+        <ChipFilters
+          sections={chips}
+          chipFilterStyles={{
+            marginTop: '-12px',
+            marginLeft: '-16px',
+            alignSelf: 'flex-start',
+            width: 'calc(100% + 32px)',
+            position: 'sticky',
+            top: '-16px',
+            left: '-16px',
+            ...(apptype === APP_TYPE.FIELDS_OPS &&
+              searchConfig?.enabled && { padding: 0 }),
+          }}
+          setShowSearch={setShowSearch}
+          filter={filter}
+          {...(searchProp && searchProp)}
         />
+        {isLoading ? (
+          <ListSkeleton className="order-list-screen-skeleton" />
+        ) : isEmpty(dataToRender) ? (
+          <EmptyStateView
+            imageSrc={emptyStateMap[lastPath as string]?.image}
+            message={emptyStateMap[lastPath as string]?.message}
+          />
+        ) : (
+          <>
+            {(dataToRender as OrderDataResponse[])?.map(
+              (orderItem: OrderDataResponse) => (
+                <OrderCard
+                  key={orderItem.id}
+                  item={orderItem}
+                  onOrderItemPress={onOrderItemPress}
+                  showSelection={sendType?.length !== 0}
+                />
+              )
+            )}
+            <div ref={lastItemRef} />
+            {!isEndOfList && <SpinnerLoader />}
+            {isEndOfList && <EndListView />}
+          </>
+        )}
+      </div>
+      {selectedOrderIds?.length > 0 && (
+        <div className="continue-bottom-button">
+          <CommonButton text="View Selected Orders" onPress={onContinuePress} />
+        </div>
       )}
-    </div>
+    </>
   );
 };

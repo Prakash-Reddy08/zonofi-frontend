@@ -163,6 +163,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.TURNOVER_SCHEMES]: undefined,
     [SiftScreenEnum.TURNOVER_SCHEME_DETAILS]: undefined,
     [SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS]: undefined,
+    [SiftScreenEnum.CUSTOEMER_CONTACT_SELECTION]: undefined,
     [SiftScreenEnum.TURNOVER_PENDING_INVOICES]: undefined,
     [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
       taskStatus: [
@@ -774,6 +775,10 @@ export const filtersSlice = createSlice({
       };
       state.appliedMobileFilters[screen] = {};
     },
+    clearSearch(state) {
+      state.searchActive = false;
+      state.searchKey = '';
+    },
   },
 });
 
@@ -816,6 +821,7 @@ export const {
   clearMobileAppliedFiltersByScreen,
   updateMobileSearchByScreen,
   updateListInputItemWithSearch,
+  clearSearch,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -881,6 +887,34 @@ export const getAppliedFiltersByScreen = (
   return createSelector(getFiltersSliceState, (state) =>
     screen ? state?.sift[SiftScreenEnum.APPLIED_FILTERS][screen] : {}
   );
+};
+
+export const getValidAppliedFiltersByScreen = (
+  screen: SiftScreenEnum | undefined
+) => {
+  return createSelector(getFiltersSliceState, (state) => {
+    const currentScreenFilters = screen ? state?.sift?.[screen] : {};
+    const currentScreenKeys =
+      currentScreenFilters && !_.isEmpty(currentScreenFilters)
+        ? Object.keys(currentScreenFilters)
+        : [];
+    const shiftScreenAppliedFilters =
+      screen && state?.sift && state?.sift?.[SiftScreenEnum.APPLIED_FILTERS]
+        ? state?.sift?.[SiftScreenEnum.APPLIED_FILTERS]?.[screen]
+        : {};
+
+    let validAppliedFilters = {};
+    !_.isEmpty(shiftScreenAppliedFilters) &&
+      Object.keys(shiftScreenAppliedFilters)?.forEach((key) => {
+        if (currentScreenKeys?.includes(key)) {
+          validAppliedFilters = {
+            ...validAppliedFilters,
+            [key]: shiftScreenAppliedFilters[key],
+          };
+        }
+      });
+    return validAppliedFilters;
+  });
 };
 
 export const getAppliedThreadsFilter = createSelector(

@@ -3,12 +3,38 @@ import { useEffect, useMemo, useState } from 'react';
 import { isS3Media } from '../functions';
 import { ImageFileExtensions } from '@zonofi/common/schema/message/enum';
 import { MediaAction, useHandleMediaDownload } from './handling-media-download';
+import { FileUploadOutput } from '@zonofi/common';
+
+export const convertFileToFileUploadOutput = (
+  file: File
+): Promise<FileUploadOutput> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onerror = () => reject('File read failed');
+
+    reader.onload = () => {
+      resolve({
+        uri: reader.result,
+        data: reader.result,
+        name: file.name,
+        file,
+        lastModified: file.lastModified,
+        size: file.size,
+        type: file.type,
+      });
+    };
+
+    reader.readAsDataURL(file);
+  });
+};
 
 export const getFileFromMessage = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { generateFileUrlPayload } = actionDrawer;
 
   const [file, setFile] = useState<File | null>(null);
+  const [blobFile, setBlobFile] = useState<Blob | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
@@ -27,6 +53,7 @@ export const getFileFromMessage = () => {
           const file = new File([blob], filename, { type: mimeType });
 
           setFile(file);
+          setBlobFile(blob);
           setError('');
         } catch (error) {
           console.error('Error creating file from URL:', error);
@@ -67,6 +94,7 @@ export const getFileFromMessage = () => {
   return {
     error,
     file,
+    blobFile,
     loading: isLoading,
   };
 };

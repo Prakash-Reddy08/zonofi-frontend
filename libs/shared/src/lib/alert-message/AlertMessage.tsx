@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Platform, TouchableOpacity } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 //TO-DO
 
 const isWebPlatform = Platform.OS === 'web';
@@ -32,7 +32,7 @@ export const AlertMessage = (
   // );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     marginTop: 42,
     marginLeft: 20,

@@ -9,14 +9,14 @@ import {
   getSelectedItems,
   Invoice,
   updateSelectedItemsMap,
-  updateSendInvoiceType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
   BottomModal,
   FIELD_OPS_ROUTES,
   handleShare,
-  InvoiceActions,
+  SendActionTooltip,
   InvoiceDetailsScreenContent,
   NetworkStatus,
   SendInvoiceSuccessDrawer,
@@ -59,7 +59,7 @@ export const CustomerProfileInvoiceDetails: React.FC = () => {
 
   const onCloseSuccessDrawer = () => {
     setShowSendInvoiceSuccessModal(false);
-    dispatch(updateSendInvoiceType(''));
+    dispatch(updateSendType(''));
     dispatch(clearSelectedItemsMap());
     dispatch(clearSelectedItemIds());
     navigate(-1);
@@ -74,7 +74,7 @@ export const CustomerProfileInvoiceDetails: React.FC = () => {
           onPress: () => {
             dispatch(clearSelectedItemsMap());
             dispatch(clearSelectedItemIds());
-            dispatch(updateSendInvoiceType(''));
+            dispatch(updateSendType(''));
             navigate(-1);
           },
         },
@@ -89,7 +89,8 @@ export const CustomerProfileInvoiceDetails: React.FC = () => {
           },
           {
             icon: (
-              <InvoiceActions
+              <SendActionTooltip
+                type="INVOICE"
                 onInvoicePress={onInvoicePress}
                 onPaymentRequest={onPaymentRequest}
                 onShareInvoice={() => {

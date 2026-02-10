@@ -7,11 +7,13 @@ import {
   ZoCustomerDetails,
   ZoDatePicker,
   ZoInputText,
+  ZoInputTextArea,
   ZoSelect,
   ZoTimePicker,
 } from '@zonofi/zo-components';
 import {
   ALL_ROUTES,
+  CustomSvg,
   globalStyles,
   SHARED_SVGS,
   ToastNew,
@@ -53,6 +55,7 @@ import { Radio } from '@mui/material';
 import { SurveyFormList } from './survey-form-list';
 import { BotDraggableMenuItem } from '../bot-draggable-menu-item';
 import { IOSSwitch } from '../Ios-swtich';
+import { EnableAISwitch } from '../Enable-ai-switch';
 
 export const MessageBotsDefaultSetting: React.FC = () => {
   const navigate = useNavigate();
@@ -122,6 +125,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     setAgentSettings,
     isValidIntent,
     actionToastData,
+    inactivityNudgeData,
+    updateInactivityNudgeData,
+    handleBotInactivityNudgeBodyChange,
   } = useMessageBotsDefaultSettings({ isPlatFormBot });
 
   const sensors = useSensors(
@@ -131,6 +137,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     })
   );
   const [messageIsOpen, setMessageIsOpen] = React.useState(false);
+  const nudgeTextareaContainerRef = React.useRef<HTMLDivElement>(null);
 
   const messageDropDownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.message-bot-welcome-menu')) return;
@@ -362,6 +369,414 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                       className="message-bots-default-setting-body-add-condition-btn"
                     />
                   </div>
+                </MessageBotSettingContainer>
+
+                <MessageBotSettingContainer
+                  title="Bot Inactivity Nudge"
+                  description="Configure a nudge message to notify users when the bot is about to expire. Sending this message will extend the bot session by 10 minutes."
+                  showSwitchButton={true}
+                  switchButtonCurrentState={
+                    inactivityNudgeData.enableBotInactivityNudge
+                  }
+                  onToggleSwitchButton={(val) =>
+                    updateInactivityNudgeData({
+                      enableBotInactivityNudge: val,
+                    })
+                  }
+                >
+                  {inactivityNudgeData.enableBotInactivityNudge && (
+                    <div className="bot-inactivity-nudge-body-container">
+                      <div className="bot-inactivity-nudge-body-header">
+                        <div className="bot-inactivity-nudge-body-label">
+                          <span className="primary-font-semibold seller-font-size-caption-md">
+                            Body
+                          </span>
+                          <span
+                            className="primary-font-semibold seller-font-size-caption-md"
+                            style={{ color: '#dd360c' }}
+                          >
+                            *
+                          </span>
+                        </div>
+                        <div className="bot-inactivity-nudge-ai-toggle">
+                          <div className="bot-inactivity-nudge-ai-toggle-label">
+                            <span
+                              className="primary-font-semibold seller-font-size-caption-md"
+                              style={{ color: '#8c3cff' }}
+                            >
+                              Enable AI
+                            </span>
+                            <CustomSvg
+                              svg={SHARED_SVGS.ZoaiIcon}
+                              colors={{
+                                fill: '#8C3CFF',
+                              }}
+                              width={20}
+                              height={20}
+                              className="thread-left-panel-zoey-icon-new"
+                            />
+                          </div>
+                          <EnableAISwitch
+                            checked={inactivityNudgeData.enableAIForNudge}
+                            onChange={(e) => {
+                              updateInactivityNudgeData({
+                                enableAIForNudge: e.target.checked,
+                              });
+                            }}
+                            className="bot-inactivity-nudge-ai-toggle-small"
+                          />
+                        </div>
+                      </div>
+                      <div className="bot-inactivity-nudge-input-wrapper">
+                        {!inactivityNudgeData.enableAIForNudge ? (
+                          <>
+                            <div className="bot-inactivity-nudge-toolbar">
+                              <div className="formatting-buttons-container">
+                                <div
+                                  className="formatting-buttons clickable"
+                                  onClick={() => {
+                                    const textarea =
+                                      nudgeTextareaContainerRef.current?.querySelector(
+                                        'textarea'
+                                      ) as HTMLTextAreaElement;
+                                    if (textarea) {
+                                      const start = textarea.selectionStart;
+                                      const end = textarea.selectionEnd;
+                                      const selectedText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          start,
+                                          end
+                                        );
+                                      const beforeText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          0,
+                                          start
+                                        );
+                                      const afterText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          end
+                                        );
+                                      const newText =
+                                        beforeText +
+                                        `*${selectedText || 'bold'}*` +
+                                        afterText;
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText,
+                                        false
+                                      );
+                                      setTimeout(() => {
+                                        textarea.focus();
+                                        textarea.setSelectionRange(
+                                          start + 1,
+                                          start +
+                                            1 +
+                                            (selectedText || 'bold').length
+                                        );
+                                      }, 0);
+                                    }
+                                  }}
+                                >
+                                  <img
+                                    src={SHARED_SVGS.BoldText}
+                                    alt="Bold"
+                                    style={{ width: '16px', height: '16px' }}
+                                  />
+                                </div>
+                                <div
+                                  className="formatting-buttons clickable"
+                                  onClick={() => {
+                                    const textarea =
+                                      nudgeTextareaContainerRef.current?.querySelector(
+                                        'textarea'
+                                      ) as HTMLTextAreaElement;
+                                    if (textarea) {
+                                      const start = textarea.selectionStart;
+                                      const end = textarea.selectionEnd;
+                                      const selectedText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          start,
+                                          end
+                                        );
+                                      const beforeText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          0,
+                                          start
+                                        );
+                                      const afterText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          end
+                                        );
+                                      const newText =
+                                        beforeText +
+                                        `_${selectedText || 'italic'}_` +
+                                        afterText;
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText,
+                                        false
+                                      );
+                                      setTimeout(() => {
+                                        textarea.focus();
+                                        textarea.setSelectionRange(
+                                          start + 1,
+                                          start +
+                                            1 +
+                                            (selectedText || 'italic').length
+                                        );
+                                      }, 0);
+                                    }
+                                  }}
+                                >
+                                  <img
+                                    src={SHARED_SVGS.ItalicText}
+                                    alt="Italic"
+                                    style={{ width: '16px', height: '16px' }}
+                                  />
+                                </div>
+                                <div
+                                  className="formatting-buttons clickable"
+                                  onClick={() => {
+                                    const textarea =
+                                      nudgeTextareaContainerRef.current?.querySelector(
+                                        'textarea'
+                                      ) as HTMLTextAreaElement;
+                                    if (textarea) {
+                                      const start = textarea.selectionStart;
+                                      const end = textarea.selectionEnd;
+                                      const selectedText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          start,
+                                          end
+                                        );
+                                      const beforeText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          0,
+                                          start
+                                        );
+                                      const afterText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          end
+                                        );
+                                      const newText =
+                                        beforeText +
+                                        `~${selectedText || 'strikethrough'}~` +
+                                        afterText;
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText,
+                                        false
+                                      );
+                                      setTimeout(() => {
+                                        textarea.focus();
+                                        textarea.setSelectionRange(
+                                          start + 1,
+                                          start +
+                                            1 +
+                                            (selectedText || 'strikethrough')
+                                              .length
+                                        );
+                                      }, 0);
+                                    }
+                                  }}
+                                >
+                                  <img
+                                    src={SHARED_SVGS.StrikeThrough}
+                                    alt="Strikethrough"
+                                    style={{ width: '16px', height: '16px' }}
+                                  />
+                                </div>
+                                <div
+                                  className="formatting-buttons clickable"
+                                  onClick={() => {
+                                    const textarea =
+                                      nudgeTextareaContainerRef.current?.querySelector(
+                                        'textarea'
+                                      ) as HTMLTextAreaElement;
+                                    if (textarea) {
+                                      const start = textarea.selectionStart;
+                                      const end = textarea.selectionEnd;
+                                      const selectedText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          start,
+                                          end
+                                        );
+                                      const beforeText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          0,
+                                          start
+                                        );
+                                      const afterText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          end
+                                        );
+                                      const newText =
+                                        beforeText +
+                                        `\`${selectedText || 'code'}\`` +
+                                        afterText;
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText,
+                                        false
+                                      );
+                                      setTimeout(() => {
+                                        textarea.focus();
+                                        textarea.setSelectionRange(
+                                          start + 1,
+                                          start +
+                                            1 +
+                                            (selectedText || 'code').length
+                                        );
+                                      }, 0);
+                                    }
+                                  }}
+                                >
+                                  <img
+                                    src={SHARED_SVGS.codeIcon}
+                                    alt="Code"
+                                    style={{ width: '16px', height: '16px' }}
+                                  />
+                                </div>
+
+                                <div
+                                  className="formatting-buttons clickable"
+                                  onClick={() => {
+                                    const textarea =
+                                      nudgeTextareaContainerRef.current?.querySelector(
+                                        'textarea'
+                                      ) as HTMLTextAreaElement;
+                                    if (textarea) {
+                                      const start = textarea.selectionStart;
+                                      const end = textarea.selectionEnd;
+                                      const selectedText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          start,
+                                          end
+                                        );
+                                      const beforeText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          0,
+                                          start
+                                        );
+                                      const afterText =
+                                        inactivityNudgeData.botInactivityNudgeBodyManual.substring(
+                                          end
+                                        );
+                                      const newText =
+                                        beforeText +
+                                        `{{${selectedText || 'input'}}}` +
+                                        afterText;
+                                      handleBotInactivityNudgeBodyChange(
+                                        newText,
+                                        false
+                                      );
+                                      setTimeout(() => {
+                                        textarea.focus();
+                                        textarea.setSelectionRange(
+                                          start + 2,
+                                          start +
+                                            2 +
+                                            (selectedText || 'input').length
+                                        );
+                                      }, 0);
+                                    }
+                                  }}
+                                  title="Double Curly Braces"
+                                >
+                                  <span
+                                    style={{
+                                      fontSize: '14px',
+                                      fontWeight: '600',
+                                      color: '#000000',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      lineHeight: '16px',
+                                      height: '16px',
+                                    }}
+                                  >
+                                    {'{{}}'}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            <div
+                              className="bot-inactivity-nudge-textarea-container"
+                              ref={nudgeTextareaContainerRef}
+                            >
+                              <ZoInputTextArea
+                                placeholder="Enter body message..."
+                                value={
+                                  inactivityNudgeData.botInactivityNudgeBodyManual
+                                }
+                                onChange={(e) => {
+                                  handleBotInactivityNudgeBodyChange(
+                                    e.target.value,
+                                    false
+                                  );
+                                }}
+                                minRows={5}
+                                inputFieldProps={{
+                                  className: 'bot-inactivity-nudge-textarea',
+                                }}
+                                inputTextAreaStyle={{
+                                  border: 'none',
+                                  borderTop: '0.5px solid #d9d9d9',
+                                  borderRadius: '0 0 6px 6px',
+                                  padding: '8px 10px',
+                                  fontSize: '16px',
+                                  lineHeight: '20px',
+                                  fontFamily: 'Segoe-UI-VF',
+                                  color: '#000000',
+                                }}
+                              />
+                              <div className="bot-inactivity-nudge-char-count">
+                                {
+                                  inactivityNudgeData
+                                    .botInactivityNudgeBodyManual.length
+                                }
+                                /1024
+                              </div>
+                            </div>
+                          </>
+                        ) : (
+                          <div
+                            className="bot-inactivity-nudge-textarea-container"
+                            ref={nudgeTextareaContainerRef}
+                          >
+                            <ZoInputTextArea
+                              placeholder="Enter body message..."
+                              value={
+                                inactivityNudgeData.botInactivityNudgeBodyAI
+                              }
+                              onChange={(e) => {
+                                handleBotInactivityNudgeBodyChange(
+                                  e.target.value,
+                                  true
+                                );
+                              }}
+                              minRows={5}
+                              inputFieldProps={{
+                                className: 'bot-inactivity-nudge-textarea',
+                              }}
+                              inputTextAreaStyle={{
+                                border: '1px solid #d9d9d9',
+                                borderRadius: '6px',
+                                padding: '8px 10px',
+                                fontSize: '16px',
+                                lineHeight: '20px',
+                                fontFamily: 'Segoe-UI-VF',
+                                color: '#000000',
+                              }}
+                            />
+                            <div className="bot-inactivity-nudge-char-count">
+                              {
+                                inactivityNudgeData.botInactivityNudgeBodyAI
+                                  .length
+                              }
+                              /1024
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </MessageBotSettingContainer>
 
                 <MessageBotSettingContainer
@@ -789,7 +1204,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                 ...(recurringData.weekDays?.includes(
                                   item?.value
                                 )
-                                  ? {}
+                                  ? undefined
                                   : { border: '1px solid #D9D9D9' }),
                               }}
                               fontColor={

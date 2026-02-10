@@ -4,7 +4,7 @@ import {
   FIELD_OPS_ROUTES,
   LoadingScreen,
   NotificationToast,
-  OrderDetailsScreenContent,
+  SendSelectedType,
 } from '@zonofi/seller-hub';
 import {
   useAppSelector,
@@ -28,6 +28,7 @@ import {
   DaybookScreenPaymentDetails,
   DaybookScreenPaymentEdit,
   DaybookScreenSendPaymentRequest,
+  ViewSelectedScreen,
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
@@ -46,6 +47,7 @@ import {
   AssignRoutesScreen,
   CustomerCheckInScreen,
   CustomerListScreen,
+  CustomerLocationScreen,
   CustomerProfileScreen,
   OfflineCollectPaymentScreen,
   OfflinePaymentDetailsScreen,
@@ -196,7 +198,10 @@ export const AppNavigator: React.FC = () => {
               path={`${FIELD_OPS_ROUTES.ADD_CUSTOMER}`}
               element={<AddCustomerScreen />}
             />
-
+            <Route
+              path={`${FIELD_OPS_ROUTES.CUSTOMER_LOCATION}`}
+              element={<CustomerLocationScreen />}
+            />
             <Route
               path={FIELD_OPS_ROUTES.ASSIGN_ROUTES}
               element={<AssignRoutesScreen />}
@@ -237,6 +242,10 @@ export const AppNavigator: React.FC = () => {
                 />
               }
             />
+            <Route
+              path={FIELD_OPS_ROUTES.VIEW_SELECTED_ORDERS}
+              element={<ViewSelectedScreen type={SendSelectedType.ORDER} />}
+            />
 
             <Route
               path={FIELD_OPS_ROUTES.ORDER_DETAILS}
@@ -264,6 +273,12 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS}
               element={<DaybookScreenDispatchNoteDetails />}
             />
+            <Route
+              path={FIELD_OPS_ROUTES.VIEW_SELECTED_DISPATCH_NOTES}
+              element={
+                <ViewSelectedScreen type={SendSelectedType.DISPACH_NOTE} />
+              }
+            />
 
             <Route
               path={`${FIELD_OPS_ROUTES.ADD_PRODUCT}/:orderId`}
@@ -287,6 +302,10 @@ export const AppNavigator: React.FC = () => {
               <Route path=":paymentId" element={<DaybookScreenPaymentEdit />} />
             </Route>
 
+            <Route
+              path={FIELD_OPS_ROUTES.VIEW_SELECTED_PAYMENTS}
+              element={<ViewSelectedScreen type={SendSelectedType.PAYMENT} />}
+            />
             <Route
               path={FIELD_OPS_ROUTES.ISSUES}
               element={<ConversationListScreen />}

@@ -43,6 +43,12 @@ import {
   GetPdfTemplateResponse,
   GetPdfTemplateRequest,
   UpdatePdfTemplateMappingRequest,
+  GetZosyncSettingsResponse,
+  UpdateZosyncSettingsRequest,
+  GetZoApiWebhookConfigRequest,
+  GetZoApiWebhookConfigResponse,
+  UpdateZoApiWebhookConfigResponse,
+  UpdateZoApiWebhookConfigRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -592,6 +598,53 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getZosyncSettings: builder.query<
+      GetZosyncSettingsResponse,
+      {
+        sellerWorkspaceId: string;
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/zosync/${arg.sellerWorkspaceId}/settings`,
+          method: 'GET',
+        };
+      },
+    }),
+    updateZosyncSettings: builder.mutation<any, UpdateZosyncSettingsRequest>({
+      query(arg) {
+        return {
+          url: `/mdm-integration/zosync/${arg.params.sellerWorkspaceId}/settings`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
+    getZoApiWebhookConfig: builder.query<
+      GetZoApiWebhookConfigResponse,
+      GetZoApiWebhookConfigRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/webhooks/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    updateZoApiWebhookConfig: builder.mutation<
+      UpdateZoApiWebhookConfigResponse,
+      UpdateZoApiWebhookConfigRequest
+    >({
+      query(body) {
+        return {
+          url: `/mdm-integration/webhooks`,
+          method: 'POST',
+          body,
+        };
+      },
+    }),
   }),
 });
 
@@ -628,4 +681,8 @@ export const {
   useAddOrgIdMutation,
   useGetZohoAuthStateMutation,
   useLazyGetZohoAuthUrlQuery,
+  useLazyGetZosyncSettingsQuery,
+  useUpdateZosyncSettingsMutation,
+  useLazyGetZoApiWebhookConfigQuery,
+  useUpdateZoApiWebhookConfigMutation,
 } = bulkImportApi;

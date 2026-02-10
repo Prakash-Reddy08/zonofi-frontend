@@ -5,12 +5,18 @@ import {
   AllInclusiveTable,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { GetString } from '@zonofi/zo-components';
+import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  SiftScreenEnum,
+  getSchemeType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import { TurnoverChipFilters } from '../turnover-chip-filters/turnover-chip-filters';
 
@@ -51,24 +57,32 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
     isLoading,
   } = useTurnoverCustomers();
   const navigate = useNavigate();
+  const schemeType = useAppSelector(getSchemeType);
 
   const columns = useReactTableCell(turnOverCustomerConfig as any);
+  const [isAddSchemeHovered, setIsAddSchemeHovered] = React.useState(false);
 
   const AddSchemeButton = () => (
     <div
+      onMouseEnter={() => setIsAddSchemeHovered(true)}
+      onMouseLeave={() => setIsAddSchemeHovered(false)}
+      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
       style={{
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        padding: 10,
+        padding: '5px 15px',
         margin: '4px 2px',
+        height: '38px',
+        boxSizing: 'border-box',
         cursor: 'pointer',
         borderRadius: 4,
         backgroundColor: '#EBF6FD',
         background: '#EBF6FD',
+        border: '1px solid',
+        borderColor: isAddSchemeHovered ? 'rgb(51, 167, 232)' : 'transparent',
       }}
-      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
     >
       <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
       <span
@@ -89,7 +103,12 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
         id: cust.id,
         customerName: (
           <div className="turnover-customers-name-cell">
-            <Avatar size={32} title={cust.customerName} cfa={true} />
+            {/* <Avatar size={32} title={cust.customerName} cfa={true} /> */}
+            <ZoAvatar
+              title={cust.customerName}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
             <div className="turnover-customers-name-cell-text">
               <GetString
                 text={cust.customerName}
@@ -108,7 +127,10 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
         totalInvoices: String(cust.totalInvoices),
         totalInvoicesAmount: getFormattedAmount(cust.totalInvoicesAmount),
         schemeSKUs: String(cust.schemeSKUs),
-        contributionAmount: getFormattedAmount(cust.contributionAmount),
+        contributionAmount:
+          schemeType === 'POINTS'
+            ? cust.contributionAmount?.toString() || '0'
+            : getFormattedAmount(cust.contributionAmount),
         appliedSchemes: String(cust.appliedSchemes),
         action: (
           <button
@@ -138,6 +160,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               'search',
               'filter',
               'calendar',
+              'break',
               'customComponent',
               'break',
               'pagination',
@@ -192,17 +215,24 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
         </div>
 
         <div className="turnover-customers-table-wrapper">
-          <AllInclusiveTable
-            columns={columns}
-            data={tableData || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-              fontColor: '#595959',
-            }}
-            wrapperClassName="fixActionColumn turnover-customers-table"
-          />
+          {tableData?.length === 0 ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoCustomersImage}
+              text={'No Customers Available to Show'}
+            />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={tableData || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+                fontColor: '#595959',
+              }}
+              wrapperClassName="fixActionColumn turnover-customers-table"
+            />
+          )}
         </div>
       </div>
     </div>

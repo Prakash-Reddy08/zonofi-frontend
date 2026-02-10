@@ -7,10 +7,12 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import {
+  CustomerListActionType,
   LoadingScreen,
   NotificationToast,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
+  SendSelectedType,
 } from '@zonofi/seller-hub';
 import {
   useAppSelector,
@@ -19,6 +21,8 @@ import {
   dispatch,
   updateAppType,
   APP_TYPE,
+  updateExtraDetails,
+  removeSearchKey,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
@@ -33,7 +37,7 @@ const AcceptPaymentsScreen = lazy(() =>
 );
 const ActiveCustomersScreen = lazy(() =>
   import(
-    '../screens/customer-screens/customers-list/active-customers-screen'
+    '../screens/customer-screens/active-customer/active-customers-screen'
   ).then((m) => ({
     default: m.ActiveCustomersScreen,
   }))
@@ -201,7 +205,7 @@ const ViewSelectedProductsScreen = lazy(() =>
 
 const SelectCustomerListActionScreen = lazy(() =>
   import(
-    '../screens/customer-screens/customers-list/select-customer-action-screen'
+    '../screens/common-screen/customers-list/select-customer-action-screen'
   ).then((m) => ({
     default: m.SelectCustomerListActionScreen,
   }))
@@ -211,6 +215,41 @@ const LedgerListViewScreen = lazy(() =>
   import('../screens/ledger-screen/seller-hub-ledger-screen')?.then((m) => ({
     default: m.SellerHubLedgerViewScreen,
   }))
+);
+
+const DispatchNotesScreen = lazy(() =>
+  import(
+    '../screens/dispatch-notes/dispatch-notes-list/dispatch-notes-screen'
+  ).then((m) => ({
+    default: m.DispatchNotesScreen,
+  }))
+);
+
+const DispatchNoteDetailsScreen = lazy(() =>
+  import(
+    '../screens/dispatch-notes/dispatch-note-details/dispatch-note-details-screen'
+  ).then((m) => ({
+    default: m.DispatchNoteDetailsScreen,
+  }))
+);
+const CustomerProductsListScreen = lazy(() =>
+  import(
+    '../screens/product-screens/customer-products/customer-products-list-screen'
+  ).then((m) => ({
+    default: m.CustomerProductsListScreen,
+  }))
+);
+const CustomerCartScreen = lazy(() =>
+  import('../screens/cart-screen/customer-cart-screen').then((m) => ({
+    default: m.CustomerCartScreen,
+  }))
+);
+const ViewSelectedScreen = lazy(() =>
+  import('../screens/common-screen/view-selected/view-selected-screen').then(
+    (m) => ({
+      default: m.ViewSelectedScreen,
+    })
+  )
 );
 
 const ORDER_ROUTES = [
@@ -262,6 +301,31 @@ export const AppNavigator: React.FC = () => {
     }
   }, [isAppAuthenticated, originalUrlPath]);
 
+  const onCustomerSelect = (type: CustomerListActionType, item: any) => {
+    dispatch(removeSearchKey());
+    dispatch(
+      updateExtraDetails({
+        customerId: item?.id,
+        customerName: item?.name ?? item?.companyName ?? '',
+        mobile: item?.mobile ?? '',
+      })
+    );
+    switch (type) {
+      case CustomerListActionType.SEND_LEDGER:
+        navigate(
+          SELLER_WEBAPP_ROUTES.LEDGER_LIST.replace(':customerId', item?.id)
+        );
+        break;
+      case CustomerListActionType.CREATE_ORDER:
+        navigate(
+          SELLER_WEBAPP_ROUTES.PRODUCTS_LIST.replace(':customerId', item?.id)
+        );
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
@@ -296,8 +360,11 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.SEND_LEDGER}
               element={
                 <SelectCustomerListActionScreen
-                  sendLedger={true}
                   title="Send Ledger"
+                  type={CustomerListActionType.SEND_LEDGER}
+                  onSelectCustomer={(item) =>
+                    onCustomerSelect(CustomerListActionType.SEND_LEDGER, item)
+                  }
                 />
               }
             />
@@ -313,6 +380,10 @@ export const AppNavigator: React.FC = () => {
             {ORDER_ROUTES.map((path) => (
               <Route key={path} path={path} element={<OrderListScreen />} />
             ))}
+            <Route
+              path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_ORDERS}
+              element={<ViewSelectedScreen type={SendSelectedType.ORDER} />}
+            />
             <Route
               path={SELLER_WEBAPP_ROUTES.ORDER_DETAILS}
               element={<OrderDetailsScreen />}
@@ -413,6 +484,10 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT}
               element={<PaymentEditScreen />}
             />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_PAYMENTS}
+              element={<ViewSelectedScreen type={SendSelectedType.PAYMENT} />}
+            />
 
             {/* Conversation routes */}
             <Route
@@ -435,6 +510,49 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.PREVIEW_LEDGER_PDF}
               element={<LedgerPreviewScreen />}
             />
+
+            <Route
+              path={SELLER_WEBAPP_ROUTES.DISPATCH_NOTES}
+              element={<DispatchNotesScreen />}
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.DISPATCH_NOTE_DETAILS}
+              element={<DispatchNoteDetailsScreen />}
+            >
+              <Route
+                path=":dispatchNoteId"
+                element={<DispatchNoteDetailsScreen />}
+              />
+            </Route>
+            <Route
+              path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_DISPATCH_NOTES}
+              element={
+                <ViewSelectedScreen type={SendSelectedType.DISPACH_NOTE} />
+              }
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.CREATE_ORDER}
+              element={
+                <SelectCustomerListActionScreen
+                  title="Create Order"
+                  type={CustomerListActionType.CREATE_ORDER}
+                  onSelectCustomer={(item) =>
+                    onCustomerSelect(CustomerListActionType.CREATE_ORDER, item)
+                  }
+                />
+              }
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.PRODUCTS_LIST}
+              element={<CustomerProductsListScreen />}
+            />
+
+            <Route
+              path={SELLER_WEBAPP_ROUTES.CART}
+              element={<CustomerCartScreen />}
+            >
+              <Route path=":customerId" element={<CustomerCartScreen />} />
+            </Route>
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

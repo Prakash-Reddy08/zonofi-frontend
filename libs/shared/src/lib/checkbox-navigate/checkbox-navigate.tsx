@@ -72,7 +72,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
                   ? theme.text.primary
                   : theme.table.underline,
             }}
-            id="generic-table-cell-text"
+            // id="generic-table-cell-text"
           >
             {title}
           </span>
@@ -163,7 +163,7 @@ export const CheckboxText: React.FC<CheckboxNavigateProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }),
           }}
-          nativeID="generic-table-cell-text"
+          // nativeID="generic-table-cell-text"
         >
           {title}
         </Text>
@@ -202,7 +202,7 @@ export const NavigateLink: React.FC<NavigateProps> = ({
                 fontSize: 16,
               }),
         }}
-        nativeID="generic-table-cell-text"
+        // nativeID="generic-table-cell-text"
       >
         {title}
       </Text>

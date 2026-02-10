@@ -1,4 +1,10 @@
-import { ChannelDetails, getUserId, store } from '@zonofi/seller-rtk-store';
+import {
+  ChannelDetails,
+  getUserId,
+  getWorkspaceId,
+  store,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { useCallback } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
@@ -16,6 +22,7 @@ interface FetchChannelDataFromPubnubPayload {
 export const useGetThreadsListFromPubnub = () => {
   const pubnub = usePubNub();
   const uuid = getUserId(store.getState());
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const getFilter = useCallback(
     (type: ChannelCustomType, channelIds?: string[]) => {
@@ -25,16 +32,20 @@ export const useGetThreadsListFromPubnub = () => {
           ? `channel.custom.type LIKE "*thread"`
           : type === ChannelCustomType.Zoai
             ? `channel.custom.title == "zo.ai"`
-            : `channel.custom.type == "${type}" && channel.custom.cSubType != "CUST"`;
+            : type === ChannelCustomType.GroupThread
+              ? `channel.custom.type == "${type}" && channel.custom.cSubType != "CUST" && channel.custom.cSubType != "NONB"`
+              : `channel.custom.type == "${type}"`;
       const channelIdFilter =
         channelIds && channelIds?.length > 0
           ? channelIds.map((x) => `channel.id == "${x}"`).join(' || ')
           : undefined;
-
-      const filter = `${filterType} && ${constantFilter}`;
+      const workspaceIdFilter = sellerWorkspaceId
+        ? `channel.custom.sellerWorkspaceId == "${sellerWorkspaceId}"`
+        : undefined;
+      const filter = `${filterType} && ${constantFilter} && ${workspaceIdFilter}`;
       return channelIdFilter ? `(${filter}) && (${channelIdFilter})` : filter;
     },
-    []
+    [sellerWorkspaceId]
   );
 
   const fetchChannelDataFromPubnub = useCallback(

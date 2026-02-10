@@ -101,6 +101,11 @@ interface SingleSelectProps {
   onSearchKeyEnter?: (text: string) => void;
   placeHolderStyles?: React.CSSProperties;
   searchText?: string;
+  /**
+   * Z-index for the dropdown menu. Use when ZoSelect is inside a Drawer/Modal
+   * with high z-index (e.g. drawerZIndex + 1).
+   */
+  menuZIndex?: number;
 }
 
 const uncheckedIcon = (
@@ -189,6 +194,7 @@ export function ZoSelect(props: SingleSelectProps) {
     placeHolderStyles = {} as React.CSSProperties,
     callBackSearch,
     searchText,
+    menuZIndex,
   } = props;
 
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -261,6 +267,13 @@ export function ZoSelect(props: SingleSelectProps) {
     },
     disableAutoFocusItem: true,
     autoFocus: false,
+    ...(menuZIndex !== undefined && {
+      slotProps: {
+        root: {
+          style: { zIndex: menuZIndex },
+        },
+      },
+    }),
   };
 
   return (
@@ -496,6 +509,7 @@ export function ZoSelect(props: SingleSelectProps) {
                       fontSize: '12px',
                       lineHeight: '16px',
                       color: '#595959',
+                      whiteSpace: 'normal',
                     }}
                   >
                     {option?.subValue}

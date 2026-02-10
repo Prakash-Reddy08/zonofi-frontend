@@ -226,6 +226,8 @@
   &__value-chip {
     display: inline-flex;
     align-items: center;
+    align-content: center;
+    font-size: 12px;
     height: 28px;
     padding: 0 10px;
     border-radius: 8px;
@@ -285,71 +287,59 @@
     }
   }
 
-  &__slabs {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  &__loading {
+    padding: 12px 4px 16px;
   }
 
-  &__slab-card {
+  &__actions-table {
+    --actions-cols: 160px 1fr 140px; // VALUE default
     border: 1px solid #eaecf0;
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
     background: #fff;
   }
 
-  &__slab-header {
-    padding: 12px 14px;
+  &__actions-table--points {
+    --actions-cols: 160px 120px 180px;
   }
 
-  &__slab-card--slab-1 {
-    .turnover-scheme-details-drawer__slab-header {
-      background: #e9f7ef;
-    }
-  }
-
-  &__slab-card--slab-2 {
-    .turnover-scheme-details-drawer__slab-header {
-      background: #fff8e7;
-    }
-  }
-
-  &__slab-card--slab-3 {
-    .turnover-scheme-details-drawer__slab-header {
-      background: #eaf3ff;
-    }
-  }
-
-  &__slab-fields {
-    padding: 12px 14px 14px;
+  &__actions-header {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    grid-template-columns: var(--actions-cols);
+    background: #f9fafb;
+    border-bottom: 1px solid #eaecf0;
   }
 
-  &__field-label {
-    margin-bottom: 6px;
+  &__actions-row {
+    display: grid;
+    grid-template-columns: var(--actions-cols);
+    border-bottom: 1px solid #f0f2f5;
+
+    &:last-child {
+      border-bottom: 0;
+    }
   }
 
-  &__input {
-    height: 44px;
-    border: 1px solid #d0d5dd;
-    border-radius: 10px;
-    background: #fff;
+  &__actions-cell {
+    padding: 14px 16px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 12px;
+    min-width: 0;
+    gap: 8px;
   }
 
-  &__rupee {
-    padding-right: 10px;
-    border-right: 1px solid #eaecf0;
+  &__actions-cell--header {
+    padding: 12px 16px;
   }
 
-  &__reward-icon {
-    width: 16px;
-    height: 16px;
+  &__actions-cell--right {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  &__actions-empty {
+    padding: 22px 16px;
+    text-align: center;
   }
 
   &__footer {

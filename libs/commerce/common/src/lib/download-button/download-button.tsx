@@ -149,9 +149,9 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   button: {
     paddingVertical: 4,
     borderRadius: 6,

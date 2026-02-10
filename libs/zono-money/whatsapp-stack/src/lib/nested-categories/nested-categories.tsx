@@ -283,6 +283,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
               <img src={SVGS.LeftArrowWhite} alt="" width={4} />{' '}
               {activeParent?.name}
             </button>
+            <div className="category-separator" />
             <div className="child-categories">
               <button
                 className={`category-button primary-font-regular ${

@@ -7,7 +7,7 @@ import {
   BottomModal,
   createBlobObj,
   handleShare,
-  InvoiceActions,
+  SendActionTooltip,
   InvoiceDetailsScreenContent,
   SELLER_WEBAPP_ROUTES,
   SendInvoiceSuccessDrawer,
@@ -20,7 +20,7 @@ import {
   clearSelectedItemsMap,
   dispatch,
   getSelectedItems,
-  updateSendInvoiceType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
@@ -114,7 +114,8 @@ export const InvoiceDetailsScreen: React.FC = () => {
               : []),
             {
               icon: (
-                <InvoiceActions
+                <SendActionTooltip
+                  type="INVOICE"
                   onInvoicePress={onInvoicePress}
                   onPaymentRequest={onPaymentRequest}
                   onShareInvoice={onShareInvoice}
@@ -130,7 +131,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
         children={<SendInvoiceSuccessDrawer />}
         isVisible={showSendInvoiceSuccessModal}
         onLeftAction={() => {
-          dispatch(updateSendInvoiceType(''));
+          dispatch(updateSendType(''));
           dispatch(clearSelectedItemsMap());
           dispatch(clearSelectedItemIds());
           setShowSendInvoiceSuccessModal(false);

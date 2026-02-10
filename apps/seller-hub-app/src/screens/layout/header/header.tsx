@@ -95,7 +95,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const handleEnterPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
-      onSearchAction?.();
+      // onSearchAction?.();
     }
   };
 
@@ -148,7 +148,10 @@ export const Header: React.FC<HeaderProps> = ({
       <SearchBar
         leftIcon={<BackIcon color="#000" />}
         placeholderText={placeholderText}
-        onLeftClick={onSearchAction}
+        onLeftClick={() => {
+          dispatch(removeSearchKey());
+          onSearchAction?.();
+        }}
         handleFocus={handleSearchEvent(() => setShowSearchWindow?.(true))}
         handleClick={handleSearchEvent(() => setShowSearchWindow?.(true))}
         handleClear={handleSearchEvent(() => {

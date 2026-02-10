@@ -13,7 +13,7 @@ import { ReactComponent as HamburgerMenu } from '@zonofi/svg-icons/hamburger-men
 import {
   clearExtraDetails,
   dispatch,
-  updateSearchKey,
+  removeSearchKey,
   Workspace,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
@@ -140,13 +140,13 @@ export const Header: React.FC<HeaderProps> = ({
         leftIcon={<BackIcon color="#000" />}
         placeholderText={placeholderText}
         onLeftClick={() => {
-          dispatch(updateSearchKey(''));
+          dispatch(removeSearchKey());
           onSearchAction?.();
         }}
         handleFocus={handleSearchEvent(() => setShowSearchWindow?.(true))}
         handleClick={handleSearchEvent(() => setShowSearchWindow?.(true))}
         handleClear={handleSearchEvent(() => {
-          dispatch(updateSearchKey(''));
+          dispatch(removeSearchKey());
           setShowSearchWindow?.(true);
         })}
         handleEnterPress={handleEnterPress}

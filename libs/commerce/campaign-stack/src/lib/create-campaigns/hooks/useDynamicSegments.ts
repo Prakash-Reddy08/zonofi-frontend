@@ -1,5 +1,4 @@
 import {
-  getNavigateFunctions,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
@@ -18,6 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { convertUTCtoISTISOString } from '@zonofi/common';
 import {
+  useNavigationService,
   useReactTableCell,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
@@ -26,10 +26,11 @@ import { SVGS } from '@zonofi/commerce-design-system';
 interface DynamicSegmentsProps {
   onChange: (key: string, val: any) => void;
   dynamicSegmentIds?: string[];
+  selectedTab?: number;
 }
 
 export const useDynamicSegments = (props: DynamicSegmentsProps) => {
-  const { onChange, dynamicSegmentIds } = props;
+  const { onChange, dynamicSegmentIds, selectedTab } = props;
   const {
     userViewPreference,
     updatePreferences,
@@ -41,22 +42,27 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   const tabs = [
     {
       tabName: 'Dynamic Segments',
-      tabIcon: SHARED_SVGS.dynamicSegment,
+      // tabIcon: SHARED_SVGS.dynamicSegment,
       tabWidth: 195,
     },
     {
+      tabName: 'Algorithm',
+      // tabIcon: SHARED_SVGS.AlgorithmIconComponent,
+      tabWidth: 148,
+    },
+    {
       tabName: 'Segments',
-      tabIcon: SHARED_SVGS.SegmentsTabIcon,
+      // tabIcon: SHARED_SVGS.SegmentsTabIcon,
       tabWidth: 145,
     },
     {
       tabName: 'Routes',
-      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      // tabIcon: SHARED_SVGS.GroupTabIconComponent,
       tabWidth: 110,
     },
     {
       tabName: 'Life Cycles',
-      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      // tabIcon: SHARED_SVGS.GroupTabIconComponent,
       tabWidth: 150,
     },
   ];
@@ -69,7 +75,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   const [popup, setPopup] = useState<boolean>(false);
   const [selectedAction, setSelectedAction] = useState('');
   const [openCalender, setOpenCalender] = useState(false);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
   const navigate = useNavigate();
 
   const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllGroupsQuery();
@@ -109,6 +115,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
       pageNo: pageNo,
       pageSize: pageSize,
       customerGroupTypes: ['DYNAMIC_SEGMENT'],
+      automationType: selectedTab === 0 ? 'RULE' : 'ALGO',
       ...(dateRange?.startDate
         ? {
             startDate: `${moment(dateRange?.startDate).format(
@@ -139,7 +146,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
     if (!getUserViewPreferenceResponse.isFetching) {
       fetchSegmentList();
     }
-  }, [getUserViewPreferenceResponse, dateRange, pageNo, pageSize]);
+  }, [getUserViewPreferenceResponse, dateRange, pageNo, pageSize, selectedTab]);
 
   const onClearSearch = () => {
     fetchSegmentList();

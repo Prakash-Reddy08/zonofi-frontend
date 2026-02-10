@@ -13,9 +13,10 @@ import {
   sanitizeCompanyName,
   getFiscalStartDateForDate,
 } from '../helpers/xml-helpers';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyVoucherCustomersAPIProps {
-  VOUCHERS_CUSTOMERS_ALTERID: string;
+  VOUCHERS_CUSTOMERS_ALTERID?: string | number | null;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -40,18 +41,35 @@ export const TallyVoucherCustomersAPI = async ({
   const pref = await window.electron?.getPreferences();
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
+  const companies = Array.isArray(pref?.settings?.companies)
+    ? pref.settings.companies
+    : [];
+  const companySettings =
+    companies.find((company: any) => company?.name === resolvedCompanyName) ||
+    {};
+  const resolvedVoucherCustomerAlterId =
+    VOUCHERS_CUSTOMERS_ALTERID ??
+    companySettings?.alterIds?.mapping?.voucher_customer_alterid ??
+    companySettings?.alterIds?.mapping?.temp_voucher_customers_alterid;
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
   console.log('newFromDate', newFromDate);
 
   const fiscalStartDate = getFiscalStartDateForDate(newFromDate);
   console.log('fiscalStartDate', fiscalStartDate);
 
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = pref?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    resolvedCompanyName || '',
+    defaultWorkspaceId
+  );
+
   try {
     //@ts-ignore
     voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
       xmlReqData: tallyCustomersGroupRequestPayload(replacedCompanyName),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       companyGuid: replacedCompanyName,
     });
 
@@ -63,27 +81,21 @@ export const TallyVoucherCustomersAPI = async ({
     groupNames = await extractGroupNames(voucherCustomerGroupsResponse);
 
     let response = null;
-    if (
-      VOUCHERS_CUSTOMERS_ALTERID &&
-      VOUCHERS_CUSTOMERS_ALTERID !== undefined &&
-      VOUCHERS_CUSTOMERS_ALTERID > '0'
-    ) {
+    if (Number(resolvedVoucherCustomerAlterId) > 0) {
+      const alterIdValue = String(resolvedVoucherCustomerAlterId);
       console.log(
         'Request Payload VoucherCustomers(Ledger) with AlterId: ',
-        getTallyVoucherCustomersWithAlterId(
-          VOUCHERS_CUSTOMERS_ALTERID,
-          replacedCompanyName
-        )
+        getTallyVoucherCustomersWithAlterId(alterIdValue, replacedCompanyName)
       );
 
       //@ts-ignore
       response = await window.electron.getTallyVoucherCustomers({
         hostname,
         xmlReqData: getTallyVoucherCustomersWithAlterId(
-          VOUCHERS_CUSTOMERS_ALTERID,
+          alterIdValue,
           replacedCompanyName
         ),
-        workspaceId: pref?.userData?.workspaceId,
+        workspaceId: mappedWorkspaceId,
         companyGuid: replacedCompanyName,
       });
     } else {
@@ -104,7 +116,7 @@ export const TallyVoucherCustomersAPI = async ({
           newFromDate,
           replacedCompanyName
         ),
-        workspaceId: pref?.userData?.workspaceId,
+        workspaceId: mappedWorkspaceId,
         companyGuid: replacedCompanyName,
       });
     }

@@ -38,6 +38,7 @@ interface CreateCampaignProps {
   successModal?: boolean;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
+  setBotId?: React.Dispatch<React.SetStateAction<string>>;
   productsData?: Product[];
   selectedDraftCampaign?: CampaignItem;
   detailsDrawerData?: DetailsDrawerData;
@@ -67,6 +68,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   successModal,
   setPublishNow,
   setCampaignId,
+  setBotId,
   productsData,
   selectedDraftCampaign,
   detailsDrawerData,
@@ -135,6 +137,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setTypebotPreviewDrawerOpen,
     journeyId,
     updateJourneyData,
+    journeyActiveTab,
+    setJourneyActiveTab,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -148,6 +152,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setSuccessModal,
     successModal,
     setCampaignId,
+    setBotId,
     productsData,
     selectedDraftCampaign,
   });
@@ -308,6 +313,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               onClickPublish={async (publishedNow: boolean) => {
                 await onClickPublish(publishedNow);
               }}
+              journeyActiveTab={journeyActiveTab}
+              setJourneyActiveTab={setJourneyActiveTab}
             />
           ) : (
             <>
@@ -446,6 +453,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
+        draftCampaignId={selectedDraftCampaign?.id}
       />
       <CampaignProductUploadDrawer
         open={openProductUploadDrawer}

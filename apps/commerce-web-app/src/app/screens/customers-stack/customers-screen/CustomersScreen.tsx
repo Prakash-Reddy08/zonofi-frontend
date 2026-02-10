@@ -18,6 +18,7 @@ import {
   HeaderFeatures,
   IndividualProductCustomerDeletionFooter,
   MultiToast,
+  SearchSelectCustomersDrawer,
   Toast,
   triggerToastMessage,
 } from '@zonofi/seller-design-system';
@@ -34,7 +35,6 @@ import {
   useLazyGetCustomerListSearchQuery,
   dispatch,
   updateCreateReturnFromHome,
-  getNavigateFunctions,
   updateHeaderVisible,
   updateSearchKey,
   updateSearchActive,
@@ -72,6 +72,7 @@ import {
   DeleteStatusEnum,
   useLazyDataFlushQuery,
   clearCustomerContacts,
+  clearAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -90,7 +91,10 @@ import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import { CfaSelectionModal, getSelectedPaths } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
-import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
+import {
+  useNavigationService,
+  useUserViewPreferenceUtils,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
@@ -157,7 +161,7 @@ const Customers: React.FC = () => {
   const cfaView = ['cfa', 'sales'].includes(loggedInUser);
 
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
@@ -177,6 +181,7 @@ const Customers: React.FC = () => {
   const [removeCustomers, setRemoveCustomers] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
+  const [customerContact, setCustomerContact] = useState(false);
   const [segmentDrawerType, setSegmentDrawerType] = useState<
     null | 'remove' | 'assign'
   >(null);
@@ -388,7 +393,8 @@ const Customers: React.FC = () => {
       searchText.length === 0 &&
       // !getUserViewPreferenceResponse?.isUninitialized &&
       // !getUserViewPreferenceResponse?.isFetching &&
-      response?.data?.totalCount !== totalCount
+      response?.data?.totalCount !== totalCount &&
+      !customerContact
     ) {
       setIsSearchShow(false);
       buildData();
@@ -1155,7 +1161,8 @@ const Customers: React.FC = () => {
   React.useEffect(() => {
     if (
       !getUserViewPreferenceResponse.isUninitialized &&
-      !getUserViewPreferenceResponse?.isFetching
+      !getUserViewPreferenceResponse?.isFetching &&
+      !customerContact
     ) {
       setIsSearchShow(false);
       buildData();
@@ -1399,14 +1406,16 @@ const Customers: React.FC = () => {
                   : []
             }
           />
-          <AppliedSmartFilterView
-            extraJSXElements={{
-              left:
-                customerSearchListRes?.data?.customers?.length === 0
-                  ? null
-                  : [filterDownloadProduct()],
-            }}
-          />
+          {!customerContact && (
+            <AppliedSmartFilterView
+              extraJSXElements={{
+                left:
+                  customerSearchListRes?.data?.customers?.length === 0
+                    ? null
+                    : [filterDownloadProduct()],
+              }}
+            />
+          )}
         </div>
         {response?.isUninitialized ||
         response?.isFetching ||
@@ -1528,6 +1537,7 @@ const Customers: React.FC = () => {
               setSelectedAction={setSelectedAction}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
+              setCustomerContact={setCustomerContact}
             />
           </div>
         )}
@@ -1676,6 +1686,23 @@ const Customers: React.FC = () => {
           onViewStatus={() => {
             navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
           }}
+        />
+      )}
+      {customerContact && (
+        <SearchSelectCustomersDrawer
+          drawerOpen={customerContact}
+          onClose={() => {
+            setCustomerContact(false);
+
+            dispatch(
+              clearAppliedFiltersByScreen({
+                screen: SiftScreenEnum.CUSTOEMER_CONTACT_SELECTION,
+              })
+            );
+            dispatch(clearAppliedFilter());
+            buildData();
+          }}
+          setSuccessModal={() => {}}
         />
       )}
     </>

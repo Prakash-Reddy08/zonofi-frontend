@@ -1,6 +1,7 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import '../../campaign-detail/campaign-detail.scss';
 import { attemptsList } from '../configs/attempts';
+import { attemptsCustomerLevelList } from '../configs/attempts-customer-level';
 import {
   useGetIsUserPermitted,
   getPaginationKey,
@@ -32,7 +33,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ALL_ROUTES, renderFooterContentItem } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  renderFooterContentItem,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import React from 'react';
 import _ from 'lodash';
 import { useGetChannelDetails } from '@zonofi/chats-common';
@@ -102,8 +107,8 @@ export const useAttempts = (props: AttemptsProps) => {
     ? campaignAttemptResponse?.data?.data?.attemptsSummary?.map((x) => ({
         id: x?.id,
         attemptDate: moment(x?.attemptDate).isSame(moment(), 'day')
-          ? moment(x?.attemptDate).format('[Today] D MMMM h:mma')
-          : moment(x?.attemptDate).format('D MMMM h:mma'),
+          ? moment(x?.attemptDate).format('[Today] D MMMM h:mm:ss.SSSa')
+          : moment(x?.attemptDate).format('D MMMM h:mm:ss.SSSa'),
       }))
     : [];
 
@@ -129,11 +134,10 @@ export const useAttempts = (props: AttemptsProps) => {
 
   useEffect(() => {
     if (attemptId && !_.isEmpty(attemptId)) {
-      console.log('triggered');
       const currentPath = location.pathname;
       navigate({
         pathname: currentPath,
-        search: '',
+        search: location.search,
       });
       dispatch(
         clearAppliedFiltersByScreen({
@@ -254,9 +258,35 @@ export const useAttempts = (props: AttemptsProps) => {
   ]);
 
   const getFilteredCustomersList = () => {
-    const filteredList = { ...attemptsList };
+    const filteredList: any =
+      campaginDetails?.scheduleScope === 'CAMPAIGN'
+        ? {
+            ...attemptsList,
+            ...(!_.isNull(campaginDetails?.botId)
+              ? {
+                  completed: {
+                    name: 'Completed',
+                    icon: SHARED_SVGS.RightBlue,
+                  },
+                }
+              : {}),
+          }
+        : {
+            ...attemptsCustomerLevelList,
+            ...(!_.isNull(campaginDetails?.botId)
+              ? {
+                  completed: {
+                    name: 'Completed',
+                    icon: SHARED_SVGS.RightBlue,
+                  },
+                }
+              : {}),
+          };
+    if (!_.isNull(campaginDetails?.botId)) {
+      delete filteredList?.ordered;
+    }
     if (!isUserPermittedToEditCampaign) {
-      delete filteredList.actions;
+      delete filteredList?.actions;
     }
     if (campaginDetails?.isCTWAEnabled) {
       delete filteredList.customerCode;
@@ -288,56 +318,64 @@ export const useAttempts = (props: AttemptsProps) => {
     id: '',
     customerCode: '',
     firstName: '',
-    name: renderFooterContentItem(
+    schedule: '',
+    customerName: renderFooterContentItem(
       {
         title: 'Total Count',
-        value: campaignAttemptResponse?.data?.data?.attempts?.totalItems,
+        value:
+          campaignAttemptResponse?.data?.data?.attempts?.totalItems?.toString(),
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
     sent: renderFooterContentItem(
       {
         title: 'Total Sent',
         value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Sent']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
     impressions: renderFooterContentItem(
       {
         title: 'Total Impressions',
         value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Impressions']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
     engaged: renderFooterContentItem(
       {
         title: 'Total Engaged',
         value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Engaged']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
     ordered: renderFooterContentItem(
       {
         title: 'Total Ordered',
         value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Ordered']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
+        color: '#fff',
       },
       '',
       true,
-      -60,
+      0,
       true
     ),
+    isCompleted: <div />,
   };
 
   const customers =
@@ -348,6 +386,13 @@ export const useAttempts = (props: AttemptsProps) => {
           footerData,
         ]
       : [];
+
+  useEffect(() => {
+    if (campaignAttemptResponse?.data?.data?.attempts) {
+      const attempts = campaignAttemptResponse?.data?.data?.attempts;
+      if (attempts?.id) setAttemptId(attempts?.id);
+    }
+  }, [campaignAttemptResponse?.data?.data?.attempts]);
 
   // useEffect(() => {
   //    if (dates?.length > 0) {

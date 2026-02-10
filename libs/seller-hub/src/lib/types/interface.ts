@@ -99,7 +99,19 @@ export interface TripModalGroupRef {
   openTripInfoModal: (type: TripInfoTaskType) => void;
 }
 export interface AddCustomerModalGroupRef {
-  openLocationModal: () => void;
   openSuccessModal: () => void;
   openFilterModal: () => void;
+}
+
+export enum CustomerListActionType {
+  NO_TYPE = 'null',
+  SEND_LEDGER = 'send-ledger',
+  CREATE_ORDER = 'create-order',
+  COLLECT_PAYMENT = 'collect-payment',
+}
+
+export enum SendSelectedType {
+  DISPACH_NOTE = 'dispatchNote',
+  PAYMENT = 'payment',
+  ORDER = 'order',
 }

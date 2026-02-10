@@ -111,3 +111,4 @@ export * from './lib/video-tumbnail/video-tumbnail';
 export * from './lib/ag-grid-table/ag-grid-table';
 export * from './lib/loading-spinner-custom';
 export * from './lib/light-tool-tip/light-tool-tip';
+export * from './lib/app-layout-skeleton/app-layout-skeleton';

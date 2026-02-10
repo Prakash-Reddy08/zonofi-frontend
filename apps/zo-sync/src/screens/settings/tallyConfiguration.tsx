@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
@@ -10,10 +10,14 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetSyncWorkspaceQuery,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/sync-store';
 import { toast } from 'react-toastify';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
-import { processSyncSettingsAndUpdatePreferences } from '../helper/utils';
+import {
+  processSyncSettingsAndUpdatePreferences,
+  getAllWorkspaceIdsFromCompanies,
+} from '../helper/utils';
 
 const AlterIdWarningTooltip: React.FC<{
   isVisible: boolean;
@@ -104,10 +108,10 @@ const TallyConfiguration: React.FC<Props> = ({
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
-            ? moment(value).format('YYYY-MM-DD')
-            : configKey === 'startDate'
-            ? moment(config.startDate, 'YYYYMMDD').format('YYYY-MM-DD')
-            : 'YYYY-MM-DD'}
+              ? moment(value).format('YYYY-MM-DD')
+              : configKey === 'startDate'
+                ? moment(config.startDate, 'YYYYMMDD').format('YYYY-MM-DD')
+                : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}
@@ -129,15 +133,117 @@ const TallyConfiguration: React.FC<Props> = ({
   const [preferences, setPreferences] = useState<any>(null);
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [
+    fetchWorkspaces,
+    { data: workspacesData, isFetching: isFetchingWorkspaces },
+  ] = useLazyGetWorkspaceQuery();
+  const workspaceOptions = useMemo(
+    () => workspacesData ?? [],
+    [workspacesData]
+  );
 
-  const hasStartDate =
-    !!preferences?.settings?.startDate || !!config?.startDate;
+  const currentCompany = useMemo(() => {
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    return (
+      companies.find((company: any) => company?.isCurrent) ||
+      companies.find((company: any) => company?.isSelected) ||
+      companies[0]
+    );
+  }, [preferences?.settings?.companies]);
+  const hasSavedStartDate = !!currentCompany?.startDate;
+  const hasSavedSalesOrderDate = !!(
+    currentCompany?.soDate || currentCompany?.soLastSynctAt
+  );
 
   useEffect(() => {
     if (!salesOrderDate && latestAuditLogDate) {
       setSalesOrderDate(moment(latestAuditLogDate).toDate());
     }
   }, [latestAuditLogDate]);
+
+  useEffect(() => {
+    const storedWorkspaceId =
+      preferences?.userData?.workspaceId || workspaceId || sellerWorkspaceId;
+    if (storedWorkspaceId) {
+      fetchWorkspaces();
+    }
+  }, [
+    preferences?.userData?.workspaceId,
+    workspaceId,
+    sellerWorkspaceId,
+    fetchWorkspaces,
+  ]);
+
+  const selectedCompaniesMap = useMemo(() => {
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const acc: Record<
+      string,
+      { spaceName?: string; workSpaceId?: string; code?: string }
+    > = {};
+    companies.forEach((company: any) => {
+      if (company?.isSelected && company?.name) {
+        acc[company.name] = {
+          spaceName: company.spaceName,
+          workSpaceId: company.workSpaceId,
+          code: company.companyCode,
+        };
+      }
+    });
+    return acc;
+  }, [preferences?.settings?.companies]);
+
+  const selectedCompanyNames = useMemo(
+    () => Object.keys(selectedCompaniesMap || {}),
+    [selectedCompaniesMap]
+  );
+
+  const handleWorkspaceSelectionChange = async (
+    companyName: string,
+    selectedSpaceName: string
+  ) => {
+    const selectedWorkspace = workspaceOptions.find(
+      (workspace) => workspace.spaceName === selectedSpaceName
+    );
+
+    if (!preferences || !companyName || !selectedWorkspace) {
+      return;
+    }
+
+    const existingCompanies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const nextCompanies = existingCompanies.map((company: any) =>
+      company?.name === companyName
+        ? {
+            ...company,
+            isSelected: true,
+            spaceName: selectedWorkspace.spaceName || '',
+            workSpaceId: selectedWorkspace.id || '',
+            companyCode: selectedWorkspace.code || '',
+          }
+        : company
+    );
+
+    const nextPreferences = {
+      ...preferences,
+      settings: {
+        ...preferences?.settings,
+        companies: nextCompanies,
+      },
+    };
+
+    // @ts-ignore
+    await window.electron?.setPreferences(nextPreferences);
+    setPreferences(nextPreferences);
+    if (getDataFromPrefAndUpdateStore) {
+      await getDataFromPrefAndUpdateStore();
+    }
+  };
 
   useEffect(() => {
     const loadSyncComplete = async () => {
@@ -159,16 +265,18 @@ const TallyConfiguration: React.FC<Props> = ({
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
-      const workspaceId = preferences?.userData?.workspaceId;
+
+      // Get all unique workspaceIds from companies array
+      const workspaceIds = getAllWorkspaceIdsFromCompanies(preferences);
 
       const response = await getSyncWorkspace({
-        params: {
-          sellerWorkspaceId: workspaceId || sellerWorkspaceId,
+        body: {
+          workspaceIds,
         },
       }).unwrap();
 
       const responseWithAny = response as any;
-      const syncSettings = responseWithAny?.syncSettings;
+      const syncSettings = responseWithAny?.settings;
 
       if (!syncSettings) {
         console.log('empty sync settings');
@@ -191,9 +299,9 @@ const TallyConfiguration: React.FC<Props> = ({
         setStartDate(dateObj);
       }
 
-      if (settingsToUpdate.salesOrderDate) {
+      if (settingsToUpdate.soDate) {
         const { dateObj } = formatSyncDateForPreferences(
-          settingsToUpdate.salesOrderDate
+          settingsToUpdate.soDate
         );
         setSalesOrderDate(dateObj);
       }
@@ -221,23 +329,23 @@ const TallyConfiguration: React.FC<Props> = ({
         };
       }
 
-      // Update salesOrderDate in preferences with salesOrderDate from syncSettings
-      // Use salesOrderDate as-is from API response (no formatting)
-      if (syncSettings?.salesOrderDate) {
-        const rawSalesOrderDate = syncSettings.salesOrderDate;
+      // Update soDate in preferences with soDate from syncSettings
+      // Use soDate as-is from API response (no formatting)
+      if (syncSettings?.soDate) {
+        const rawSalesOrderDate = syncSettings.soDate;
         // Convert to Date object for UI state if it's a timestamp
         const dateObj =
           typeof rawSalesOrderDate === 'number'
             ? new Date(rawSalesOrderDate)
             : moment(rawSalesOrderDate).toDate();
         setSalesOrderDate(dateObj);
-        onChangeVal('salesOrderDate', rawSalesOrderDate);
+        onChangeVal('soDate', rawSalesOrderDate);
 
         finalPreferences = {
           ...finalPreferences,
           settings: {
             ...finalPreferences.settings,
-            salesOrderDate: rawSalesOrderDate,
+            soDate: rawSalesOrderDate,
           },
         };
       }
@@ -262,6 +370,84 @@ const TallyConfiguration: React.FC<Props> = ({
         isVisible={showAlterIdWarning}
         onClose={() => setShowAlterIdWarning(false)}
       />
+      <div className="tallySettingTopSectioon">
+        <h3 className="head">Connected Zotok Workspace to Tally</h3>
+        <div className="tallyDetails tallyConnection">
+          <div className="tallyConnectionRow tallyConnectionHeader">
+            <div className="tallyConnectionColumn">
+              <span className="tallyConnectionHeaderLabel">
+                Zotok Workspace
+              </span>
+            </div>
+            <div className="tallyConnectionColumn">
+              <span className="tallyConnectionHeaderLabel">Tally Company</span>
+            </div>
+          </div>
+          {selectedCompanyNames.length === 0 && (
+            <div className="tallyConnectionEmpty">
+              No connected companies selected
+            </div>
+          )}
+          {selectedCompanyNames.map((companyName) => {
+            const companyEntry =
+              (
+                selectedCompaniesMap as Record<
+                  string,
+                  { spaceName?: string; workSpaceId?: string; code?: string }
+                >
+              )[companyName] || {};
+            return (
+              <div className="tallyConnectionRow" key={companyName}>
+                <div className="tallyConnectionColumn">
+                  <select
+                    id={`tallyWorkspaceSelect-${companyName}`}
+                    className="tallyConnectionSelect"
+                    value={companyEntry?.spaceName || ''}
+                    onChange={(e) =>
+                      handleWorkspaceSelectionChange(
+                        companyName,
+                        e.target.value
+                      )
+                    }
+                  >
+                    <option value="" disabled>
+                      {isFetchingWorkspaces
+                        ? 'Loading workspaces...'
+                        : 'Select'}
+                    </option>
+                    {!isFetchingWorkspaces &&
+                      workspaceOptions.map((workspace) => (
+                        <option
+                          key={workspace.id}
+                          value={workspace.spaceName || ''}
+                        >
+                          {workspace.spaceName || 'Unnamed Workspace'}
+                        </option>
+                      ))}
+                    {!isFetchingWorkspaces && workspaceOptions.length === 0 && (
+                      <option value="" disabled>
+                        No workspaces available
+                      </option>
+                    )}
+                  </select>
+                </div>
+                <div className="tallyConnectionArrowImage">
+                  <img
+                    width={24}
+                    src={ZO_SVGS.mappingArrow}
+                    alt="Mapping arrow"
+                  />
+                </div>
+                <div className="tallyConnectionColumn">
+                  <div className="tallyConnectionCompanyName">
+                    {companyName || 'Company Name'}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
       <div className="tallySettingTopSectioon">
         <h3 className="head">Sync details</h3>
         <div className="tallyDetails">
@@ -345,7 +531,6 @@ const TallyConfiguration: React.FC<Props> = ({
               ) : (
                 <>
                   <option value="0.0833">Every 5 Minutes</option>
-                  <option value="0.25">Every 15 Minutes</option>
                   <option value="0.1667">Every 10 Minutes</option>
                   <option value="0.25">Every 15 Minutes</option>
                 </>
@@ -390,7 +575,7 @@ const TallyConfiguration: React.FC<Props> = ({
               >
                 <div
                   className={`my-date-container ${
-                    isSyncComplete || hasStartDate ? 'disabled-field' : ''
+                    hasSavedStartDate ? 'disabled-field' : ''
                   }`}
                   style={{ paddingBottom: '3px' }}
                 >
@@ -401,9 +586,9 @@ const TallyConfiguration: React.FC<Props> = ({
                     maxDate={new Date()}
                     minDate={lastYear}
                     dropdownMode="select"
-                    disabled={isSyncComplete || hasStartDate}
+                    disabled={hasSavedStartDate}
                     onChange={(date: Date | null) => {
-                      if (date && !isSyncComplete && !hasStartDate) {
+                      if (date && !hasSavedStartDate) {
                         setStartDate(date);
                         onChangeVal(
                           'startDate',
@@ -413,7 +598,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       }
                     }}
                     onChangeRaw={(e) => {
-                      if (isSyncComplete || hasStartDate) return;
+                      if (hasSavedStartDate) return;
                       const inputValue = (e.target as HTMLInputElement).value;
                       const parsedDate = moment(inputValue, 'YYYY-MM-DD', true);
 
@@ -425,9 +610,9 @@ const TallyConfiguration: React.FC<Props> = ({
                     }}
                     dateFormat="yyyy-MM-dd"
                     placeholderText="YYYY-MM-DD"
-                    open={isSyncComplete || hasStartDate ? false : openProduct}
+                    open={hasSavedStartDate ? false : openProduct}
                     onInputClick={() => {
-                      if (!isSyncComplete && !hasStartDate) {
+                      if (!hasSavedStartDate) {
                         setOpenProduct(!openProduct);
                       }
                     }}
@@ -436,13 +621,11 @@ const TallyConfiguration: React.FC<Props> = ({
 
                   <div
                     onClick={() => {
-                      if (!isSyncComplete && !hasStartDate) {
+                      if (!hasSavedStartDate) {
                         setOpenProduct(!openProduct);
                       }
                     }}
-                    className={
-                      isSyncComplete || hasStartDate ? 'disabled-field' : ''
-                    }
+                    className={hasSavedStartDate ? 'disabled-field' : ''}
                   >
                     <img
                       src={ZO_SVGS.Calendar}
@@ -464,7 +647,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     borderRadius: '4px',
                     fontSize: '14px',
                     fontWeight: '500',
-                    opacity: isSyncing || hasStartDate ? 0.6 : 1,
+                    opacity: isSyncing || hasSavedStartDate ? 0.6 : 1,
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -513,7 +696,7 @@ const TallyConfiguration: React.FC<Props> = ({
               {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
-                    !config.isProductMaster || config?.isVoucherProductMaster
+                    !config.isProductMaster || config?.isSyncVoucherProductMaster
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -529,10 +712,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   value={config?.productAlterId}
                   onChange={handleAlterIdChange}
                   disabled={
-                    !config?.isProductMaster || config?.isVoucherProductMaster
+                    !config?.isProductMaster || config?.isSyncVoucherProductMaster
                   }
                   className={
-                    !config?.isProductMaster || config?.isVoucherProductMaster
+                    !config?.isProductMaster || config?.isSyncVoucherProductMaster
                       ? 'disabled-field'
                       : ''
                   }
@@ -555,9 +738,12 @@ const TallyConfiguration: React.FC<Props> = ({
                     <input
                       className="checkBoxInput"
                       type="checkbox"
-                      checked={config?.isVoucherProductMaster}
+                      checked={config?.isSyncVoucherProductMaster}
                       onChange={(e) =>
-                        onChangeVal('isVoucherProductMaster', e.target.checked)
+                        onChangeVal(
+                          'isSyncVoucherProductMaster',
+                          e.target.checked
+                        )
                       }
                       // disabled={!config?.isProductMaster}
                     />
@@ -568,10 +754,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   <input
                     className="checkBoxInput"
                     type="checkbox"
-                    checked={config.isCustomerMaster}
+                    checked={config.isSyncCustomerMaster}
                     onChange={(e) => {
                       const isChecked = e.target.checked;
-                      onChangeVal('isCustomerMaster', isChecked);
+                      onChangeVal('isSyncCustomerMaster', isChecked);
                     }}
                   />
                   Customers
@@ -593,7 +779,7 @@ const TallyConfiguration: React.FC<Props> = ({
               {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
-                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config.isSyncVoucherProductMaster ? 'disabled-field' : ''
                   }`}
                   htmlFor="voucherProductAlterID"
                 >
@@ -606,9 +792,9 @@ const TallyConfiguration: React.FC<Props> = ({
                   placeholder="Enter"
                   value={config?.voucherProductAlterID}
                   onChange={handleAlterIdChange}
-                  disabled={!config.isVoucherProductMaster}
+                  disabled={!config.isSyncVoucherProductMaster}
                   className={
-                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config.isSyncVoucherProductMaster ? 'disabled-field' : ''
                   }
                 />
               </div> */}
@@ -624,10 +810,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   <input
                     className="checkBoxInput"
                     type="checkbox"
-                    checked={config.isCustomerMaster}
+                    checked={config.isSyncCustomerMaster}
                     onChange={(e) => {
                       const isChecked = e.target.checked;
-                      onChangeVal('isCustomerMaster', isChecked);
+                      onChangeVal('isSyncCustomerMaster', isChecked);
                     }}
                   />
                   Customers
@@ -637,7 +823,8 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="masterAlter">
                 <label
                   className={`alterIds ${
-                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                    !config.isSyncCustomerMaster ||
+                    config?.isVoucherCustomerMaster
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -653,10 +840,12 @@ const TallyConfiguration: React.FC<Props> = ({
                   value={config?.customerAlterId}
                   onChange={handleAlterIdChange}
                   disabled={
-                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                    !config.isSyncCustomerMaster ||
+                    config?.isVoucherCustomerMaster
                   }
                   className={
-                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                    !config.isSyncCustomerMaster ||
+                    config?.isVoucherCustomerMaster
                       ? 'disabled-field'
                       : ''
                   }
@@ -669,7 +858,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 <div className="checkBox">
                   <label
                     className={`checkBoxSettings ${
-                      !config.isCustomerMaster ? 'disabled-field' : ''
+                      !config.isSyncCustomerMaster ? 'disabled-field' : ''
                     }`}
                   >
                     <input
@@ -679,7 +868,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChange={(e) =>
                         onChangeVal('isVoucherCustomerMaster', e.target.checked)
                       }
-                      disabled={!config.isCustomerMaster}
+                      disabled={!config.isSyncCustomerMaster}
                     />
                     <span>Voucher Customers</span>{' '}
                   </label>
@@ -876,7 +1065,7 @@ const TallyConfiguration: React.FC<Props> = ({
               </label>
               <div
                 className={`my-date-container ${
-                  salesOrderDate ? 'disabled-field' : ''
+                  hasSavedSalesOrderDate ? 'disabled-field' : ''
                 }`}
               >
                 <DatePicker
@@ -885,21 +1074,21 @@ const TallyConfiguration: React.FC<Props> = ({
                   maxDate={new Date()}
                   minDate={lastYear}
                   dropdownMode="select"
-                  selected={salesOrderDate}
-                  disabled={!!salesOrderDate}
+                  selected={
+                    latestAuditLogDate
+                      ? new Date(latestAuditLogDate)
+                      : salesOrderDate
+                  }
+                  disabled={hasSavedSalesOrderDate}
                   onChange={(date: Date | null) => {
-                    if (date && !salesOrderDate) {
-                      const selectedDate = moment(date);
+                    if (date && !hasSavedSalesOrderDate) {
                       setSalesOrderDate(date);
-                      onChangeVal(
-                        'salesOrderDate',
-                        selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
-                      );
+                      onChangeVal('soDate', date.getTime());
                       setOpenSalesOrder(false);
                     }
                   }}
                   onChangeRaw={(e) => {
-                    if (salesOrderDate) return;
+                    if (hasSavedSalesOrderDate) return;
                     const inputValue = (e.target as HTMLInputElement).value;
 
                     const fullDateFormat = moment(
@@ -917,19 +1106,13 @@ const TallyConfiguration: React.FC<Props> = ({
 
                     if (fullDateFormat.isValid()) {
                       setSalesOrderDate(fullDateFormat.toDate());
-                      onChangeVal(
-                        'salesOrderDate',
-                        fullDateFormat.format('YYYY-MM-DD HH:mm:ss.SSS')
-                      );
+                      onChangeVal('soDate', fullDateFormat.valueOf());
                     } else {
                       for (const format of partialFormats) {
                         const parsed = moment(inputValue, format, true);
                         if (parsed.isValid()) {
                           setSalesOrderDate(parsed.toDate());
-                          onChangeVal(
-                            'salesOrderDate',
-                            parsed.format('YYYY-MM-DD HH:mm:ss.SSS')
-                          );
+                          onChangeVal('soDate', parsed.valueOf());
                           break;
                         }
                       }
@@ -940,9 +1123,9 @@ const TallyConfiguration: React.FC<Props> = ({
                   timeIntervals={1}
                   dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
                   placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-                  open={salesOrderDate ? false : openSalesOrder}
+                  open={hasSavedSalesOrderDate ? false : openSalesOrder}
                   onInputClick={() => {
-                    if (!salesOrderDate) {
+                    if (!hasSavedSalesOrderDate) {
                       setOpenSalesOrder(!openSalesOrder);
                     }
                   }}
@@ -951,11 +1134,11 @@ const TallyConfiguration: React.FC<Props> = ({
 
                 <div
                   onClick={() => {
-                    if (!salesOrderDate) {
+                    if (!hasSavedSalesOrderDate) {
                       setOpenSalesOrder(!openSalesOrder);
                     }
                   }}
-                  className={salesOrderDate ? 'disabled-field' : ''}
+                  className={hasSavedSalesOrderDate ? 'disabled-field' : ''}
                 >
                   <img
                     src={ZO_SVGS.Calendar}

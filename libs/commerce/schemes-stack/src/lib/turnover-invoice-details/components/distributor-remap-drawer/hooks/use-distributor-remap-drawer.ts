@@ -1,13 +1,31 @@
 import {
+  dispatch,
   getSearchKey,
+  getUserData,
   getWorkspaceId,
+  updateSearchActiveScreen,
   useAppSelector,
   useLazyGetAllLocationsQuery,
-  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
+import { useUpdateTurnoverInvoiceMutation } from '@zonofi/graph-ql-store';
 
-export const useDistributorRemapDrawer = ({ open }: { open: boolean }) => {
+export const useDistributorRemapDrawer = ({
+  open,
+  invoiceId,
+  onSuccess,
+  setToastObj,
+}: {
+  open: boolean;
+  invoiceId: string;
+  onSuccess?: () => void;
+  setToastObj: (val: {
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }) => void;
+}) => {
+  const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const [pageNo, setPageNo] = useState<number>(1);
@@ -23,23 +41,144 @@ export const useDistributorRemapDrawer = ({ open }: { open: boolean }) => {
   });
   const [getAllLocationsReq, getAllLocationsRes] =
     useLazyGetAllLocationsQuery();
+  const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
+    useUpdateTurnoverInvoiceMutation();
+  const [searchTrigger, setSearchTrigger] = useState(0);
 
   const onSearchCfaLocations = () => {
+    setPageNo(1);
+    setSearchTrigger((t) => t + 1);
+  };
+
+  const onClearSearch = () => {
+    setPageNo(1);
+    setSearchTrigger((t) => t + 1);
+  };
+
+  const handleReplaceCfa = async (
+    cfa: {
+      id: string;
+      supplierName: string;
+      cfaAddress?: string;
+      phone?: string;
+      email?: string;
+      GSTNumber?: string;
+    },
+    invoiceNumber?: string,
+    invoiceDate?: string
+  ) => {
+    if (!invoiceId || !workspaceId) {
+      console.error('Missing required data for CFA remap');
+      return;
+    }
+
+    try {
+      // Build distributor details JSON object
+      const distributorDetails = {
+        name: cfa.supplierName || '-',
+        address: cfa.cfaAddress || '-',
+        phone_number: cfa.phone || '-',
+        email: cfa.email || '-',
+        gstin: cfa.GSTNumber || '-',
+        invoiceNumber: invoiceNumber || '-',
+        invoiceDate: invoiceDate || '-',
+      };
+
+      // Build the mutation query to update both turnover_invoice and turnover_invoice_details
+      const mutationQuery = {
+        update_turnoverinvoice_by_pk: {
+          __args: {
+            pk_columns: {
+              id: invoiceId,
+            },
+            _set: {
+              cfa_id: cfa.id,
+              sellername: cfa.supplierName,
+              lastUpdatedBy:
+                `${userData?.firstName?.trim()} ${userData?.lastName?.trim()}`.trim(),
+            },
+          },
+          id: true,
+          cfa_id: true,
+          lastUpdatedBy: true,
+        },
+        update_turnoverinvoice_details: {
+          __args: {
+            where: {
+              invoice_id: {
+                _eq: invoiceId,
+              },
+            },
+            _set: {
+              distributordetails: distributorDetails,
+            },
+          },
+          affected_rows: true,
+        },
+      };
+
+      const query = {
+        update_turnoverinvoice_by_pk: {
+          __args: {
+            pk_columns: {
+              id: invoiceId,
+            },
+            _set: {
+              evaluate_status: false,
+            },
+          },
+          evaluate_status: true,
+        },
+      };
+
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: mutationQuery,
+      }).unwrap();
+
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: query,
+      }).unwrap();
+
+      // Call success callback if provided
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Distributor / CFA Remapped Successfully',
+        type: 'success',
+      });
+      if (onSuccess) {
+        onSuccess();
+      }
+    } catch (error) {
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Something went wrong while remapping Distributor / CFA',
+        type: 'error',
+      });
+      console.error('Error updating CFA:', error);
+      throw error;
+    }
+  };
+
+  // Single source of fetch: only on open, pagination change, or Enter (searchTrigger). Search runs only on Enter, not on every keystroke.
+  useEffect(() => {
+    if (!open) return;
     getAllLocationsReq({
       workspaceId: workspaceId,
-      searchKey: searchKey,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      ...(searchKey ? { searchKey } : {}),
     });
-  };
+  }, [open, pageNo, pageSize, searchTrigger, workspaceId]);
 
   useEffect(() => {
     if (open) {
-      getAllLocationsReq({
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-      });
+      dispatch(updateSearchActiveScreen('distributor-remap-drawer'));
+    } else {
+      dispatch(updateSearchActiveScreen(''));
     }
-  }, [open, pageNo, pageSize, workspaceId]);
+  }, [open]);
 
   useEffect(() => {
     if (getAllLocationsRes?.isSuccess) {
@@ -55,8 +194,12 @@ export const useDistributorRemapDrawer = ({ open }: { open: boolean }) => {
 
   return {
     cfas: getAllLocationsRes?.data?.cfas || [],
-    isLoading: getAllLocationsRes?.isFetching || getAllLocationsRes?.isLoading,
+    isLoading:
+      getAllLocationsRes?.isFetching ||
+      getAllLocationsRes?.isLoading ||
+      updateTurnoverInvoiceResponse?.isLoading,
     onSearchCfaLocations,
+    onClearSearch,
     pageNo,
     pageSize,
     pagination,
@@ -64,5 +207,7 @@ export const useDistributorRemapDrawer = ({ open }: { open: boolean }) => {
     setPageNo,
     setPageSize,
     setPagination,
+    handleReplaceCfa,
+    isUpdating: updateTurnoverInvoiceResponse?.isLoading,
   };
 };

@@ -1,0 +1,9 @@
+{
+  "executors": {
+    "webpack-build": {
+      "implementation": "./webpack-build/webpack-build",
+      "schema": "./webpack-build/schema.json",
+      "description": "webpack-build executor"
+    }
+  }
+}

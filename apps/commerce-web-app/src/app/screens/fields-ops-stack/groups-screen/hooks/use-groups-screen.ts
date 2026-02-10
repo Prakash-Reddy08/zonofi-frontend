@@ -9,7 +9,6 @@ import {
   dispatch,
   getActionToastData,
   getAppliedFilters,
-  getNavigateFunctions,
   getPaginationKey,
   getSearchKey,
   getWorkspaceId,
@@ -29,7 +28,10 @@ import React, { useEffect, useState } from 'react';
 import { searchAddCustomersConfig } from '../configs/search-add-customers';
 import _ from 'lodash';
 import { useLocation } from 'react-router-dom';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useNavigationService,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { getSelectedPaths } from '@zonofi/commerce-common';
 
 export const useGroups = () => {
@@ -54,7 +56,7 @@ export const useGroups = () => {
       tabWidth: 195,
     },
   ];
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
   const [selectedMember, setSelectedMember] = useState<{
     id: string;

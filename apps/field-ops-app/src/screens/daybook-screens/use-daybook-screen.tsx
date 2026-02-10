@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AcceptPaymentScreenContent,
@@ -20,19 +20,22 @@ import {
 import {
   FilterRoute,
   Invoice,
+  Payment,
+  DispatchList,
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
   getIsSelectedAll,
   getSearchParameter,
   getSelectedItemIds,
-  getSendInvoiceType,
+  getSendType,
   getShowSearchWindow,
   removeSearchKey,
   updateIsSelectedAll,
-  updateSendInvoiceType,
+  updateSendType,
   updateShowSearchWindow,
   useAppSelector,
+  OrderDataResponse,
 } from '@zonofi/zono-money-store';
 
 export const useDaybookScreen = () => {
@@ -45,11 +48,11 @@ export const useDaybookScreen = () => {
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
-  const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+  const selectedIds = useAppSelector(getSelectedItemIds);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
   const searchParameter = useAppSelector(getSearchParameter);
   const showSearchWindow = useAppSelector(getShowSearchWindow);
-  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const sendType = useAppSelector(getSendType);
 
   const [showSearch, setShowSearch] = useState(false);
   const [filterPage, setFilterPage] = useState<string>();
@@ -57,16 +60,53 @@ export const useDaybookScreen = () => {
 
   const [invoiceData, setInvoiceData] = useState<Invoice[]>([] as Invoice[]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
+  const [paymentData, setPaymentData] = useState<Payment[]>([] as Payment[]);
+  const [dispatchNoteData, setDispatchNoteData] = useState<DispatchList[]>([]);
+  const [orderData, setOrderData] = useState<OrderDataResponse[]>([]);
+
+  const clearAll = () => {
+    dispatch(updateSendType(''));
+    dispatch(updateIsSelectedAll(false));
+    dispatch(clearSelectedItemIds());
+    dispatch(clearSelectedItemsMap());
+  };
 
   const onInvoicePress = useCallback(() => {
     setSelectInvoice(true);
-    dispatch(updateSendInvoiceType('sendInvoices'));
+    dispatch(updateSendType('sendInvoices'));
   }, []);
 
   const onPaymentRequest = useCallback(() => {
     setSelectInvoice(true);
-    dispatch(updateSendInvoiceType('paymentRequest'));
+    dispatch(updateSendType('paymentRequest'));
   }, []);
+
+  const onSendPayment = useCallback(() => {
+    dispatch(updateSendType('sendPayment'));
+  }, []);
+
+  const onSendDispatchNote = useCallback(() => {
+    dispatch(updateSendType('sendDispatchNote'));
+  }, []);
+
+  const onSendOrderReceipt = useCallback(() => {
+    dispatch(updateSendType('sendOrderReceipt'));
+  }, []);
+
+  const getSelectAllData = () => {
+    switch (path) {
+      case FIELD_OPS_ROUTES.ORDERS_LIST:
+        return orderData;
+      case FIELD_OPS_ROUTES.INVOICES_LIST:
+        return invoiceData;
+      case FIELD_OPS_ROUTES.PAYMENT:
+        return paymentData;
+      case FIELD_OPS_ROUTES.DISPATCH_NOTES:
+        return dispatchNoteData;
+      default:
+        return [];
+    }
+  };
 
   const handleToggleSelectAll = () => {
     const nextValue = !isSelectedAll;
@@ -74,7 +114,7 @@ export const useDaybookScreen = () => {
 
     if (nextValue) {
       // Selecting all
-      handleSelectAll(invoiceData as Invoice[]);
+      handleSelectAll(getSelectAllData());
     } else {
       // Unselecting all
       dispatch(clearSelectedItemIds());
@@ -129,20 +169,6 @@ export const useDaybookScreen = () => {
     ]
   );
 
-  const filterProps: FilterProps = useMemo(
-    () => ({
-      ...(path === FIELD_OPS_ROUTES.INVOICES_LIST &&
-        sendInvoicesType?.length !== 0 && {
-          selectCheckbox: (
-            <SelectAllToggleInHeader
-              handleToggleSelectAll={handleToggleSelectAll}
-            />
-          ),
-        }),
-    }),
-    [sendInvoicesType, selectedInvoiceIds, isSelectedAll]
-  );
-
   const routeTabMap = {
     [FIELD_OPS_ROUTES.ORDERS_LIST]: 'Orders',
     [FIELD_OPS_ROUTES.INVOICES_LIST]: 'Invoices',
@@ -159,6 +185,23 @@ export const useDaybookScreen = () => {
     location.pathname.includes(t.route)
   );
 
+  const filterProps: FilterProps = useMemo(
+    () => ({
+      ...(sendType?.length !== 0 && {
+        selectCheckbox: (
+          <SelectAllToggleInHeader
+            handleToggleSelectAll={handleToggleSelectAll}
+            handleClearSelection={() => {
+              dispatch(clearSelectedItemIds());
+              dispatch(clearSelectedItemsMap());
+            }}
+          />
+        ),
+      }),
+    }),
+    [sendType, selectedIds, isSelectedAll]
+  );
+
   const renderTabs = () => (
     <div className="daybook-navigation-tabs font-regular">
       {tabs.map((tab, idx) => (
@@ -172,6 +215,7 @@ export const useDaybookScreen = () => {
             setShowSearch(false);
             setShowFilter(false);
             navigate(tab.route);
+            clearAll();
           }}
         >
           {tab.title}
@@ -185,6 +229,7 @@ export const useDaybookScreen = () => {
       case FIELD_OPS_ROUTES.ORDERS_LIST:
         return (
           <OrderListScreenContent
+            setOrderData={setOrderData}
             searchResult={searchResult}
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
@@ -196,7 +241,6 @@ export const useDaybookScreen = () => {
           <InvoiceListScreenContent
             setInvoiceData={setInvoiceData}
             selectInvoice={selectInvoice}
-            setSelectInvoice={setSelectInvoice}
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
             setShowFilter={setShowFilter}
@@ -205,6 +249,7 @@ export const useDaybookScreen = () => {
       case FIELD_OPS_ROUTES.PAYMENT:
         return (
           <AcceptPaymentScreenContent
+            setPaymentData={setPaymentData}
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
             setShowFilter={setShowFilter}
@@ -215,12 +260,13 @@ export const useDaybookScreen = () => {
           <DispatchNoteListContent
             searchConfig={searchProps}
             setShowSearch={setShowSearch}
-            setShowFilter={setShowFilter}
+            setDispatchNoteData={setDispatchNoteData}
           />
         );
       default:
         return (
           <OrderListScreenContent
+            setOrderData={setOrderData}
             searchResult={searchResult}
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
@@ -267,5 +313,8 @@ export const useDaybookScreen = () => {
     isSearchListApiLoading,
     searchProps,
     filterProps,
+    onSendPayment,
+    onSendDispatchNote,
+    onSendOrderReceipt,
   };
 };

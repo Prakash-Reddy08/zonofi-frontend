@@ -37,16 +37,27 @@
         height: 20px;
         border-radius: 2px;
         cursor: pointer;
+        padding: 6px;
 
         &:hover {
           background-color: #ebf6fd;
         }
       }
 
-      .invoice-name {
-        color: #000000;
-        font-size: 16px;
-        line-height: 22px;
+      .invoice-details {
+        @include flexGap(column, 2px);
+
+        .invoice-name {
+          color: #000000;
+          font-size: 16px;
+          line-height: 20px;
+        }
+
+        .invoice-date {
+          color: #8c8c8c;
+          font-size: 14px;
+          line-height: 16px;
+        }
       }
     }
 
@@ -54,7 +65,9 @@
       @include flexGap(row, 12px);
       align-items: center;
 
-      .submitted-by {
+      .submitted-by,
+      .rejected-by,
+      .approved-by {
         @include flexGap(column, 0px);
 
         &-heading {
@@ -76,6 +89,36 @@
         background-color: #d9d9d9;
       }
 
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .activity-log-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 4px;
+        cursor: pointer;
+        color: #101828;
+        font-size: 14px;
+        line-height: 20px;
+
+        img {
+          width: 16px;
+          height: 16px;
+        }
+
+        &:hover {
+          background-color: #ebf6fd;
+          border-color: #32a7e8;
+        }
+      }
+
       .view-invoice-btn {
         @include flexGap(row, 8px);
         padding: 8px 12px;
@@ -88,9 +131,18 @@
         font-weight: 600;
         border-radius: 4px;
         text-decoration: none;
+        cursor: pointer;
+        font-family: inherit;
 
         &:hover {
           background-color: #ebf6fd;
+        }
+
+        .view-invoice-chevron {
+          transform: rotate(-90deg);
+          width: 16px;
+          height: 16px;
+          opacity: 0.9;
         }
       }
 
@@ -123,6 +175,24 @@
           background-color: #ebf6fd;
         }
       }
+
+      &-buttons {
+        @include flexGap(row, 8px);
+
+        .reject-btn {
+          background-color: #dd360c;
+          width: 120px;
+          height: 38px;
+          color: #ffffff;
+        }
+
+        .approve-btn {
+          background-color: #2abb7f;
+          width: 120px;
+          height: 38px;
+          color: #ffffff;
+        }
+      }
     }
   }
 
@@ -138,6 +208,7 @@
       background-color: #ffffff;
       box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.25);
       flex: 1;
+      padding-bottom: 12px;
 
       &-header {
         @include flexGap(row, 8px);
@@ -161,7 +232,37 @@
           font-size: 14px;
           line-height: 20px;
           color: #262626;
+
+          &-key {
+            text-wrap: nowrap;
+          }
+
+          &-value {
+            &.capitalize {
+              text-transform: capitalize;
+            }
+          }
         }
+      }
+
+      // Firm name row (name + optional tag)
+      .summary-card-firm-name-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .summary-card-not-found-tag {
+        display: inline-block;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #dd360c;
+        background-color: #ffebe6;
+        border-radius: 4px;
+        white-space: nowrap;
       }
 
       // Firm name hyperlink styles
@@ -182,6 +283,20 @@
         &:focus {
           outline: 2px solid #32a7e8;
           outline-offset: 2px;
+        }
+
+        &--not-found {
+          color: #dd360c;
+          cursor: default;
+          text-decoration: none;
+
+          &:hover {
+            color: #dd360c;
+          }
+
+          &:focus {
+            outline: 2px solid #dd360c;
+          }
         }
       }
 
@@ -254,13 +369,11 @@
         }
 
         &-content {
-          @include flexGap(row, 8px);
-          align-items: center;
+          @include flexGap(row, 0px);
+          align-items: flex-end;
           background-color: #eaf8f2;
-          height: 80px;
           border-radius: 8px;
           font-size: 32px;
-          line-height: 40px;
           padding: 8px 12px;
 
           .contribution-rupee {
@@ -277,8 +390,36 @@
 
           .contribution-decimal {
             font-size: 14px;
-            font-weight: 400;
+            font-weight: 500;
             color: #262626;
+            margin-bottom: 4px;
+          }
+        }
+      }
+
+      .rejection-reason {
+        @include flexGap(column, 4px);
+
+        &-header {
+          color: #8c8c8c;
+          font-size: 12px;
+          line-height: 16px;
+        }
+
+        &-content {
+          @include flexGap(row, 8px);
+          align-items: center;
+          background-color: #fcebe7;
+          height: 80px;
+          border-radius: 8px;
+          font-size: 32px;
+          line-height: 40px;
+          padding: 8px 12px;
+
+          &-text {
+            font-size: 12px;
+            line-height: 16px;
+            color: #454545;
           }
         }
       }
@@ -290,6 +431,7 @@
     border-radius: 8px;
     flex: 1;
     background-color: #fff;
+
     &-title {
       padding: 16px;
       background-color: #ffffff;
@@ -318,6 +460,9 @@
         color: #595959;
         font-size: 14px;
         line-height: 20px;
+        width: 250px;
+        text-overflow: ellipsis;
+        overflow: hidden;
       }
 
       .text-btn {
@@ -328,7 +473,7 @@
         font-size: 12px;
         line-height: 16px;
         border-radius: 4px;
-        padding: 1px;
+        padding: 2px 6px;
         cursor: pointer;
 
         &:hover {
@@ -340,7 +485,7 @@
 
   &-footer {
     @include flexGap(row, 16px);
-    justify-content: flex-end;
+    justify-content: space-between;
     align-items: center;
     position: sticky;
     bottom: 0;
@@ -352,6 +497,13 @@
     padding: 12px 16px;
     z-index: 999;
 
+    &-text {
+      @include flexGap(row, 8px);
+      font-size: 16px;
+      line-height: 22px;
+      color: #ffffff;
+    }
+
     .reject-btn {
       background-color: #dd360c;
       width: fit-content;
@@ -360,6 +512,10 @@
     .approve-btn {
       background-color: #2abb7f;
       width: fit-content;
+    }
+
+    .evaluate-btn {
+      width: 120px;
     }
   }
 }
@@ -372,6 +528,7 @@
   &-header {
     @include flexGap(row, 0px);
     justify-content: space-between;
+    align-items: center;
     background-color: #132c45;
     padding: 12px 16px;
     border-radius: 8px 8px 0px 0px;
@@ -380,6 +537,23 @@
       font-size: 14px;
       line-height: 20px;
       color: #ffffff;
+    }
+
+    .reject-popup-close-icon {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 2px;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      &:focus {
+        outline: 2px solid #ffffff;
+        outline-offset: 2px;
+      }
     }
   }
 
@@ -399,6 +573,12 @@
       background-color: #dd360c;
       height: 32px;
       flex: 1;
+      color: #ffffff !important;
+
+      &:disabled {
+        color: #ffffff !important;
+        opacity: 0.6;
+      }
     }
 
     .cancel-btn {
@@ -408,5 +588,75 @@
       flex: 1;
       height: 32px;
     }
+  }
+}
+
+// View Invoices dropdown (rendered in portal by MUI)
+.view-invoices-menu-paper {
+  margin-top: 8px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid #e5e7eb !important;
+  min-width: 220px !important;
+  max-width: 320px !important;
+  padding: 4px 0 !important;
+}
+
+.view-invoices-menu-list {
+  padding: 0 !important;
+}
+
+.view-invoices-menu-item-wrap {
+  margin: 0;
+}
+
+.view-invoices-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  color: #262626;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+  border: none;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &:hover {
+    background-color: #ebf6fd;
+    color: #32a7e8;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #32a7e8;
+    outline-offset: -2px;
+  }
+
+  .view-invoices-menu-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+
+    img {
+      width: 14px;
+      height: 14px;
+      opacity: 0.85;
+    }
+  }
+
+  .view-invoices-menu-item-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

@@ -30,7 +30,7 @@ export const salesTeamConfig: Record<any, ColumnConfig> = {
   },
   lastUpdated: {
     name: 'Last Updated at',
-    alignment: 'flex-end',
+    alignment: 'flex-start',
   },
   action: {
     name: 'Actions',

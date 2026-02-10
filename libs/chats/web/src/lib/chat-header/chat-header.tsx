@@ -45,6 +45,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
     channelMembersCount,
     channelSubType,
     channelType,
+    hideKeyboardIcon,
   } = useGetCurrentChannelData();
 
   const goBack = () => {
@@ -154,24 +155,26 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
         {!isApp && (
           <div className="pn-header__right">
             {rightSection}
-            <Tooltip title="Keyboard Shortcuts" arrow>
-              <span
-                className="pn-header__right__button hoverIcon"
-                onMouseEnter={() => setIsKeyBoardHover(true)}
-                onMouseLeave={() => setIsKeyBoardHover(false)}
-                onClick={() => dispatch(updateShortCut(true))}
-                style={{ marginLeft: '2px', marginRight: '2px' }}
-              >
-                <CustomSvg
-                  svg={SHARED_SVGS.KeyboardShortcutIcon}
-                  colors={{
-                    fill: isKeyBoardHover ? '#33A7E8' : '#454545',
-                  }}
-                  width={24}
-                  height={24}
-                />
-              </span>
-            </Tooltip>
+            {!hideKeyboardIcon && (
+              <Tooltip title="Keyboard Shortcuts" arrow>
+                <span
+                  className="pn-header__right__button hoverIcon"
+                  onMouseEnter={() => setIsKeyBoardHover(true)}
+                  onMouseLeave={() => setIsKeyBoardHover(false)}
+                  onClick={() => dispatch(updateShortCut(true))}
+                  style={{ marginLeft: '2px', marginRight: '2px' }}
+                >
+                  <CustomSvg
+                    svg={SHARED_SVGS.KeyboardShortcutIcon}
+                    colors={{
+                      fill: isKeyBoardHover ? '#33A7E8' : '#454545',
+                    }}
+                    width={24}
+                    height={24}
+                  />
+                </span>
+              </Tooltip>
+            )}
             <Tooltip title="Info" arrow>
               <span
                 onClick={onOpenDetails}

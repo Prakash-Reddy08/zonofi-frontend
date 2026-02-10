@@ -102,9 +102,9 @@ export const useProductsList = (props: ProductListHookProps) => {
   const getCampaignProduct = (searchKey?: string) => {
     const categoryCodes = getSelectedIds(ListInputItemOptions.categories) ?? [];
     const divisionIds = getSelectedIds(ListInputItemOptions.divisions) ?? [];
-    if (campaignData?.selectedCampaignId || campaignId) {
+    if (campaignData?.selectedCampaignId || journeyId || campaignId) {
       fetchCampaignProduct({
-        campaignId: campaignData?.selectedCampaignId || campaignId,
+        campaignId: campaignData?.selectedCampaignId || journeyId || campaignId,
         ...(searchKey ? { searchKey } : {}),
         workspaceId: workspace.id,
         ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
@@ -574,40 +574,40 @@ export const useProductsList = (props: ProductListHookProps) => {
     productIds: number[],
     campaignId: string
   ) => {
-    const formData = new FormData();
     const filterResult = getFilterFn();
-    //@ts-ignore
-    formData.append('sendNow', false);
+    let reqPayload: any = {
+      sendNow: false,
+    };
+
     if (selectedAllProducts) {
-      formData.append('isSelectAllProducts', 'true');
-      formData.append(
-        'productFilters',
-        JSON.stringify(selectedFilters ? filterResult : {})
-      );
+      reqPayload = {
+        ...reqPayload,
+        isSelectAllProducts: true,
+        productFilters: selectedFilters ? filterResult : {},
+      };
     } else {
       const newProductIds = productIds?.filter(
         (id) => !campaignData.assignedProductIds?.includes(id?.toString())
       );
-      if (newProductIds && !_.isEmpty(newProductIds)) {
-        newProductIds.forEach((id) => {
-          !_.isUndefined(id) &&
-            formData.append('productVariants[]', id?.toString());
-        });
-      }
+      reqPayload = {
+        ...reqPayload,
+        productVariants: newProductIds
+          ?.filter((x) => !_.isUndefined(x))
+          ?.map((x) => x?.toString()),
+      };
     }
-
-    formData.append(
-      'id',
-      draftCampaignId ||
+    reqPayload = {
+      ...reqPayload,
+      id:
+        draftCampaignId ||
         campaignData?.selectedCampaignId ||
         journeyId ||
-        campaignId
-    );
-
+        campaignId,
+    };
     await createCampaign({
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
-      body: formData,
+      body: reqPayload,
     });
   };
 
@@ -657,10 +657,11 @@ export const useProductsList = (props: ProductListHookProps) => {
     if (
       (campaignData?.selectedCampaignId &&
         !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      journeyId ||
       campaignId
     ) {
       await removeProductFromCampaign({
-        campaignId: campaignId || campaignData?.selectedCampaignId || '',
+        campaignId: campaignData?.selectedCampaignId || journeyId || campaignId,
         sellerWorkspaceId: workspace.id,
         body: {
           productVariantIds: productIds,

@@ -52,7 +52,6 @@ import {
   SchemeTypes,
   POLineData,
   getActiveManualPOOrderLines,
-  getNavigateFunctions,
   getSelectedFilterIds,
   ListInputItemOptions,
   StringInputItemOptions,
@@ -64,7 +63,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, Text, Pressable } from 'react-native';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  useNavigationService,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -73,7 +75,7 @@ import {
   MultiToast,
 } from '@zonofi/seller-design-system';
 import _, { isEmpty } from 'lodash';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
 import { ZoButton } from '@zonofi/zo-components';
@@ -497,7 +499,7 @@ export const SchemesScreen: React.FC = () => {
           'pagination',
         ];
 
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const navigateFunctions = useNavigationService();
 
   const goToUploadScheme = () => {
     return navigateFunctions.navigateToUploadSchemes();
@@ -668,7 +670,7 @@ export const SchemesScreen: React.FC = () => {
 
   const handleTabChange = (tab: number) => {
     if (tab === 1) {
-      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST);
+      navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
     }
   };
 
@@ -1050,7 +1052,7 @@ export const SchemesScreen: React.FC = () => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   buttonText: {
     color: colors.white.color,
     fontSize: 16,

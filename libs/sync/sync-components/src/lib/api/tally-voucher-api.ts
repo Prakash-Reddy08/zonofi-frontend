@@ -17,6 +17,7 @@ import {
   replaceSpecialCharacters,
   sanitizeCompanyName,
 } from '../helpers/xml-helpers';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 const hasVoucher = (response: string) =>
   response &&
@@ -26,7 +27,7 @@ const hasVoucher = (response: string) =>
   );
 
 interface TallyVoucherAPIProps {
-  VOUCHERS_ALTERID: string;
+  VOUCHERS_ALTERID?: string | number | null;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -65,11 +66,27 @@ export const TallyVoucherAPI = async ({
     const resolvedCompanyName =
       companyName || preferences?.settings?.companyNamePrev;
     const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
-    if (
-      VOUCHERS_ALTERID &&
-      VOUCHERS_ALTERID !== undefined &&
-      VOUCHERS_ALTERID > '0'
-    ) {
+    const companies = Array.isArray(preferences?.settings?.companies)
+      ? preferences.settings.companies
+      : [];
+    const companySettings =
+      companies.find((company: any) => company?.name === resolvedCompanyName) ||
+      {};
+    const resolvedVoucherAlterId =
+      VOUCHERS_ALTERID ??
+      companySettings?.alterIds?.mapping?.voucher_alterid ??
+      companySettings?.alterIds?.mapping?.temp_vouchers_alterid;
+
+    // Get mapped workspaceId for the company
+    const defaultWorkspaceId =
+      preferences?.userData?.workspaceId || workspaceId;
+    const mappedWorkspaceId = await getMappedWorkspaceId(
+      resolvedCompanyName || '',
+      defaultWorkspaceId
+    );
+
+    if (Number(resolvedVoucherAlterId) > 0) {
+      const alterIdValue = String(resolvedVoucherAlterId);
       console.log(
         'Request Payload Invoices Group: ',
         tallyInvoicesGroupRequestPayload(replacedCompanyName)
@@ -78,7 +95,7 @@ export const TallyVoucherAPI = async ({
       voucherGroupsResponse = await window.electron.getInvoices({
         hostname,
         xmlReqData: tallyInvoicesGroupRequestPayload(replacedCompanyName),
-        workspaceId: pref?.userData?.workspaceId,
+        workspaceId: mappedWorkspaceId,
         companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
       });
 
@@ -87,16 +104,16 @@ export const TallyVoucherAPI = async ({
         await window.electron.getVoucherAlterIdsAfter({
           hostname,
           xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(
-            VOUCHERS_ALTERID,
+            alterIdValue,
             replacedCompanyName
           ),
-          workspaceId: pref?.userData?.workspaceId,
+          workspaceId: mappedWorkspaceId,
           companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
         });
       console.log(
         'voucherGroupsResponseafter',
         getTallyVoucherAlterIdsWithinDateRangeAfter(
-          VOUCHERS_ALTERID,
+          alterIdValue,
           replacedCompanyName
         )
       );
@@ -177,15 +194,12 @@ export const TallyVoucherAPI = async ({
                 voucherTypeNames,
                 replacedCompanyName
               ),
-              workspaceId: pref?.userData?.workspaceId,
+              workspaceId: mappedWorkspaceId,
               companyName: replacedCompanyName,
               companyGuid:
                 companyGuid || preferences?.settings?.companyGuidPrev,
             });
             if (vouchersResponse) {
-              vouchersResponse = await replaceXmlSpecialCharacters(
-                vouchersResponse
-              );
               vouchersResponse = addVoucherTags(vouchersResponse);
             }
             console.log('vouchersResponse: ', vouchersResponse);
@@ -301,7 +315,7 @@ export const TallyVoucherAPI = async ({
             toDate,
             replacedCompanyName
           ),
-          workspaceId: pref?.userData?.workspaceId,
+          workspaceId: mappedWorkspaceId,
           companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
         }
       );
@@ -378,7 +392,7 @@ export const TallyVoucherAPI = async ({
                   voucherTypeNames,
                   replacedCompanyName
                 ),
-                workspaceId: pref?.userData?.workspaceId,
+                workspaceId: mappedWorkspaceId,
                 companyName: replacedCompanyName,
                 companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
               });
@@ -427,13 +441,34 @@ export const TallyVoucherAPI = async ({
               if (!(ranges.start === ranges.end && ranges.length === 1)) {
                 // @ts-ignore
                 const currentPref = await window.electron?.getPreferences();
+
+                // Update batch counts for the specific company in companies array
+                const companies = Array.isArray(
+                  currentPref?.settings?.companies
+                )
+                  ? currentPref.settings.companies
+                  : [];
+
+                const updatedCompanies = companies.map((company: any) => {
+                  if (
+                    company?.name === companyName &&
+                    company?.guid === companyGuid
+                  ) {
+                    return {
+                      ...company,
+                      totalBatches: ranges.length,
+                      uploadedBatches: uploadedBatches,
+                    };
+                  }
+                  return company;
+                });
+
                 // @ts-ignore
                 await window.electron?.setPreferences({
                   ...currentPref,
                   settings: {
                     ...currentPref?.settings,
-                    totalBatches: ranges.length,
-                    uploadedBatches: uploadedBatches,
+                    companies: updatedCompanies,
                   },
                 });
               }
@@ -444,15 +479,10 @@ export const TallyVoucherAPI = async ({
     }
 
     if (vouchersResponse) {
-      vouchersResponse = await replaceXmlSpecialCharacters(vouchersResponse);
       vouchersResponse = addVoucherTags(vouchersResponse);
-      console.log('vouchersResponseAfterReplacement', vouchersResponse);
     }
 
     if (voucherGroupsResponse) {
-      voucherGroupsResponse = await replaceXmlSpecialCharacters(
-        voucherGroupsResponse
-      );
       console.log(
         'voucherGroupsResponseAfterReplacement',
         voucherGroupsResponse

@@ -53,6 +53,7 @@ interface CustomerFormProps {
     value: string | AttributeOptionValue[] | string[]
   ) => void;
   openCustomFieldsDrawer?: () => void;
+  isParsingCustomer?: boolean;
   selectedCountryMobile1?: any;
   selectedCountryMobile2?: any;
 }
@@ -90,6 +91,55 @@ const customerDetailsValidationInitialState: CustomerDetailsValidation = {
   code: validationResultInitialState,
 };
 
+const CustomerFormSkeleton = () => {
+  return (
+    <div className="customer-form">
+      <div className="form-section" style={{ padding: '16px' }}>
+        <div className="skeleton skeleton-text-sm" />
+        <div className="skeleton skeleton-text-md" />
+
+        {/* fields */}
+        {[1, 2].map((i) => (
+          <div className="form-field" key={i}>
+            <div className="skeleton skeleton-text-sm" />
+            <div className="skeleton skeleton-input" />
+          </div>
+        ))}
+
+        {/* row */}
+        <div className="form-row">
+          {[1, 2].map((i) => (
+            <div className="form-field" key={i}>
+              <div className="skeleton skeleton-text-sm" />
+              <div className="skeleton skeleton-input" />
+            </div>
+          ))}
+        </div>
+
+        {/* email */}
+        <div className="form-field">
+          <div className="skeleton skeleton-text-sm" />
+          <div className="skeleton skeleton-input" />
+        </div>
+      </div>
+
+      {/* other details */}
+      <div style={{ padding: '0 16px', flex: 1 }}>
+        <div className="skeleton" style={{ height: 72, borderRadius: 12 }} />
+      </div>
+
+      {/* footer */}
+      <div
+        className="form-actions"
+        style={{ paddingRight: '24px', paddingLeft: '24px' }}
+      >
+        <div className="skeleton skeleton-button" />
+        <div className="skeleton skeleton-button" />
+      </div>
+    </div>
+  );
+};
+
 export const CustomerForm: React.FC<CustomerFormProps> = ({
   formData,
   setFormData,
@@ -100,6 +150,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   isSwitchOn,
   setIsSwitchOn,
   customFields,
+  isParsingCustomer = false,
   updateCustomFieldValue = () => {},
   openCustomFieldsDrawer = () => {},
   selectedCountryMobile1,
@@ -276,6 +327,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   };
 
   const showCFAError = formData.division && formData.cfas?.length === 0;
+
+  if (isParsingCustomer) {
+    return <CustomerFormSkeleton />;
+  }
 
   return !isOtherDetailsOpen ? (
     <div

@@ -10,6 +10,8 @@ import {
   CampaignAudienceType,
   CampaignScheduleDetails,
 } from './model';
+import moment from 'moment';
+import dayjs from 'dayjs';
 
 export interface campaignState {
   selectedIds: number[];
@@ -31,6 +33,19 @@ export interface campaignState {
   campaignAudienceType: CampaignAudienceType;
   campaignScheduleDetails: CampaignScheduleDetails | undefined;
 }
+
+export const getNextHalfHourTime = () => {
+  const now = moment();
+
+  const remainder = now.minutes() % 30;
+  if (remainder !== 0) {
+    now.add(30 - remainder, 'minutes');
+  }
+
+  now.seconds(0);
+
+  return dayjs(now.toDate());
+};
 
 export const campaignInitialState: CampaignDataProps = {
   customersIds: [],
@@ -60,7 +75,8 @@ export const campaignInitialState: CampaignDataProps = {
   publishNow: false,
   whatsAddEnabled: false,
   scheduleEnable: false,
-  teamMemberEnable: true,
+  teamMemberEnable: false,
+  scheduleCustomerLevel: false,
   messages: [],
   AddId: '',
   postId: '',
@@ -91,12 +107,16 @@ export const campaignInitialState: CampaignDataProps = {
   campaignFrequencyEnable: false,
   botLibraryId: '',
   isBotEdit: false,
+  openCampaignReccurence: {
+    open: false,
+    id: '',
+  },
   campaignFrequency: {
-    startDate: '',
-    startTime: '',
+    startDate: moment().tz('Asia/Kolkata').format('YYYY-MM-DD'),
+    startTime: getNextHalfHourTime(),
     repeatFrequency: '1',
     repeatType: RepeatTypeEnum.DAY,
-    endDate: '',
+    endDate: moment().tz('Asia/Kolkata').add(100, 'years').format('YYYY-MM-DD'),
     weekDays: '',
     triggerOnDay: '',
     triggerOnWeekDay: '',

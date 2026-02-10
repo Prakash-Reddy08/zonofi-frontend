@@ -2,7 +2,7 @@ import { ThemeContext, TogglePopUp } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import './summary-card-style.css';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -74,16 +74,24 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
         >
           {isNotCurrency
             ? value
-            : Number(value) <= 0
+            : Number(value) < 0
               ? `${
-                  heading === 'Opening Balance' ? 'DR ' : ''
+                  module === 'Ledger' && heading === 'Opening Balance'
+                    ? 'CR ' // For Opening Balance: API gives Credits-Debits (negative means Debits > Credits), show CR
+                    : module === 'Ledger' && heading === 'Closing Balance'
+                      ? 'CR '
+                      : ''
                 }${getCalculatedAmount(
                   Math.abs(Number(value)).toString(),
                   isMajorCurrency
                 )}`
               : `${
-                  heading === 'Opening Balance' ? 'CR ' : ''
-                }${getCalculatedAmount(value, isMajorCurrency)}`}
+                  module === 'Ledger' && heading === 'Opening Balance'
+                    ? 'DR ' // For Opening Balance: API gives Credits-Debits (positive means Credits > Debits), but we interpret as Debits-Credits, so show DR
+                    : module === 'Ledger' && heading === 'Closing Balance'
+                      ? 'DR '
+                      : ''
+                }${getCalculatedAmount(Math.abs(Number(value)), isMajorCurrency)}`}
           {isNotCurrency ? null : (
             <TogglePopUp
               heading={heading}
@@ -96,7 +104,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     minWidth: 190,

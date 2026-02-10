@@ -483,7 +483,10 @@ export const SchemeRulesSection = forwardRef<
                 />
               </div>
             </div>
-            <div className="scheme-rule-group-header-right">
+            <div
+              className="scheme-rule-group-header-right"
+              style={{ marginRight: 6 }}
+            >
               <img
                 src={SHARED_SVGS.DeleteIconNew as string}
                 alt="delete"
@@ -631,7 +634,7 @@ export const SchemeRulesSection = forwardRef<
                                     }}
                                     selectInputStyle={{
                                       fontSize: '14px',
-                                      fontFamily: 'Segoe-UI-Regular',
+                                      fontFamily: 'Segoe-UI-VF',
                                     }}
                                     required={true}
                                   />
@@ -650,7 +653,7 @@ export const SchemeRulesSection = forwardRef<
                                           alignItems: 'center',
                                           color: '#8c8c8c',
                                           fontSize: '14px',
-                                          fontFamily: 'Segoe-UI-Regular',
+                                          fontFamily: 'Segoe-UI-VF',
                                           boxSizing: 'border-box',
                                         }}
                                       >
@@ -848,7 +851,7 @@ export const SchemeRulesSection = forwardRef<
                   }
                 >
                   <img
-                    src={SHARED_SVGS.AddCircle}
+                    src={SHARED_SVGS.AddCircleBlueOutlined}
                     width={20}
                     height={20}
                     alt=""
@@ -865,7 +868,7 @@ export const SchemeRulesSection = forwardRef<
                 onClick={() => addSubGroup(group.id)}
               >
                 <img
-                  src={SHARED_SVGS.AddCircle}
+                  src={SHARED_SVGS.AddCircleBlueOutlined}
                   width={20}
                   height={20}
                   alt=""
@@ -918,7 +921,8 @@ export const SchemeRulesSection = forwardRef<
               width: 'auto',
               minWidth: '60px',
               height: '32px',
-              backgroundColor: '#CCEFE0',
+              // backgroundColor: '#CCEFE0',
+              backgroundColor: globalOperator === 'ALL' ? '#CCEFE0' : '#CEEAF9',
               borderRadius: '4px',
               fontSize: '12px',
               paddingRight: '0px',
@@ -950,7 +954,12 @@ export const SchemeRulesSection = forwardRef<
         className="scheme-rule-action-button scheme-add-group-button"
         onClick={addRuleGroup}
       >
-        <img src={SHARED_SVGS.AddCircle} width={20} height={20} alt="" />
+        <img
+          src={SHARED_SVGS.AddCircleBlueOutlined}
+          width={20}
+          height={20}
+          alt=""
+        />
         <span>Add Group</span>
       </button>
     </div>

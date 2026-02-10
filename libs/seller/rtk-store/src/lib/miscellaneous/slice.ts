@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root/root-types';
 import {
@@ -7,6 +6,7 @@ import {
   ChannelType,
   SharedIntent,
   SuccessOrderModal,
+  TurnoverInvoiceSuccessModal,
 } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
@@ -34,35 +34,6 @@ export const initialMiscellaneousState: Miscellaneous = {
   headerVisible: true,
   selectedCartTab: OrderImportSourceEnum.MANUAL,
   isZonoMoney: false,
-  navigateFunctions: {
-    navigateToOrders: () => {},
-    navigateToManualOrderFromCreateOrderDropdown: () => {},
-    navigateToUploadOrderFromCreateOrderDropdown: () => {},
-    navigateToCustomersManualOrder: () => {},
-    navigateToCustomersUploadOrder: () => {},
-    navigateToCreateManualReturn: () => {},
-    navigateToCustomerCreateManualReturn: () => {},
-    navigateToTrackPO: () => {},
-    navigateToCreateUploadReturn: () => {},
-    navigateToCustomerCreateUploadReturn: () => {},
-    navigateToUploadCustomers: () => {},
-    navigateToBeatPlans: () => {},
-    navigateToSalesTeam: () => {},
-    navigateToSegments: () => {},
-    navigateToGroupSegments: () => {},
-    navigateToSegmentDetails: () => {},
-    navigateToCreateSegment: () => {},
-    navigateToSyncCustomers: () => {},
-    navigateToCustomers: () => {},
-    navigateToUploadProducts: () => {},
-    navigateToUploadProductsHistory: () => {},
-    navigateToUploadCustomersHistory: () => {},
-    navigateToUploadDivisions: () => {},
-    navigateToUploadHeadDivisions: () => {},
-    navigateToUploadSchemes: () => {},
-    navigateToUploadCfa: () => {},
-    navigateToUploadLedgers: () => {},
-  },
   runTour: false,
   activeKeyboardHandler: null,
   bottomTabBarHeight: 0,
@@ -82,6 +53,20 @@ export const initialMiscellaneousState: Miscellaneous = {
     isOpen: false,
     type: null,
   },
+  turnoverInvoiceSuccessModal: {
+    isOpen: false,
+    invoiceNumber: undefined,
+    contributionValue: undefined,
+  },
+  schemeType: 'VALUE',
+  growQueryType: '',
+  growQueryConversationThread: {
+    startTimeToken: '',
+    endTimeToken: '',
+    channelId: '',
+    isGrowConversation: false,
+  },
+  threadSummaryTimeRange: 'LAST_24_HOURS',
 };
 
 export const miscellaneousSlice = createSlice({
@@ -169,9 +154,6 @@ export const miscellaneousSlice = createSlice({
     updateIsZonoMoneyState(state, action: PayloadAction<boolean>) {
       state.isZonoMoney = action.payload;
     },
-    updateNavigateFunctions(state, action: PayloadAction<any>) {
-      state.navigateFunctions = action.payload;
-    },
     updateRunTour(state, action: PayloadAction<boolean>) {
       state.runTour = action.payload;
     },
@@ -223,6 +205,30 @@ export const miscellaneousSlice = createSlice({
     updateSuccesOrderModal(state, action: PayloadAction<SuccessOrderModal>) {
       state.successOrderModal = action.payload;
     },
+    updateTurnoverInvoiceSuccessModal(
+      state,
+      action: PayloadAction<TurnoverInvoiceSuccessModal>
+    ) {
+      state.turnoverInvoiceSuccessModal = action.payload;
+    },
+    updateSchemeType(state, action: PayloadAction<'POINTS' | 'VALUE'>) {
+      state.schemeType = action.payload;
+    },
+    updateGrowQueryType(state, action: PayloadAction<string>) {
+      state.growQueryType = action.payload;
+    },
+    updateGrowQueryConversationThread(
+      state,
+      action: PayloadAction<Miscellaneous['growQueryConversationThread']>
+    ) {
+      state.growQueryConversationThread = action.payload;
+    },
+    updateThreadSummaryTimeRangeSelection(
+      state,
+      action: PayloadAction<Miscellaneous['threadSummaryTimeRange']>
+    ) {
+      state.threadSummaryTimeRange = action.payload;
+    },
   },
 });
 
@@ -245,7 +251,6 @@ export const {
   updateHeaderVisible,
   updateCartTab,
   updateIsZonoMoneyState,
-  updateNavigateFunctions,
   updateRunTour,
   updateActiveKeyboardHandler,
   updateBottomTabBarHeight,
@@ -258,6 +263,11 @@ export const {
   updateSharedIntent,
   updateIsAssignTags,
   updateSuccesOrderModal,
+  updateTurnoverInvoiceSuccessModal,
+  updateSchemeType,
+  updateGrowQueryType,
+  updateGrowQueryConversationThread,
+  updateThreadSummaryTimeRangeSelection,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -330,11 +340,6 @@ export const getIsZonoMoneyState = createSelector(
   (state) => state.isZonoMoney
 );
 
-export const getNavigateFunctions = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state.navigateFunctions
-);
-
 export const getTourState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.runTour
@@ -388,4 +393,29 @@ export const getIsAssignTags = createSelector(
 export const getSuccessOrderModal = createSelector(
   getMiscellaneousSliceState,
   (state) => state.successOrderModal
+);
+
+export const getTurnoverInvoiceSuccessModal = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.turnoverInvoiceSuccessModal
+);
+
+export const getSchemeType = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.schemeType
+);
+
+export const getGrowQueryType = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.growQueryType
+);
+
+export const getGrowQueryConversationThread = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.growQueryConversationThread
+);
+
+export const getThreadSummaryTimeRange = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.threadSummaryTimeRange
 );

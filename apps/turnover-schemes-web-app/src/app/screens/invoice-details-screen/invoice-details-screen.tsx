@@ -10,6 +10,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ZoButton } from '@zonofi/zo-components';
 import { InputText } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
+import { useAppSelector, getSchemeType } from '@zonofi/seller-rtk-store';
 import './invoice-details-screen.scss';
 
 interface InvoiceItem {
@@ -250,6 +251,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
   const [invoiceData] = useState<InvoiceDetails>(mockInvoiceData);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const schemeType = useAppSelector(getSchemeType);
 
   const columns = useReactTableCell(columnConfig);
 
@@ -820,7 +822,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
               >
                 <div className="invoice-details-summary-item">
                   <span className="invoice-details-summary-label">
-                    Contribution Amount
+                    Contribution
                   </span>
                   <span
                     style={{
@@ -829,7 +831,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
                       color: '#2ABB7F',
                     }}
                   >
-                    ₹
+                    {schemeType !== 'POINTS' && '₹'}
                     {invoiceData.summary.contributionAmount.toLocaleString(
                       'en-IN',
                       {

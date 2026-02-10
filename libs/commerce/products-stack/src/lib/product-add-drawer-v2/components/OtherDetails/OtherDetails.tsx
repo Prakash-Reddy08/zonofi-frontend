@@ -60,6 +60,7 @@ interface OtherDetailsProps {
   listDivisionAPIResponse: any;
   onBack: () => void;
   onContinue: () => void;
+  stockOnHandError?: string;
 }
 
 interface DivisionOption {
@@ -84,6 +85,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   listDivisionAPIResponse,
   onBack,
   onContinue,
+  stockOnHandError,
 }) => {
   // RTK Queries
 
@@ -1170,7 +1172,66 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               />
             </div>
           </div>
-
+          <div className="product-form-row two-columns">
+            <div className="form-field">
+              <ZoInputText
+                title="Shelf-life in days"
+                placeholder="Enter days"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'shelfLife',
+                  value: formData.shelfLife || '',
+                  onChange: (e) =>
+                    handleInputChange('shelfLife', e.target.value),
+                  type: 'number',
+                }}
+                required={false} // Optional, adjust based on requirements
+                name={''}
+              />
+            </div>
+            <div className="form-field">
+              <ZoInputText
+                title="Stock on Hand"
+                placeholder={
+                  isEdit ? 'Optional (default 0)' : 'Optional (default 1)'
+                }
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                error={!!stockOnHandError}
+                helperText={stockOnHandError}
+                inputFieldProps={{
+                  name: 'stockOnHand',
+                  type: 'number',
+                  min: isEdit ? 0 : 1,
+                  value: formData.stockOnHand ?? '',
+                  onChange: (e) => {
+                    const v = e.target.value;
+                    if (v === '' || /^\d+$/.test(v)) {
+                      handleInputChange('stockOnHand', v);
+                    }
+                  },
+                }}
+                required={false}
+                name={''}
+                endAdornment={
+                  <ZoTooltip
+                    title={
+                      isEdit
+                        ? 'Optional. Default 0. Can be 0 or more.'
+                        : 'Optional. Default 1. If entered, must be 1 or more.'
+                    }
+                    arrowDirection="bottom"
+                    buttonText="i"
+                    theme="dark"
+                    buttonStyle={{
+                      position: 'static',
+                    }}
+                  />
+                }
+              />
+            </div>
+          </div>
           {/* <div className="product-form-row two-columns"> */}
           {/* <div className="form-field"> */}
           {/* <label>Product Expiry</label> */}

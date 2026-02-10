@@ -44,6 +44,12 @@ interface UseIntegrationDetailProps {
   appListData?: AppTabList[];
 }
 
+interface WebhookConfigDrawerState {
+  isOpen: boolean;
+  clientId: string;
+  clientSecret: string;
+}
+
 export const useIntegrationDetail = ({
   availableIntegrations,
   id,
@@ -73,6 +79,7 @@ export const useIntegrationDetail = ({
   const [installAppAPI, installAppAPIResponse] = useInstallAppMutation();
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
   const [openConfigSettings, setOpenConfigSettings] = useState(false);
+  const [openTallyConfigSettings, setOpenTallyConfigSettings] = useState(false);
   const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
   const [uploadPdfApi, uploadPdfApiResponse] = useUploadPdfTemplateMutation();
   const [isPreview, setIsPreview] = useState(false);
@@ -84,6 +91,12 @@ export const useIntegrationDetail = ({
     useLazyGetSFTPCredentialsQuery();
   const [generateSFTPPasswordAPI, generateSFTPPasswordAPIResponse] =
     useGenerateSFTPPasswordMutation();
+  const [webhookConfigDrawerState, setWebhookConfigDrawerState] =
+    useState<WebhookConfigDrawerState>({
+      isOpen: false,
+      clientId: '',
+      clientSecret: '',
+    });
   const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
@@ -177,18 +190,18 @@ export const useIntegrationDetail = ({
   };
 
   const onClickGenerateSftpCredentials = () => {
-    if (
-      getSFTPCredentialsAPIResponse?.isError ||
-      !getSFTPCredentialsAPIResponse?.data
-    ) {
-      generateSFTPPasswordAPI({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-      });
-    } else {
-      setShowSFTPCredentialsDrawer(true);
-    }
+    // if (
+    //   getSFTPCredentialsAPIResponse?.isError ||
+    //   !getSFTPCredentialsAPIResponse?.data
+    // ) {
+    //   generateSFTPPasswordAPI({
+    //     params: {
+    //       sellerWorkspaceId: workspaceId,
+    //     },
+    //   });
+    // } else {
+    setShowSFTPCredentialsDrawer(true);
+    // }
   };
 
   const triggerToastMessage = ({
@@ -479,6 +492,16 @@ export const useIntegrationDetail = ({
                   onClick: () => onCopyToClipboard(item?.clientSecret),
                 },
                 {
+                  icon: SHARED_SVGS.ConfigIcon,
+                  text: 'Configure Web hook',
+                  onClick: () =>
+                    setWebhookConfigDrawerState({
+                      clientId: item?.clientId,
+                      isOpen: true,
+                      clientSecret: item?.clientSecret,
+                    }),
+                },
+                {
                   // icon: SHARED_SVGS.DeactivateIconRed,
                   // text: item?.isActive ? 'Deactivate' : 'Activate',
                   icon: item?.isActive
@@ -675,5 +698,9 @@ export const useIntegrationDetail = ({
     generateSFTPPasswordAPIResponse,
     triggerToastMessage,
     onOpenPdfPreview,
+    openTallyConfigSettings,
+    setOpenTallyConfigSettings,
+    webhookConfigDrawerState,
+    setWebhookConfigDrawerState,
   };
 };

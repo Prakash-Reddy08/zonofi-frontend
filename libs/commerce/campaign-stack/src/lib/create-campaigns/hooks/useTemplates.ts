@@ -26,7 +26,10 @@ export interface BotLibraryList {
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 import _ from 'lodash';
-export const useTemplates = (actionType: CampaignActionType) => {
+export const useTemplates = (
+  actionType: CampaignActionType,
+  currentStep: string
+) => {
   const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
     useGetCampaignCustomTemplatesMutation();
   const [listBotsAPI, listBotsAPIResponse] = useLazyListMessageBotsQuery();
@@ -45,6 +48,10 @@ export const useTemplates = (actionType: CampaignActionType) => {
 
   const [languagePopup, setLanguagePopup] = useState(false);
 
+  const [journeyActiveTab, setJourneyActiveTab] = React.useState<
+    'Default' | 'Custom'
+  >('Custom');
+
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
 
@@ -52,10 +59,14 @@ export const useTemplates = (actionType: CampaignActionType) => {
     getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
   };
   React.useEffect(() => {
-    if (actionType === CampaignActionType.TEMPLATE_VIEW) {
+    if (
+      actionType === CampaignActionType.TEMPLATE_VIEW ||
+      currentStep === 'Templates'
+    ) {
       getTemplates();
     }
-  }, []);
+  }, [actionType, currentStep]);
+
   const templates = [
     SelectedTemplate.ALL,
     SelectedTemplate.ONE_FRAME,
@@ -68,10 +79,11 @@ export const useTemplates = (actionType: CampaignActionType) => {
       sellerWorkspaceId: workspaceId,
       includeAdditionalSettings: true,
       includeAnalytics: true,
-      isPlatForm: true,
-      isTemplate: true,
+      ...(journeyActiveTab === 'Default'
+        ? { isPlatForm: true, isTemplate: true }
+        : {}),
     });
-  }, []);
+  }, [journeyActiveTab]);
 
   const getCampaignTemplateResponse = (
     templateType: SelectedTemplate,
@@ -272,5 +284,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
     handleKeyEnter,
     getTemplates,
     botLibraryData,
+    journeyActiveTab,
+    setJourneyActiveTab,
   };
 };

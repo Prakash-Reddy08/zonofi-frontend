@@ -39,7 +39,7 @@ import {
   checkBoxOptionsList,
 } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig> | undefined,
@@ -306,7 +306,7 @@ export const useReactTableCell = (
     const checkboxIcon = checkboxData && checkboxData.checkboxIcon;
     const extraElement = headerConfig.headerExtra;
 
-    const headerStyles = EStyleSheet.create({
+    const headerStyles = StyleSheet.create({
       standardHeaderStyle: {
         display: 'flex',
         flexDirection: 'row',
@@ -513,7 +513,7 @@ export const useReactTableCell = (
 
     const value: any = original[columnKey];
 
-    const cellStyles = EStyleSheet.create({
+    const cellStyles = StyleSheet.create({
       standardCellStyle: {
         display: 'flex',
         flexDirection: flexDirection ? flexDirection : 'row',
@@ -595,6 +595,7 @@ export const useReactTableCell = (
             shareLinkHandler={value.shareLinkHandler}
             setData={value.setData}
             alignment={alignment || 'flex-end'}
+            updateCustomer={value.updateCustomer}
             onClickEdit={value.onClickEdit}
           />
         );

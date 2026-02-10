@@ -184,11 +184,41 @@ const MessageTemplateView = forwardRef(
           }
           console.log('Create Order clicked from tag actions');
         },
+        createCustomer: () => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.CREATE_CUSTOMER,
+              messageText: envelope.message.text,
+              generateFileUrlPayload: generateFileUrlPayload?.('image'),
+            })
+          );
+        },
         dispatch: () => {
           dispatch(
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.CREATE_DISPATCH_NOTES,
+              customerId:
+                currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : customerId,
+              generateFileUrlPayload: generateFileUrlPayload?.('image'),
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
+            })
+          );
+        },
+        uploadPayment: () => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.UPLOAD_PAYMENT,
               customerId:
                 currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
                 currentChannel?.customerId

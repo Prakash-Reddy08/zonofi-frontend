@@ -162,7 +162,7 @@ export interface Facet {
   isPrivate: boolean;
   channelId: number;
   id: number;
-  values: {
+  values?: {
     createdAt: string;
     updatedAt: string;
     code: string;

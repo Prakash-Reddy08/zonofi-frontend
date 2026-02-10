@@ -1,9 +1,8 @@
-import { InvoiceStatusEnum } from '@zonofi/seller-rtk-store';
 import React, { useMemo } from 'react';
 import './invoice-status-chip.scss';
 
 interface InvoiceStatusChipProps {
-  status: InvoiceStatusEnum;
+  status: 'APPROVED' | 'REJECTED' | 'PENDING';
 }
 
 export const InvoiceStatusChip: React.FC<InvoiceStatusChipProps> = ({
@@ -11,10 +10,20 @@ export const InvoiceStatusChip: React.FC<InvoiceStatusChipProps> = ({
 }) => {
   const chip = useMemo(() => {
     switch (status) {
-      case InvoiceStatusEnum.PAYMENT_PENDING:
+      case 'PENDING':
         return {
           text: 'Pending',
           class: 'pending-chip',
+        };
+      case 'APPROVED':
+        return {
+          text: 'Approved',
+          class: 'approved-chip',
+        };
+      case 'REJECTED':
+        return {
+          text: 'Rejected',
+          class: 'rejected-chip',
         };
       default:
         return {

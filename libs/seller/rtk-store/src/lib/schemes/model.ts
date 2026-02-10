@@ -365,7 +365,7 @@ export enum SchemeTypes {
 export interface UpdateTurnoverInvoiceStatusRequest {
   invoiceId: string;
   sellerWorkspaceId: string;
-  status: 'approved' | 'rejected';
+  status: 'APPROVED' | 'REJECTED';
   remarks: string;
 }
 
@@ -388,3 +388,34 @@ export interface UpdateTurnoverSchemeSortOrderResponse {
   success: boolean;
   message?: string;
 }
+
+export interface GetTurnoverInvoiceActivityLogsRequest {
+  invoiceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface TurnoverInvoiceActivityLogItem {
+  id: string;
+  invoiceId: string;
+  action: string;
+  title: string;
+  message: string;
+  changedBy: string;
+  createdAt: string;
+}
+
+export interface TurnoverInvoiceActivityLogResponse {
+  success: boolean;
+  data: TurnoverInvoiceActivityLogItem[];
+}
+
+export interface EvaluateTurnoverInvoiceRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    invoiceNumber: string;
+  };
+}
+
+export interface EvaluateTurnoverInvoiceResponse {}

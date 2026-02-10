@@ -53,6 +53,10 @@ interface TemplatesProps {
   typebotPreviewDrawerOpen?: boolean;
   onClickPublish?: (publishedNow: boolean) => Promise<void>;
   journeyId?: string;
+  setJourneyActiveTab: React.Dispatch<
+    React.SetStateAction<'Default' | 'Custom'>
+  >;
+  journeyActiveTab: 'Default' | 'Custom';
 }
 
 type BotLibraryItem = {
@@ -97,15 +101,13 @@ export const Templates: React.FC<TemplatesProps> = ({
   typebotPreviewDrawerOpen,
   onClickPublish,
   journeyId,
+  setJourneyActiveTab,
+  journeyActiveTab,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const [cloneMessageBot, cloneMessageBotResponse] =
     useLazyCloneMessageBotsQuery();
-
-  const [journeyActiveTab, setJourneyActiveTab] = React.useState<
-    'All' | 'Default' | 'Custom'
-  >('All');
 
   const botLibraryList = botLibraryData?.botLibraryList ?? [];
 
@@ -146,11 +148,6 @@ export const Templates: React.FC<TemplatesProps> = ({
     });
   };
 
-  const filteredJourneyTemplates =
-    journeyActiveTab === 'All'
-      ? botLibraryList
-      : botLibraryList.filter((t) => getCardType(t) === journeyActiveTab);
-
   if (isJourneyFlow) {
     return (
       <div className="campaign-template campaign-template--journey">
@@ -162,7 +159,7 @@ export const Templates: React.FC<TemplatesProps> = ({
               fontStyle="semibold"
             />
             <div className="campaign-template-journey-tabs">
-              {(['All', 'Default', 'Custom'] as const).map((tab) => (
+              {(['Default', 'Custom'] as const).map((tab) => (
                 <div
                   key={tab}
                   className={`campaign-template-journey-tab ${
@@ -245,7 +242,7 @@ export const Templates: React.FC<TemplatesProps> = ({
           </div>
         ) : (
           <div className="campaign-template-journey-cards">
-            {filteredJourneyTemplates.map((card) => {
+            {botLibraryList.map((card) => {
               const type = getCardType(card);
               return (
                 <div
@@ -294,6 +291,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                       fontStyle="regular"
                       fontColor="#5F5F6E"
                       style={{ marginTop: 6 }}
+                      truncateValue={90}
                     />
 
                     <button

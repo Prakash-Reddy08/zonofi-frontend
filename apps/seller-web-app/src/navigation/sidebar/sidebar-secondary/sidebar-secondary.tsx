@@ -6,19 +6,13 @@ import {
 } from '../helpers/types';
 import { SHARED_SVGS, SidebarIcons } from '@zonofi/shared';
 import {
-  clearAllMessageData,
-  clearAppliedFilter,
-  closeChatActionDrawer,
-  dispatch,
   getSelectedPrincipalAccount,
-  updateCurrentChannel,
-  updateSearchActive,
-  updateSearchKey,
   useAppSelector,
   useGetLoggedInUserType,
   getWorkspaceId,
   getUserData,
   finService,
+  clearOnTabSwitch,
 } from '@zonofi/seller-rtk-store';
 import { isString } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -67,13 +61,7 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
   }, [loggedInUserType, selectedKey]);
 
   const onItemPress = ({ path, trackFinEvent }: SecondarySidebarItem) => {
-    dispatch(clearAppliedFilter());
-    dispatch(updateSearchKey(''));
-    dispatch(updateSearchActive(false));
-    dispatch(updateCurrentChannel(''));
-    dispatch(clearAllMessageData());
-    dispatch(closeChatActionDrawer());
-
+    clearOnTabSwitch();
     if (trackFinEvent) {
       finService.trackEvent(trackFinEvent, {
         user_id: userData?.id,

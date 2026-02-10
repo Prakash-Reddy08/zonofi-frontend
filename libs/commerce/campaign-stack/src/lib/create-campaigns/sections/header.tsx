@@ -184,6 +184,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       )}
     </Hoverable>
   );
+  const path = `https://botbuilder${
+    getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+  }.zotok.ai/typebots/${campaignData?.selectedBot?.botId ?? ''}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`;
   return (
     <div
       className={`create-campaign-header ${
@@ -212,6 +215,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   onClick={() => {
                     if (!isSendCampaignLoading) {
                       onClick && onClick();
+                      if (currentStep === 'Audience' && isJourneyFlow) {
+                        window.location.href = path;
+                      }
                       if (
                         currentStep === 'Details' ||
                         currentStep === 'Designer'
@@ -247,7 +253,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 </div>
               ) : (
                 <GetString
-                  text={campaignId ? 'Edit Campaign' : 'Create Campaign'}
+                  text={
+                    location?.pathname?.split('/')?.at(-1) === 'campaigns'
+                      ? 'Create Campaign'
+                      : 'Edit Campaign'
+                  }
                   fontSize="16px"
                   fontStyle="semibold"
                 />
@@ -261,9 +271,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 if (!isSendCampaignLoading) {
                   setCurrentStep?.(val);
                   if (val === 'Designer') {
-                    const path = `https://botbuilder${
-                      getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-                    }.zotok.ai/typebots/${campaignData?.selectedBot?.botId ?? ''}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`;
                     window.location.href = path;
                   }
                   if (val === 'Template') {
@@ -408,11 +415,17 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     } else if (currentStep === 'Settings') {
                       onClickPublish(
-                        campaignData.scheduleEnable || isEditFlow ? false : true
+                        campaignData.scheduleEnable ||
+                          isEditFlow ||
+                          campaignData?.scheduleCustomerLevel
+                          ? false
+                          : true
                       );
                       setPublishNow &&
                         setPublishNow(
-                          _.isEmpty(campaignData.startDate) && !isEditFlow
+                          _.isEmpty(campaignData.startDate) &&
+                            !isEditFlow &&
+                            !campaignData?.scheduleCustomerLevel
                             ? true
                             : false
                         );

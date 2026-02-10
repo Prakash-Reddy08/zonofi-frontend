@@ -200,10 +200,9 @@ export const erpApi = Api.injectEndpoints({
       SyncWorkspaceRequest
     >({
       query(args) {
-        const { params, body } = args;
-        const { sellerWorkspaceId } = params;
+        const { body } = args;
         return {
-          url: `mdm-integration/zosync/${sellerWorkspaceId}/settings`,
+          url: `mdm-integration/zosync-settings`,
           method: 'POST',
           body,
         };
@@ -214,11 +213,11 @@ export const erpApi = Api.injectEndpoints({
       GetSyncWorkspaceRequest
     >({
       query(args) {
-        const { params } = args;
-        const { sellerWorkspaceId } = params;
+        const { body } = args;
         return {
-          url: `mdm-integration/zosync/${sellerWorkspaceId}/settings`,
-          method: 'GET',
+          url: `mdm-integration/zosync-settings/fetch`,
+          method: 'POST',
+          body,
         };
       },
     }),

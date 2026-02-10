@@ -82,6 +82,7 @@
   padding: 0;
   margin: 0;
   min-width: 32px;
+  z-index: 99;
 
   &:hover {
     background-color: #E8F4FA !important;
@@ -107,6 +108,14 @@
   width: 20px;
   height: 20px;
   color: #000000;
+}
+
+.threads-list-virtuoso-container {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .thread-left-panel-zoey-btn-container {

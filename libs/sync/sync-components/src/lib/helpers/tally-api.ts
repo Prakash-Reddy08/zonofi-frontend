@@ -5,9 +5,9 @@ export interface TallyAPIProductsCustomersProps {
     ipAddress: string;
     isSyncMaster: boolean;
     isSyncVoucher: boolean;
-    isCustomerMaster: boolean;
+    isSyncCustomerMaster: boolean;
     isProductMaster: boolean;
-    isVoucherProductMaster: boolean;
+    isSyncVoucherProductMaster: boolean;
     isVoucherCustomerMaster: boolean;
   };
   selectedCompany: string;

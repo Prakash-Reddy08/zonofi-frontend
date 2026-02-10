@@ -419,8 +419,19 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             );
             break;
           case ListInputItemOptions.turnoverInvoiceStatus:
-            // Don't initialize here - let the hook handle it to support different options per page
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.turnoverInvoiceStatus,
+                inputItems: [
+                  { id: 'MAPPED', value: 'Mapped', selected: false },
+                  { id: 'UNMAPPED', value: 'Unmapped', selected: false },
+                ],
+              })
+            );
             // This case exists to prevent it from falling back to customerStatus
+            break;
+          case ListInputItemOptions.turnoverCustomerAppliedScheme:
+            // Options are populated by turnover customer details hook (dynamic per customer)
             break;
           case ListInputItemOptions.onboardingStatus:
             dispatch(
@@ -457,6 +468,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   {
                     id: 'UPCOMING',
                     value: 'Upcoming',
+                    selected: false,
+                    eitherOr: false,
+                  },
+                  {
+                    id: 'DISABLED',
+                    value: 'Disabled',
                     selected: false,
                     eitherOr: false,
                   },
@@ -572,6 +589,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+
           case ListInputItemOptions.cfaInventory:
             dispatch(
               addListInputItems({
@@ -1217,7 +1235,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               styles.filterButton,
 
               highlight
-                ? theme.filterButton.selected
+                ? {
+                    backgroundColor: '#e8f4fb',
+                    borderColor: '#e8f4fb',
+                  }
                 : baseColor
                   ? { backgroundColor: baseColor, borderColor: baseColor }
                   : theme.filterButton.unselected,
@@ -1229,7 +1250,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : '#262626',
+                  fill: highlight ? '#32A7E8' : '#262626',
                 }}
               />
             )}
@@ -1356,6 +1377,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     updateAppliedFiltersByScreen({ screen: SiftScreenType })
                   );
                 }
+                setHighlight?.(false);
                 ref?.current?.close();
               }}
             />

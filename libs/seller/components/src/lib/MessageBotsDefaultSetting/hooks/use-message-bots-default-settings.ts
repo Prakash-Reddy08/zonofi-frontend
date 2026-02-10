@@ -22,7 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import dayjs, { Dayjs } from 'dayjs';
 import moment from 'moment';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 // Updated types with Dayjs | string | null support
@@ -41,6 +41,16 @@ interface RecurringData {
   isTriggerOnDay?: boolean;
   triggerOnDay?: string;
   triggerOnWeekDay?: string;
+}
+
+interface InactivityNudgeData {
+  enableBotInactivityNudge: boolean;
+  /** Body when Enable AI is OFF (manual input) */
+  botInactivityNudgeBodyManual: string;
+  /** Body when Enable AI is ON (AI input) */
+  botInactivityNudgeBodyAI: string;
+  enableAIForNudge: boolean;
+  sendDelayMinutes: number;
 }
 
 interface useMessageBotsDefaultSettingsProps {}
@@ -123,6 +133,36 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     triggerOnDay: '',
     triggerOnWeekDay: '',
   });
+  const [inactivityNudgeData, setInactivityNudgeData] =
+    useState<InactivityNudgeData>({
+      enableBotInactivityNudge: false,
+      botInactivityNudgeBodyManual: '',
+      botInactivityNudgeBodyAI: '',
+      enableAIForNudge: false,
+      sendDelayMinutes: 10,
+    });
+
+  // Helper function to update inactivity nudge data
+  const updateInactivityNudgeData = useCallback(
+    (updates: Partial<InactivityNudgeData>) => {
+      setInactivityNudgeData((prev) => ({ ...prev, ...updates }));
+    },
+    []
+  );
+
+  // Memoized handler for body text: isAI true = AI-on input, false = manual input (persistent per toggle state)
+  const handleBotInactivityNudgeBodyChange = useCallback(
+    (value: string, isAI: boolean) => {
+      if (value.length <= 1024) {
+        updateInactivityNudgeData(
+          isAI
+            ? { botInactivityNudgeBodyAI: value }
+            : { botInactivityNudgeBodyManual: value }
+        );
+      }
+    },
+    [updateInactivityNudgeData]
+  );
   const configId = useMemo(() => {
     return (
       getConnectedUsersDataResponse?.data?.find((item) => item?.isDefault)
@@ -356,6 +396,22 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
                   channels: enableAudience ? selectedSegments : [],
                   customers: enableAudience ? selectedCustomers : [],
                   operator: audienceOperator,
+                },
+              }
+            : {}),
+          ...(inactivityNudgeData.enableBotInactivityNudge &&
+          (inactivityNudgeData.enableAIForNudge
+            ? inactivityNudgeData.botInactivityNudgeBodyAI
+            : inactivityNudgeData.botInactivityNudgeBodyManual)
+            ? {
+                inactiveMessage: {
+                  isEnabled: inactivityNudgeData.enableBotInactivityNudge,
+                  message: inactivityNudgeData.enableAIForNudge
+                    ? inactivityNudgeData.botInactivityNudgeBodyAI
+                    : inactivityNudgeData.botInactivityNudgeBodyManual,
+                  sendDelayMinutes: inactivityNudgeData.sendDelayMinutes,
+                  enablePersonalizedMessage:
+                    inactivityNudgeData.enableAIForNudge,
                 },
               }
             : {}),
@@ -720,6 +776,28 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       } else {
         setEnableAudience(false);
       }
+      const inactiveMessageData = (
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp as any
+      )?.inactiveMessage;
+      if (inactiveMessageData) {
+        const isAI = inactiveMessageData?.enablePersonalizedMessage || false;
+        const message = inactiveMessageData?.message || '';
+        setInactivityNudgeData({
+          enableBotInactivityNudge: inactiveMessageData?.isEnabled || false,
+          botInactivityNudgeBodyManual: isAI ? '' : message,
+          botInactivityNudgeBodyAI: isAI ? message : '',
+          enableAIForNudge: isAI,
+          sendDelayMinutes: inactiveMessageData?.sendDelayMinutes || 10,
+        });
+      } else {
+        setInactivityNudgeData({
+          enableBotInactivityNudge: false,
+          botInactivityNudgeBodyManual: '',
+          botInactivityNudgeBodyAI: '',
+          enableAIForNudge: false,
+          sendDelayMinutes: 10,
+        });
+      }
       if (
         fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings &&
         fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.length
@@ -861,5 +939,8 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     intentOptions,
     isValidIntent,
     actionToastData,
+    inactivityNudgeData,
+    updateInactivityNudgeData,
+    handleBotInactivityNudgeBodyChange,
   };
 };

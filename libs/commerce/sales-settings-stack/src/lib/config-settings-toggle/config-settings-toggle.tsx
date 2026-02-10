@@ -2,7 +2,7 @@ import { ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { Switch } from 'react-native-paper';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 interface ConfigSettingsToggleProps {
   heading: string;
@@ -102,7 +102,7 @@ export const ConfigSettingsToggle: React.FC<ConfigSettingsToggleProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   settingsContainer: {
     marginTop: 10,
     marginBottom: 10,

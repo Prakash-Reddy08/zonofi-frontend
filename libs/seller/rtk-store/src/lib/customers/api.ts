@@ -59,6 +59,7 @@ import {
   findCustomerContactResponse,
   createCustomerContactRequest,
   createCustomerContactResponse,
+  ParseCustomerResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -228,6 +229,7 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+
     getCustomerPartyAccount: builder.query<
       CustomerPartyAccountResponse,
       CustomerPartyAccountRequest
@@ -798,6 +800,16 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    customerAsContact: builder.mutation<any, any>({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customers/contacts/convert`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
     createCustomerContact: builder.mutation<
       createCustomerContactResponse,
       createCustomerContactRequest
@@ -823,6 +835,19 @@ export const customersApi = Api.injectEndpoints({
           body: args.body,
         };
       },
+    }),
+    parseCustomer: builder.mutation<
+      ParseCustomerResponse,
+      {
+        formData: FormData;
+        sellerWorkspaceId: string;
+      }
+    >({
+      query: (args) => ({
+        url: `/hub/bot/api/v1/parse/customer?sellerWorkspaceId=${args.sellerWorkspaceId}`,
+        method: 'POST',
+        body: args.formData,
+      }),
     }),
   }),
 });
@@ -881,4 +906,6 @@ export const {
   useGetCustomerOutstandingMutation,
   useLazyFindCustomerContactQuery,
   useCreateCustomerContactMutation,
+  useCustomerAsContactMutation,
+  useParseCustomerMutation,
 } = customersApi;

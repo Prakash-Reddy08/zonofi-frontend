@@ -74,130 +74,138 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
           campaignData?.adSource !== AdSource.CTWA &&
           campaignData?.adSource !== AdSource.INDIAMART && (
             <>
-              <div className="campaign-preview-card">
-                <div className="campaign-form-card-content">
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
-                    }}
-                  >
-                    <GetString
-                      text="Schedule Campaign"
-                      fontSize="16px"
-                      fontStyle="semibold"
-                    />
-                    <GetString
-                      text="Optional"
-                      fontSize="12px"
-                      style={{
-                        backgroundColor: '#F0F0F0',
-                        borderRadius: 4,
-                        padding: 4,
-                        ...globalStyles.mT4,
-                        ...globalStyles.mL4,
-                      }}
-                    />
-                  </div>
-
-                  <Switch
-                    value={campaignData?.scheduleEnable}
-                    backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                    borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                    color={campaignData?.scheduleEnable ? '#FFFFFF' : '#8C8C8C'}
-                    size={30}
-                    onChange={() => {
-                      onChange('scheduleEnable', !campaignData?.scheduleEnable);
-                      onChange('campaignFrequencyEnable', false);
-                    }}
-                  />
-                </div>
-                <GetString
-                  text={
-                    'If the campaign is not scheduled, it will be published immediately, and customers will receive the campaign message to place their orders right away.'
-                  }
-                  fontSize="14px"
-                  fontColor="#8C8C8C"
-                />
-                {campaignData?.scheduleEnable && (
-                  <>
-                    <div className="scheduler-tool-tip-info">
-                      <img src={SHARED_SVGS.InfoIcon} />
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexColumn,
-                          ...globalStyles.mL12,
-                        }}
-                      >
-                        <GetString
-                          text={'Tip'}
-                          fontStyle="semibold"
-                          fontSize="12px"
-                        />
-                        <GetString
-                          text={
-                            'Always schedule campaign for 10:00 AM to reach early morning buyers and boost visibility.'
-                          }
-                          fontSize="12px"
-                        />
-                      </div>
-                    </div>
+              {!campaignData?.scheduleCustomerLevel && (
+                <div className="campaign-preview-card">
+                  <div className="campaign-form-card-content">
                     <div
                       style={{
                         ...globalStyles.displayFlex,
                         ...globalStyles.flexRowAlCenter,
-                        width: '100%',
-                        gap: 8,
-                        ...globalStyles.mT10,
                       }}
                     >
-                      <div style={{ width: '18%' }}>
-                        <GetString text={'Activating on:'} fontSize="12px" />
+                      <GetString
+                        text="Schedule Campaign"
+                        fontSize="16px"
+                        fontStyle="semibold"
+                      />
+                      <GetString
+                        text="Optional"
+                        fontSize="12px"
+                        style={{
+                          backgroundColor: '#F0F0F0',
+                          borderRadius: 4,
+                          padding: 4,
+                          ...globalStyles.mT4,
+                          ...globalStyles.mL4,
+                        }}
+                      />
+                    </div>
+
+                    <Switch
+                      value={campaignData?.scheduleEnable}
+                      backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                      borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                      color={
+                        campaignData?.scheduleEnable ? '#FFFFFF' : '#8C8C8C'
+                      }
+                      size={30}
+                      onChange={() => {
+                        onChange(
+                          'scheduleEnable',
+                          !campaignData?.scheduleEnable
+                        );
+                        onChange('campaignFrequencyEnable', false);
+                      }}
+                    />
+                  </div>
+                  <GetString
+                    text={
+                      'If the campaign is not scheduled, it will be published immediately, and customers will receive the campaign message to place their orders right away.'
+                    }
+                    fontSize="14px"
+                    fontColor="#8C8C8C"
+                  />
+                  {campaignData?.scheduleEnable && (
+                    <>
+                      <div className="scheduler-tool-tip-info">
+                        <img src={SHARED_SVGS.InfoIcon} />
+                        <div
+                          style={{
+                            ...globalStyles.displayFlex,
+                            ...globalStyles.flexColumn,
+                            ...globalStyles.mL12,
+                          }}
+                        >
+                          <GetString
+                            text={'Tip'}
+                            fontStyle="semibold"
+                            fontSize="12px"
+                          />
+                          <GetString
+                            text={
+                              'Always schedule campaign for 10:00 AM to reach early morning buyers and boost visibility.'
+                            }
+                            fontSize="12px"
+                          />
+                        </div>
                       </div>
 
-                      <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                        <ZoDatePicker
-                          label={''}
-                          disablePast
-                          error={false}
-                          onChange={(val) => {
-                            onChange('startDate', val);
-                          }}
-                          isRequired={true}
-                          title={''}
-                          value={campaignData?.startDate ?? ''}
-                          placeholder="DD/MM/YYYY"
-                          endAdornment={getImageIcon(
-                            SHARED_SVGS.CalendarIcon,
-                            '0px',
-                            '15px'
-                          )}
-                          height={38}
-                          inputFieldProps={{ padding: '8px 10px' }}
-                          dateFeildStyleProps={{ padding: '8px 10px' }}
-                        />
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenter,
+                          width: '100%',
+                          gap: 8,
+                          ...globalStyles.mT10,
+                        }}
+                      >
+                        <div style={{ width: '18%' }}>
+                          <GetString text={'Activating on:'} fontSize="12px" />
+                        </div>
+
+                        <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                          <ZoDatePicker
+                            label={''}
+                            disablePast
+                            error={false}
+                            onChange={(val) => {
+                              onChange('startDate', val);
+                            }}
+                            isRequired={true}
+                            title={''}
+                            value={campaignData?.startDate ?? ''}
+                            placeholder="DD/MM/YYYY"
+                            endAdornment={getImageIcon(
+                              SHARED_SVGS.CalendarIcon,
+                              '0px',
+                              '15px'
+                            )}
+                            height={38}
+                            inputFieldProps={{ padding: '8px 10px' }}
+                            dateFeildStyleProps={{ padding: '8px 10px' }}
+                          />
+                        </div>
+                        <div style={{ width: '30%' }}>
+                          <ZoTimePicker
+                            label=""
+                            placeholder="HH:MM"
+                            value={campaignData?.startTime ?? ''}
+                            onChange={(newValue) => {
+                              onChange('startTime', newValue);
+                            }}
+                            endAdornment={getImageIcon(
+                              SHARED_SVGS.TimeIcon,
+                              '0px'
+                            )}
+                            error={false}
+                            inputFieldProps={{ padding: '8px 10px' }}
+                          />
+                        </div>
                       </div>
-                      <div style={{ width: '30%' }}>
-                        <ZoTimePicker
-                          label=""
-                          placeholder="HH:MM"
-                          value={campaignData?.startTime ?? ''}
-                          onChange={(newValue) => {
-                            onChange('startTime', newValue);
-                          }}
-                          endAdornment={getImageIcon(
-                            SHARED_SVGS.TimeIcon,
-                            '0px'
-                          )}
-                          error={false}
-                          inputFieldProps={{ padding: '8px 10px' }}
-                        />
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
+                    </>
+                  )}
+                </div>
+              )}
 
               <div className="campaign-preview-card">
                 <div className="campaign-form-card-content">
@@ -226,11 +234,19 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   </div>
 
                   <Switch
-                    value={campaignData?.campaignFrequencyEnable}
+                    value={
+                      campaignData?.campaignFrequencyEnable ||
+                      ((campaignData?.audienceType === 'dynamic_algo' ||
+                        campaignData?.audienceType === 'dynamic_rule') &&
+                        campaignData?.selectedTab === 1)
+                    }
                     backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                     borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
                     color={
-                      campaignData?.campaignFrequencyEnable
+                      campaignData?.campaignFrequencyEnable ||
+                      ((campaignData?.audienceType === 'dynamic_algo' ||
+                        campaignData?.audienceType === 'dynamic_rule') &&
+                        campaignData?.selectedTab === 1)
                         ? '#FFFFFF'
                         : '#8C8C8C'
                     }
@@ -251,70 +267,99 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   fontSize="14px"
                   fontColor="#8C8C8C"
                 />
-                {campaignData?.campaignFrequencyEnable && (
+                {(campaignData?.campaignFrequencyEnable ||
+                  ((campaignData?.audienceType === 'dynamic_algo' ||
+                    campaignData?.audienceType === 'dynamic_rule') &&
+                    campaignData?.selectedTab === 1)) && (
                   <>
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexRowAlCenter,
-                        width: '100%',
-                        gap: 8,
-                        ...globalStyles.mT10,
-                      }}
-                    >
-                      <div style={{ width: '18%' }}>
-                        <GetString text={'Start Date:'} fontSize="12px" />
-                      </div>
+                    {campaignData?.scheduleCustomerLevel ? (
+                      <div
+                        className="scheduler-tool-tip-info"
+                        style={{
+                          backgroundColor: '#FFEBC2',
+                          ...globalStyles.mT8,
+                        }}
+                      >
+                        <img
+                          src={SHARED_SVGS.InfoIcon}
+                          style={{
+                            height: 16,
+                            width: 16,
+                            ...globalStyles.mR4,
+                          }}
+                        />
 
-                      <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                        <ZoDatePicker
-                          label={''}
-                          disablePast
-                          error={false}
-                          onChange={(val) => {
-                            onChange('campaignFrequency', {
-                              ...campaignData?.campaignFrequency,
-                              startDate: val,
-                            });
-                          }}
-                          isRequired={true}
-                          title={''}
-                          value={
-                            campaignData?.campaignFrequency?.startDate ?? ''
+                        <GetString
+                          text={
+                            'Campaign starts date is scheduled in the customer level'
                           }
-                          placeholder="DD/MM/YYYY"
-                          endAdornment={getImageIcon(
-                            SHARED_SVGS.CalendarIcon,
-                            '0px',
-                            '15px'
-                          )}
-                          height={38}
-                          inputFieldProps={{ padding: '8px 10px' }}
-                          dateFeildStyleProps={{ padding: '8px 10px' }}
+                          fontSize="12px"
                         />
                       </div>
-                      <div style={{ width: '30%' }}>
-                        <ZoTimePicker
-                          label=""
-                          placeholder="HH:MM"
-                          value={
-                            campaignData?.campaignFrequency?.startTime ?? ''
-                          }
-                          onChange={(newValue) => {
-                            onChange('campaignFrequency', {
-                              ...campaignData?.campaignFrequency,
-                              startTime: newValue,
-                            });
-                          }}
-                          endAdornment={getImageIcon(
-                            SHARED_SVGS.TimeIcon,
-                            '0px'
-                          )}
-                          error={false}
-                          inputFieldProps={{ padding: '8px 10px' }}
-                        />
+                    ) : (
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenter,
+                          width: '100%',
+                          gap: 8,
+                          ...globalStyles.mT10,
+                        }}
+                      >
+                        <div style={{ width: '18%' }}>
+                          <GetString text={'Start Date:'} fontSize="12px" />
+                        </div>
+
+                        <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                          <ZoDatePicker
+                            label={''}
+                            disablePast
+                            error={false}
+                            onChange={(val) => {
+                              onChange('campaignFrequency', {
+                                ...campaignData?.campaignFrequency,
+                                startDate: val,
+                              });
+                            }}
+                            isRequired={true}
+                            title={''}
+                            value={
+                              campaignData?.campaignFrequency?.startDate ?? ''
+                            }
+                            placeholder="DD/MM/YYYY"
+                            endAdornment={getImageIcon(
+                              SHARED_SVGS.CalendarIcon,
+                              '0px',
+                              '15px'
+                            )}
+                            height={38}
+                            inputFieldProps={{ padding: '8px 10px' }}
+                            dateFeildStyleProps={{ padding: '8px 10px' }}
+                          />
+                        </div>
+                        <div style={{ width: '30%' }}>
+                          <ZoTimePicker
+                            label=""
+                            placeholder="HH:MM"
+                            value={
+                              campaignData?.campaignFrequency?.startTime ?? ''
+                            }
+                            onChange={(newValue) => {
+                              onChange('campaignFrequency', {
+                                ...campaignData?.campaignFrequency,
+                                startTime: newValue,
+                              });
+                            }}
+                            endAdornment={getImageIcon(
+                              SHARED_SVGS.TimeIcon,
+                              '0px'
+                            )}
+                            error={false}
+                            inputFieldProps={{ padding: '8px 10px' }}
+                          />
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     <div
                       style={{
@@ -343,6 +388,11 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                           name=""
                           value={
                             campaignData.campaignFrequency?.repeatFrequency
+                          }
+                          disabled={
+                            (campaignData?.audienceType === 'dynamic_algo' ||
+                              campaignData?.audienceType === 'dynamic_rule') &&
+                            campaignData?.selectedTab === 1
                           }
                           inputFieldProps={{
                             name: '',
@@ -382,6 +432,11 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                               value: item,
                             })
                           )}
+                          disabled={
+                            (campaignData?.audienceType === 'dynamic_algo' ||
+                              campaignData?.audienceType === 'dynamic_rule') &&
+                            campaignData?.selectedTab === 1
+                          }
                           placeholder=""
                           onSelectValue={(selctedValue) => {
                             onChange('campaignFrequency', {
@@ -782,54 +837,55 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
             />
           )}
         </div>
-
-        <div className="campaign-preview-card">
-          <div className="campaign-form-card-content">
-            <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenter,
-              }}
-            >
-              <GetString
-                text="Assign Bot"
-                fontSize="14px"
-                fontStyle="semibold"
-              />
-              <GetString
-                text="Optional"
-                fontSize="12px"
+        {isJourneyFlow && (
+          <div className="campaign-preview-card">
+            <div className="campaign-form-card-content">
+              <div
                 style={{
-                  backgroundColor: '#F0F0F0',
-                  borderRadius: 4,
-                  padding: 4,
-                  ...globalStyles.mT4,
-                  ...globalStyles.mL4,
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <GetString
+                  text="Assign Bot"
+                  fontSize="14px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Optional"
+                  fontSize="12px"
+                  style={{
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: 4,
+                    padding: 4,
+                    ...globalStyles.mT4,
+                    ...globalStyles.mL4,
+                  }}
+                />
+              </div>
+
+              <Switch
+                value={true}
+                backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+                color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
+                size={30}
+                onChange={() => {
+                  // onChange('botEnable', !campaignData?.botEnable);
                 }}
               />
             </div>
-
-            <Switch
-              value={campaignData?.botEnable}
-              backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-              borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-              color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
-              size={30}
-              onChange={() => {
-                onChange('botEnable', !campaignData?.botEnable);
-              }}
+            <GetString
+              text={'Assign a bot and let it do the talking for your campaign.'}
+              fontSize="14px"
+              fontColor="#8C8C8C"
             />
-          </div>
-          <GetString
-            text={'Assign a bot and let it do the talking for your campaign.'}
-            fontSize="14px"
-            fontColor="#8C8C8C"
-          />
 
-          {campaignData?.botEnable && (
-            <BotList campaignData={campaignData} onChange={onChange} />
-          )}
-        </div>
+            {campaignData?.botEnable && (
+              <BotList campaignData={campaignData} onChange={onChange} />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

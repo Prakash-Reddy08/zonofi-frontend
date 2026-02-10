@@ -6,7 +6,13 @@ import { Divider } from '../divider';
 import { CommonButton } from '../button';
 import { DividerColorVariant } from '../../constants';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { dispatch, updateSearchKey } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getSearchKey,
+  removeSearchKey,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 export interface BottomModalProps {
   isVisible?: boolean;
@@ -27,6 +33,9 @@ export interface BottomModalProps {
   showSearch?: boolean;
   searchPlaceholder?: string;
   isDisabled?: boolean;
+  clearSearchOnClose?: boolean;
+  leftTextStyle?: string;
+  rightTextStyle?: string;
 }
 
 export const BottomModal: React.FC<BottomModalProps> = ({
@@ -48,12 +57,28 @@ export const BottomModal: React.FC<BottomModalProps> = ({
   showSearch = false,
   searchPlaceholder = 'Search',
   isDisabled = false,
+  clearSearchOnClose = true,
+  leftTextStyle = '',
+  rightTextStyle = '',
 }) => {
+  const searchKey = useAppSelector(getSearchKey);
+
+  const clearSearchIfNeeded = () => {
+    if (clearSearchOnClose) {
+      dispatch(removeSearchKey());
+    }
+  };
+
+  const handleClose = () => {
+    clearSearchIfNeeded();
+    onLeftAction?.();
+  };
+
   return (
     <SwipeableDrawer
       anchor="bottom"
       open={isVisible}
-      onClose={onLeftAction}
+      onClose={handleClose}
       onOpen={() => {}}
       disableSwipeToOpen
       PaperProps={{
@@ -63,13 +88,15 @@ export const BottomModal: React.FC<BottomModalProps> = ({
     >
       <Box className="bottom-modal__container">
         {/* Drag handle */}
-        <div className="bottom-modal__handle" onClick={onLeftAction} />
+        <div className="bottom-modal__handle" onClick={handleClose} />
 
         {/* Header */}
         {showHeader && (
           <div className="bottom-modal__header">
-            <TouchableOpacity onPress={onLeftAction}>
-              <span className="bottom-modal__header-text font-semibold">
+            <TouchableOpacity onPress={handleClose}>
+              <span
+                className={`bottom-modal__header-text ${leftTextStyle} font-semibold`}
+              >
                 {leftText}
               </span>
             </TouchableOpacity>
@@ -79,8 +106,15 @@ export const BottomModal: React.FC<BottomModalProps> = ({
             </span>
 
             {rightText ? (
-              <TouchableOpacity onPress={onRightAction}>
-                <span className="bottom-modal__header-text font-semibold">
+              <TouchableOpacity
+                onPress={() => {
+                  clearSearchIfNeeded();
+                  onRightAction?.();
+                }}
+              >
+                <span
+                  className={`bottom-modal__header-text ${rightTextStyle} font-semibold`}
+                >
                   {rightText}
                 </span>
               </TouchableOpacity>
@@ -100,6 +134,7 @@ export const BottomModal: React.FC<BottomModalProps> = ({
               placeholder={searchPlaceholder}
               className="bottom-modal__search-input"
               onChange={(e) => dispatch(updateSearchKey(e.target.value))}
+              value={searchKey}
             />
           </div>
         )}

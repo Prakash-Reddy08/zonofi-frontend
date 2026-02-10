@@ -23,6 +23,7 @@ interface TurnoverScheme {
   endDate?: string;
   sortOrder?: number | null;
   createdAt?: string | null;
+  is_disabled?: boolean;
 }
 
 interface Props {
@@ -30,6 +31,8 @@ interface Props {
   schemes: TurnoverScheme[];
   isLoading?: boolean;
   onSaveSuccess?: () => void;
+  /** When provided, "config settings" link in slab tab opens this (e.g. open config/turnover drawer) instead of navigating. */
+  onOpenConfigSettings?: () => void;
 }
 
 export const SequenceSortOrderModal: React.FC<Props> = ({
@@ -37,6 +40,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
   schemes: initialSchemes,
   isLoading: isLoadingSchemes = false,
   onSaveSuccess,
+  onOpenConfigSettings,
 }) => {
   const [schemes, setSchemes] = useState<TurnoverScheme[]>(initialSchemes);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -83,6 +87,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
           schemeCode: s.schemeCode,
           sortOrder: s.sortOrder,
           createdAt: s.createdAt,
+          is_disabled: s.is_disabled,
         })),
       }
     );
@@ -96,6 +101,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
         name: s.name,
         schemeCode: s.schemeCode,
         sortOrder: s.sortOrder,
+        is_disabled: s.is_disabled,
       })),
     });
 
@@ -218,12 +224,7 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
       <div className="sequence-sort-order-modal-header">
         <div className="sequence-sort-order-modal-header-text">
           <div className="sequence-sort-order-modal-header-text-title primary-font-semibold">
-            Sort Order (Sequence)
-          </div>
-          <div className="sequence-sort-order-modal-header-text-sub-title  primary-font-regular">
-            {schemes.length > 0
-              ? `for ${schemes[0]?.schemeCode || schemes[0]?.name || 'Schemes'}`
-              : 'for Schemes'}
+            Sort Order
           </div>
         </div>
         <div className="sequence-sort-order-modal-header-right">
@@ -255,99 +256,106 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
             No schemes found
           </div>
         ) : (
-          <div className="sequence-table">
-            <div className="sequence-table-header primary-font-semibold seller-font-size-regular">
-              <span>Scheme Name</span>
-              <span>Validity</span>
-              <span>Status</span>
-            </div>
+          <>
+            <span className="sequence-sort-order-modal-body-text primary-font-regular">
+              Define the sort order(sequence) of the turnover schemes.
+            </span>
+            <div className="sequence-table">
+              <div className="sequence-table-header primary-font-semibold seller-font-size-regular">
+                <span>Scheme Name</span>
+                <span>Validity</span>
+                <span>Status</span>
+              </div>
 
-            <DragDropContext onDragEnd={onDragEnd}>
-              <Droppable droppableId="schemes">
-                {(provided) => (
-                  <div
-                    ref={provided.innerRef}
-                    {...provided.droppableProps}
-                    style={{
-                      background: '#fff',
-                      borderRadius: '0 0 8px 8px',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {schemes.map((scheme, index) => {
-                      const isLast = index === schemes.length - 1;
-                      return (
-                        <Draggable
-                          key={scheme.id}
-                          draggableId={scheme.id}
-                          index={index}
-                          isDragDisabled={!isEditMode}
-                        >
-                          {(provided, snapshot) => (
-                            <div
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              className={`sequence-row ${snapshot.isDragging ? 'dragging' : ''}`}
-                              // style={{
-                              //   ...({
-                              //     borderRadius: isLast ? '0 0 8px 8px' : '',
-                              //   } as any),
-                              // }}
-                            >
-                              <div className="sequence-row-name primary-font-regular seller-font-size-regular">
-                                {isEditMode && (
-                                  <img
-                                    {...provided.dragHandleProps}
-                                    className="drag-handle"
-                                    src={SHARED_SVGS.GroupIcon}
-                                  />
-                                )}
-                                {scheme.name}
+              <DragDropContext onDragEnd={onDragEnd}>
+                <Droppable droppableId="schemes">
+                  {(provided) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      style={{
+                        background: '#fff',
+                        borderRadius: '0 0 8px 8px',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {schemes.map((scheme, index) => {
+                        const isLast = index === schemes.length - 1;
+                        return (
+                          <Draggable
+                            key={scheme.id}
+                            draggableId={scheme.id}
+                            index={index}
+                            isDragDisabled={!isEditMode}
+                          >
+                            {(provided, snapshot) => (
+                              <div
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                className={`sequence-row ${snapshot.isDragging ? 'dragging' : ''}`}
+                              >
+                                <div className="sequence-row-name primary-font-regular seller-font-size-regular">
+                                  {isEditMode && (
+                                    <img
+                                      {...provided.dragHandleProps}
+                                      className="drag-handle"
+                                      src={SHARED_SVGS.GroupIcon}
+                                    />
+                                  )}
+                                  {scheme.name}
+                                </div>
+                                <div className="primary-font-regular seller-font-size-regular">
+                                  {scheme.validity}
+                                </div>
+                                <div>
+                                  <span
+                                    className={`status-pill primary-font-regular seller-font-size-regular ${
+                                      scheme.is_disabled
+                                        ? 'disabled'
+                                        : scheme.status === 'Active'
+                                          ? 'active'
+                                          : scheme.status === 'Upcoming'
+                                            ? 'coming'
+                                            : scheme.status === 'Expired'
+                                              ? 'expired'
+                                              : 'coming'
+                                    }`}
+                                  >
+                                    {scheme.is_disabled
+                                      ? 'Disabled'
+                                      : scheme.status}
+                                  </span>
+                                </div>
                               </div>
-                              <div className="primary-font-regular seller-font-size-regular">
-                                {scheme.validity}
-                              </div>
-                              <div>
-                                <span
-                                  className={`status-pill primary-font-regular seller-font-size-regular ${
-                                    scheme.status === 'Active'
-                                      ? 'active'
-                                      : scheme.status === 'Upcoming'
-                                        ? 'coming'
-                                        : scheme.status === 'Expired'
-                                          ? 'expired'
-                                          : 'coming'
-                                  }`}
-                                >
-                                  {scheme.status}
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                        </Draggable>
-                      );
-                    })}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </DragDropContext>
-          </div>
+                            )}
+                          </Draggable>
+                        );
+                      })}
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </DragDropContext>
+            </div>
+          </>
         )}
       </div>
 
       {isEditMode && (
         <div className="sequence-sort-order-modal-footer">
           <ZoButton
-            variant={'secondaryDanger'}
+            variant="secondaryDanger"
             onClick={handleCancel}
-            label={'Cancel'}
+            label="Cancel"
             disabled={isUpdating}
+            className="sequence-sort-order-modal-footer-cancel"
           />
           <ZoButton
+            variant="primary"
             onClick={handleSave}
             label={isUpdating ? 'Saving...' : 'Save'}
             disabled={isUpdating}
+            className="sequence-sort-order-modal-footer-save"
           />
         </div>
       )}

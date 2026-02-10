@@ -31,7 +31,10 @@ import {
   CountryCode,
 } from '@zonofi/i18n';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
-import { processSyncSettingsAndUpdatePreferences } from '../helper/utils';
+import {
+  processSyncSettingsAndUpdatePreferences,
+  getAllWorkspaceIdsFromCompanies,
+} from '../helper/utils';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -190,11 +193,13 @@ export const Login: React.FC = () => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
-      const workspaceId = preferences?.userData?.workspaceId;
+
+      // Get all unique workspaceIds from companies array
+      const workspaceIds = getAllWorkspaceIdsFromCompanies(preferences);
 
       const response = await getSyncWorkspace({
-        params: {
-          sellerWorkspaceId: workspaceId || sellerWorkspaceId,
+        body: {
+          workspaceIds,
         },
       }).unwrap();
 
@@ -227,13 +232,13 @@ export const Login: React.FC = () => {
         };
       }
 
-      if (syncSettings?.salesOrderDate) {
-        const rawSalesOrderDate = syncSettings.salesOrderDate;
+      if (syncSettings?.soDate) {
+        const rawSalesOrderDate = syncSettings.soDate;
         finalPreferences = {
           ...finalPreferences,
           settings: {
             ...finalPreferences.settings,
-            salesOrderDate: rawSalesOrderDate,
+            soDate: rawSalesOrderDate,
           },
         };
       }
@@ -280,9 +285,15 @@ export const Login: React.FC = () => {
         } else if (workspaceId) {
           try {
             console.log('Fetching syncDate from API...');
+            // @ts-ignore
+            const pref = await window.electron?.getPreferences();
+
+            // Get all unique workspaceIds from companies array
+            const workspaceIds = getAllWorkspaceIdsFromCompanies(pref);
+
             const syncResponse = await getSyncWorkspace({
-              params: {
-                sellerWorkspaceId: workspaceId,
+              body: {
+                workspaceIds,
               },
             }).unwrap();
 
@@ -350,6 +361,28 @@ export const Login: React.FC = () => {
             timezone: ws.timeZone,
             countryCode: ws.isoCountryCode as CountryCode,
           });
+
+          // // Store spaceName and workSpaceId in preferences
+          // try {
+          //   // @ts-ignore
+          //   const preferences = await window.electron?.getPreferences();
+          //   if (preferences && ws.spaceName && ws.id) {
+          //     // @ts-ignore
+          //     await window.electron.setPreferences({
+          //       ...preferences,
+          //       userData: {
+          //         ...preferences?.userData,
+          //         spaceName: ws.spaceName,
+          //         workSpaceId: ws.id,
+          //       },
+          //     });
+          //   }
+          // } catch (prefError) {
+          //   console.error(
+          //     'Error storing spaceName and workSpaceId:',
+          //     prefError
+          //   );
+          // }
         }
       } catch (e) {
         console.warn('i18n updateConfig failed after workspace fetch', e);
@@ -361,7 +394,6 @@ export const Login: React.FC = () => {
       ) {
         fetchBatchDetails(userDetails.workspaceId);
         await handleSyncWorkspace();
-        await handlePreferenceFile();
       } else {
         setWorkError('User Does Not Exist');
       }
@@ -494,6 +526,8 @@ export const Login: React.FC = () => {
       workspacesResponse?.data?.length
     ) {
       const workspaceCode = workspacesResponse?.data[0]?.code;
+      const spaceName = workspacesResponse?.data[0]?.spaceName;
+      const workSpaceId = workspacesResponse?.data[0]?.id;
 
       // @ts-ignore
       window.electron
@@ -504,7 +538,10 @@ export const Login: React.FC = () => {
             ...pref,
             userData: {
               ...verifyOtpResponse.data,
+              DefaultWorkSpaceId: verifyOtpResponse.data?.workspaceId,
               code: workspaceCode,
+              spaceName: spaceName,
+              workSpaceId: workSpaceId,
             },
           });
         })

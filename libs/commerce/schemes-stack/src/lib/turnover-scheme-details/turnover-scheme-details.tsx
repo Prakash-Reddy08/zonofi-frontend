@@ -7,8 +7,14 @@ import {
   SHARED_SVGS,
   CFA_COMMERCE_APP_ROUTES,
   SHARED_PNGS,
+  EmptyViewNew,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+  MultiToast,
+} from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import {
   SiftScreenEnum,
@@ -17,13 +23,16 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  ListInputItemOptions,
+  clearSearch,
+  getActionToastData,
+  updateActionToastDataVisibility,
+  getSchemeType,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
-import { KebabMenu } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
 import { useDeleteTurnoverSchemeMutation } from '@zonofi/graph-ql-store';
-import { Dialog, Button } from '@mui/material';
+import { Dialog, Button, Typography } from '@mui/material';
 import { TurnoverSchemeDetailsHeader } from './turnover-scheme-details-header';
 import {
   useTurnoverSchemeDetails,
@@ -32,16 +41,18 @@ import {
   TurnOverSchemeInvoiceStatus,
 } from './hooks/use-turnover-scheme-details';
 import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/turnover-scheme-details-drawer';
+import { getValidationStatusClass } from '../constants/turnover-validation-status';
+import { SlabProgress } from '@zonofi/commerce-common';
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
-    case 'Approved':
+    case 'APPROVED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--approved';
-    case 'Rejected':
+    case 'REJECTED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--rejected';
     case 'Pending (Duplicate)':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending-duplicate';
-    case 'Pending':
+    case 'PENDING':
     default:
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending';
   }
@@ -54,8 +65,10 @@ const getCustomerSlabRingClass = (slabName: string) => {
 };
 
 export const TurnoverSchemeDetails: React.FC = () => {
-  // TODO: Set to false once backend APIs are ready
-  const SHOW_EMPTY_STATE = true;
+  const SHOW_EMPTY_STATE = false;
+
+  const actionToastData = useAppSelector(getActionToastData);
+  const schemeType = useAppSelector(getSchemeType);
 
   const {
     turnOverSchemeSummaryDetails,
@@ -83,7 +96,8 @@ export const TurnoverSchemeDetails: React.FC = () => {
     columns,
     handleKeyEnter,
     onClearSearch,
-  } = useTurnoverSchemeDetails();
+    handleCustomerView,
+  } = useTurnoverSchemeDetails(schemeType);
   const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
     useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -140,14 +154,35 @@ export const TurnoverSchemeDetails: React.FC = () => {
     }
   };
 
+  const handleBack = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST);
+    dispatch(clearSearch());
+  };
+
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
+    // Sort slabs by reachAmount to determine slab hierarchy
+    const sortedSlabs = [...(turnOverSchemeSummaryDetails?.slabs || [])].sort(
+      (a, b) => a.reachAmount - b.reachAmount
+    );
+
     return customers.map((cust) => {
+      const slabTarget = cust.slab.slabTargetAmount || 1;
       const progress = Math.min(
         100,
-        Math.round(
-          (cust.contributionAmount / (cust.slab.slabTargetAmount || 1)) * 100
-        )
+        Math.round((cust.contributionAmount / slabTarget) * 100)
       );
+
+      const remainingAmount = Math.max(0, slabTarget - cust.contributionAmount);
+      const currentSlabName = cust.slab.slabName || 'Current Slab';
+
+      // Check if current slab is the last slab
+      const currentSlabIndex = sortedSlabs.findIndex(
+        (slab) => slab.slabName === cust.slab.slabName
+      );
+      const isLastSlab = currentSlabIndex === sortedSlabs.length - 1;
+
+      const nextSlabName = isLastSlab ? '✓' : 'Next Slab';
+
       return {
         id: cust.id,
         customerName: (
@@ -172,39 +207,72 @@ export const TurnoverSchemeDetails: React.FC = () => {
         totalInvoices: String(cust.totalInvoices),
         invoicesAmount: getFormattedAmount(cust.invoicesAmount),
         contributionSKUs: String(cust.contributionSKUs),
-        contributionAmount: getFormattedAmount(cust.contributionAmount),
+        contributionAmount:
+          schemeType === 'POINTS'
+            ? cust.contributionAmount?.toString() || '0'
+            : getFormattedAmount(cust.contributionAmount),
         slab: (
-          <div className="turnover-scheme-details-slab-cell">
-            <div
-              className={`turnover-scheme-details-slab-ring ${getCustomerSlabRingClass(
-                cust.slab.slabName
-              )}`}
-              style={
-                {
-                  ['--turnover-scheme-details-progress' as any]: `${progress}%`,
-                } as React.CSSProperties
-              }
-            >
-              <div className="turnover-scheme-details-slab-ring-inner" />
-            </div>
-            <div className="turnover-scheme-details-slab-cell-text">
-              <GetString
-                text={cust.slab.slabName}
-                fontSize="14px"
-                fontColor="#595959"
-                fontStyle="semibold"
-              />
-              <GetString
-                text={getFormattedAmount(cust.slab.slabTargetAmount)}
-                fontSize="12px"
-                fontStyle="regular"
-                fontColor="#8C8C8C"
-              />
-            </div>
-          </div>
+          <SlabProgress
+            sourceName={'S1'}
+            destName={'S2'}
+            progress={progress}
+            destColor={isLastSlab ? '#52c41a' : undefined}
+            tooltipContent={
+              <div style={{ padding: '8px' }}>
+                <p
+                  className="primary-font-regular"
+                  style={{ fontWeight: 500, marginBottom: 0.5 }}
+                >
+                  {currentSlabName}{' '}
+                  {progress === 100 ? 'Completed' : 'In Progress'}{' '}
+                </p>
+                {isLastSlab ? (
+                  <Typography
+                    className="primary-font-regular"
+                    variant="body2"
+                    sx={{ mb: 0.5 }}
+                  >
+                    All targets achieved!
+                  </Typography>
+                ) : remainingAmount > 0 ? (
+                  <Typography
+                    className="primary-font-regular"
+                    variant="body2"
+                    sx={{ mb: 0.5 }}
+                  >
+                    Achieve{' '}
+                    {schemeType === 'POINTS'
+                      ? remainingAmount?.toString() || '0'
+                      : getFormattedAmount(remainingAmount)}{' '}
+                    to reach {nextSlabName}
+                  </Typography>
+                ) : (
+                  <p
+                    className="primary-font-semibold"
+                    style={{ marginBottom: 0.5 }}
+                  >
+                    Target achieved! 🎉
+                  </p>
+                )}
+                <p
+                  className="primary-font-bold"
+                  style={{ fontWeight: 600, marginBottom: 0.5 }}
+                >
+                  Current:{' '}
+                  {schemeType === 'POINTS'
+                    ? cust.contributionAmount?.toString() || '0'
+                    : getFormattedAmount(cust.contributionAmount)}
+                </p>
+              </div>
+            }
+          />
         ),
         action: (
-          <button type="button" className="turnover-scheme-details-action-link">
+          <button
+            type="button"
+            className="turnover-scheme-details-action-link"
+            onClick={() => handleCustomerView(cust.customerName)}
+          >
             <GetString
               text={cust.actionLabel}
               fontSize="14px"
@@ -223,11 +291,23 @@ export const TurnoverSchemeDetails: React.FC = () => {
         id: inv.id,
         invoiceNumber: (
           <div>
-            <GetString
-              text={inv.invoiceNumber}
-              fontSize="14px"
-              fontColor="#32A7E8"
-            />
+            <button
+              type="button"
+              className="turnover-pending-invoices-invoice-link"
+              onClick={() => {
+                navigate(
+                  `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                    inv.id
+                  )}?type=customer_invoices&fromScheme=${schemeId}`
+                );
+              }}
+            >
+              <GetString
+                text={inv.invoiceNumber}
+                fontSize="14px"
+                fontColor="#32A7E8"
+              />
+            </button>
             <GetString
               text={inv.invoiceDate}
               fontSize="12px"
@@ -240,6 +320,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
             <span className="primary-font-regular" style={{ fontSize: '12px' }}>
               {inv.status}
             </span>
+          </span>
+        ),
+        validationStatus: (
+          <span className={getValidationStatusClass(inv.validationStatus)}>
+            <GetString text={inv.validationStatus || '-'} fontSize="12px" />
           </span>
         ),
         seller: (
@@ -265,7 +350,6 @@ export const TurnoverSchemeDetails: React.FC = () => {
         invoicesAmount: getFormattedAmount(inv.invoicesAmount),
         orderedSKUs: String(inv.orderedSKUs),
         contributionSKUs: String(inv.contributionSKUs),
-        action: <KebabMenu options={[]} />,
       };
     });
   };
@@ -279,7 +363,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
     <div className="turnover-scheme-details">
       <TurnoverSchemeDetailsHeader
         summaryDetails={turnOverSchemeSummaryDetails}
-        onBack={() => window.history.back()}
+        onBack={handleBack}
         onSchemeDetailsClick={() => setIsSchemeDetailsDrawerOpen(true)}
       />
 
@@ -307,9 +391,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
           style={{
             display: 'flex',
             flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
             gap: '16px',
           }}
         >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <img src={SHARED_PNGS.DeleteSchemeIcon} width={80} />
+          </div>
           <div
             style={{
               fontSize: '18px',
@@ -322,7 +417,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
           <div
             style={{
               fontSize: '14px',
-              fontFamily: 'Segoe-UI-Regular',
+              fontFamily: 'Segoe-UI-VF',
               color: '#667085',
             }}
           >
@@ -343,10 +438,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
             <Button
               onClick={handleDeleteCancel}
               disabled={isDeleting}
+              variant="outlined"
               sx={{
                 textTransform: 'none',
                 color: '#667085',
-                fontFamily: 'Segoe-UI-Regular',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               Cancel
@@ -421,9 +517,14 @@ export const TurnoverSchemeDetails: React.FC = () => {
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                turnOverSchemeSummaryDetails.kpis.ourProductsAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? turnOverSchemeSummaryDetails.kpis.ourProductsAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      turnOverSchemeSummaryDetails.kpis.ourProductsAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />
@@ -443,15 +544,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
           </div>
           <div className="turnover-scheme-details-kpi">
             <GetString
-              text="Total Contribution Amount"
+              text="Total Contribution"
               fontSize="12px"
               fontStyle="regular"
               fontColor="#8C8C8C"
             />
             <GetString
-              text={getFormattedAmount(
-                turnOverSchemeSummaryDetails.kpis.totalContributionAmount
-              )}
+              text={
+                schemeType === 'POINTS'
+                  ? turnOverSchemeSummaryDetails.kpis.totalContributionAmount?.toString() ||
+                    '0'
+                  : getFormattedAmount(
+                      turnOverSchemeSummaryDetails.kpis.totalContributionAmount
+                    )
+              }
               fontSize="20px"
               fontStyle="semibold"
             />
@@ -471,7 +577,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
               />
               <div className="turnover-scheme-details-slab-desc">
                 <GetString
-                  text={`Reach ${getFormattedAmount(slab.reachAmount * 100)}`}
+                  text={`Reach ${
+                    schemeType === 'POINTS'
+                      ? slab.reachAmount?.toString() || '0'
+                      : getFormattedAmount(slab.reachAmount * 100)
+                  }`}
                   fontSize="14px"
                   fontStyle="regular"
                 />
@@ -518,45 +628,18 @@ export const TurnoverSchemeDetails: React.FC = () => {
 
       <div className="turnover-scheme-details-table-card">
         {SHOW_EMPTY_STATE ? (
-          <div
-            className="turnover-scheme-details-empty-state"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '80px 24px',
-              minHeight: '400px',
-            }}
-          >
-            <img
-              src={
-                selectedTab === 'customers'
-                  ? SHARED_PNGS.NoCustomers
-                  : SHARED_PNGS.NoInvoicesImage
-              }
-              alt=""
-              style={{ marginBottom: '16px' }}
-            />
-            <GetString
-              text={
-                selectedTab === 'customers'
-                  ? 'No customers found'
-                  : 'No invoices available yet'
-              }
-              fontSize="16px"
-              fontStyle="semibold"
-              fontColor="#595959"
-            />
-            <div style={{ marginTop: '8px' }}>
-              {/* <GetString
-                text="Data will be displayed here once the backend is ready."
-                fontSize="14px"
-                fontStyle="regular"
-                fontColor="#8C8C8C"
-              /> */}
-            </div>
-          </div>
+          <EmptyViewNew
+            imageUrl={
+              selectedTab === 'customers'
+                ? SHARED_PNGS.NoCustomersImage
+                : SHARED_PNGS.NoSchemesImage
+            }
+            text={
+              selectedTab === 'customers'
+                ? 'No Customers Found'
+                : 'No Schemes Found'
+            }
+          />
         ) : (
           <>
             <div className="turnover-scheme-details-table-header">
@@ -567,70 +650,74 @@ export const TurnoverSchemeDetails: React.FC = () => {
                   text: selectedTab === 'customers' ? 'Customers' : '',
                   fontSize: 14,
                 }}
-                extraJSXElements={[
-                  <div className="turnover-scheme-details-invoice-filters">
-                    <button
-                      type="button"
-                      className={`turnover-scheme-details-chip ${
-                        invoiceFilter === 'all'
-                          ? 'turnover-scheme-details-chip--active'
-                          : ''
-                      }`}
-                      onClick={() => setInvoiceFilter('all')}
-                    >
-                      <GetString
-                        text="All"
-                        fontSize="14px"
-                        fontStyle="semibold"
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      className={`turnover-scheme-details-chip ${
-                        invoiceFilter === 'pending'
-                          ? 'turnover-scheme-details-chip--active'
-                          : ''
-                      }`}
-                      onClick={() => setInvoiceFilter('pending')}
-                    >
-                      <GetString
-                        text="Pending Invoices"
-                        fontSize="14px"
-                        fontStyle="semibold"
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      className={`turnover-scheme-details-chip ${
-                        invoiceFilter === 'approved'
-                          ? 'turnover-scheme-details-chip--active'
-                          : ''
-                      }`}
-                      onClick={() => setInvoiceFilter('approved')}
-                    >
-                      <GetString
-                        text="Approved"
-                        fontSize="14px"
-                        fontStyle="semibold"
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      className={`turnover-scheme-details-chip ${
-                        invoiceFilter === 'rejected'
-                          ? 'turnover-scheme-details-chip--active'
-                          : ''
-                      }`}
-                      onClick={() => setInvoiceFilter('rejected')}
-                    >
-                      <GetString
-                        text="Rejected"
-                        fontSize="14px"
-                        fontStyle="semibold"
-                      />
-                    </button>
-                  </div>,
-                ]}
+                extraJSXElements={
+                  selectedTab === 'invoices'
+                    ? [
+                        <div className="turnover-scheme-details-invoice-filters">
+                          <button
+                            type="button"
+                            className={`turnover-scheme-details-chip ${
+                              invoiceFilter === 'all'
+                                ? 'turnover-scheme-details-chip--active'
+                                : ''
+                            }`}
+                            onClick={() => setInvoiceFilter('all')}
+                          >
+                            <GetString
+                              text="All"
+                              fontSize="14px"
+                              fontStyle="semibold"
+                            />
+                          </button>
+                          <button
+                            type="button"
+                            className={`turnover-scheme-details-chip ${
+                              invoiceFilter === 'pending'
+                                ? 'turnover-scheme-details-chip--active'
+                                : ''
+                            }`}
+                            onClick={() => setInvoiceFilter('pending')}
+                          >
+                            <GetString
+                              text="Pending Invoices"
+                              fontSize="14px"
+                              fontStyle="semibold"
+                            />
+                          </button>
+                          <button
+                            type="button"
+                            className={`turnover-scheme-details-chip ${
+                              invoiceFilter === 'approved'
+                                ? 'turnover-scheme-details-chip--active'
+                                : ''
+                            }`}
+                            onClick={() => setInvoiceFilter('approved')}
+                          >
+                            <GetString
+                              text="Approved"
+                              fontSize="14px"
+                              fontStyle="semibold"
+                            />
+                          </button>
+                          <button
+                            type="button"
+                            className={`turnover-scheme-details-chip ${
+                              invoiceFilter === 'rejected'
+                                ? 'turnover-scheme-details-chip--active'
+                                : ''
+                            }`}
+                            onClick={() => setInvoiceFilter('rejected')}
+                          >
+                            <GetString
+                              text="Rejected"
+                              fontSize="14px"
+                              fontStyle="semibold"
+                            />
+                          </button>
+                        </div>,
+                      ]
+                    : []
+                }
                 search={{
                   handleKeyEnter: handleKeyEnter,
                   renderSearchCard: () => <div />,
@@ -650,7 +737,13 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 }}
                 SiftScreenType={SiftScreenEnum.TURNOVER_SCHEME_DETAILS}
                 filter={{
-                  listInputItemOptions: [],
+                  listInputItemOptions:
+                    selectedTab === 'customers'
+                      ? [ListInputItemOptions.slab]
+                      : [
+                          ListInputItemOptions.cfa,
+                          ListInputItemOptions.customers,
+                        ],
                 }}
                 calendar={{
                   dateSelectionRange: {
@@ -679,6 +772,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 }}
               />
             </div>
+            <AppliedSmartFilterView />
             <div className="turnover-scheme-details-table-wrapper">
               <AllInclusiveTable
                 columns={columns}
@@ -695,6 +789,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
           </>
         )}
       </div>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </div>
   );
 };
