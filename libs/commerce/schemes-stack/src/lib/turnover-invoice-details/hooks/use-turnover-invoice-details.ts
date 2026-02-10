@@ -18,6 +18,7 @@ import {
   addListInputItems,
   useEvaluateTurnoverInvoiceMutation,
   clearSearch,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
@@ -145,7 +146,8 @@ export const useTurnoverInvoiceDetails = () => {
     open: boolean;
     id: string;
     lineId: string;
-  }>({ open: false, id: '', lineId: '' });
+    productName: string;
+  }>({ open: false, id: '', lineId: '', productName: '' });
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
   const [pagination, setPagination] = useState<{
@@ -460,10 +462,12 @@ export const useTurnoverInvoiceDetails = () => {
   ]);
 
   const onCloseProductRemapDrawer = useCallback(() => {
+    dispatch(clearAppliedFilter());
     setProductRemapDrawerData({
       open: false,
       id: '',
       lineId: '',
+      productName: '',
     });
   }, []);
 
@@ -689,11 +693,12 @@ export const useTurnoverInvoiceDetails = () => {
     getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice_details?.[0];
 
   const onOpenProductRemapDrawer = useCallback(
-    (id: string) => {
+    (lineId: string, productName: string) => {
       setProductRemapDrawerData({
         open: true,
         id: apiInvoice?.id ?? '',
-        lineId: id,
+        lineId,
+        productName: productName ?? '',
       });
     },
     [apiInvoice]
