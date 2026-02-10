@@ -134,7 +134,7 @@ export const useTurnoverInvoiceDetails = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const invoiceId = location?.pathname?.split('/')?.at(-1) || '';
+  const invoiceId = location?.pathname?.split('/')?.slice(-1)[0] || '';
 
   const [invoicedItems, setInvoicedItems] = useState<InvoiceItem[]>([]);
   const [localItems, setLocalItems] = useState<
