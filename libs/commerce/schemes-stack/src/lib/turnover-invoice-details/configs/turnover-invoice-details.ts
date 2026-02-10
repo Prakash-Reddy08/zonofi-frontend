@@ -12,6 +12,10 @@ export const turnoverInvoiceDetailsConfig: Record<string, ColumnConfig> = {
     name: 'Product Name',
     isComponent: true,
   },
+  parsingStatus: {
+    name: 'Parsing Status',
+    isComponent: true,
+  },
   hsn: {
     name: 'HSN',
     isComponent: true,
@@ -39,10 +43,6 @@ export const turnoverInvoiceDetailsConfig: Record<string, ColumnConfig> = {
   contributionAmount: {
     name: 'Contribution',
     alignment: 'flex-end',
-    isComponent: true,
-  },
-  parsingStatus: {
-    name: 'Parsing Status',
     isComponent: true,
   },
   remarks: {
