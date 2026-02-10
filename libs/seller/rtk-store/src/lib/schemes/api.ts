@@ -27,6 +27,8 @@ import {
   TurnoverInvoiceActivityLogResponse,
   EvaluateTurnoverInvoiceResponse,
   EvaluateTurnoverInvoiceRequest,
+  RemapCustomerProductRequest,
+  RemapCustomerProductResponse,
 } from './model';
 
 export const schemesApi = Api.injectEndpoints({
@@ -243,6 +245,19 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
+    remapCustomerProduct: builder.mutation<
+      RemapCustomerProductResponse,
+      RemapCustomerProductRequest
+    >({
+      query(args) {
+        const { invoiceId, ...body } = args;
+        return {
+          url: `hub/proxy/api/turnover-invoices/customer-product-mapping/${invoiceId}`,
+          method: 'POST',
+          body,
+        };
+      },
+    }),
   }),
 });
 
@@ -257,4 +272,5 @@ export const {
   useUpdateTurnoverSchemeSortOrderMutation,
   useLazyGetTurnoverInvoiceActivityLogsQuery,
   useEvaluateTurnoverInvoiceMutation,
+  useRemapCustomerProductMutation,
 } = schemesApi;
