@@ -293,7 +293,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <span
                 className="text-btn primary-font-semibold"
                 onClick={() => {
-                  onOpenProductRemapDrawer(item?.id ?? '');
+                  onOpenProductRemapDrawer(
+                    item?.id ?? '',
+                    item?.productName ?? ''
+                  );
                 }}
               >
                 {item?.parsingStatus === 'MAPPED'
@@ -1448,7 +1451,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
       <ProductRemapDrawer
         drawerData={productRemapDrawerData}
         onClose={onCloseProductRemapDrawer}
-        invoiceName={invoiceObj?.name ?? ''}
+        productName={productRemapDrawerData?.productName ?? ''}
         onSuccess={() => {
           setToastObj({
             displayToast: true,
