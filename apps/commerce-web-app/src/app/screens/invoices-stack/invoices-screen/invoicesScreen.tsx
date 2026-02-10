@@ -472,7 +472,7 @@ export const InvoicesScreen: React.FC = () => {
           className="invoice-tab"
           onClick={() => setSelectedTab(0)}
           style={{
-            borderBottom: `${selectedTab === 0 ? '2px solid #2C9AD9' : ''}`,
+            borderBottom: `${selectedTab === 0 ? '3px solid #2C9AD9' : ''}`,
           }}
         >
           <span
@@ -493,7 +493,7 @@ export const InvoicesScreen: React.FC = () => {
           className="invoice-tab"
           onClick={() => setSelectedTab(1)}
           style={{
-            borderBottom: `${selectedTab === 1 ? '2px solid #2C9AD9' : ''}`,
+            borderBottom: `${selectedTab === 1 ? '3px solid #2C9AD9' : ''}`,
             marginBottom: `${selectedTab === 1 && '0px'}`,
           }}
         >
