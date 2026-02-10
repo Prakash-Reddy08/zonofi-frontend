@@ -338,7 +338,6 @@ const MobilePreview = ({
           ...globalStyles.mL0,
           ...globalStyles.mB16,
           minWidth: 210,
-          marginLeft: 0,
           width: '100%',
         }}
       >
