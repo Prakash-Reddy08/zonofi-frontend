@@ -144,7 +144,6 @@ export const CampaignScreen: React.FC<{}> = () => {
         (x) => x?.type === 'HEADER'
       )?.format;
 
-      console.log(item?.startDate, item?.endDate, 'return the createDate');
       return {
         name: (
           <div
@@ -233,6 +232,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
                   gap: 4,
+                  flexWrap: 'wrap',
                 }}
               >
                 {item?.scheduleScope === 'CUSTOMER' ? (
@@ -240,7 +240,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                     className="primary-font-regular"
                     style={{ color: '#454545', ...globalStyles.font12 }}
                   >
-                    {`${item?.isRecurring ? 'Recurring' : 'Scheduling'}: Customer Level`}
+                    {`${item?.endDate ? 'Recurring' : 'Scheduled'}: Customer Level`}
                   </span>
                 ) : (
                   !_.isNull(item?.startDate) && (
@@ -315,21 +315,29 @@ export const CampaignScreen: React.FC<{}> = () => {
                   fontColor="#8C8C8C"
                   style={{ whiteSpace: 'nowrap' }}
                 />
-                <div className="campaign-screen-container-vr-line" />
-                <CustomSvg
-                  svg={SHARED_SVGS.CustomersIcon}
-                  height={16}
-                  width={16}
-                  colors={{
-                    fill: '#8C8C8C',
-                  }}
-                />
-                <GetString
-                  text={`${item?.customersCount}  `}
-                  fontSize="12px"
-                  fontColor="#8C8C8C"
-                  style={{ whiteSpace: 'nowrap' }}
-                />
+
+                {!item?.isCTWAEnabled &&
+                  _.isNull(item?.adSource) &&
+                  _.isNull(item?.eventTriggers) && (
+                    <>
+                      <div className="campaign-screen-container-vr-line" />
+                      <CustomSvg
+                        svg={SHARED_SVGS.CustomersIcon}
+                        height={16}
+                        width={16}
+                        colors={{
+                          fill: '#8C8C8C',
+                        }}
+                      />
+                      <GetString
+                        text={`${item?.customersCount}  `}
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                        style={{ whiteSpace: 'nowrap' }}
+                      />
+                    </>
+                  )}
+
                 <div className="campaign-screen-container-vr-line" />
                 <CustomSvg
                   svg={SHARED_SVGS.ProductIcon}
@@ -466,9 +474,13 @@ export const CampaignScreen: React.FC<{}> = () => {
         ),
 
         target:
-          item?.isCTWAEnabled || !_.isNull(item?.adSource)
-            ? '-'
-            : item?.customersCount || '-',
+          item?.isCTWAEnabled ||
+          !_.isNull(item?.adSource) ||
+          !_.isNull(item?.eventTriggers) ? (
+            <GetString text="None" fontColor="#BFBFBF" />
+          ) : (
+            item?.customersCount || '-'
+          ),
         sent: item?.metric.sent || '-',
         impressions: item?.metric?.impressions || '-',
         engaged: item?.metric?.engaged || '-',
@@ -476,9 +488,14 @@ export const CampaignScreen: React.FC<{}> = () => {
         roi: '-',
         status: (
           <GetStatus
-            text={item?.status}
-            bgColor={getColor(item?.status).bgColor}
-            fontColor={getColor(item?.status).fontColor}
+            text={!_.isNull(item?.botId) ? 'Active' : item?.status}
+            bgColor={
+              getColor(!_.isNull(item?.botId) ? 'Active' : item?.status).bgColor
+            }
+            fontColor={
+              getColor(!_.isNull(item?.botId) ? 'Active' : item?.status)
+                .fontColor
+            }
           />
         ),
         actions: (
