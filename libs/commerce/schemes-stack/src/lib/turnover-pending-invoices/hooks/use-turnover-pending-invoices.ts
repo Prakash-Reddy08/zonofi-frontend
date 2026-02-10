@@ -626,8 +626,8 @@ export const useTurnoverPendingInvoices = (
             submittedby: true,
             status: true,
             validationStatus: true,
-            invoice_validation_status: {
-              validation_status: true,
+            turnover_invoice_validation_status: {
+              value: true,
             },
             buyername: true,
             customerId: true,
@@ -682,7 +682,6 @@ export const useTurnoverPendingInvoices = (
               aggregate: {
                 count: true,
                 sum: {
-                  contribution: true,
                   total_amount: true,
                   total_amount_with_tax: true,
                 },
@@ -930,11 +929,11 @@ export const useTurnoverPendingInvoices = (
           return null;
         };
 
-        // Build validationStatuses from invoice_validation_status table (many per invoice)
-        const rawStatuses =
-          inv.invoice_validation_status?.map(
-            (s: { validation_status?: string }) => s.validation_status
-          ) ?? [];
+        // Build validationStatuses from turnover_invoice_validation_status table (many per invoice)
+        const rawStatuses = (inv as any).turnover_invoice_validation_status
+          ?.value
+          ? [(inv as any).turnover_invoice_validation_status.value]
+          : [];
         const validationStatusesDisplay = rawStatuses
           .map(mapOneValidationStatus)
           .filter(
