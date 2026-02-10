@@ -12,6 +12,7 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   TreeInputItemOptions,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 
 interface BuyerRemapDrawerProps {
@@ -82,6 +83,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
                 showEnterIcon: true,
                 searchActiveScreen: 'buyer-remap-drawer',
               }}
+              SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
               filter={{
                 listInputItemOptions: [
                   ListInputItemOptions.cfa,
