@@ -52,7 +52,7 @@ export const useGrowDashboard = () => {
   const queriesId = useMemo(() => {
     let queriesId = '';
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
-      if (i.name === 'Queries') {
+      if (i.name === 'Summary') {
         queriesId = i.id;
       }
     });
