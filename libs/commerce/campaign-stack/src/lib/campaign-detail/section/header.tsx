@@ -19,6 +19,7 @@ import {
   updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import _ from 'lodash';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
@@ -82,9 +83,25 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
 
             {campaginDetails?.data?.status && (
               <GetStatus
-                text={campaginDetails?.data?.status}
-                bgColor={getColor(campaginDetails?.data?.status).bgColor}
-                fontColor={getColor(campaginDetails?.data?.status).fontColor}
+                text={
+                  !_.isNull(campaginDetails?.data?.botId)
+                    ? 'Active'
+                    : campaginDetails?.data?.status
+                }
+                bgColor={
+                  getColor(
+                    !_.isNull(campaginDetails?.data?.botId)
+                      ? 'Active'
+                      : campaginDetails?.data?.status
+                  ).bgColor
+                }
+                fontColor={
+                  getColor(
+                    !_.isNull(campaginDetails?.data?.botId)
+                      ? 'Active'
+                      : campaginDetails?.data?.status
+                  ).fontColor
+                }
               />
             )}
             {campaginDetails?.data?.isCTWAEnabled && (
