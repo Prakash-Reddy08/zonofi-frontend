@@ -7,3 +7,4 @@ export * from './secondary-scheme-invoice-approved-modal/secondary-scheme-invoic
 export * from './invoice-footer-strip/invoice-footer-strip';
 export * from './editable-footer-field/editable-footer-field';
 export * from './edit-invoice-footer-modal/edit-invoice-footer-modal';
+export * from './invoice-footer-drawer/invoice-footer-drawer';

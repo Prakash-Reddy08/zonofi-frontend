@@ -1,0 +1,140 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.invoice-footer-drawer {
+  @include flexGap(column, 0px);
+  background-color: #ecf0f5;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  &-header {
+    @include flexGap(row, 4px);
+    align-items: center;
+    background-color: #ffffff;
+    padding: 12px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0;
+
+    &-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      &-heading {
+        color: #101828;
+        font-size: 18px;
+        line-height: 24px;
+      }
+
+      &-description {
+        color: #667085;
+        font-size: 12px;
+        line-height: 17px;
+      }
+    }
+
+    .close-drawer-icon {
+      cursor: pointer;
+      padding: 6px;
+      flex-shrink: 0;
+      border-radius: 4px;
+
+      &:hover {
+        background-color: #f2f4f7;
+      }
+    }
+  }
+
+  &-body {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  &-body-card {
+    background-color: #ffffff;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    @include flexGap(column, 16px);
+  }
+
+  &-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    &-label {
+      font-size: 14px;
+      color: #344054;
+      line-height: 20px;
+    }
+
+    .currency-symbol {
+      font-weight: 400;
+      color: #262626;
+    }
+  }
+
+  &-footer {
+    @include flexGap(row, 12px);
+    padding: 16px 20px 24px;
+    background-color: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+    flex-shrink: 0;
+
+    .invoice-footer-drawer-cancel,
+    .invoice-footer-drawer-save {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      padding: 10px 16px;
+      font-size: 14px;
+      line-height: 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    .invoice-footer-drawer-cancel {
+      background-color: #ffffff;
+      color: #33a7e8;
+      border: 1px solid #33a7e8;
+
+      &:hover:not(:disabled) {
+        background-color: #f0f9ff;
+      }
+    }
+
+    .invoice-footer-drawer-save {
+      background-color: #33a7e8;
+      color: #ffffff;
+      border: none;
+
+      &:hover:not(:disabled) {
+        background-color: #2a8fd4;
+      }
+
+      &:disabled {
+        background-color: #94c9e8;
+      }
+    }
+  }
+}
