@@ -7,6 +7,7 @@ import {
   useGetMessageData,
   useGetTotalMessageCount,
   ChatSVGS,
+  isSupportSubTag,
 } from '@zonofi/chats-common';
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
@@ -23,6 +24,7 @@ import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChannelUpdateMessage } from '../channel-update-message/channel-update-message';
 import { MessagesReactions } from '../messages-reactions/messages-reactions';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -39,6 +41,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   scrollToItemGroupMessage = () => {},
   focusedMessage = null,
   setFocusedMessage,
+  selected = false,
+  onSelectionChange,
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -64,7 +68,16 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     waGroup,
     reactions,
     systemButtons = [],
+    messageTag,
+    subTagValue,
   } = useGetMessageData(envelope);
+
+  const hasTagActions =
+    variant === 'receiver' &&
+    Boolean(messageTag?.tag) &&
+    messageTag?.sub_tag !== 'null' &&
+    Boolean(messageTag?.sub_tag) &&
+    !isSupportSubTag(subTagValue || '');
 
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
   const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
@@ -156,18 +169,39 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               systemButtons.length > 0 ? `template-container ${variant}` : ''
             }
           >
-            <MessageTemplate
-              ref={ref}
-              envelope={envelope}
-              scrollToItem={scrollToItem}
-              key={key}
-              showGroupMessages={showGroupMessages}
-              scrollToItemGroupMessage={scrollToItemGroupMessage}
-              focusedMessage={focusedMessage}
-              setFocusedMessage={setFocusedMessage}
-              timetoken={timetoken}
-              listRefGroupMessages={listRefGroupMessages}
-            />
+            <div className="message-item-bubble-wrapper">
+              {hasTagActions && (
+                <div
+                  className="message-item-checkbox-wrapper"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Checkbox
+                    size="small"
+                    checked={selected}
+                    onChange={() => onSelectionChange?.(msgId, !selected)}
+                    sx={{
+                      padding: 0,
+                      color: 'rgba(0, 0, 0, 0.54)',
+                      '&.Mui-checked': {
+                        color: '#32a7e8',
+                      },
+                    }}
+                  />
+                </div>
+              )}
+              <MessageTemplate
+                ref={ref}
+                envelope={envelope}
+                scrollToItem={scrollToItem}
+                key={key}
+                showGroupMessages={showGroupMessages}
+                scrollToItemGroupMessage={scrollToItemGroupMessage}
+                focusedMessage={focusedMessage}
+                setFocusedMessage={setFocusedMessage}
+                timetoken={timetoken}
+                listRefGroupMessages={listRefGroupMessages}
+              />
+            </div>
             <div className="system-button-container">
               {systemButtons.map(
                 (
