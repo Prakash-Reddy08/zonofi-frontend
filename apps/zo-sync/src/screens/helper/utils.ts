@@ -111,25 +111,6 @@ export const processSyncSettingsAndUpdatePreferences = (
   };
 };
 
-export const saveTaxMappingToPreferences = async (taxMapping: any) => {
-  try {
-    // @ts-ignore
-    const pref = await window.electron?.getPreferences();
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...pref,
-      settings: {
-        ...(pref?.settings || {}),
-        taxMapping: taxMapping,
-      },
-    });
-    console.log('taxMapping saved to preferences:', taxMapping);
-    console.log('pref', pref?.settings);
-  } catch (error) {
-    console.error('Error saving tax_mapping to preferences:', error);
-  }
-};
-
 export const getMappedWorkspaceId = async (
   companyName: string,
   defaultWorkspaceId: string

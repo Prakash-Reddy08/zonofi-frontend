@@ -533,9 +533,14 @@ export const Login: React.FC = () => {
       window.electron
         ?.getPreferences()
         ?.then((pref) => {
+          const settings = pref?.settings || {
+            inviteId: verifyOtpResponse.data?.inviteId,
+            defaultWorkspaceId: verifyOtpResponse.data?.workspaceId,
+          };
           // @ts-ignore
           return window.electron.setPreferences({
             ...pref,
+            settings,
             userData: {
               ...verifyOtpResponse.data,
               defaultWorkspaceId: verifyOtpResponse.data?.workspaceId,
