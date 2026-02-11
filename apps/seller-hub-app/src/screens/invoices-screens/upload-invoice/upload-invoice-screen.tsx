@@ -8,10 +8,15 @@ import {
   useListOrdersMutation,
 } from '@zonofi/zono-money-store';
 import './upload-invoice-screen.scss';
-import { HeaderCard, UploadMediaView } from '@zonofi/seller-hub/components';
+import {
+  CommonButton,
+  HeaderCard,
+  UploadMediaView,
+} from '@zonofi/seller-hub/components';
 import {
   DestinationDetails,
   DispatchInfoDetails,
+  invoiceDetails,
   InvoiceInfoToggleSection,
   PaymentModalGroup,
   SortDirection,
@@ -23,6 +28,7 @@ import {
 } from '@zonofi/seller-hub';
 import { useParams } from 'react-router-dom';
 import moment from 'moment';
+import { isEmpty, isNil } from 'lodash';
 
 export const UploadInvoiceScreen: React.FC = () => {
   const { customerId = '' } = useParams();
@@ -141,6 +147,23 @@ export const UploadInvoiceScreen: React.FC = () => {
       }));
   }, [ordersApiResponse]);
 
+  const isFormValid = React.useMemo(() => {
+    const areRequiredFieldsFilled = invoiceDetails
+      .filter((field) => field.required)
+      .every((field) => {
+        const value = formData[field.key];
+
+        if (Array.isArray(value)) {
+          return !isEmpty(value);
+        }
+        return !isNil(value) && !isEmpty(value);
+      });
+
+    return areRequiredFieldsFilled && uploadedMedia.length > 0;
+  }, [formData, uploadedMedia]);
+
+  const onUploadInvoice = () => {};
+
   return (
     <>
       <ScreenWrapper
@@ -154,7 +177,7 @@ export const UploadInvoiceScreen: React.FC = () => {
           {/* ================= DOCUMENT UPLOAD ================= */}
           <div>
             <HeaderCard
-              title="INVOICE DOCUMENT"
+              title="INVOICE DOCUMENT*"
               subtitle="Upload your invoice receipts. We accept JPG, PDF, PNG upto 5MB"
             />
             <UploadMediaView
@@ -194,7 +217,16 @@ export const UploadInvoiceScreen: React.FC = () => {
           ))}
         </div>
       </ScreenWrapper>
-
+      <div className="upload-invoice-button-view">
+        <CommonButton
+          text={'Upload Invoice'}
+          onPress={onUploadInvoice}
+          spinnerColor={'white'}
+          disabled={!isFormValid}
+          loading={false}
+          spinnerSize={20}
+        />
+      </div>
       {/* ================= MEDIA MODALS ================= */}
       <PaymentModalGroup
         activeModal={activeModal}

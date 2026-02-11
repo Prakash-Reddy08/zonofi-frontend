@@ -25,3 +25,13 @@
   background-color: #fff;
   margin-top: 12px;
 }
+
+.upload-invoice-button-view {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px;
+}

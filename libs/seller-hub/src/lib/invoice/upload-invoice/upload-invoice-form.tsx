@@ -78,7 +78,7 @@ const mutilineSx = {
   },
 };
 
-const invoiceDetails = [
+export const invoiceDetails = [
   {
     key: 'orderNumbers',
     label: 'Order Numbers',

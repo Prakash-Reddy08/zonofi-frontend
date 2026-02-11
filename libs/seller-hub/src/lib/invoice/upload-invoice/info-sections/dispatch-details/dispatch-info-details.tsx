@@ -54,13 +54,13 @@ const commonSx = {
 const dispatch_Vehicle_Details = [
   {
     key: 'docketNumber',
-    label: 'AWB / LR/ Docket Number*',
+    label: 'AWB / LR/ Docket Number',
     placeholder: 'AWB / LR / Docket Number',
     type: 'text',
   },
   {
     key: 'dispatchDate',
-    label: 'Select the Dispatch Date*',
+    label: 'Select the Dispatch Date',
     placeholder: 'Select Date',
     type: 'date',
   },
@@ -130,7 +130,7 @@ export const DispatchInfoDetails: React.FC<DispatchInfoDetailsProps> = ({
       <div className="dispatch-details--secondary-view">
         <span className="dispatch-details--title font-medium">
           {
-            'Please enter the number of boxes you are sending or the total weight of the package'
+            'Please enter the number of boxes you are sending or the total weight of the package.'
           }
         </span>
 
