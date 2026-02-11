@@ -51,7 +51,9 @@ const TemplateInfoHeader = ({
               Selected{' '}
               {documentType?.charAt(0)?.toUpperCase() +
                 documentType?.substring(1)}{' '}
-              {activeTemplate?.id || activeTemplate?.name || ''}
+              {`#${selectedDocumentNumber}` ||
+                activeTemplate?.id ||
+                activeTemplate?.name}
             </div>
           ) : (
             <div className="subtitle primary-font-regular">
@@ -172,8 +174,8 @@ export const HtmlTemplateContainer: React.FC<HtmlTemplateContainerProps> = ({
                 src={SHARED_SVGS.OcrScan}
                 alt="ocr-scan"
                 className="template-preview-loading-icon"
-                width={'150px'}
-                height={'150px'}
+                width={150}
+                height={150}
               />
 
               <span className="template-preview-loading-text primary-font-regular">

@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-components';
 import { invoiceDynamicParams } from './constants';
 import { triggerToastMessage } from '@zonofi/seller-design-system';
+import { UserSelectedZoFileResponse } from '@zonofi/seller-rtk-store';
 
 export interface DynamicParamNode {
   key: string;
@@ -138,8 +139,6 @@ export const PdfTemplate: React.FC = () => {
     setSearch,
     showSearch,
     setShowSearch,
-    selectedDocumentNumber,
-    setSelectedDocumentNumber,
     handleDocumentNumberSelected,
     documentType,
     isPreviewLoading,
@@ -341,7 +340,9 @@ export const PdfTemplate: React.FC = () => {
         </div>
       </div>
       <div className="template-container-body">
-        {activeTemplate?.url || selectedDocumentNumber ? (
+        {activeTemplate?.url ||
+        (activeTemplate as UserSelectedZoFileResponse)
+          ?.selectedDocumentNumber ? (
           <HtmlTemplateContainer
             activeTemplate={activeTemplate}
             content={content}
@@ -349,7 +350,10 @@ export const PdfTemplate: React.FC = () => {
             handleSave={handleSave}
             documentType={documentType}
             setIsSelectPdfDrawerOpen={setIsSelectPdfDrawerOpen}
-            selectedDocumentNumber={selectedDocumentNumber}
+            selectedDocumentNumber={
+              (activeTemplate as UserSelectedZoFileResponse)
+                ?.selectedDocumentNumber
+            }
             isPreviewLoading={isPreviewLoading}
           />
         ) : (
@@ -461,9 +465,10 @@ export const PdfTemplate: React.FC = () => {
         onClose={() => setIsSelectPdfDrawerOpen(false)}
         onSelectDocumentNumber={handleDocumentNumberSelected}
         isFetchingDocument={isPreviewLoading}
-        selectedDocumentNumber={selectedDocumentNumber}
+        selectedDocumentNumber={
+          (activeTemplate as UserSelectedZoFileResponse)?.selectedDocumentNumber
+        }
         documentType={documentType}
-        setSelectedDocumentNumber={setSelectedDocumentNumber}
       />
     </div>
   );

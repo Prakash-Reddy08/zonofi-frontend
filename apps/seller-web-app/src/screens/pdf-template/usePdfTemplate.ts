@@ -300,10 +300,10 @@ export const usePdfTemplate = () => {
         },
       }).unwrap();
 
-      setActiveTemplate({
-        ...activeTemplate,
+      setActiveTemplate((prev) => ({
+        ...prev,
         selectedDocumentNumber: documentNumber,
-      });
+      }));
       setContent(response.data.html);
 
       triggerToastMessage({

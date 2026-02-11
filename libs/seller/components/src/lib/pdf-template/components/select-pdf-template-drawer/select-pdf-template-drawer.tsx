@@ -25,7 +25,6 @@ interface SelectPdfTemplateDrawerProps {
   open: boolean;
   onClose: () => void;
   onSelectDocumentNumber: (number: string) => void;
-  setSelectedDocumentNumber: (number: string) => void;
   documentType?: string;
   isFetchingDocument?: boolean;
   selectedDocumentNumber?: string | null;
@@ -69,7 +68,6 @@ export const SelectPdfTemplateDrawer = ({
   onClose,
   onSelectDocumentNumber,
   documentType,
-  setSelectedDocumentNumber,
   isFetchingDocument = false,
   selectedDocumentNumber = null,
 }: SelectPdfTemplateDrawerProps) => {
@@ -90,7 +88,6 @@ export const SelectPdfTemplateDrawer = ({
   const columns = useReactTableCell(tableConfig as any);
 
   const handleSelectInvoiceRow = (invoice: any) => {
-    setSelectedDocumentNumber(invoice.invoiceNumber);
     onSelectDocumentNumber(invoice.invoiceNumber);
     onClose();
   };
