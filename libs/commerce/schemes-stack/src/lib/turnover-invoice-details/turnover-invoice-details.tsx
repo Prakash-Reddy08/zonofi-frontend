@@ -231,11 +231,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const handleFooterSave = async (footerData: any) => {
     try {
       await updateInvoiceFooterFields(footerData);
-      setToastObj({
-        displayToast: true,
-        toastMessage: 'Details saved',
-        type: 'success',
-      });
     } catch (error) {
       setToastObj({
         displayToast: true,
