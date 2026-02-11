@@ -15,6 +15,37 @@
       padding: 0 16px;
     }
   }
+  .segment-name {
+    text-transform: capitalize;
+  }
+  .segment-description {
+    text-transform: capitalize;
+  }
+  .fixActionColumn.customer-data-table
+    .generic-table.table
+    tr
+    td
+    .segment-name
+    span {
+    color: #595959 !important;
+  }
+  .fixActionColumn.customer-data-table
+    .generic-table.table
+    tr
+    td
+    .segment-description
+    span {
+    color: #595959 !important;
+  }
+  .fixActionColumn.customer-data-table
+    .generic-table.table
+    tr:hover
+    td
+    .segment-name
+    span {
+    color: #32a7e8 !important;
+    text-decoration: underline;
+  }
 }
 
 .dynamic-segments-table-view {

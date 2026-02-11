@@ -52,23 +52,36 @@ export const DispatchNoteTableScreen = () => {
 
   const getColumnData = () => {
     return dispatchNoteData.map((item) => ({
-      awbLrDocketNo: {
-        title: (
-          <GetString
-            text={item.dispatchDocNumber}
-            fontColor="#32A7E8"
-            style={{
-              textDecoration: 'underline',
-              textDecorationColor: '#32A7E8',
-              cursor: 'pointer',
-            }}
-          />
-        ),
-        isHyperLink: false,
-        navigate: () => {
-          onOpenDrawer(item.id);
-        },
-      },
+      // awbLrDocketNo: {
+      //   title: (
+      //     <GetString
+      //       text={item.dispatchDocNumber}
+      //       fontColor="#32A7E8"
+      //       style={{
+      //         textDecoration: 'underline',
+      //         textDecorationColor: '#32A7E8',
+      //         cursor: 'pointer',
+      //       }}
+      //     />
+      //   ),
+      //   isHyperLink: false,
+      //   navigate: () => {
+      //     onOpenDrawer(item.id);
+      //   },
+      // },
+      awbLrDocketNo: (
+        <span
+          onClick={() => onOpenDrawer(item.id)}
+          style={{
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            cursor: 'pointer',
+          }}
+          className="dispatch-doc-number"
+        >
+          {item.dispatchDocNumber}
+        </span>
+      ),
+
       date: (
         <GetString
           text={moment(item.dispatchDate).format('D MMM YYYY')}

@@ -98,3 +98,21 @@
 .fixActionColumn.dispatch-data-table .generic-table.table tr td:first-child {
   padding-left: 16px !important;
 }
+
+.fixActionColumn.dispatch-data-table
+  .generic-table.table
+  tr
+  td
+  .dispatch-doc-number {
+  color: #595959 !important;
+  text-transform: capitalize;
+}
+
+.fixActionColumn.dispatch-data-table
+  .generic-table.table
+  tr:hover
+  td
+  .dispatch-doc-number {
+  color: #32a7e8 !important;
+  text-decoration: underline;
+}
