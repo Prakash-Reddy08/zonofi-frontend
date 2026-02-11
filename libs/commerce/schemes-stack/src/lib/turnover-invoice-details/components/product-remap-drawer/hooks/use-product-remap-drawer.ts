@@ -16,9 +16,6 @@ import {
   StringInputItemOptions,
   store,
   updateActionToastData,
-  updateSearchActive,
-  updateSearchActiveScreen,
-  updateSearchKey,
   useAppSelector,
   useGetProductsListMutation,
   useRemapCustomerProductMutation,
@@ -193,9 +190,6 @@ export const useProductRemapDrawer = ({
       setLocalSearchKey(defaultSearch);
       setPageNo(1);
       setAccumulatedProducts([]);
-      dispatch(updateSearchKey(defaultSearch));
-      dispatch(updateSearchActive(true));
-      dispatch(updateSearchActiveScreen('product-remap-drawer'));
     }
   }, [drawerOpen, invoiceProductName]);
 
