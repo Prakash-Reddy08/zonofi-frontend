@@ -122,11 +122,12 @@ export const useTurnoverInvoiceDetails = () => {
   const userData = useAppSelector(getUserData);
   const schemeType = useAppSelector(getSchemeType);
 
-  // When remap drawer search is active, ignore searchKey changes so the page doesn't re-render on every keystroke (avoids input delay)
+  // When remap drawer search is active, ignore searchKey so invoice details GraphQL is not triggered
   const searchText = useAppSelector((state) => {
     const activeScreen = getSearchActiveScreen(state);
     return activeScreen === 'distributor-remap-drawer' ||
-      activeScreen === 'buyer-remap-drawer'
+      activeScreen === 'buyer-remap-drawer' ||
+      activeScreen === 'product-remap-drawer'
       ? ''
       : getSearchKey(state);
   });
@@ -252,6 +253,7 @@ export const useTurnoverInvoiceDetails = () => {
               invoice_id: true,
               unit_price: true,
               product_name: true,
+              mapped_product_name: true,
               quantity: true,
               remark: true,
               issues: true,
@@ -665,7 +667,12 @@ export const useTurnoverInvoiceDetails = () => {
   }, []);
 
   useEffect(() => {
-    if (openDistributorRemapDrawer || openBuyerRemapDrawer) return;
+    if (
+      openDistributorRemapDrawer ||
+      openBuyerRemapDrawer ||
+      productRemapDrawerData?.open
+    )
+      return;
     refetchInvoiceDetails();
     getProductsAmount();
     getContributionAmount();
@@ -678,6 +685,7 @@ export const useTurnoverInvoiceDetails = () => {
     workspaceId,
     openDistributorRemapDrawer,
     openBuyerRemapDrawer,
+    productRemapDrawerData?.open,
   ]);
 
   const apiDetail =
@@ -723,6 +731,9 @@ export const useTurnoverInvoiceDetails = () => {
       rowId: line?.id ?? '',
       skuCode: line?.sku_code ?? '',
       productName: line?.product_name ?? '',
+      invoiceProductName:
+        (line as { mapped_product_name?: string | null })
+          ?.mapped_product_name ?? null,
       hsn: line?.hsn_code ?? '',
       appliedScheme:
         line?.turnover_scheme?.name ??
