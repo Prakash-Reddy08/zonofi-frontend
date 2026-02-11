@@ -21,7 +21,7 @@ export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
   const isActionModal =
     activeModal === 'MEDIA_ACTIONS' || activeModal === 'IMAGE_PREVIEW';
   const isUploadModal = activeModal === 'MEDIA_UPLOAD';
-  const shouldShowImage = activeModal === 'IMAGE_PREVIEW';
+  const shouldShowFile = activeModal === 'IMAGE_PREVIEW';
 
   return (
     <>
@@ -37,8 +37,8 @@ export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
       >
         <ActionListView
           actions={mediaActions}
-          shouldShowImage={shouldShowImage}
-          imageSrc={selectedMediaItem?.uri as string}
+          shouldShowFile={shouldShowFile}
+          selectedMediaItem={selectedMediaItem}
         />
       </BottomModal>
 

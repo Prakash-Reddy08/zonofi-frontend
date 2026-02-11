@@ -5,12 +5,15 @@ import {
   getExtraDetails,
   getWorkspaceId,
   useAppSelector,
+  useLazyGetChannelDetailsQuery,
+  useLazyGetInvoiceParsedDataQuery,
   useListOrdersMutation,
 } from '@zonofi/zono-money-store';
 import './upload-invoice-screen.scss';
 import {
   CommonButton,
   HeaderCard,
+  ListSkeleton,
   UploadMediaView,
 } from '@zonofi/seller-hub/components';
 import {
@@ -41,6 +44,11 @@ export const UploadInvoiceScreen: React.FC = () => {
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
   const [isUpdateCustomer, setIsUpdateCustomer] = useState<boolean>(false);
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
+  const [channelDetailsApi, channelDetailsResponse] =
+    useLazyGetChannelDetailsQuery();
+  const [channelId, setChannelId] = useState<string>('');
+  const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
+    useLazyGetInvoiceParsedDataQuery();
 
   const {
     selectedMedia,
@@ -144,6 +152,22 @@ export const UploadInvoiceScreen: React.FC = () => {
     });
   }, []);
 
+  useEffect(() => {
+    const payload = {
+      workspaceId: sellerWorkspaceId,
+      sellerWorkspaceId: sellerWorkspaceId,
+      customerId: customerId,
+      channelType: 'C',
+    };
+    channelDetailsApi(payload);
+  }, []);
+
+  useEffect(() => {
+    if (channelDetailsResponse.isSuccess && channelDetailsResponse.data?.id) {
+      setChannelId(channelDetailsResponse.data?.id);
+    }
+  }, [channelDetailsResponse]);
+
   const orderDropdownOptions = React.useMemo(() => {
     if (!ordersApiResponse?.data?.order) return [];
 
@@ -169,6 +193,30 @@ export const UploadInvoiceScreen: React.FC = () => {
 
     return areRequiredFieldsFilled && uploadedMedia.length > 0;
   }, [formData, uploadedMedia]);
+
+  useEffect(() => {
+    if (
+      !isEmpty(selectedMedia) &&
+      channelId &&
+      imageParseState?.shouldParseImage
+    ) {
+      const formData = new FormData();
+      const activity = {
+        type: 'upload',
+        intent: 'invoice',
+        channelId,
+        inviteId: customerId,
+        workspaceId: sellerWorkspaceId,
+        text: 'Upload Invoice',
+      };
+      formData.append('activity', JSON.stringify(activity));
+      formData.append('file', selectedMedia!.file);
+      fetchInvoiceParsedData({
+        sellerWorkspaceId: sellerWorkspaceId,
+        body: formData,
+      });
+    }
+  }, [selectedMedia, channelId, imageParseState?.shouldParseImage]);
 
   const onUploadInvoice = () => {};
 
@@ -205,11 +253,20 @@ export const UploadInvoiceScreen: React.FC = () => {
               subtitle="The information below is pre-populated from the uploaded image."
             />
             <div className="upload-invoice-form-view">
-              <UploadInvoiceForm
-                formData={formData}
-                handleChange={handleChange}
-                orderDropdownOptions={orderDropdownOptions}
-              />
+              {invoiceParsedDataResponse?.isLoading ||
+              invoiceParsedDataResponse?.isFetching ? (
+                <ListSkeleton
+                  length={6}
+                  height={50}
+                  className="list-skeleton-view"
+                />
+              ) : (
+                <UploadInvoiceForm
+                  formData={formData}
+                  handleChange={handleChange}
+                  orderDropdownOptions={orderDropdownOptions}
+                />
+              )}
             </div>
           </div>
 

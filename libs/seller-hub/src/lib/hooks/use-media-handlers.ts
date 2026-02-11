@@ -21,6 +21,7 @@ interface UseMediaHandlersProps {
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
 
 export const useMediaHandlers = ({
   setUploadedMedia,
@@ -71,6 +72,21 @@ export const useMediaHandlers = ({
     if (result?.type === 'success' && result.output?.length) {
       const file = result.output[0];
 
+      // File Type Validation
+      if (!ALLOWED_TYPES.includes(file.file?.type)) {
+        dispatch(
+          showToast({
+            message: 'Only JPG, PNG, and PDF files are allowed',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+        setActiveModal('NONE');
+        return;
+      }
+
+      // File Size Validation
       if (file.size && file.size > MAX_FILE_SIZE) {
         dispatch(
           showToast({
@@ -92,10 +108,8 @@ export const useMediaHandlers = ({
         size: file.size,
         data: file.data,
       };
-
       setUploadedMedia((prev) => [...prev, newMedia]);
     }
-
     setActiveModal('NONE');
   };
 
@@ -145,7 +159,7 @@ export const useMediaHandlers = ({
   const mediaActions = [
     {
       icon: SVGS.ViewImage,
-      text: 'View Image',
+      text: 'View File',
       textClass: 'text-black',
       onPress: () => setActiveModal('IMAGE_PREVIEW'),
     },
