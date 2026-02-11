@@ -1,3 +1,4 @@
+import { triggerToastMessage } from '@zonofi/seller-design-system';
 import {
   embedFiles,
   getWorkspaceId,
@@ -6,6 +7,7 @@ import {
   useAppSelector,
   useCreateZoFileObjectsMutation,
   useListZoFilePrefixesMutation,
+  usePreviewDocumentMutation,
   UserSelectedZoFileResponse,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -89,19 +91,27 @@ export const usePdfTemplate = () => {
   const [activeTemplate, setActiveTemplate] = useState<
     ListZoFileResponse | UserSelectedZoFileResponse
   >();
+  const [selectedDocumentNumber, setSelectedDocumentNumber] = useState<
+    string | null
+  >(null);
   const [renameModal, setRenameModal] = useState<boolean>(false);
-  const [openMenuId, setOpenMenuId] = useState(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [content, setContent] = useState<string>();
+  const [copiedPath, setCopiedPath] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+  const [renameInput, setRenameInput] = useState<string>('');
 
   const [fetchTemplateFolder, fetchTEmplateFolderRes] =
     useListZoFilePrefixesMutation();
   const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
     useUpdateZoFileObjectsMutation();
-  const [content, setContent] = useState<string>();
-  const workspaceId = useAppSelector(getWorkspaceId);
   const [createZoFileObjects] = useCreateZoFileObjectsMutation();
-  const [copiedPath, setCopiedPath] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
+  const [previewDocument, { isLoading: isPreviewLoading }] =
+    usePreviewDocumentMutation();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const extractS3Info = (presignedUrl: string) => {
     const url = new URL(presignedUrl);
 
@@ -119,7 +129,6 @@ export const usePdfTemplate = () => {
       return;
     setIsDropdownOpen(false);
   });
-  const [renameInput, setRenameInput] = useState<string>('');
   const fetchZoFileList = () => {
     fetchTemplateFolder({
       params: {
@@ -130,6 +139,7 @@ export const usePdfTemplate = () => {
       },
     });
   };
+
   const handleSave = async () => {
     try {
       const file = new File([content], 'index.html', { type: 'text/html' });
@@ -288,6 +298,55 @@ export const usePdfTemplate = () => {
     });
   };
 
+  const handleDocumentNumberSelected = async (documentNumber: string) => {
+    if (!workspaceId) {
+      triggerToastMessage({
+        message: 'Workspace ID not found',
+        type: 'error',
+      });
+      return;
+    }
+
+    try {
+      const response = await previewDocument({
+        params: {
+          workspaceId: workspaceId,
+        },
+        body: {
+          documentType: 'invoice',
+          documentNumber: documentNumber,
+        },
+      }).unwrap();
+
+      setActiveTemplate({
+        ...activeTemplate,
+        selectedDocumentNumber: documentNumber,
+      });
+      setContent(response.data.html);
+
+      triggerToastMessage({
+        message: 'Invoice selected successfully',
+        type: 'success',
+      });
+    } catch (error: any) {
+      console.error('Error previewing document:', error);
+      triggerToastMessage({
+        message: error?.data?.message || 'Failed to preview invoice',
+        type: 'error',
+      });
+    }
+  };
+
+  const downloadHtml = () => {
+    const blob = new Blob([content], { type: `${activeTemplate?.name}/html` });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeTemplate?.name || 'template.html'}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   useEffect(() => {
     fetchZoFileList();
   }, []);
@@ -300,19 +359,11 @@ export const usePdfTemplate = () => {
     }
   }, [updateZoFileObjectsRes]);
 
-  const downloadHtml = () => {
-    const blob = new Blob([content], { type: `${activeTemplate?.name}/html` });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${activeTemplate?.name || 'template.html'}`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   return {
     items,
     isDropdownOpen,
+    selectedDocumentNumber,
+    setSelectedDocumentNumber,
     setIsDropdownOpen,
     dropdownOptions,
     setActiveSelection,
@@ -339,5 +390,7 @@ export const usePdfTemplate = () => {
     setSearch,
     showSearch,
     setShowSearch,
+    handleDocumentNumberSelected,
+    isPreviewLoading,
   };
 };

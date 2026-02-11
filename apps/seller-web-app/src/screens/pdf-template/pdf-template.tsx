@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './pdf-template.scss';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu, ZoButton, ZoInputText } from '@zonofi/zo-components';
@@ -13,7 +13,6 @@ import {
 } from '@zonofi/seller-components';
 import { invoiceDynamicParams } from './constants';
 import { triggerToastMessage } from '@zonofi/seller-design-system';
-import { UserSelectedZoFileResponse } from '@zonofi/seller-rtk-store';
 
 export interface DynamicParamNode {
   key: string;
@@ -189,7 +188,12 @@ export const PdfTemplate: React.FC = () => {
     setSearch,
     showSearch,
     setShowSearch,
+    selectedDocumentNumber,
+    setSelectedDocumentNumber,
+    handleDocumentNumberSelected,
+    isPreviewLoading,
   } = usePdfTemplate();
+
   const navigate = useNavigate();
 
   return (
@@ -390,7 +394,10 @@ export const PdfTemplate: React.FC = () => {
           activeTemplate={activeTemplate}
           setIsSelectPdfDrawerOpen={setIsSelectPdfDrawerOpen}
         />
-        {activeTemplate?.url || content ? (
+        {isPreviewLoading ? (
+          // Todo: to keep an overlay with loading icon
+          <div>hi</div>
+        ) : activeTemplate?.url || selectedDocumentNumber ? (
           <HtmlTemplateContainer
             activeTemplate={activeTemplate}
             content={content}
@@ -504,9 +511,9 @@ export const PdfTemplate: React.FC = () => {
       <SelectPdfTemplateDrawer
         open={isSelectPdfDrawerOpen}
         onClose={() => setIsSelectPdfDrawerOpen(false)}
-        activeTemplate={activeTemplate}
-        setActiveTemplate={setActiveTemplate}
-        setContent={setContent}
+        onSelectDocumentNumber={handleDocumentNumberSelected}
+        isFetchingDocument={isPreviewLoading}
+        selectedDocumentNumber={selectedDocumentNumber}
       />
     </div>
   );

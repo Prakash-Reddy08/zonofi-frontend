@@ -11,22 +11,16 @@ import { GetString, ZoAvatar } from '@zonofi/zo-components';
 import { AvatarSizeVariants } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
-import {
-  useAppSelector,
-  getWorkspaceId,
-  usePreviewDocumentMutation,
-  UserSelectedZoFileResponse,
-} from '@zonofi/seller-rtk-store';
-import { triggerToastMessage } from '@zonofi/seller-design-system';
-import moment from 'moment';
 import { useSelectPdfTemplate } from './useSelectPdfTemplate';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 
 interface SelectPdfTemplateDrawerProps {
   open: boolean;
   onClose: () => void;
-  activeTemplate: UserSelectedZoFileResponse;
-  setActiveTemplate: (template: any) => void;
-  setContent: (content: string) => void;
+  onSelectDocumentNumber: (number: string) => void;
+  isFetchingDocument?: boolean;
+  selectedDocumentNumber?: string | null;
 }
 
 const tableConfig = {
@@ -65,16 +59,10 @@ const tableConfig = {
 export const SelectPdfTemplateDrawer = ({
   open,
   onClose,
-  activeTemplate,
-  setActiveTemplate,
-  setContent,
+  onSelectDocumentNumber,
+  isFetchingDocument = false,
+  selectedDocumentNumber = null,
 }: SelectPdfTemplateDrawerProps) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [previewDocument, { isLoading: isPreviewLoading }] =
-    usePreviewDocumentMutation();
-
-  const [selectedInvoiceId, setSelectedInvoiceId] = useState();
-
   const {
     invoices,
     isLoading,
@@ -91,54 +79,14 @@ export const SelectPdfTemplateDrawer = ({
 
   const columns = useReactTableCell(tableConfig as any);
 
-  // Handle invoice selection and preview
-  const handleSelectInvoice = async (invoice: any) => {
-    if (!workspaceId) {
-      triggerToastMessage({
-        message: 'Workspace ID not found',
-        type: 'error',
-      });
-      return;
-    }
-    setSelectedInvoiceId(invoice?.id);
-    try {
-      const response = await previewDocument({
-        params: {
-          workspaceId: workspaceId,
-        },
-        body: {
-          documentType: 'invoice',
-          documentNumber: invoice.invoiceNumber,
-        },
-      }).unwrap();
-
-      setActiveTemplate({
-        ...activeTemplate,
-        selectedDocumentNumber: invoice.invoiceNumber,
-      });
-      setContent(response.data.html);
-
-      triggerToastMessage({
-        message: 'Invoice selected successfully',
-        type: 'success',
-      });
-
-      onClose();
-    } catch (error: any) {
-      console.error('Error previewing document:', error);
-      triggerToastMessage({
-        message: error?.data?.message || 'Failed to preview invoice',
-        type: 'error',
-      });
-    } finally {
-      setSelectedInvoiceId(null);
-    }
+  const handleSelectInvoiceRow = (invoice: any) => {
+    onSelectDocumentNumber(invoice.invoiceNumber);
+    onClose();
   };
 
   const tableData = useMemo(() => {
     return invoices.map((inv, index) => {
       const serialNumber = (pageNo - 1) * pageSize + index + 1;
-      const isSelecting = selectedInvoiceId === inv.id;
 
       return {
         id: inv.id,
@@ -183,20 +131,19 @@ export const SelectPdfTemplateDrawer = ({
         actions: (
           <button
             className="select-pdf-select-button"
-            onClick={() => handleSelectInvoice(inv)}
-            disabled={isSelecting || isPreviewLoading}
+            onClick={() => handleSelectInvoiceRow(inv)}
           >
-            {isSelecting ? 'Selecting...' : 'Select'}
+            {'Select'}
           </button>
         ),
       };
     });
-  }, [invoices, pageNo, pageSize, selectedInvoiceId, isPreviewLoading]);
+  }, [invoices, pageNo, pageSize, selectedDocumentNumber, isFetchingDocument]);
 
   return (
     <Drawer anchor="right" open={open} onClose={onClose}>
       <div className="add-tags-drawer">
-        {/* Header */}
+        {/* Header with CustomHeader */}
         <div className="add-tags-drawer-header">
           <div className="add-tags-drawer-header-left">
             <div className="add-tags-drawer-header-text primary-font-semibold">
@@ -205,60 +152,39 @@ export const SelectPdfTemplateDrawer = ({
           </div>
 
           <div className="add-tags-drawer-header-right">
-            <img
-              src={SHARED_SVGS.searchIcon}
-              className="add-tags-drawer-header-icon"
-              alt="search"
-            />
-
-            <img
-              src={SHARED_SVGS.ArrowLeft}
-              className="add-tags-drawer-header-icon"
-              onClick={() => setPageNo(Math.max(1, pageNo - 1))}
-              style={{
-                cursor: pageNo === 1 ? 'not-allowed' : 'pointer',
-                opacity: pageNo === 1 ? 0.4 : 1,
+            <CustomHeader
+              left={[]}
+              right={['search', 'break', 'pagination', 'other']}
+              search={{
+                renderSearchCard: () => null,
+                handleKeyEnter: handleSearch,
+                showSearchCard: false,
+                searchData: [],
+                isLoading: false,
+                showEnterIcon: false,
+                onCancelSearch: () => dispatch(updateSearchKey('')),
+                placeholderText: 'Search by invoice number, customer name',
               }}
-              alt="previous"
-            />
-
-            <img
-              src={SHARED_SVGS.ArrowRight}
-              className="add-tags-drawer-header-icon"
-              onClick={() => {
-                if (pageNo < Math.ceil(totalCount / pageSize)) {
-                  setPageNo(pageNo + 1);
-                }
+              pagination={{
+                startRecord: startRecord,
+                endRecord: endRecord,
+                totalRecords: totalCount,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(totalCount / pageSize),
+                pageSize: pageSize,
+                setPageSize: onSelectPageSize,
               }}
-              style={{
-                cursor:
-                  pageNo >= Math.ceil(totalCount / pageSize)
-                    ? 'not-allowed'
-                    : 'pointer',
-                opacity: pageNo >= Math.ceil(totalCount / pageSize) ? 0.4 : 1,
-              }}
-              alt="next"
-            />
-
-            <span className="add-tags-drawer-header-pagination primary-font-regular">
-              {startRecord} - {endRecord} of {totalCount}
-            </span>
-
-            <select
-              value={pageSize}
-              onChange={(e) => onSelectPageSize(Number(e.target.value))}
-              className="add-tags-drawer-header-page-select primary-font-regular"
-            >
-              <option value={20}>20 / Page</option>
-              <option value={50}>50 / Page</option>
-              <option value={100}>100 / Page</option>
-            </select>
-
-            <img
-              src={SHARED_SVGS.CloseCrossIcon}
-              className="add-tags-drawer-header-icon"
-              onClick={onClose}
-              alt="close"
+              extraJSXElements={[
+                <img
+                  key="close-icon"
+                  src={SHARED_SVGS.CloseCrossIcon}
+                  className="add-tags-drawer-header-icon"
+                  onClick={onClose}
+                  alt="close"
+                  style={{ cursor: 'pointer' }}
+                />,
+              ]}
             />
           </div>
         </div>
