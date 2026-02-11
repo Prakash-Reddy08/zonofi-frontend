@@ -110,6 +110,7 @@ export const useProductRemapDrawer = ({
 
         // Call the new remap API
         await remapProductReq({
+          sellerWorkspaceId: workspaceId,
           invoiceId: invoiceId,
           productName: currentLine.product_name || '',
           productVariantId: currentLine.product_variant_id || '',
