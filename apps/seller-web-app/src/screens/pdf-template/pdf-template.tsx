@@ -106,56 +106,6 @@ const TreeNode: React.FC<{
   );
 };
 
-const InvoicePreviewHeader = ({
-  activeTemplate,
-  setIsSelectPdfDrawerOpen,
-}: {
-  activeTemplate: any;
-  setIsSelectPdfDrawerOpen: (flag: boolean) => void;
-}) => {
-  return (
-    <div className="invoice-preview-header">
-      {/* Left Section */}
-      <div className="invoice-preview-header-left">
-        <img
-          src={SHARED_SVGS.PdfIcon}
-          alt="pdf"
-          width={40}
-          height={40}
-          className="invoice-preview-header-left-icon"
-        />
-
-        <div className="invoice-preview-header-left-text">
-          <div className="title">Invoice Preview</div>
-          <div className="subtitle">
-            Selected Invoice {activeTemplate?.id || activeTemplate?.name || ''}
-          </div>
-        </div>
-      </div>
-
-      {/* Right Section */}
-      <div className="invoice-preview-header-right">
-        <button className="refresh-btn">
-          <img
-            src={SHARED_SVGS.RefreshIconCampaign}
-            alt="refresh"
-            width={18}
-            height={18}
-          />
-          Refresh
-        </button>
-
-        <button
-          onClick={() => setIsSelectPdfDrawerOpen(true)}
-          className="change-btn"
-        >
-          Change Invoice
-        </button>
-      </div>
-    </div>
-  );
-};
-
 export const PdfTemplate: React.FC = () => {
   const [isSelectPdfDrawerOpen, setIsSelectPdfDrawerOpen] = useState(false);
 
@@ -191,6 +141,7 @@ export const PdfTemplate: React.FC = () => {
     selectedDocumentNumber,
     setSelectedDocumentNumber,
     handleDocumentNumberSelected,
+    documentType,
     isPreviewLoading,
   } = usePdfTemplate();
 
@@ -390,19 +341,16 @@ export const PdfTemplate: React.FC = () => {
         </div>
       </div>
       <div className="template-container-body">
-        <InvoicePreviewHeader
-          activeTemplate={activeTemplate}
-          setIsSelectPdfDrawerOpen={setIsSelectPdfDrawerOpen}
-        />
-        {isPreviewLoading ? (
-          // Todo: to keep an overlay with loading icon
-          <div>hi</div>
-        ) : activeTemplate?.url || selectedDocumentNumber ? (
+        {activeTemplate?.url || selectedDocumentNumber ? (
           <HtmlTemplateContainer
             activeTemplate={activeTemplate}
             content={content}
             setContent={setContent}
             handleSave={handleSave}
+            documentType={documentType}
+            setIsSelectPdfDrawerOpen={setIsSelectPdfDrawerOpen}
+            selectedDocumentNumber={selectedDocumentNumber}
+            isPreviewLoading={isPreviewLoading}
           />
         ) : (
           <div
@@ -514,6 +462,8 @@ export const PdfTemplate: React.FC = () => {
         onSelectDocumentNumber={handleDocumentNumberSelected}
         isFetchingDocument={isPreviewLoading}
         selectedDocumentNumber={selectedDocumentNumber}
+        documentType={documentType}
+        setSelectedDocumentNumber={setSelectedDocumentNumber}
       />
     </div>
   );

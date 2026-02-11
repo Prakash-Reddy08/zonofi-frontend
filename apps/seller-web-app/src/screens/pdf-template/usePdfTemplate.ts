@@ -3,6 +3,7 @@ import {
   embedFiles,
   getWorkspaceId,
   ListZoFileResponse,
+  TEMPLATE_TO_DOCUMENT_TYPE,
   TEmplateFildUpload,
   useAppSelector,
   useCreateZoFileObjectsMutation,
@@ -62,25 +63,6 @@ const dropdownOptions = [
     label: 'Ledger',
   },
 ];
-
-enum DocumentType {
-  INVOICE = 'invoice',
-  PAYMENT = 'payment',
-  CREDIT_NOTE = 'credit-note',
-  DEBIT_NOTE = 'debit-note',
-  DISPATCH_NOTE = 'dispatch-note',
-}
-
-export const TEMPLATE_TO_DOCUMENT_TYPE: Record<string, DocumentType> = {
-  'Invoice.html': DocumentType.INVOICE,
-  'Payment.html': DocumentType.PAYMENT,
-  'Credit_note.html': DocumentType.CREDIT_NOTE,
-  'Debit_note.html': DocumentType.DEBIT_NOTE,
-};
-
-// const documentType =
-//   activeTemplate?.name &&
-//   TEMPLATE_TO_DOCUMENT_TYPE[activeTemplate.name];
 
 export const usePdfTemplate = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
@@ -347,6 +329,9 @@ export const usePdfTemplate = () => {
     URL.revokeObjectURL(url);
   };
 
+  const documentType =
+    activeTemplate?.name && TEMPLATE_TO_DOCUMENT_TYPE[activeTemplate.name];
+
   useEffect(() => {
     fetchZoFileList();
   }, []);
@@ -363,6 +348,7 @@ export const usePdfTemplate = () => {
     items,
     isDropdownOpen,
     selectedDocumentNumber,
+    documentType,
     setSelectedDocumentNumber,
     setIsDropdownOpen,
     dropdownOptions,
