@@ -41,14 +41,12 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
     actionToastData,
     data,
     isLoading,
+    isLoadingMore,
+    hasMore,
+    loadMore,
     onSearchEnter,
     onCancelSearch,
-    pageNo,
-    pageSize,
-    pagination,
     remapProduct,
-    setPageNo,
-    setPageSize,
   } = useProductRemapDrawer({
     invoiceId: drawerData?.id,
     invoiceLineId: drawerData?.lineId,
@@ -60,6 +58,18 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
 
   const isSearchActive =
     useAppSelector(getSearchActiveScreen) === 'product-remap-drawer';
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const threshold = 100;
+    if (
+      hasMore &&
+      !isLoadingMore &&
+      el.scrollHeight - el.scrollTop - el.clientHeight < threshold
+    ) {
+      loadMore();
+    }
+  };
 
   return (
     <Drawer
@@ -79,7 +89,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
           <div className="product-remap-drawer-header-left">
             <CustomHeader
               left={['other']}
-              right={['search', 'filter', 'break', 'pagination']}
+              right={['search', 'filter', 'break']}
               extraJSXElements={
                 !isSearchActive
                   ? [
@@ -117,16 +127,6 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
                 sales: true,
               }}
               SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
-              pagination={{
-                startRecord: pagination?.startRecord,
-                endRecord: pagination?.endRecord,
-                pageNo: pageNo,
-                setPageNo: setPageNo,
-                lastPage: Math.ceil(pagination?.totalRecords / pageSize),
-                totalRecords: pagination?.totalRecords,
-                pageSize: pageSize,
-                setPageSize: setPageSize,
-              }}
             />
           </div>
           <img
@@ -143,7 +143,10 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
               <TableSkeleton columnCount={2} />
             </div>
           ) : (
-            <div className="product-remap-drawer-body-table">
+            <div
+              className="product-remap-drawer-body-table"
+              onScroll={handleScroll}
+            >
               {data?.map((product) => {
                 return (
                   <div className="product-item">
@@ -183,6 +186,11 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
                   </div>
                 );
               })}
+              {isLoadingMore && (
+                <div className="product-remap-drawer-body-table-loading-more">
+                  <TableSkeleton columnCount={2} />
+                </div>
+              )}
             </div>
           )}
         </div>
