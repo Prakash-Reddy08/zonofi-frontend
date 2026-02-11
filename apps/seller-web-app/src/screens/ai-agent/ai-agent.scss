@@ -13,6 +13,13 @@
     padding: 0px 0px;
     background-color: #ffffff;
     border-radius: 8px;
+
+    .switch-tab-button-container {
+      .swicth-tab-button {
+        min-width: auto;
+        padding: 0 16px;
+      }
+    }
   }
 
   .agent-settings {

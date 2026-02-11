@@ -244,10 +244,10 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
                         .tz('Asia/Kolkata')
                         .toDate(),
                       'DD-MM-YYYY HH:mm:ss'
-                    ).format('DD MMM, hh:mm A')} - ${
+                    ).format('DD MMM, hh:mm A')} ${
                       (campaginDetails?.data?.schedules?.[0]?.endDate ??
                       campaginDetails?.data?.endDate)
-                        ? moment(
+                        ? `- ${moment(
                             moment
                               .utc(
                                 campaginDetails?.data?.schedules?.[0]?.endDate
@@ -255,10 +255,11 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
                               .tz('Asia/Kolkata')
                               .toDate(),
                             'DD-MM-YYYY HH:mm:ss'
-                          ).format('DD MMM, hh:mm A')
-                        : 'NA'
+                          ).format('DD MMM, hh:mm A')}`
+                        : ''
                     }`}
                   />
+
                   {campaginDetails?.data?.schedules?.[0]?.endDate && (
                     <GetString
                       text={getCampaignFrequencyText()}
@@ -311,7 +312,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       <>
         <div className="campaign-detail-info-desc">
           <GetString
-            text="Assign To"
+            text="Assigned To"
             fontStyle="semibold"
             fontSize="12px"
             fontColor="#8C8C8C"
@@ -421,7 +422,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Bot Name"
+          text="Assigned bot"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"

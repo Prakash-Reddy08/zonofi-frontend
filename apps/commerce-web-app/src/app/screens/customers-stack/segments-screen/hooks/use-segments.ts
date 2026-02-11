@@ -41,18 +41,18 @@ export const useSegments = () => {
   const tabs = [
     {
       tabName: 'Customers',
-      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
-      tabWidth: 145,
+      // tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      // tabWidth: 145,
     },
     {
       tabName: 'Groups',
-      tabIcon: SHARED_SVGS.GroupTabIconComponent,
-      tabWidth: 110,
+      // tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      // tabWidth: 110,
     },
     {
       tabName: 'Dynamic Segments',
-      tabIcon: SHARED_SVGS.dynamicSegment,
-      tabWidth: 195,
+      // tabIcon: SHARED_SVGS.dynamicSegment,
+      // tabWidth: 195,
     },
   ];
   const loggedInUser = useGetLoggedInUserType();

@@ -682,7 +682,6 @@ export const useTurnoverPendingInvoices = (
               aggregate: {
                 count: true,
                 sum: {
-                  contribution: true,
                   total_amount: true,
                   total_amount_with_tax: true,
                 },

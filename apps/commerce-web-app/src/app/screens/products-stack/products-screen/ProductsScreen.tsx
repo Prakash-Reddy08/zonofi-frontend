@@ -343,7 +343,7 @@ export const ProductsScreen: React.FC = () => {
               }}
               iconViewColor={theme.table.linearGradient.primary}
               subHeading={{ text: '' }}
-              customHeight={50}
+              customHeight={58}
               extraJSXElements={
                 isZonoDigital &&
                 userType !== 'distributor' &&
