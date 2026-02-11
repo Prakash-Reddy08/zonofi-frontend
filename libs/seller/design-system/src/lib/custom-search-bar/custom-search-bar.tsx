@@ -51,6 +51,8 @@ export interface CustomSearchBarProps {
   containerWidth?: any;
   borderColor?: string;
   setIsSearchFocused?: (val: boolean) => void;
+  /** Initial/default value for the search input (e.g. invoice product name) */
+  defaultValue?: string;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -71,6 +73,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   containerWidth,
   showEnterIcon,
   setIsSearchFocused,
+  defaultValue,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -331,6 +334,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               color: theme.text.primary,
               ...theme.fontConfig.semiBold,
             }}
+            defaultValue={defaultValue ?? ''}
             onKeyPress={handleKeyDown}
             onChangeText={handleChange}
             ref={inputRef}
