@@ -421,6 +421,7 @@ export interface EvaluateTurnoverInvoiceRequest {
 export interface EvaluateTurnoverInvoiceResponse {}
 
 export interface RemapCustomerProductRequest {
+  sellerWorkspaceId: string;
   invoiceId: string;
   productName: string;
   productVariantId: string;

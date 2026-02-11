@@ -16,6 +16,9 @@ import {
   StringInputItemOptions,
   store,
   updateActionToastData,
+  updateSearchActive,
+  updateSearchActiveScreen,
+  updateSearchKey,
   useAppSelector,
   useGetProductsListMutation,
   useRemapCustomerProductMutation,
@@ -28,6 +31,7 @@ interface useProductRemapDrawerProps {
   onClose: () => void;
   onSuccess: () => void;
   drawerOpen: boolean;
+  invoiceProductName?: string;
 }
 
 export const useProductRemapDrawer = ({
@@ -36,6 +40,7 @@ export const useProductRemapDrawer = ({
   onClose,
   onSuccess,
   drawerOpen,
+  invoiceProductName = '',
 }: useProductRemapDrawerProps) => {
   const actionToastData = useAppSelector(getActionToastData);
   const userData = useAppSelector(getUserData);
@@ -110,6 +115,7 @@ export const useProductRemapDrawer = ({
 
         // Call the new remap API
         await remapProductReq({
+          sellerWorkspaceId: workspaceId,
           invoiceId: invoiceId,
           productName: currentLine.product_name || '',
           productVariantId: currentLine.product_variant_id || '',
@@ -183,8 +189,14 @@ export const useProductRemapDrawer = ({
   }, [appliedFilters]);
 
   useEffect(() => {
-    if (drawerOpen) setLocalSearchKey('');
-  }, [drawerOpen]);
+    if (drawerOpen) {
+      const defaultSearch = (invoiceProductName ?? '').trim();
+      setLocalSearchKey(defaultSearch);
+      dispatch(updateSearchKey(defaultSearch));
+      dispatch(updateSearchActive(true));
+      dispatch(updateSearchActiveScreen('product-remap-drawer'));
+    }
+  }, [drawerOpen, invoiceProductName]);
 
   useEffect(() => {
     if (
