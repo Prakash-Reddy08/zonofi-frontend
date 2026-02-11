@@ -148,103 +148,98 @@ export const SelectPdfTemplateDrawer = ({
     });
   }, [invoices, pageNo, pageSize, selectedDocumentNumber, isFetchingDocument]);
 
-  const renderTable = () => {
-    if (documentType === DocumentType.INVOICE) {
-      return (
-        <>
-          {/* Header with CustomHeader */}
-          <div className="add-tags-drawer-header">
-            <div className="add-tags-drawer-header-left">
-              <div className="add-tags-drawer-header-text primary-font-semibold">
-                Select Invoice
-              </div>
-            </div>
-
-            <div className="add-tags-drawer-header-right">
-              <CustomHeader
-                left={[]}
-                right={['search', 'break', 'pagination', 'other']}
-                search={{
-                  renderSearchCard: () => null,
-                  handleKeyEnter: () => {},
-                  showSearchCard: false,
-                  searchData: [],
-                  isLoading: false,
-                  showEnterIcon: false,
-                  onCancelSearch: () => dispatch(updateSearchKey('')),
-                  placeholderText: 'Search by invoice number, customer name',
-                }}
-                pagination={{
-                  startRecord: startRecord,
-                  endRecord: endRecord,
-                  totalRecords: totalCount,
-                  setPageNo: setPageNo,
-                  pageNo: pageNo,
-                  lastPage: Math.ceil(totalCount / pageSize),
-                  pageSize: pageSize,
-                  setPageSize: onSelectPageSize,
-                }}
-                extraJSXElements={[
-                  <img
-                    key="close-icon"
-                    src={SHARED_SVGS.CloseCrossIcon}
-                    className="add-tags-drawer-header-icon"
-                    onClick={onClose}
-                    alt="close"
-                    style={{ cursor: 'pointer' }}
-                  />,
-                ]}
-              />
-            </div>
-          </div>
-
-          {/* Body - Table */}
-          <div className="add-tags-drawer-body">
-            {isLoading ? (
-              <div className="select-pdf-loading">
-                <span className="primary-font-regular">
-                  Loading invoices...
-                </span>
-              </div>
-            ) : invoices.length === 0 ? (
-              <div className="add-tags-drawer-body-content">
-                <EmptyViewNew
-                  imageUrl={SHARED_PNGS.NoInvoicesImage}
-                  text="No Invoices Available"
-                />
-              </div>
-            ) : (
-              <div className="add-tags-drawer-body-content">
-                <AllInclusiveTable
-                  columns={columns}
-                  data={tableData || []}
-                  overrideCellWidth={true}
-                  customStyles={{
-                    borderTop: '0px',
-                    borderBottom: '0px',
-                    fontColor: '#262626',
-                  }}
-                  wrapperClassName="select-pdf-template-table"
-                />
-              </div>
-            )}
-          </div>
-        </>
-      );
-    } else {
-      return (
-        <div className="add-tags-drawer-body">
-          <div className="select-pdf-loading">
-            <span className="primary-font-regular">Work in progress!</span>
-          </div>{' '}
-        </div>
-      );
-    }
-  };
-
   return (
     <Drawer anchor="right" open={open} onClose={onClose}>
-      <div className="add-tags-drawer">{renderTable()}</div>
+      <div className="add-tags-drawer">
+        {documentType === DocumentType.INVOICE && (
+          <>
+            {/* Header with CustomHeader */}
+            <div className="add-tags-drawer-header">
+              <div className="add-tags-drawer-header-left">
+                <div className="add-tags-drawer-header-text primary-font-semibold">
+                  Select Invoice
+                </div>
+              </div>
+
+              <div className="add-tags-drawer-header-right">
+                <CustomHeader
+                  left={[]}
+                  right={['search', 'break', 'pagination', 'other']}
+                  search={{
+                    renderSearchCard: () => null,
+                    handleKeyEnter: () => {},
+                    showSearchCard: false,
+                    searchData: [],
+                    isLoading: false,
+                    showEnterIcon: false,
+                    onCancelSearch: () => dispatch(updateSearchKey('')),
+                    placeholderText: 'Search by invoice number, customer name',
+                  }}
+                  pagination={{
+                    startRecord: startRecord,
+                    endRecord: endRecord,
+                    totalRecords: totalCount,
+                    setPageNo: setPageNo,
+                    pageNo: pageNo,
+                    lastPage: Math.ceil(totalCount / pageSize),
+                    pageSize: pageSize,
+                    setPageSize: onSelectPageSize,
+                  }}
+                  extraJSXElements={[
+                    <img
+                      key="close-icon"
+                      src={SHARED_SVGS.CloseCrossIcon}
+                      className="add-tags-drawer-header-icon"
+                      onClick={onClose}
+                      alt="close"
+                      style={{ cursor: 'pointer' }}
+                    />,
+                  ]}
+                />
+              </div>
+            </div>
+
+            {/* Body - Table */}
+            <div className="add-tags-drawer-body">
+              {isLoading ? (
+                <div className="select-pdf-loading">
+                  <span className="primary-font-regular">
+                    Loading invoices...
+                  </span>
+                </div>
+              ) : invoices.length === 0 ? (
+                <div className="add-tags-drawer-body-content">
+                  <EmptyViewNew
+                    imageUrl={SHARED_PNGS.NoInvoicesImage}
+                    text="No Invoices Available"
+                  />
+                </div>
+              ) : (
+                <div className="add-tags-drawer-body-content">
+                  <AllInclusiveTable
+                    columns={columns}
+                    data={tableData || []}
+                    overrideCellWidth={true}
+                    customStyles={{
+                      borderTop: '0px',
+                      borderBottom: '0px',
+                      fontColor: '#262626',
+                    }}
+                    wrapperClassName="select-pdf-template-table"
+                  />
+                </div>
+              )}
+            </div>
+          </>
+        )}
+        {documentType !== DocumentType.INVOICE && (
+          <div className="add-tags-drawer-body">
+            <div className="select-pdf-loading">
+              <span className="primary-font-regular">Work in progress!</span>
+            </div>{' '}
+          </div>
+        )}
+      </div>
     </Drawer>
   );
 };
