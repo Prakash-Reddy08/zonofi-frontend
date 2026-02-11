@@ -18,6 +18,7 @@ import {
   addListInputItems,
   useEvaluateTurnoverInvoiceMutation,
   clearSearch,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
@@ -121,11 +122,12 @@ export const useTurnoverInvoiceDetails = () => {
   const userData = useAppSelector(getUserData);
   const schemeType = useAppSelector(getSchemeType);
 
-  // When remap drawer search is active, ignore searchKey changes so the page doesn't re-render on every keystroke (avoids input delay)
+  // When remap drawer search is active, ignore searchKey so invoice details GraphQL is not triggered
   const searchText = useAppSelector((state) => {
     const activeScreen = getSearchActiveScreen(state);
     return activeScreen === 'distributor-remap-drawer' ||
-      activeScreen === 'buyer-remap-drawer'
+      activeScreen === 'buyer-remap-drawer' ||
+      activeScreen === 'product-remap-drawer'
       ? ''
       : getSearchKey(state);
   });
@@ -134,7 +136,7 @@ export const useTurnoverInvoiceDetails = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const invoiceId = location?.pathname?.split('/')?.at(-1) || '';
+  const invoiceId = location?.pathname?.split('/')?.slice(-1)[0] || '';
 
   const [invoicedItems, setInvoicedItems] = useState<InvoiceItem[]>([]);
   const [localItems, setLocalItems] = useState<
@@ -145,7 +147,8 @@ export const useTurnoverInvoiceDetails = () => {
     open: boolean;
     id: string;
     lineId: string;
-  }>({ open: false, id: '', lineId: '' });
+    productName: string;
+  }>({ open: false, id: '', lineId: '', productName: '' });
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
   const [pagination, setPagination] = useState<{
@@ -250,6 +253,7 @@ export const useTurnoverInvoiceDetails = () => {
               invoice_id: true,
               unit_price: true,
               product_name: true,
+              mapped_product_name: true,
               quantity: true,
               remark: true,
               issues: true,
@@ -460,10 +464,12 @@ export const useTurnoverInvoiceDetails = () => {
   ]);
 
   const onCloseProductRemapDrawer = useCallback(() => {
+    dispatch(clearAppliedFilter());
     setProductRemapDrawerData({
       open: false,
       id: '',
       lineId: '',
+      productName: '',
     });
   }, []);
 
@@ -661,7 +667,12 @@ export const useTurnoverInvoiceDetails = () => {
   }, []);
 
   useEffect(() => {
-    if (openDistributorRemapDrawer || openBuyerRemapDrawer) return;
+    if (
+      openDistributorRemapDrawer ||
+      openBuyerRemapDrawer ||
+      productRemapDrawerData?.open
+    )
+      return;
     refetchInvoiceDetails();
     getProductsAmount();
     getContributionAmount();
@@ -674,6 +685,7 @@ export const useTurnoverInvoiceDetails = () => {
     workspaceId,
     openDistributorRemapDrawer,
     openBuyerRemapDrawer,
+    productRemapDrawerData?.open,
   ]);
 
   const apiDetail =
@@ -689,11 +701,12 @@ export const useTurnoverInvoiceDetails = () => {
     getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice_details?.[0];
 
   const onOpenProductRemapDrawer = useCallback(
-    (id: string) => {
+    (lineId: string, productName: string) => {
       setProductRemapDrawerData({
         open: true,
         id: apiInvoice?.id ?? '',
-        lineId: id,
+        lineId,
+        productName: productName ?? '',
       });
     },
     [apiInvoice]
@@ -718,6 +731,9 @@ export const useTurnoverInvoiceDetails = () => {
       rowId: line?.id ?? '',
       skuCode: line?.sku_code ?? '',
       productName: line?.product_name ?? '',
+      invoiceProductName:
+        (line as { mapped_product_name?: string | null })
+          ?.mapped_product_name ?? null,
       hsn: line?.hsn_code ?? '',
       appliedScheme:
         line?.turnover_scheme?.name ??

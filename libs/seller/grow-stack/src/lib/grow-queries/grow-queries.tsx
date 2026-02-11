@@ -1,14 +1,13 @@
 import React from 'react';
 import { useGrowQueries } from './hooks/use-grow-queries';
 import './grow-queries.scss';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { QueryTypeCardSkeleton } from '../query-type-card-skeleton/query-type-card-skeleton';
+import { isEmpty } from 'lodash';
 
 export const GrowQueries: React.FC = () => {
-  const { metrics, queryAnalysisList, viewThreadsForQueryType } =
+  const { isFetching, metrics, queryAnalysisList, viewThreadsForQueryType } =
     useGrowQueries();
-
-  const navigate = useNavigate();
 
   return (
     <div className="grow-queries">
@@ -47,59 +46,76 @@ export const GrowQueries: React.FC = () => {
             Semantic Query Analysis
           </span>
         </div>
-        <div className="grow-queries-analysis-content">
-          {queryAnalysisList?.map((item) => (
-            <div className="grow-queries-analysis-content-item">
-              <div className="grow-queries-analysis-content-item-body">
-                <div className="grow-queries-analysis-content-item-body-header">
-                  <div className="analysis-icon">
-                    <img src="" className="analysis" />
-                  </div>
-                  <div className="grow-queries-analysis-content-item-body-header-right">
-                    <span className="analysis-chip threads-count primary-font-semibold seller-font-size-mini">{`@ ${item?.noOfThreads} THREADS`}</span>
-                    {/* <RepliedStatusChip isReplied={item?.replied} /> */}
-                  </div>
-                </div>
-                <span className="grow-queries-analysis-content-item-body-title primary-font-semibold seller-font-size-medium">
-                  {item?.queryType}
-                </span>
-                <span className="grow-queries-analysis-content-item-body-text primary-font-regular seller-font-size-regular">
-                  {item?.description}
-                </span>
-                <div className="latest-threads">
-                  <div className="latest-threads-header">
-                    <span className="latest-threads-header-text primary-font-bold seller-font-size-small">
-                      Latest Threads
-                    </span>
-                    <div className="latest-threads-header-separator" />
-                  </div>
-                  {item?.threads?.map((thread) => (
-                    <div className="latest-threads-item">
-                      <span className="latest-threads-item-icon"></span>
-                      <span className="latest-threads-item-text">
-                        <span className="latest-threads-item-text-name primary-font-semibold seller-font-size-regular">
-                          {`${thread?.name}:`}
-                        </span>
-                        <span className="latest-threads-item-text-msg primary-font-regular seller-font-size-regular">
-                          {thread?.msg}
-                        </span>
+        {!isFetching && isEmpty(queryAnalysisList) ? (
+          <div className="grow-queries-analysis-empty">
+            <img
+              src={SHARED_PNGS.NoQueriesImage}
+              alt="No Queries"
+              className="grow-queries-analysis-empty-image"
+            />
+            <span className="grow-queries-analysis-empty-text primary-font-regular seller-font-size-regular">
+              No data to show
+            </span>
+          </div>
+        ) : (
+          <div className="grow-queries-analysis-content">
+            {isFetching
+              ? Array.from({ length: 9 }).map((_, index) => (
+                  <QueryTypeCardSkeleton key={index} />
+                ))
+              : queryAnalysisList?.map((item) => (
+                  <div className="grow-queries-analysis-content-item">
+                    <div className="grow-queries-analysis-content-item-body">
+                      <div className="grow-queries-analysis-content-item-body-header">
+                        <div className="analysis-icon">
+                          <img src="" className="analysis" />
+                        </div>
+                        <div className="grow-queries-analysis-content-item-body-header-right">
+                          <span className="analysis-chip threads-count primary-font-semibold seller-font-size-mini">{`@ ${item?.noOfThreads} THREADS`}</span>
+                          {/* <RepliedStatusChip isReplied={item?.replied} /> */}
+                        </div>
+                      </div>
+                      <span className="grow-queries-analysis-content-item-body-title primary-font-semibold seller-font-size-medium">
+                        {item?.queryType}
                       </span>
+                      <span className="grow-queries-analysis-content-item-body-text primary-font-regular seller-font-size-regular">
+                        {item?.description}
+                      </span>
+                      <div className="latest-threads">
+                        <div className="latest-threads-header">
+                          <span className="latest-threads-header-text primary-font-bold seller-font-size-small">
+                            Latest Threads
+                          </span>
+                          <div className="latest-threads-header-separator" />
+                        </div>
+                        {item?.threads?.map((thread) => (
+                          <div className="latest-threads-item">
+                            <span className="latest-threads-item-icon"></span>
+                            <span className="latest-threads-item-text">
+                              <span className="latest-threads-item-text-name primary-font-semibold seller-font-size-regular">
+                                {`${thread?.name}:`}
+                              </span>
+                              <span className="latest-threads-item-text-msg primary-font-regular seller-font-size-regular">
+                                {thread?.msg}
+                              </span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-              <div
-                className="grow-queries-analysis-content-item-btn"
-                onClick={() => {
-                  viewThreadsForQueryType(item?.queryType);
-                }}
-              >
-                <span className="grow-queries-analysis-content-item-btn-text primary-font-semibold seller-font-size-regular">{`View All ${item?.noOfThreads} Thread${item?.noOfThreads > 0 ? 's' : ''}`}</span>
-                <SHARED_SVGS.RightArrowComp width={20} height={20} />
-              </div>
-            </div>
-          ))}
-        </div>
+                    <div
+                      className="grow-queries-analysis-content-item-btn"
+                      onClick={() => {
+                        viewThreadsForQueryType(item?.queryType);
+                      }}
+                    >
+                      <span className="grow-queries-analysis-content-item-btn-text primary-font-semibold seller-font-size-regular">{`View All ${item?.noOfThreads} Thread${item?.noOfThreads > 0 ? 's' : ''}`}</span>
+                      <SHARED_SVGS.RightArrowComp width={20} height={20} />
+                    </div>
+                  </div>
+                ))}
+          </div>
+        )}
       </div>
     </div>
   );

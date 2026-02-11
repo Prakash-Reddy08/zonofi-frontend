@@ -73,28 +73,28 @@ export const useFiledsOpsHeader = () => {
   const tabs = [
     {
       tabName: 'Dashboard',
-      tabIcon: SidebarIcons.Home,
-      tabWidth: 135,
+      // tabIcon: SidebarIcons.Home,
+      // tabWidth: 135,
     },
     {
       tabName: 'Schedules',
-      tabIcon: SHARED_SVGS.SchedulerIcon,
-      tabWidth: 125,
+      // tabIcon: SHARED_SVGS.SchedulerIcon,
+      // tabWidth: 125,
     },
     {
       tabName: 'Plans',
-      tabIcon: SHARED_SVGS.dynamicSegment,
-      tabWidth: 98,
+      // tabIcon: SHARED_SVGS.dynamicSegment,
+      // tabWidth: 98,
     },
     {
       tabName: 'Routes',
-      tabIcon: SHARED_SVGS.GroupTabIconComponent,
-      tabWidth: 100,
+      // tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      // tabWidth: 100,
     },
     {
       tabName: 'Sales Team',
-      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
-      tabWidth: 125,
+      // tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      // tabWidth: 125,
     },
   ];
   return {

@@ -127,7 +127,7 @@ export interface TurnoverSchemeData {
   updated_at?: string | null;
   fileName?: string | null;
   turnover_scheme_slabs?: TurnoverSchemeSlab[]; // Optional - slabs are workspace-level
-  is_disabled?: boolean;
+  is_disabled: boolean;
   type?: 'POINTS' | 'VALUE' | null;
 }
 

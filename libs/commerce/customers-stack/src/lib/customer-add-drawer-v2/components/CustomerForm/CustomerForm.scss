@@ -314,6 +314,58 @@ $font-family: 'Segoe-UI-VF';
   }
 }
 
+// ---------------- Skeleton ----------------
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #e5e7eb;
+  border-radius: 6px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.6),
+      transparent
+    );
+    animation: skeleton-wave 1.4s infinite;
+  }
+}
+
+@keyframes skeleton-wave {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-text-sm {
+  height: 12px;
+  width: 120px;
+  margin-bottom: 8px;
+}
+
+.skeleton-text-md {
+  height: 14px;
+  width: 60%;
+  margin-bottom: 16px;
+}
+
+.skeleton-input {
+  height: 42px;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.skeleton-button {
+  height: 40px;
+  flex: 1;
+  border-radius: 6px;
+}
+
 .form-actions {
   display: flex;
   justify-content: space-between;

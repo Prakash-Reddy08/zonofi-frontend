@@ -40,10 +40,12 @@ export const GroupsHeader: React.FC<GroupsHeaderProps> = ({
           fontSize: '16px',
           lineHeight: '22px',
         }}
-        tabButtonStyle={{
-          minWidth: '195px',
-          height: '58px',
-        }}
+        tabButtonStyle={
+          {
+            // minWidth: '195px',
+            // height: '58px',
+          }
+        }
         changeHoverState={true}
       />
     </div>

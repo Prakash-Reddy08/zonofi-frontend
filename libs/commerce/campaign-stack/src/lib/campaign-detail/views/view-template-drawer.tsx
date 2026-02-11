@@ -245,13 +245,13 @@ export const ViewTemplateDrawer: React.FC<ViewTemplateDrawerProps> = ({
           style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
         >
           <GetString
-            text={data?.data?.campaignName ?? '-'}
+            text={'Template'}
             fontColor="#000"
             fontStyle="semibold"
             fontSize="16px"
           />
 
-          <GetString text={data?.data?.description ?? '-'} fontSize="14px" />
+          <GetString text={data?.data?.template?.name ?? '-'} fontSize="14px" />
         </div>
 
         <img
@@ -335,8 +335,9 @@ const MobilePreview = ({
         className="campaign-mobile-preview-msg-template"
         style={{
           ...globalStyles.mR8,
+          ...globalStyles.mL0,
+          ...globalStyles.mB16,
           minWidth: 210,
-          marginLeft: 0,
           width: '100%',
         }}
       >
@@ -435,7 +436,10 @@ const MobilePreview = ({
   };
 
   return campaignData.productView === 'LIST' ? (
-    <div className="campaign-mobile-preview-msg-template">
+    <div
+      className="campaign-mobile-preview-msg-template"
+      style={{ ...globalStyles.mB16 }}
+    >
       <div
         className="campaign-mobile-preview-img"
         style={{ padding: campaignData.uploadFile ? '0px' : '' }}
@@ -502,7 +506,10 @@ const MobilePreview = ({
     </div>
   ) : campaignData.productView === 'CUSTOM' &&
     !campaignData.template?.components?.some((x) => x?.type === 'CAROUSEL') ? (
-    <div className="campaign-mobile-preview-msg-template">
+    <div
+      className="campaign-mobile-preview-msg-template"
+      style={{ ...globalStyles.mB16 }}
+    >
       {campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ? (
         campaignData.imageUri && !_.isEmpty(campaignData.imageUri) ? (
           <div
@@ -687,7 +694,11 @@ const MobilePreview = ({
   ) : (
     <div
       className="campaign-mobile-preview-msg-template"
-      style={{ backgroundColor: 'transparent', width: '100%' }}
+      style={{
+        backgroundColor: 'transparent',
+        width: '100%',
+        ...globalStyles.mB16,
+      }}
     >
       <div
         className="campaign-mobile-preview-carousel-name"

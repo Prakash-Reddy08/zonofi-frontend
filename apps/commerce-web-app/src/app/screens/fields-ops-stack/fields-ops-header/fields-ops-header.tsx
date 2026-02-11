@@ -29,10 +29,10 @@ export const FieldsOpsHeader: React.FC = () => {
             lineHeight: '22px',
           }}
           tabButtonStyle={{
-            paddingLeft: 0,
+            // paddingLeft: 0,
             marginLeft: 0,
             paddingBottom: 0,
-            height: 52,
+            // height: 52,
           }}
         />
       </div>

@@ -1,26 +1,40 @@
 import React from 'react';
 import Drawer from '@mui/material/Drawer';
-import { CustomHeader, MultiToast } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  MultiToast,
+} from '@zonofi/seller-design-system';
 import { ProductImage, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { useProductRemapDrawer } from './hooks/use-product-remap-drawer';
 import './product-remap-drawer.scss';
 import {
   dispatch,
+  getSearchActiveScreen,
+  ListInputItemOptions,
   MultiToastType,
+  SiftScreenEnum,
+  StringInputItemOptions,
   updateActionToastDataVisibility,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 interface ProductRemapDrawerProps {
-  drawerData: { open: boolean; id: string; lineId: string };
+  drawerData: {
+    open: boolean;
+    id: string;
+    lineId: string;
+    productName: string;
+  };
   onClose: () => void;
-  invoiceName: string;
+  productName: string;
   onSuccess: () => void;
 }
 
 export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
   drawerData,
   onClose,
-  invoiceName,
+  productName,
   onSuccess,
 }) => {
   const {
@@ -28,6 +42,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
     data,
     isLoading,
     onSearchEnter,
+    onCancelSearch,
     pageNo,
     pageSize,
     pagination,
@@ -39,7 +54,11 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
     invoiceLineId: drawerData?.lineId,
     onClose: onClose,
     onSuccess: onSuccess,
+    drawerOpen: drawerData?.open ?? false,
   });
+
+  const isSearchActive =
+    useAppSelector(getSearchActiveScreen) === 'product-remap-drawer';
 
   return (
     <Drawer
@@ -48,7 +67,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '580px',
+          width: '620px',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -59,13 +78,72 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
           <div className="product-remap-drawer-header-left">
             <CustomHeader
               left={['other']}
-              right={['search', 'break', 'pagination']}
+              right={
+                isSearchActive
+                  ? ['search', 'break', 'filter']
+                  : ['search', 'filter', 'break', 'pagination']
+              }
               search={{
-                placeholderText: 'Search Products',
+                placeholderText: 'Search by Product Name, SKU Code',
                 handleKeyEnter: onSearchEnter,
+                onCancelSearch,
                 showEnterIcon: true,
                 searchActiveScreen: 'product-remap-drawer',
+                searchData: data ?? [],
+                showSearchCard: true,
+                isLoading,
+                renderSearchCard: (item: any) => (
+                  <div
+                    className="product-item product-item--search-card"
+                    key={item?.id}
+                  >
+                    <div className="product-item-left">
+                      <ProductImage
+                        productImage={
+                          item?.productVariants?.[0]?.assets?.[0]?.redirectUrl
+                        }
+                        size="600"
+                      />
+                      <div className="product-item-left-text">
+                        <span className="product-item-left-text-title primary-font-semibold">
+                          {item?.productVariants?.[0]?.name}
+                        </span>
+                        <span className="product-item-left-text-sku primary-font-regular">
+                          SKU: {item?.productVariants?.[0]?.sku}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="product-item-right">
+                      <span
+                        className="product-item-right-btn primary-font-semibold"
+                        onClick={() => remapProduct(item)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            remapProduct(item);
+                          }
+                        }}
+                      >
+                        Select
+                      </span>
+                    </div>
+                  </div>
+                ),
               }}
+              filter={{
+                stringInputItemOptions: [StringInputItemOptions.skuCode],
+                listInputItemOptions: [
+                  ListInputItemOptions.activeStatus,
+                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.categories,
+                  ListInputItemOptions.ProductSegments,
+                  ListInputItemOptions.cfa,
+                ],
+                sales: true,
+              }}
+              SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
               pagination={{
                 startRecord: pagination?.startRecord,
                 endRecord: pagination?.endRecord,
@@ -82,7 +160,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
                     Find/Replace Product Title
                   </span>
                   <span className="product-remap-drawer-header-text-description primary-font-regular">
-                    {invoiceName}
+                    {productName}
                   </span>
                 </div>,
               ]}
@@ -95,6 +173,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
             onClick={onClose}
           />
         </div>
+        <AppliedSmartFilterView />
         <div className="product-remap-drawer-body">
           {isLoading ? (
             <div className="product-remap-drawer-body-loading">

@@ -397,7 +397,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
               tableInstance.getRowModel().rows.length - 1 &&
               isLastColumnFixed && {
                 position: 'sticky',
-                zIndex: 9999,
+                zIndex: 999,
                 top: 35,
               };
             const { backgroundColor, ...restCellStyles } = cellStyles || {};

@@ -85,7 +85,7 @@ export const useCustomerAddDrawerV2 = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { generateFileUrlPayload, messageText } = actionDrawer;
+  const { messageText } = actionDrawer;
   const { blobFile, error } = getFileFromMessage();
 
   // Country selection state - separate for each mobile number
@@ -187,10 +187,10 @@ export const useCustomerAddDrawerV2 = ({
               firmName: response.companyName || prev.firmName,
               name: response.name || prev.name,
               mobile: response.mobile_number_1
-                ? `91${response.mobile_number_1.toString()}`
+                ? response.mobile_number_1.toString()
                 : prev.mobile,
               mobile2: response.mobile_number_2
-                ? `91${response.mobile_number_2.toString()}`
+                ? response.mobile_number_2.toString()
                 : prev.mobile2,
               email: response.email || prev.email,
               address1: response.address || prev.address1,
@@ -671,6 +671,17 @@ export const useCustomerAddDrawerV2 = ({
         };
       });
 
+      const cfaArray = Array.isArray(filterCFAData)
+        ? filterCFAData
+        : formData?.cfas?.map((cfa) => ({
+            ...cfa,
+            divisionCodes:
+              cfa?.divisions?.map((division) => ({
+                code: division?.code,
+                isActive: division?.isActive,
+              })) || [],
+          })) || [];
+
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
         phone: processedPhone,
@@ -729,22 +740,7 @@ export const useCustomerAddDrawerV2 = ({
         },
         priceListCode: data?.priceList?.code || undefined,
         priceListCriteria: data?.priceList?.criteria || undefined,
-        cfa: Array.isArray(filterCFAData)
-          ? filterCFAData.length === 0
-            ? []
-            : filterCFAData
-          : formData?.cfas?.map((cfa) => {
-              return {
-                ...cfa,
-                divisionCodes:
-                  cfa?.divisions?.map((division) => {
-                    return {
-                      code: division?.code,
-                      isActive: division?.isActive,
-                    };
-                  }) || [],
-              };
-            }) || [],
+        ...(cfaArray.length > 0 && { cfa: cfaArray }),
         customAttributes: customAttributes,
         contacts: contactsDetails,
       };
@@ -1143,9 +1139,7 @@ export const useCustomerAddDrawerV2 = ({
   };
 
   const isLoading =
-    updateCustomerResponse.isLoading ||
-    createNewCustomerAPIResponse.isLoading ||
-    isParsingCustomer;
+    updateCustomerResponse.isLoading || createNewCustomerAPIResponse.isLoading;
 
   return {
     formData,

@@ -117,13 +117,23 @@ export const CampaignScreen: React.FC<{}> = () => {
     if (!status) {
       return (
         <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
-          <span className="seller-font-size-small">Inactive</span>
+          <span
+            className="primary-font-regular"
+            style={{ ...globalStyles.font12 }}
+          >
+            Inactive
+          </span>
         </div>
       );
     }
     return (
       <div className="message-bots-list-status-tag message-bots-list-status-tag-active">
-        <span className="seller-font-size-small">Active</span>
+        <span
+          className="primary-font-regular"
+          style={{ ...globalStyles.font12 }}
+        >
+          Active
+        </span>
       </div>
     );
   };
@@ -134,7 +144,6 @@ export const CampaignScreen: React.FC<{}> = () => {
         (x) => x?.type === 'HEADER'
       )?.format;
 
-      console.log(item?.startDate, item?.endDate, 'return the createDate');
       return {
         name: (
           <div
@@ -223,11 +232,15 @@ export const CampaignScreen: React.FC<{}> = () => {
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
                   gap: 4,
+                  flexWrap: 'wrap',
                 }}
               >
                 {item?.scheduleScope === 'CUSTOMER' ? (
-                  <span className="campaign-schedule-container-details-schedule primary-font-regular">
-                    {`${item?.isRecurring ? 'Recurring' : 'Scheduling'}: Customer Level`}
+                  <span
+                    className="primary-font-regular"
+                    style={{ color: '#454545', ...globalStyles.font12 }}
+                  >
+                    {`${item?.endDate ? 'Recurring' : 'Scheduled'}: Customer Level`}
                   </span>
                 ) : (
                   !_.isNull(item?.startDate) && (
@@ -237,18 +250,23 @@ export const CampaignScreen: React.FC<{}> = () => {
                         ...globalStyles.flexRowAlCenter,
                       }}
                     >
-                      <span className="campaign-schedule-container-details-schedule primary-font-regular">
-                        {item?.endDate ? 'Recurring:' : 'Scheduled:'}
+                      <span
+                        className="primary-font-regular"
+                        style={{ color: '#454545', ...globalStyles.font12 }}
+                      >
+                        {item?.endDate ? 'Recurring: ' : 'Scheduled: '}
                       </span>
-                      <span className="campaign-schedule-container-details-date primary-font-regular">
+                      <span
+                        className="campaign-schedule-container-details-date primary-font-regular"
+                        style={{ color: '#454545', ...globalStyles.font12 }}
+                      >
                         {moment(item?.startDate)
                           .tz('Asia/Kolkata')
-                          .format('DD MMM, hh:mm A')}
-                        -{' '}
+                          .format('DD MMM, hh:mm A')}{' '}
                         {item?.endDate
-                          ? moment(item?.endDate)
+                          ? `- ${moment(item?.endDate)
                               .tz('Asia/Kolkata')
-                              .format('DD MMM, hh:mm A')
+                              .format('DD MMM, hh:mm A')}`
                           : ''}
                       </span>
                     </div>
@@ -263,13 +281,16 @@ export const CampaignScreen: React.FC<{}> = () => {
                       gap: '4px',
                     }}
                   >
-                    <span className="primary-font-regular">Bot:</span>
+                    <span
+                      className="primary-font-regular"
+                      style={{ color: '#454545', ...globalStyles.font12 }}
+                    >{` ${!_.isNull(item?.startDate) ? '•' : ''} Bot: `}</span>
                     <TexWithTruncate
                       title={item?.botDetails?.name}
                       truncateValue={16}
-                      color={'#000'}
+                      color={'#454545'}
                       textWithHover={false}
-                      fontSize={14}
+                      fontSize={12}
                       fontStyle="regular"
                     />
                     {item?.botDetails?.name &&
@@ -294,21 +315,29 @@ export const CampaignScreen: React.FC<{}> = () => {
                   fontColor="#8C8C8C"
                   style={{ whiteSpace: 'nowrap' }}
                 />
-                <div className="campaign-screen-container-vr-line" />
-                <CustomSvg
-                  svg={SHARED_SVGS.CustomersIcon}
-                  height={16}
-                  width={16}
-                  colors={{
-                    fill: '#8C8C8C',
-                  }}
-                />
-                <GetString
-                  text={`${item?.customersCount}  `}
-                  fontSize="12px"
-                  fontColor="#8C8C8C"
-                  style={{ whiteSpace: 'nowrap' }}
-                />
+
+                {!item?.isCTWAEnabled &&
+                  _.isNull(item?.adSource) &&
+                  _.isNull(item?.eventTriggers) && (
+                    <>
+                      <div className="campaign-screen-container-vr-line" />
+                      <CustomSvg
+                        svg={SHARED_SVGS.CustomersIcon}
+                        height={16}
+                        width={16}
+                        colors={{
+                          fill: '#8C8C8C',
+                        }}
+                      />
+                      <GetString
+                        text={`${item?.customersCount}  `}
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                        style={{ whiteSpace: 'nowrap' }}
+                      />
+                    </>
+                  )}
+
                 <div className="campaign-screen-container-vr-line" />
                 <CustomSvg
                   svg={SHARED_SVGS.ProductIcon}
@@ -445,9 +474,13 @@ export const CampaignScreen: React.FC<{}> = () => {
         ),
 
         target:
-          item?.isCTWAEnabled || !_.isNull(item?.adSource)
-            ? '-'
-            : item?.customersCount || '-',
+          item?.isCTWAEnabled ||
+          !_.isNull(item?.adSource) ||
+          !_.isNull(item?.eventTriggers) ? (
+            <GetString text="None" fontColor="#BFBFBF" />
+          ) : (
+            item?.customersCount || '-'
+          ),
         sent: item?.metric.sent || '-',
         impressions: item?.metric?.impressions || '-',
         engaged: item?.metric?.engaged || '-',
@@ -455,9 +488,14 @@ export const CampaignScreen: React.FC<{}> = () => {
         roi: '-',
         status: (
           <GetStatus
-            text={item?.status}
-            bgColor={getColor(item?.status).bgColor}
-            fontColor={getColor(item?.status).fontColor}
+            text={!_.isNull(item?.botId) ? 'Active' : item?.status}
+            bgColor={
+              getColor(!_.isNull(item?.botId) ? 'Active' : item?.status).bgColor
+            }
+            fontColor={
+              getColor(!_.isNull(item?.botId) ? 'Active' : item?.status)
+                .fontColor
+            }
           />
         ),
         actions: (

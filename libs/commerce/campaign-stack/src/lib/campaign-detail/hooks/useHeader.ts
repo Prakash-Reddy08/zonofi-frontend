@@ -30,15 +30,30 @@ export const useHeader = (props: HeaderProps) => {
   const { onPublish, isPublished, onEdit, onDelete, isAllowDelete, data } =
     props;
   const [openAction, setOpenAction] = useState(false);
-  const getColor = (status: PublishStatus) => {
+  const getColor = (status: any) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
       return {
         bgColor: '#fdf3ec',
         fontColor: '#F08943',
       };
+    } else if (status === 'Active') {
+      return {
+        bgColor: '#F4ECFF',
+        fontColor: '#8C3CFF',
+      };
+    } else if (status === 'Scheduled') {
+      return {
+        bgColor: '#E6F0FF',
+        fontColor: '#0067FF',
+      };
+    } else if (status === 'Expired') {
+      return {
+        bgColor: '#FCEBE7',
+        fontColor: '#BC2E0A',
+      };
+    } else {
+      return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
     }
-
-    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
   const location = useLocation();
   const campaignId = location?.pathname?.split('/')?.at(-1) || '';

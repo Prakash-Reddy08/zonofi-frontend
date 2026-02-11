@@ -54,7 +54,7 @@ export const TurnoverSchemeSettingsDrawer: React.FC<Props> = ({
     schemeType || 'VALUE'
   );
   const [invoicesToInclude, setInvoicesToInclude] = useState<
-    'PRIMARY' | 'SECONDARY' | 'ALL'
+    'PRIMARY' | 'SECONDARY' | 'BOTH'
   >('SECONDARY');
 
   // Sync local state with redux state when schemeType changes
@@ -180,6 +180,7 @@ export const TurnoverSchemeSettingsDrawer: React.FC<Props> = ({
                         localSlabType === 'POINTS'
                           ? 'Point based'
                           : 'Value based',
+                      selection_type: invoicesToInclude,
                     },
                     module: ConfigModule.TURNOVER,
                     hierarchy: Hierarchy.WORKSPACE,

@@ -1507,7 +1507,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const getCampaignFrequencyText = () => {
-    const datePart = dayjs(
+    const datePart = moment(
       campaignData?.campaignFrequency?.startDate,
       'DD/MM/YYYY HH:mm:ss'
     )?.format('DD/MM/YYYY');
@@ -1518,6 +1518,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     const dateTimeString = `${datePart} ${
       timePart === 'Invalid Date' ? '00:00:00' : timePart
     }`;
+
+    console.log('dateTimeString', dateTimeString);
 
     const startDate = moment(dateTimeString)?.format('DD/MM/YYYY hh:mm A');
     switch (campaignData?.campaignFrequency?.repeatType) {

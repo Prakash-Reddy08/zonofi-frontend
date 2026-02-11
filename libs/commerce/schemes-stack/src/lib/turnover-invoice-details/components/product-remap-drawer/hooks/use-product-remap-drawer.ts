@@ -5,22 +5,29 @@ import {
 import {
   dispatch,
   getActionToastData,
+  getAppliedFilters,
   getSearchKey,
+  getSelectedFilterIds,
   getUserData,
   getWorkspaceId,
+  ListInputItemOptions,
   MultiToastType,
   Product,
+  StringInputItemOptions,
+  store,
   updateActionToastData,
   useAppSelector,
   useGetProductsListMutation,
+  useRemapCustomerProductMutation,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 interface useProductRemapDrawerProps {
   invoiceId: string;
   invoiceLineId: string;
   onClose: () => void;
   onSuccess: () => void;
+  drawerOpen: boolean;
 }
 
 export const useProductRemapDrawer = ({
@@ -28,11 +35,14 @@ export const useProductRemapDrawer = ({
   invoiceLineId,
   onClose,
   onSuccess,
+  drawerOpen,
 }: useProductRemapDrawerProps) => {
   const actionToastData = useAppSelector(getActionToastData);
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const searchKey = useAppSelector(getSearchKey);
+  const searchKeyFromStore = useAppSelector(getSearchKey);
+  const [localSearchKey, setLocalSearchKey] = useState('');
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [pageSize, setPageSize] = useState<number>(20);
   const [pageNo, setPageNo] = useState<number>(1);
   const [pagination, setPagination] = useState<{
@@ -44,115 +54,71 @@ export const useProductRemapDrawer = ({
     endRecord: 0,
     totalRecords: 0,
   });
+  const [filterTrigger, setFilterTrigger] = useState(0);
+  const lastAppliedSigRef = useRef<string>('');
 
   const [getProductsReq, getProductsRes] = useGetProductsListMutation();
-  const [remapProductReq] = useUpdateTurnoverInvoiceMutation();
-  const [getExistingProductDataReq] = useLazyGetTurnoverInvoicesDetailsQuery();
+  const [remapProductReq] = useRemapCustomerProductMutation();
+  const [getInvoiceLineDetailsReq] = useLazyGetTurnoverInvoicesDetailsQuery();
+  const [updateInvoiceStatusReq] = useUpdateTurnoverInvoiceMutation();
 
   const onSearchEnter = useCallback(() => {
-    getProductsReq({
-      workspaceId: workspaceId,
-      params: { sellerWorkspaceId: workspaceId },
-      body: {
-        searchKey: searchKey,
-      },
-    });
-  }, [searchKey]);
+    setLocalSearchKey((searchKeyFromStore ?? '').trim());
+    setPageNo(1);
+  }, [searchKeyFromStore]);
+
+  const onCancelSearch = useCallback(() => {
+    setLocalSearchKey('');
+    setPageNo(1);
+  }, []);
 
   const remapProduct = useCallback(
     async (product: Product) => {
       try {
-        const query = {
-          turnoverinvoice: {
-            turnoverinvoice_detail: {
-              turnoverinvoice: {
-                turnoverinvoice_lines_aggregate: {
-                  __args: {
-                    where: {
-                      sku_code: {
-                        _eq: product?.productVariants?.[0]?.sku,
-                      },
-                    },
-                  },
-                  aggregate: {
-                    count: true,
-                  },
-                },
-              },
-            },
+        // First, get the current invoice line details to extract original product info
+        const invoiceLineQuery = {
+          turnoverinvoice_line_by_pk: {
             __args: {
-              where: {
-                id: {
-                  _eq: invoiceId,
-                },
-              },
+              id: invoiceLineId,
             },
+            id: true,
+            product_name: true,
+            sku_code: true,
+            product_variant_id: true,
           },
         };
 
-        const response = await getExistingProductDataReq({
+        const invoiceLineResponse = await getInvoiceLineDetailsReq({
           sellerWorkspaceId: workspaceId,
-          query: query,
+          query: invoiceLineQuery,
         }).unwrap();
 
-        if (
-          response?.turnoverinvoice?.[0]?.turnoverinvoice_detail
-            ?.turnoverinvoice?.turnoverinvoice_lines_aggregate?.aggregate
-            ?.count <= 0
-        ) {
-          remap(product);
-        } else {
+        const currentLine = (invoiceLineResponse as any)
+          ?.turnoverinvoice_line_by_pk;
+
+        if (!currentLine) {
           dispatch(
             updateActionToastData({
               visibility: true,
               title: 'Mapping Error',
-              description: 'This product is already mapped to another line.',
+              description: 'Unable to find invoice line details.',
               type: MultiToastType.ERROR,
             })
           );
+          return;
         }
-      } catch (e) {
-        dispatch(
-          updateActionToastData({
-            visibility: true,
-            title: 'Mapping Error',
-            description: 'Something went wrong while mapping the product.',
-            type: MultiToastType.ERROR,
-          })
-        );
-      }
-    },
-    [invoiceId]
-  );
 
-  const remap = useCallback(
-    async (product: Product) => {
-      try {
-        const query = {
-          update_turnoverinvoice_line_by_pk: {
-            __args: {
-              pk_columns: {
-                id: invoiceLineId,
-              },
-              _set: {
-                sku_code: product.productVariants?.[0]?.sku,
-                product_name: product.productVariants?.[0]?.name,
-                product_variant_id:
-                  product.productVariants?.[0]?.productVariantId?.toString(),
-                status: 'MAPPED',
-                remark: 'Product remapped',
-                lastUpdatedBy: `${userData?.firstName?.trim()} ${userData?.lastName?.trim()}`,
-              },
-            },
-            id: true,
-            sku_code: true,
-            product_name: true,
-            product_variant_id: true,
-            remark: true,
-            lastUpdatedBy: true,
-          },
-        };
+        // Call the new remap API
+        await remapProductReq({
+          invoiceId: invoiceId,
+          productName: currentLine.product_name || '',
+          productVariantId: currentLine.product_variant_id || '',
+          skuCode: currentLine.sku_code || '',
+          mappedProductName: product.productVariants?.[0]?.name || '',
+          mappedSkuCode: product.productVariants?.[0]?.sku || '',
+        }).unwrap();
 
+        // Update invoice evaluate_status to false
         const mutationQuery = {
           update_turnoverinvoice_by_pk: {
             __args: {
@@ -170,40 +136,155 @@ export const useProductRemapDrawer = ({
           },
         };
 
-        await remapProductReq({
-          sellerWorkspaceId: workspaceId,
-          query: query,
-        }).unwrap();
-
-        await remapProductReq({
+        await updateInvoiceStatusReq({
           sellerWorkspaceId: workspaceId,
           query: mutationQuery,
         }).unwrap();
 
-        onSuccess();
-        onClose();
-      } catch (error) {
         dispatch(
           updateActionToastData({
             visibility: true,
-            title: 'Error',
-            description: 'Error occured while trying to remap the product',
+            title: 'Success',
+            description: 'Product remapped successfully.',
+            type: MultiToastType.SUCCESS,
+          })
+        );
+
+        onSuccess();
+        onClose();
+      } catch (e: any) {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Mapping Error',
+            description:
+              e?.data?.message ||
+              'Something went wrong while mapping the product.',
             type: MultiToastType.ERROR,
           })
         );
       }
     },
-    [invoiceId, invoiceLineId]
+    [
+      invoiceId,
+      invoiceLineId,
+      workspaceId,
+      userData,
+      getInvoiceLineDetailsReq,
+      remapProductReq,
+      updateInvoiceStatusReq,
+      onSuccess,
+      onClose,
+    ]
   );
 
   useEffect(() => {
-    if (searchKey !== '') return;
-    getProductsReq({
-      workspaceId: workspaceId,
-      params: { pageNo: pageNo, pageSize: pageSize },
-      body: { includeAllProducts: true },
+    setPageNo(1);
+  }, [appliedFilters]);
+
+  useEffect(() => {
+    if (drawerOpen) setLocalSearchKey('');
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    if (
+      drawerOpen &&
+      (searchKeyFromStore ?? '').trim() === '' &&
+      localSearchKey !== ''
+    ) {
+      setLocalSearchKey('');
+    }
+  }, [drawerOpen, searchKeyFromStore, localSearchKey]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const unsubscribe = store.subscribe(() => {
+      const state = store.getState();
+      const applied = getAppliedFilters(state);
+      const sig = JSON.stringify(applied ?? {});
+      if (lastAppliedSigRef.current !== sig) {
+        lastAppliedSigRef.current = sig;
+        setFilterTrigger((t) => t + 1);
+      }
     });
-  }, [pageNo, pageSize, searchKey, workspaceId]);
+    return unsubscribe;
+  }, [drawerOpen]);
+
+  const appliedFiltersSig = useMemo(
+    () => JSON.stringify(appliedFilters ?? {}),
+    [appliedFilters]
+  );
+
+  useEffect(() => {
+    lastAppliedSigRef.current = appliedFiltersSig;
+  }, [appliedFiltersSig]);
+
+  useEffect(() => {
+    if (!drawerOpen || !workspaceId) return;
+    const body = {
+      categoryCodes: getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.categories
+      ),
+      divisionIds: getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.divisions
+      ),
+      cfaIds: getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
+      statusFilter: getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.activeStatus
+      ).join(','),
+      schemeType: getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.schemeType
+      ),
+      segmentIds: getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.ProductSegments
+      ),
+      skuCode:
+        appliedFilters?.stringInputItem?.[StringInputItemOptions.skuCode] ?? '',
+    };
+    const search = localSearchKey.trim();
+    const hasFilters =
+      (body.categoryCodes?.length ?? 0) > 0 ||
+      (body.divisionIds?.length ?? 0) > 0 ||
+      (body.cfaIds?.length ?? 0) > 0 ||
+      (body.schemeType?.length ?? 0) > 0 ||
+      (body.segmentIds?.length ?? 0) > 0 ||
+      (body.statusFilter?.length ?? 0) > 0 ||
+      (body.skuCode?.trim?.()?.length ?? 0) > 0;
+    getProductsReq({
+      workspaceId,
+      params: {
+        sellerWorkspaceId: workspaceId,
+        pageNo,
+        pageSize,
+      },
+      body: {
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        includeCategoryCodesList: true,
+        groupByProduct: true,
+        sortDirection: 'ASC',
+        sortBy: 'sortOrder',
+        ...body,
+        ...(search ? { searchKey: search } : {}),
+        ...(!search && !hasFilters ? { includeAllProducts: true } : {}),
+      },
+    });
+  }, [
+    drawerOpen,
+    workspaceId,
+    pageNo,
+    pageSize,
+    localSearchKey,
+    appliedFiltersSig,
+    appliedFilters,
+    filterTrigger,
+  ]);
 
   useEffect(() => {
     if (getProductsRes?.isSuccess) {
@@ -221,6 +302,7 @@ export const useProductRemapDrawer = ({
     data: getProductsRes?.data?.products ?? [],
     isLoading: getProductsRes?.isLoading,
     onSearchEnter,
+    onCancelSearch,
     pageNo,
     pageSize,
     pagination,

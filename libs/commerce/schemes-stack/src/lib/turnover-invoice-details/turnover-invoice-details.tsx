@@ -39,8 +39,7 @@ import {
   InvoiceStatusChip,
   ParsingStatusChip,
   ProductRemapDrawer,
-  InvoiceFooterStrip,
-  EditInvoiceFooterModal,
+  InvoiceFooterDrawer,
 } from './components';
 import Menu from '@mui/material/Menu';
 import { Dialog, Button } from '@mui/material';
@@ -129,11 +128,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const [isCfaDetailsDrawerOpen, setIsCfaDetailsDrawerOpen] = useState(false);
   const [invoiceMenuAnchor, setInvoiceMenuAnchor] =
     useState<null | HTMLElement>(null);
-  const [isFooterEditModalOpen, setIsFooterEditModalOpen] = useState(false);
-  const [editingField, setEditingField] = useState<{
-    fieldName: string;
-    currentValue: any;
-  } | null>(null);
+  const [isInvoiceFooterDrawerOpen, setIsInvoiceFooterDrawerOpen] =
+    useState(false);
 
   const invoiceLinks =
     (getWorkspaceDocumentAPIResponse?.data?.data as
@@ -232,13 +228,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
       setIsCustomerDetailsDrawerOpen(true);
   };
 
-  const handleFooterFieldClick = (fieldName: string, currentValue: any) => {
-    if (isEditable) {
-      setEditingField({ fieldName, currentValue });
-      setIsFooterEditModalOpen(true);
-    }
-  };
-
   const handleFooterSave = async (footerData: any) => {
     try {
       await updateInvoiceFooterFields(footerData);
@@ -274,32 +263,52 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   };
 
   const getColumnData = useMemo(() => {
-    console.log('currentInvoicedItems', currentInvoicedItems);
     return currentInvoicedItems?.map((item) => {
+      const isMapped = item?.parsingStatus === 'MAPPED';
+      // Parsed = original invoice text only (mapped_product_name). Do NOT fall back to productName.
+      const parsedInvoiceName = item?.invoiceProductName ?? '';
       return {
         sNo: item?.sNo || '-',
         skuCode: item?.skuCode || '-',
         productName: (
-          <div className="product">
-            <ZoTooltip
-              title={item?.productName}
-              hideIcon={true}
-              arrowDirection={'bottom'}
-            >
-              <span className="product-name primary-font-regular">
-                {item?.productName}
-              </span>
-            </ZoTooltip>
+          <div className="product product-name-cell">
+            {isMapped ? (
+              <>
+                <ZoTooltip
+                  title={item?.productName}
+                  hideIcon={true}
+                  arrowDirection={'bottom'}
+                >
+                  <span className="product-name primary-font-regular">
+                    {item?.productName}
+                  </span>
+                </ZoTooltip>
+                <span className="product-name-parsed primary-font-regular">
+                  Parsed: {parsedInvoiceName || '-'}
+                </span>
+              </>
+            ) : (
+              <ZoTooltip
+                title={item?.productName}
+                hideIcon={true}
+                arrowDirection={'bottom'}
+              >
+                <span className="product-name primary-font-regular">
+                  {item?.productName}
+                </span>
+              </ZoTooltip>
+            )}
             {isEditable && (
               <span
                 className="text-btn primary-font-semibold"
                 onClick={() => {
-                  onOpenProductRemapDrawer(item?.id ?? '');
+                  onOpenProductRemapDrawer(
+                    item?.id ?? '',
+                    item?.productName ?? ''
+                  );
                 }}
               >
-                {item?.parsingStatus === 'MAPPED'
-                  ? 'Replace Product'
-                  : 'Find Product'}
+                {isMapped ? 'Replace Product' : 'Find Product'}
               </span>
             )}
           </div>
@@ -1045,6 +1054,13 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             <span className="summary-card-header-text primary-font-bold">
               Summary
             </span>
+            <button
+              type="button"
+              className="summary-view-more-details primary-font-semibold"
+              onClick={() => setIsInvoiceFooterDrawerOpen(true)}
+            >
+              View more details
+            </button>
           </div>
           <div className="summary-card-amount">
             <div className="amount-container">
@@ -1170,21 +1186,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               fontSize: 14,
             }}
           />
-          <AppliedSmartFilterView />
+          {!productRemapDrawerData?.open && <AppliedSmartFilterView />}
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-
-      <InvoiceFooterStrip
-        data={{
-          freight_charges: invoiceObj?.freight_charges,
-          discount_amount: invoiceObj?.discount_amount,
-          gst_amount: invoiceObj?.gst_amount,
-          total_quantity: invoiceObj?.total_quantity,
-        }}
-        isEditable={isEditable}
-        onFieldClick={handleFooterFieldClick}
-      />
 
       {/* {!evaluationStatus && (
         <div className="turnover-invoice-details-footer">
@@ -1449,7 +1454,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
       <ProductRemapDrawer
         drawerData={productRemapDrawerData}
         onClose={onCloseProductRemapDrawer}
-        invoiceName={invoiceObj?.name ?? ''}
+        productName={productRemapDrawerData?.productName ?? ''}
         onSuccess={() => {
           setToastObj({
             displayToast: true,
@@ -1480,21 +1485,18 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         />
       )}
 
-      <EditInvoiceFooterModal
-        open={isFooterEditModalOpen}
-        onClose={() => {
-          setIsFooterEditModalOpen(false);
-          setEditingField(null);
-        }}
+      <InvoiceFooterDrawer
+        open={isInvoiceFooterDrawerOpen}
+        onClose={() => setIsInvoiceFooterDrawerOpen(false)}
         initialData={{
           freight_charges: invoiceObj?.freight_charges,
           discount_amount: invoiceObj?.discount_amount,
           gst_amount: invoiceObj?.gst_amount,
           total_quantity: invoiceObj?.total_quantity,
         }}
-        editingField={editingField}
         onSave={handleFooterSave}
         isLoading={isUpdating}
+        invoiceName={invoiceObj?.name}
       />
     </div>
   );

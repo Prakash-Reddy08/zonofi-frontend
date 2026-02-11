@@ -69,46 +69,48 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         ];
   return (
     <div className="campaign-detail-info">
-      <div className="campaign-detail-info-desc">
-        <GetString
-          text={'Template Name'}
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-        {isRefreshing ? (
-          <Skeleton width={50} />
-        ) : (
-          <Hoverable>
-            {(hovered) => (
-              <GetString
-                text={titleTruncate(
-                  campaginDetails?.data?.campaignName ?? '-',
-                  30
-                )}
-                fontSize={'14px'}
-                onClick={() => {
-                  if (_.isNull(campaginDetails?.data?.botId)) {
-                    setOpenDrawer(true);
-                  }
-                }}
-                style={{
-                  cursor: _.isNull(campaginDetails?.data?.botId)
-                    ? 'pointer'
-                    : 'default',
-                  ...(hovered
-                    ? {
-                        color: '#32A7E8',
-                        textDecoration: 'underline',
-                        textDecorationColor: '#32A7E8',
-                      }
-                    : {}),
-                }}
-              />
-            )}
-          </Hoverable>
-        )}
-      </div>
+      {campaginDetails?.data?.template?.name && (
+        <div className="campaign-detail-info-desc">
+          <GetString
+            text={'Template Name'}
+            fontStyle="semibold"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+          {isRefreshing ? (
+            <Skeleton width={50} />
+          ) : (
+            <Hoverable>
+              {(hovered) => (
+                <GetString
+                  text={titleTruncate(
+                    campaginDetails?.data?.template?.name ?? '-',
+                    30
+                  )}
+                  fontSize={'14px'}
+                  onClick={() => {
+                    if (_.isNull(campaginDetails?.data?.botId)) {
+                      setOpenDrawer(true);
+                    }
+                  }}
+                  style={{
+                    cursor: _.isNull(campaginDetails?.data?.botId)
+                      ? 'pointer'
+                      : 'default',
+                    ...(hovered
+                      ? {
+                          color: '#32A7E8',
+                          textDecoration: 'underline',
+                          textDecorationColor: '#32A7E8',
+                        }
+                      : {}),
+                  }}
+                />
+              )}
+            </Hoverable>
+          )}
+        </div>
+      )}
 
       <div className="campaign-detail-info-desc">
         <GetString
@@ -242,10 +244,10 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
                         .tz('Asia/Kolkata')
                         .toDate(),
                       'DD-MM-YYYY HH:mm:ss'
-                    ).format('DD MMM, hh:mm A')} - ${
+                    ).format('DD MMM, hh:mm A')} ${
                       (campaginDetails?.data?.schedules?.[0]?.endDate ??
                       campaginDetails?.data?.endDate)
-                        ? moment(
+                        ? `- ${moment(
                             moment
                               .utc(
                                 campaginDetails?.data?.schedules?.[0]?.endDate
@@ -253,10 +255,11 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
                               .tz('Asia/Kolkata')
                               .toDate(),
                             'DD-MM-YYYY HH:mm:ss'
-                          ).format('DD MMM, hh:mm A')
-                        : 'NA'
+                          ).format('DD MMM, hh:mm A')}`
+                        : ''
                     }`}
                   />
+
                   {campaginDetails?.data?.schedules?.[0]?.endDate && (
                     <GetString
                       text={getCampaignFrequencyText()}
@@ -309,7 +312,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       <>
         <div className="campaign-detail-info-desc">
           <GetString
-            text="Assign To"
+            text="Assigned To"
             fontStyle="semibold"
             fontSize="12px"
             fontColor="#8C8C8C"
@@ -419,7 +422,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Bot Name"
+          text="Assigned bot"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"

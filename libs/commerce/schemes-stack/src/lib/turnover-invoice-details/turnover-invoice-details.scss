@@ -423,6 +423,23 @@
           }
         }
       }
+
+      .summary-view-more-details {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        font-size: 14px;
+        line-height: 20px;
+        color: #33a7e8;
+        text-align: right;
+        flex-shrink: 0;
+
+        &:hover {
+          text-decoration: underline;
+          color: #2a8fd4;
+        }
+      }
     }
   }
 
@@ -460,6 +477,15 @@
         color: #595959;
         font-size: 14px;
         line-height: 20px;
+        width: 250px;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+
+      &-name-parsed {
+        color: #8c8c8c;
+        font-size: 12px;
+        line-height: 16px;
         width: 250px;
         text-overflow: ellipsis;
         overflow: hidden;

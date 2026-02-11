@@ -847,18 +847,18 @@ const Customers: React.FC = () => {
   const tabs = [
     {
       tabName: 'Customers',
-      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
-      tabWidth: 135,
+      // tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      // tabWidth: 135,
     },
     {
       tabName: 'Groups',
-      tabIcon: SHARED_SVGS.GroupTabIconComponent,
-      tabWidth: 110,
+      // tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      // tabWidth: 110,
     },
     {
       tabName: 'Dynamic Segments',
-      tabIcon: SHARED_SVGS.dynamicSegment,
-      tabWidth: 195,
+      // tabIcon: SHARED_SVGS.dynamicSegment,
+      // tabWidth: 195,
     },
   ];
 
@@ -1280,6 +1280,7 @@ const Customers: React.FC = () => {
         }}
       >
         <div
+          className="customer-header-section"
           style={{
             paddingRight: '12px',
             paddingLeft: '12px',
@@ -1316,10 +1317,10 @@ const Customers: React.FC = () => {
                 lineHeight: '22px',
               },
               tabButtonStyle: {
-                minWidth: '195px',
-                height: '58px',
+                // minWidth: '195px',
+                // height: '58px',
               },
-              tabHeight: 58,
+              // tabHeight: 58,
               changeHoverState: true,
             }}
             pagination={{

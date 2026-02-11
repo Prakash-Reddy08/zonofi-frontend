@@ -191,13 +191,13 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             text={`${moment(
               moment.utc(schedule?.startDate).tz('Asia/Kolkata').toDate(),
               'DD-MM-YYYY HH:mm:ss'
-            ).format('DD MMM, hh:mm A')} - ${
+            ).format('DD MMM, hh:mm A')} ${
               schedule?.endDate
-                ? moment(
+                ? `- ${moment(
                     moment.utc(schedule?.endDate).tz('Asia/Kolkata').toDate(),
                     'DD-MM-YYYY HH:mm:ss'
-                  ).format('DD MMM, hh:mm A')
-                : 'NA'
+                  ).format('DD MMM, hh:mm A')}`
+                : ''
             }`}
           />
         ),
