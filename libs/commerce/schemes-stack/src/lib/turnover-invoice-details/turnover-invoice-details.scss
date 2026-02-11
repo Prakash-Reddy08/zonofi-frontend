@@ -465,6 +465,15 @@
         overflow: hidden;
       }
 
+      &-name-parsed {
+        color: #8c8c8c;
+        font-size: 12px;
+        line-height: 16px;
+        width: 250px;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+
       .text-btn {
         @include flexGap(row, 0px);
         align-items: center;
