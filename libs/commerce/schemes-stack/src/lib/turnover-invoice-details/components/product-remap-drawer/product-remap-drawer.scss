@@ -4,6 +4,62 @@
   gap: $gap;
 }
 
+// Search card in header dropdown (renderSearchCard)
+.product-item--search-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: default;
+
+  &:hover {
+    background-color: #ebf6fd;
+  }
+
+  .product-item-left {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .product-item-left-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .product-item-left-text-title {
+    font-size: 14px;
+    line-height: 20px;
+    color: #262626;
+  }
+
+  .product-item-left-text-sku {
+    font-size: 13px;
+    line-height: 18px;
+    color: #8c8c8c;
+  }
+
+  .product-item-right-btn {
+    padding: 6px 12px;
+    color: #32a7e8;
+    cursor: pointer;
+    border-radius: 4px;
+    flex-shrink: 0;
+
+    &:hover {
+      background-color: #ceeaf9;
+    }
+  }
+}
+
 .product-remap-drawer {
   @include flexGap(column, 0px);
   background-color: #ecf0f5;
