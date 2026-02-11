@@ -48,6 +48,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
     onSearchEnter,
     onCancelSearch,
     remapProduct,
+    effectiveSearchDefaultValue,
   } = useProductRemapDrawer({
     invoiceId: drawerData?.id,
     invoiceLineId: drawerData?.lineId,
@@ -116,7 +117,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
                 showEnterIcon: true,
                 searchActiveScreen: 'product-remap-drawer',
                 width: '100%',
-                defaultValue: productName || drawerData?.productName || '',
+                defaultValue: effectiveSearchDefaultValue,
               }}
               filter={{
                 stringInputItemOptions: [StringInputItemOptions.skuCode],
