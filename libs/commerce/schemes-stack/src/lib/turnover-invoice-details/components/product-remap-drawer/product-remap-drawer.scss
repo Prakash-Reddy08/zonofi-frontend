@@ -79,6 +79,7 @@
 
     &-left {
       flex: 1;
+      min-width: 0;
     }
 
     .close-drawer-icon {
@@ -94,6 +95,9 @@
 
     &-text {
       @include flexGap(column, 2px);
+      flex-shrink: 0;
+      margin-right: 12px;
+      min-width: 0;
 
       &-heading {
         font-size: 14px;

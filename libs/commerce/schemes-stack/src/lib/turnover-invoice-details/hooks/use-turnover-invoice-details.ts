@@ -9,6 +9,7 @@ import {
   useUpdateTurnoverInvoiceStatusMutation,
   dispatch,
   updateSearchActive,
+  updateSearchActiveScreen,
   updateSearchKey,
   getSearchActiveScreen,
   updateTurnoverInvoiceSuccessModal,
@@ -702,6 +703,10 @@ export const useTurnoverInvoiceDetails = () => {
 
   const onOpenProductRemapDrawer = useCallback(
     (lineId: string, productName: string) => {
+      const searchValue = (productName ?? '').trim();
+      dispatch(updateSearchKey(searchValue));
+      dispatch(updateSearchActive(true));
+      dispatch(updateSearchActiveScreen('product-remap-drawer'));
       setProductRemapDrawerData({
         open: true,
         id: apiInvoice?.id ?? '',
