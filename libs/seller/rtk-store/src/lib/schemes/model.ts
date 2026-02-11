@@ -423,8 +423,10 @@ export interface EvaluateTurnoverInvoiceResponse {}
 export interface RemapCustomerProductRequest {
   sellerWorkspaceId: string;
   invoiceId: string;
+  customerId: string;
+  invoiceLineId: string;
   productName: string;
-  productVariantId: string;
+  productVariantId: number;
   skuCode: string;
   mappedProductName: string;
   mappedSkuCode: string;

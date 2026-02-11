@@ -148,8 +148,9 @@ export const useTurnoverInvoiceDetails = () => {
     open: boolean;
     id: string;
     lineId: string;
+    customerId: string;
     productName: string;
-  }>({ open: false, id: '', lineId: '', productName: '' });
+  }>({ open: false, id: '', lineId: '', customerId: '', productName: '' });
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
   const [pagination, setPagination] = useState<{
@@ -470,6 +471,7 @@ export const useTurnoverInvoiceDetails = () => {
       open: false,
       id: '',
       lineId: '',
+      customerId: '',
       productName: '',
     });
   }, []);
@@ -703,14 +705,11 @@ export const useTurnoverInvoiceDetails = () => {
 
   const onOpenProductRemapDrawer = useCallback(
     (lineId: string, productName: string) => {
-      const searchValue = (productName ?? '').trim();
-      dispatch(updateSearchKey(searchValue));
-      dispatch(updateSearchActive(true));
-      dispatch(updateSearchActiveScreen('product-remap-drawer'));
       setProductRemapDrawerData({
         open: true,
         id: apiInvoice?.id ?? '',
         lineId,
+        customerId: apiInvoice?.customerId ?? '',
         productName: productName ?? '',
       });
     },

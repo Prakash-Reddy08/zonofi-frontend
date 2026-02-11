@@ -233,7 +233,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
       await updateInvoiceFooterFields(footerData);
       setToastObj({
         displayToast: true,
-        toastMessage: 'Invoice footer updated successfully',
+        toastMessage: 'Details saved',
         type: 'success',
       });
     } catch (error) {
@@ -265,8 +265,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
       const isMapped = item?.parsingStatus === 'MAPPED';
-      // Parsed = original invoice text only (mapped_product_name). Do NOT fall back to productName.
-      const parsedInvoiceName = item?.invoiceProductName ?? '';
+      // Parsed = original invoice text (mapped_product_name). Fallback to product_name when backend
+      // doesn't populate mapped_product_name (e.g. legacy data, or parser only set product_name).
+      const parsedInvoiceName =
+        item?.invoiceProductName ?? item?.productName ?? '';
       return {
         sNo: item?.sNo || '-',
         skuCode: item?.skuCode || '-',
@@ -1059,7 +1061,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               className="summary-view-more-details primary-font-semibold"
               onClick={() => setIsInvoiceFooterDrawerOpen(true)}
             >
-              View more details
+              View More Details
             </button>
           </div>
           <div className="summary-card-amount">
