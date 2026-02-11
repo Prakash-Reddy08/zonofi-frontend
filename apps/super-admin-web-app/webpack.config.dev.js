@@ -33,7 +33,6 @@ module.exports = (options, context) => {
       uniqueName: 'super-admin',
     },
     plugins: [
-      ...(baseConfig.plugins || []),
       new webpack.DefinePlugin({
         __DEV__: true,
         ...Object.keys(envObject).reduce((acc, key) => {

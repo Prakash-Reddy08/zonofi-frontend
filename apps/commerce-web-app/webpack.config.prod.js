@@ -32,7 +32,6 @@ module.exports = (options, context) => {
       uniqueName: 'commerce',
     },
     plugins: [
-      ...(baseConfig.plugins || []),
       new webpack.DefinePlugin({
         __DEV__: false,
         ...Object.keys(envObject).reduce((acc, key) => {
