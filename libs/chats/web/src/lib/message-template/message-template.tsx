@@ -658,7 +658,7 @@ const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
   );
 };
 
-const ActionButtonOnMessage: React.FC<{
+export const ActionButtonOnMessage: React.FC<{
   text: string;
   onPress: () => void;
   icon: JSX.Element;

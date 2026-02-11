@@ -53,6 +53,12 @@ export interface MessageListProps {
   showGroupMessages?: boolean;
   listRef?: React.MutableRefObject<HTMLDivElement | null>;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
+  /** Selected message IDs for bulk actions (e.g. thread groups). */
+  selectedMessageIds?: Set<string>;
+  /** Called when a message selection checkbox is toggled. */
+  onSelectionChange?: (messageId: string, selected: boolean) => void;
+  /** Called when the message list (with date separators) is updated. Used to derive first selected message for bulk actions. */
+  onMessagesChange?: (messages: (string | MessageEnvelope)[]) => void;
 }
 
 // MESSAGE ITEM
