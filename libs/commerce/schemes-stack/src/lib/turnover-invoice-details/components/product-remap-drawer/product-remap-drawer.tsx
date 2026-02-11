@@ -55,6 +55,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
     onClose: onClose,
     onSuccess: onSuccess,
     drawerOpen: drawerData?.open ?? false,
+    invoiceProductName: productName,
   });
 
   const isSearchActive =
@@ -67,7 +68,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '620px',
+          width: '670px',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -78,59 +79,31 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
           <div className="product-remap-drawer-header-left">
             <CustomHeader
               left={['other']}
-              right={
-                isSearchActive
-                  ? ['search', 'break', 'filter']
-                  : ['search', 'filter', 'break', 'pagination']
+              right={['search', 'filter', 'break', 'pagination']}
+              extraJSXElements={
+                !isSearchActive
+                  ? [
+                      <div
+                        key="find-replace-title"
+                        className="product-remap-drawer-header-text"
+                      >
+                        <span className="product-remap-drawer-header-text-heading primary-font-semibold">
+                          Find/Replace Product Title
+                        </span>
+                        <span className="product-remap-drawer-header-text-description primary-font-regular">
+                          {productName || drawerData?.productName || '—'}
+                        </span>
+                      </div>,
+                    ]
+                  : undefined
               }
               search={{
-                placeholderText: 'Search by Product Name, SKU Code',
+                placeholderText: 'Search by Invoice Product Name',
                 handleKeyEnter: onSearchEnter,
                 onCancelSearch,
                 showEnterIcon: true,
                 searchActiveScreen: 'product-remap-drawer',
-                searchData: data ?? [],
-                showSearchCard: true,
-                isLoading,
-                renderSearchCard: (item: any) => (
-                  <div
-                    className="product-item product-item--search-card"
-                    key={item?.id}
-                  >
-                    <div className="product-item-left">
-                      <ProductImage
-                        productImage={
-                          item?.productVariants?.[0]?.assets?.[0]?.redirectUrl
-                        }
-                        size="600"
-                      />
-                      <div className="product-item-left-text">
-                        <span className="product-item-left-text-title primary-font-semibold">
-                          {item?.productVariants?.[0]?.name}
-                        </span>
-                        <span className="product-item-left-text-sku primary-font-regular">
-                          SKU: {item?.productVariants?.[0]?.sku}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="product-item-right">
-                      <span
-                        className="product-item-right-btn primary-font-semibold"
-                        onClick={() => remapProduct(item)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            remapProduct(item);
-                          }
-                        }}
-                      >
-                        Select
-                      </span>
-                    </div>
-                  </div>
-                ),
+                width: '100%',
               }}
               filter={{
                 stringInputItemOptions: [StringInputItemOptions.skuCode],
@@ -154,16 +127,6 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
                 pageSize: pageSize,
                 setPageSize: setPageSize,
               }}
-              extraJSXElements={[
-                <div className="product-remap-drawer-header-text">
-                  <span className="product-remap-drawer-header-text-heading primary-font-semibold">
-                    Find/Replace Product Title
-                  </span>
-                  <span className="product-remap-drawer-header-text-description primary-font-regular">
-                    {productName}
-                  </span>
-                </div>,
-              ]}
             />
           </div>
           <img
