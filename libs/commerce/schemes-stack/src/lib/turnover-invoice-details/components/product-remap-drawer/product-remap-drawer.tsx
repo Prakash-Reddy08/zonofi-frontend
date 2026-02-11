@@ -150,49 +150,57 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
               className="product-remap-drawer-body-table"
               onScroll={handleScroll}
             >
-              {data?.map((product) => {
-                return (
-                  <div className="product-item">
-                    <div className="product-item-left">
-                      <ProductImage
-                        productImage={
-                          product?.productVariants?.[0]?.assets?.[0]
-                            ?.redirectUrl
-                        }
-                        size="600"
-                      />
-                      <div className="product-item-left-text">
-                        <span className="product-item-left-text-title primary-font-semibold">
-                          {product?.productVariants?.[0]?.name}
-                        </span>
-                        <span className="product-item-left-text-sku primary-font-regular">
-                          SKU: {product?.productVariants?.[0]?.sku}
-                        </span>
-                      </div>
-                      {/* <ProductTitleWithImage
+              {!data?.length ? (
+                <div className="product-remap-drawer-body-empty primary-font-regular">
+                  No product found
+                </div>
+              ) : (
+                <>
+                  {data?.map((product) => {
+                    return (
+                      <div className="product-item">
+                        <div className="product-item-left">
+                          <ProductImage
+                            productImage={
+                              product?.productVariants?.[0]?.assets?.[0]
+                                ?.redirectUrl
+                            }
+                            size="600"
+                          />
+                          <div className="product-item-left-text">
+                            <span className="product-item-left-text-title primary-font-semibold">
+                              {product?.productVariants?.[0]?.name}
+                            </span>
+                            <span className="product-item-left-text-sku primary-font-regular">
+                              SKU: {product?.productVariants?.[0]?.sku}
+                            </span>
+                          </div>
+                          {/* <ProductTitleWithImage
                         product={product?.productVariants?.[0]}
                         onClick={() => {
                           remapProduct(product);
                         }}
                       /> */}
+                        </div>
+                        <div className="product-item-right">
+                          <span
+                            className="product-item-right-btn primary-font-semibold"
+                            onClick={() => {
+                              remapProduct(product);
+                            }}
+                          >
+                            Select
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {isLoadingMore && (
+                    <div className="product-remap-drawer-body-table-loading-more">
+                      <TableSkeleton columnCount={2} />
                     </div>
-                    <div className="product-item-right">
-                      <span
-                        className="product-item-right-btn primary-font-semibold"
-                        onClick={() => {
-                          remapProduct(product);
-                        }}
-                      >
-                        Select
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-              {isLoadingMore && (
-                <div className="product-remap-drawer-body-table-loading-more">
-                  <TableSkeleton columnCount={2} />
-                </div>
+                  )}
+                </>
               )}
             </div>
           )}
