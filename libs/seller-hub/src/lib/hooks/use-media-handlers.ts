@@ -62,11 +62,10 @@ export const useMediaHandlers = ({
     setActiveModal('MEDIA_ACTIONS');
   };
 
-  const handleFileSelect = async (type: 'gallery' | 'camera') => {
+  const handleFileSelect = async (type: 'gallery' | 'camera' | 'files') => {
     const result = await getDocumentAsync({
-      type: 'image/*',
+      type: type === 'files' ? '*/*' : 'image/*',
       multiple: false,
-      source: type,
     });
 
     if (result?.type === 'success' && result.output?.length) {
@@ -180,6 +179,12 @@ export const useMediaHandlers = ({
       text: 'Take Photo',
       textClass: 'text-black',
       onPress: () => handleFileSelect('camera'),
+    },
+    {
+      icon: SVGS.UploadFileBlack,
+      text: 'Select from Files',
+      textClass: 'text-black',
+      onPress: () => handleFileSelect('files'),
     },
   ];
 

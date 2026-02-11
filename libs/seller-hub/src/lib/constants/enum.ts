@@ -9,6 +9,8 @@ export enum OrderStatusEnum {
   APPROVED = 'Approved',
   CANCELLED = 'Cancelled',
   BILLED = 'BILLED',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+  CONFIRMED = 'Confirmed',
 }
 
 export enum DividerColorVariant {

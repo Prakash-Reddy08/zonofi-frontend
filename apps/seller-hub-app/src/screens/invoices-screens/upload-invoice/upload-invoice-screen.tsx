@@ -18,13 +18,13 @@ import {
   DispatchInfoDetails,
   invoiceDetails,
   InvoiceInfoToggleSection,
+  OrderStatusEnum,
   PaymentModalGroup,
   SortDirection,
   TermsDeliveryDetails,
   TransporterVehicleDetails,
   UploadInvoiceForm,
   useMediaHandlers,
-  useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { useParams } from 'react-router-dom';
 import moment from 'moment';
@@ -34,8 +34,6 @@ export const UploadInvoiceScreen: React.FC = () => {
   const { customerId = '' } = useParams();
   const customerDetails = useAppSelector(getExtraDetails);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
-
   const [formData, setFormData] = useState<Record<string, string | string[]>>(
     {}
   );
@@ -115,8 +113,6 @@ export const UploadInvoiceScreen: React.FC = () => {
       params: {
         workspaceId: sellerWorkspaceId,
         customerId: customerId,
-        startDate: appliedDateRange?.startDate?.toString() ?? undefined,
-        endDate: appliedDateRange?.endDate.toString() ?? undefined,
       },
       body: {
         workspaceId: sellerWorkspaceId,
@@ -125,13 +121,25 @@ export const UploadInvoiceScreen: React.FC = () => {
         sortBy: 'orderPlacedAt',
         sortDirection: SortDirection.DESCENDING,
         includeInvoice: true,
-        startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
-        endDate: moment(appliedDateRange?.endDate)
-          .add(1, 'days')
-          .startOf('day')
-          .format(),
+        startDate: moment()
+          .subtract(1, 'year')
+          .startOf('year')
+          .format()
+          .toString(),
+        endDate: moment().endOf('day').format().toString(),
         pageNo: 1,
         pageSize: 50,
+        filterModel: {
+          headDivisionIds: [],
+          divisionIds: [],
+          cfaIds: [],
+          status: [
+            OrderStatusEnum.APPROVED,
+            OrderStatusEnum.CONFIRMED,
+            OrderStatusEnum.WAITING_FOR_CONFIRMATION,
+          ],
+          customerIds: [customerId],
+        },
       },
     });
   }, []);
@@ -178,7 +186,7 @@ export const UploadInvoiceScreen: React.FC = () => {
           <div>
             <HeaderCard
               title="INVOICE DOCUMENT*"
-              subtitle="Upload your invoice receipts. We accept JPG, PDF, PNG upto 5MB"
+              subtitle="Upload your invoice receipts. We accept JPG, PDF, PNG upto 5MB."
             />
             <UploadMediaView
               uploadedMedia={uploadedMedia}
@@ -194,7 +202,7 @@ export const UploadInvoiceScreen: React.FC = () => {
           <div>
             <HeaderCard
               title="INVOICE DETAILS"
-              subtitle="The information below is pre-populated from the uploaded image"
+              subtitle="The information below is pre-populated from the uploaded image."
             />
             <div className="upload-invoice-form-view">
               <UploadInvoiceForm

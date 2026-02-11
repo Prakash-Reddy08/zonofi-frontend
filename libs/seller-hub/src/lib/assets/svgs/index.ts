@@ -39,6 +39,7 @@ import ReplaceIcon from './replace-icon.svg';
 import InputInfoError from './input-info-error.svg';
 import InputInfo from './input-info.svg';
 import UploadFile from './upload_file.svg';
+import UploadFileBlack from './upload-file-black.svg';
 import FileUploadImg from './file-upload-img.svg';
 import KebabMenu from './kebab-menu.svg';
 import SuccesIcon from './success-icon.svg';
@@ -159,6 +160,7 @@ import PhoneIconBlack from './phone-black.svg';
 
 export const SVGS = {
   PhoneIconBlack,
+  UploadFileBlack,
   OrdersBlackIcon,
   MapIcon,
   ConfirmCheckMark,

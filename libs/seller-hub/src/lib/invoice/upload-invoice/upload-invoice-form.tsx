@@ -151,6 +151,7 @@ export const UploadInvoiceForm: React.FC<UploadInvoiceFormProps> = ({
               variant="outlined"
               sx={commonSx}
               InputLabelProps={{ shrink: true }}
+              disabled={orderDropdownOptions?.length === 0}
               SelectProps={{
                 multiple: true,
                 displayEmpty: true,
