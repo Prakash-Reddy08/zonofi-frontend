@@ -48,17 +48,10 @@ export const useProductRemapDrawer = ({
   const searchKeyFromStore = useAppSelector(getSearchKey);
   const [localSearchKey, setLocalSearchKey] = useState('');
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [pageSize, setPageSize] = useState<number>(20);
+  const PAGE_SIZE = 40;
   const [pageNo, setPageNo] = useState<number>(1);
-  const [pagination, setPagination] = useState<{
-    startRecord: number;
-    endRecord: number;
-    totalRecords: number;
-  }>({
-    startRecord: 0,
-    endRecord: 0,
-    totalRecords: 0,
-  });
+  const [accumulatedProducts, setAccumulatedProducts] = useState<Product[]>([]);
+  const [totalRecords, setTotalRecords] = useState<number>(0);
   const [filterTrigger, setFilterTrigger] = useState(0);
   const lastAppliedSigRef = useRef<string>('');
 
@@ -70,11 +63,17 @@ export const useProductRemapDrawer = ({
   const onSearchEnter = useCallback(() => {
     setLocalSearchKey((searchKeyFromStore ?? '').trim());
     setPageNo(1);
+    setAccumulatedProducts([]);
   }, [searchKeyFromStore]);
 
   const onCancelSearch = useCallback(() => {
     setLocalSearchKey('');
     setPageNo(1);
+    setAccumulatedProducts([]);
+  }, []);
+
+  const loadMore = useCallback(() => {
+    setPageNo((prev) => prev + 1);
   }, []);
 
   const remapProduct = useCallback(
@@ -192,6 +191,8 @@ export const useProductRemapDrawer = ({
     if (drawerOpen) {
       const defaultSearch = (invoiceProductName ?? '').trim();
       setLocalSearchKey(defaultSearch);
+      setPageNo(1);
+      setAccumulatedProducts([]);
       dispatch(updateSearchKey(defaultSearch));
       dispatch(updateSearchActive(true));
       dispatch(updateSearchActiveScreen('product-remap-drawer'));
@@ -272,7 +273,7 @@ export const useProductRemapDrawer = ({
       params: {
         sellerWorkspaceId: workspaceId,
         pageNo,
-        pageSize,
+        pageSize: PAGE_SIZE,
       },
       body: {
         includeFacets: true,
@@ -291,7 +292,6 @@ export const useProductRemapDrawer = ({
     drawerOpen,
     workspaceId,
     pageNo,
-    pageSize,
     localSearchKey,
     appliedFiltersSig,
     appliedFilters,
@@ -299,27 +299,30 @@ export const useProductRemapDrawer = ({
   ]);
 
   useEffect(() => {
-    if (getProductsRes?.isSuccess) {
-      const data = getProductsRes?.data;
-      setPagination({
-        startRecord: data?.startRecord ?? 0,
-        endRecord: data?.endRecord ?? 0,
-        totalRecords: data?.total ?? 0,
-      });
+    if (!drawerOpen || !getProductsRes?.isSuccess || !getProductsRes?.data)
+      return;
+    const res = getProductsRes.data;
+    const products = res?.products ?? [];
+    setTotalRecords(res?.total ?? 0);
+    if (pageNo === 1) {
+      setAccumulatedProducts(products);
+    } else {
+      setAccumulatedProducts((prev) => [...prev, ...products]);
     }
-  }, [getProductsRes]);
+  }, [drawerOpen, getProductsRes?.isSuccess, getProductsRes?.data, pageNo]);
+
+  const hasMore = totalRecords > 0 && accumulatedProducts.length < totalRecords;
+  const isLoadingMore = getProductsRes?.isLoading && pageNo > 1;
 
   return {
     actionToastData,
-    data: getProductsRes?.data?.products ?? [],
-    isLoading: getProductsRes?.isLoading,
+    data: accumulatedProducts,
+    isLoading: getProductsRes?.isLoading && pageNo === 1,
+    isLoadingMore,
+    hasMore,
+    loadMore,
     onSearchEnter,
     onCancelSearch,
-    pageNo,
-    pageSize,
-    pagination,
     remapProduct,
-    setPageNo,
-    setPageSize,
   };
 };
