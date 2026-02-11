@@ -4,6 +4,8 @@ export interface InvoiceItem {
   sNo: number | null;
   skuCode: string;
   productName: string;
+  /** Original invoice product text (when MAPPED, productName is catalog name) */
+  invoiceProductName?: string | null;
   hsn: string;
   appliedScheme: string;
   price: number;

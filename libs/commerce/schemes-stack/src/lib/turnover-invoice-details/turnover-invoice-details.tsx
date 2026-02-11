@@ -273,22 +273,41 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   };
 
   const getColumnData = useMemo(() => {
-    console.log('currentInvoicedItems', currentInvoicedItems);
     return currentInvoicedItems?.map((item) => {
+      const isMapped = item?.parsingStatus === 'MAPPED';
+      // Parsed = original invoice text only (mapped_product_name). Do NOT fall back to productName.
+      const parsedInvoiceName = item?.invoiceProductName ?? '';
       return {
         sNo: item?.sNo || '-',
         skuCode: item?.skuCode || '-',
         productName: (
-          <div className="product">
-            <ZoTooltip
-              title={item?.productName}
-              hideIcon={true}
-              arrowDirection={'bottom'}
-            >
-              <span className="product-name primary-font-regular">
-                {item?.productName}
-              </span>
-            </ZoTooltip>
+          <div className="product product-name-cell">
+            {isMapped ? (
+              <>
+                <ZoTooltip
+                  title={item?.productName}
+                  hideIcon={true}
+                  arrowDirection={'bottom'}
+                >
+                  <span className="product-name primary-font-regular">
+                    {item?.productName}
+                  </span>
+                </ZoTooltip>
+                <span className="product-name-parsed primary-font-regular">
+                  Parsed: {parsedInvoiceName || '-'}
+                </span>
+              </>
+            ) : (
+              <ZoTooltip
+                title={item?.productName}
+                hideIcon={true}
+                arrowDirection={'bottom'}
+              >
+                <span className="product-name primary-font-regular">
+                  {item?.productName}
+                </span>
+              </ZoTooltip>
+            )}
             {isEditable && (
               <span
                 className="text-btn primary-font-semibold"
@@ -299,9 +318,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   );
                 }}
               >
-                {item?.parsingStatus === 'MAPPED'
-                  ? 'Replace Product'
-                  : 'Find Product'}
+                {isMapped ? 'Replace Product' : 'Find Product'}
               </span>
             )}
           </div>
