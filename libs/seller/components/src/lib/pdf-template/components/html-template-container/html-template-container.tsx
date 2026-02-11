@@ -45,7 +45,11 @@ const TemplateInfoHeader = ({
         />
 
         <div className="template-preview-header-left-text">
-          <div className="primary-font-semibold">Invoice Preview</div>
+          <div className="primary-font-semibold">
+            {documentType?.charAt(0)?.toUpperCase() +
+              documentType?.substring(1)}{' '}
+            Preview
+          </div>
           {selectedDocumentNumber ? (
             <div className="subtitle primary-font-regular">
               Selected{' '}
