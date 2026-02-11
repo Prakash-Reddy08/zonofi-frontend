@@ -37,6 +37,7 @@ export const useGrowQueryDetails = () => {
       endMessageTimetoken: string;
       startTime: string;
       endTime: string;
+      conversationId: string;
     }[]
   >([]);
   const [conversationPagination, setConversationPagination] = useState<{
@@ -49,6 +50,8 @@ export const useGrowQueryDetails = () => {
       queryType: string;
       description: string;
       noOfThreads: number;
+      icon: string;
+      iconColor: string;
       replied: boolean;
       threads: {
         name: string;
@@ -64,7 +67,8 @@ export const useGrowQueryDetails = () => {
     total: number;
   }>({ hasMore: false, nextCursor: '', total: 0 });
   const [selectedQueryType, setSelectedQueryType] = useState<string>(queryType);
-  const [selectedChannelId, setSelectedChannelId] = useState<string>('');
+  const [selectedConversationId, setSelectedConversationId] =
+    useState<string>('');
 
   const [getConversationThreadsReq, getConversationThreadsRes] =
     useLazyGetConversationTypeQuery();
@@ -117,8 +121,9 @@ export const useGrowQueryDetails = () => {
     endMessageTimetoken: string;
     startTime: string;
     endTime: string;
+    conversationId: string;
   }) => {
-    setSelectedChannelId(item?.channelId);
+    setSelectedConversationId(item?.conversationId);
     dispatch(
       updateGrowQueryConversationThread({
         isGrowConversation: true,
@@ -183,6 +188,7 @@ export const useGrowQueryDetails = () => {
           endMessageTimetoken: thread?.endMessageTimetoken,
           startTime: thread?.startTime,
           endTime: thread?.endTime,
+          conversationId: thread?.conversationId ?? '-',
         };
       });
       setConversationPagination({
@@ -203,8 +209,9 @@ export const useGrowQueryDetails = () => {
         return {
           queryType: query?.queryType,
           noOfThreads: query?.conversationThreads?.pagination?.total ?? 0,
-          description:
-            'Queries regarding payment status, requests to clear outstanding balances, or settlement issues that require manual verification of financial records.',
+          description: query?.description ?? '-',
+          icon: query?.icon,
+          iconColor: query?.color,
           replied: false,
           threads: query?.conversationThreads?.data?.map((thread) => {
             return {
@@ -253,7 +260,7 @@ export const useGrowQueryDetails = () => {
     navigateBack,
     onConversationThreadClick,
     onQueryClick,
-    selectedChannelId,
+    selectedConversationId,
     selectedQueryType,
     startResize,
     queryAnalysisList,

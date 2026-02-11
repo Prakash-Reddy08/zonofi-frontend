@@ -31,6 +31,8 @@ export const useGrowQueries = () => {
       queryType: string;
       description: string;
       noOfThreads: number;
+      icon: string;
+      iconColor: string;
       replied: boolean;
       threads: {
         name: string;
@@ -73,8 +75,9 @@ export const useGrowQueries = () => {
         return {
           queryType: query?.queryType,
           noOfThreads: query?.conversationThreads?.pagination?.total ?? 0,
-          description:
-            'Queries regarding payment status, requests to clear outstanding balances, or settlement issues that require manual verification of financial records.',
+          description: query?.description ?? '-',
+          icon: query?.icon,
+          iconColor: query?.color,
           replied: false,
           threads: query?.conversationThreads?.data?.map((thread) => {
             return {

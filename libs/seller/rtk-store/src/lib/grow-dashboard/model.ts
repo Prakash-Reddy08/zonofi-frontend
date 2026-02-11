@@ -405,6 +405,9 @@ export interface QueryType {
   createdAt: string;
   workspaceId: string;
   queryType: string;
+  description: string;
+  icon: string;
+  color: string;
   updatedAt: string;
   conversationThreads: {
     data: ConversationType[];
