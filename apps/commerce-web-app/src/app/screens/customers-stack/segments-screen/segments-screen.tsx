@@ -97,7 +97,7 @@ export const SegmentsScreen: React.FC = () => {
     return segementsData?.data?.map((item, index) => ({
       sNo: startRecord + index,
       segmentName: (
-        <div>
+        <div className="segment-name">
           {item?.name?.length > 35 ? (
             <Tooltip title={item?.name} style={{ zIndex: 99999999999 }}>
               {getSegmentTitle(item?.name, item.id)}
@@ -109,7 +109,7 @@ export const SegmentsScreen: React.FC = () => {
       ),
 
       description: (
-        <div>
+        <div className="segment-description">
           {item?.description?.length > 55 ? (
             <TexWithTruncate
               title={item?.description}
@@ -144,7 +144,7 @@ export const SegmentsScreen: React.FC = () => {
         <KebabMenu
           options={[
             {
-              icon: SHARED_SVGS.EditIcon,
+              icon: SHARED_SVGS.EditIconNew,
               text: 'Edit',
               onClick: () => {
                 navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
@@ -167,6 +167,7 @@ export const SegmentsScreen: React.FC = () => {
                 });
               },
               fontColor: '#DD360C',
+              className: 'custom-kabab-option delete-item',
             },
           ]}
           anchorOrigin={{
