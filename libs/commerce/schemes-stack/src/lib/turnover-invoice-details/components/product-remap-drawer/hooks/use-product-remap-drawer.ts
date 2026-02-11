@@ -25,6 +25,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 interface useProductRemapDrawerProps {
   invoiceId: string;
   invoiceLineId: string;
+  customerId: string;
   onClose: () => void;
   onSuccess: () => void;
   drawerOpen: boolean;
@@ -34,6 +35,7 @@ interface useProductRemapDrawerProps {
 export const useProductRemapDrawer = ({
   invoiceId,
   invoiceLineId,
+  customerId,
   onClose,
   onSuccess,
   drawerOpen,
@@ -109,15 +111,23 @@ export const useProductRemapDrawer = ({
           return;
         }
 
+        // Selected product variant ID (user's choice); API expects this, not the line's existing variant ID
+        const selectedVariantId =
+          product.productVariants?.[0]?.productVariantId ??
+          product.productVariants?.[0]?.id;
+
         // Call the new remap API
         await remapProductReq({
           sellerWorkspaceId: workspaceId,
           invoiceId: invoiceId,
-          productName: currentLine.product_name || '',
-          productVariantId: currentLine.product_variant_id || '',
-          skuCode: currentLine.sku_code || '',
-          mappedProductName: product.productVariants?.[0]?.name || '',
-          mappedSkuCode: product.productVariants?.[0]?.sku || '',
+          customerId: customerId || '',
+          invoiceLineId: invoiceLineId || '',
+          productName: product.productVariants?.[0]?.name || '',
+          productVariantId:
+            selectedVariantId != null ? Number(selectedVariantId) : 0,
+          skuCode: product.productVariants?.[0]?.sku || '',
+          mappedProductName: currentLine.product_name || '',
+          mappedSkuCode: currentLine.sku_code || '',
         }).unwrap();
 
         // Update invoice evaluate_status to false
@@ -170,6 +180,7 @@ export const useProductRemapDrawer = ({
     [
       invoiceId,
       invoiceLineId,
+      customerId,
       workspaceId,
       userData,
       getInvoiceLineDetailsReq,

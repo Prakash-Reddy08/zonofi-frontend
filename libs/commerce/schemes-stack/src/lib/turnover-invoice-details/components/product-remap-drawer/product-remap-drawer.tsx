@@ -24,6 +24,7 @@ interface ProductRemapDrawerProps {
     open: boolean;
     id: string;
     lineId: string;
+    customerId: string;
     productName: string;
   };
   onClose: () => void;
@@ -50,6 +51,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
   } = useProductRemapDrawer({
     invoiceId: drawerData?.id,
     invoiceLineId: drawerData?.lineId,
+    customerId: drawerData?.customerId ?? '',
     onClose: onClose,
     onSuccess: onSuccess,
     drawerOpen: drawerData?.open ?? false,

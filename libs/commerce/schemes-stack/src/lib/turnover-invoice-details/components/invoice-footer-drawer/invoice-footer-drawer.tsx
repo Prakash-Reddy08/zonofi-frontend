@@ -105,26 +105,21 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSave = async () => {
-    if (!validateForm()) return;
-    try {
-      await onSave(formData);
-      onClose();
-    } catch {
-      // Parent handles toast
+  const handleClose = async () => {
+    if (validateForm()) {
+      try {
+        await onSave(formData);
+      } catch {
+        // Parent handles toast
+      }
     }
-  };
-
-  const handleCancel = () => {
-    setFormData(toDisplayData(initialData));
-    setErrors({});
     onClose();
   };
 
   return (
     <Drawer
       open={open}
-      onClose={handleCancel}
+      onClose={isLoading ? () => {} : handleClose}
       anchor="right"
       PaperProps={{
         sx: {
@@ -161,10 +156,13 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
             src={SHARED_SVGS.CloseIconNew}
             alt=""
             className="close-drawer-icon"
-            onClick={handleCancel}
+            onClick={isLoading ? undefined : handleClose}
             role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && handleCancel()}
+            tabIndex={isLoading ? -1 : 0}
+            onKeyDown={(e) => !isLoading && e.key === 'Enter' && handleClose()}
+            style={
+              isLoading ? { opacity: 0.5, cursor: 'not-allowed' } : undefined
+            }
           />
         </div>
 
@@ -201,25 +199,6 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
               );
             })}
           </div>
-        </div>
-
-        <div className="invoice-footer-drawer-footer">
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="invoice-footer-drawer-cancel primary-font-semibold"
-            disabled={isLoading}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            className="invoice-footer-drawer-save primary-font-semibold"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Saving...' : 'Save'}
-          </button>
         </div>
       </div>
     </Drawer>
