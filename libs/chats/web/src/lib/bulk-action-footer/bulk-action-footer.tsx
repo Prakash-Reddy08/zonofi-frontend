@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { MessageEnvelope } from '@zonofi/common';
 import {
   useGetMessageData,
@@ -194,12 +194,6 @@ export const BulkActionFooter: React.FC<BulkActionFooterProps> = ({
   channelId,
   selectionLabel = 'Messages',
 }) => {
-  useEffect(() => {
-    return () => {
-      onClearSelection();
-    };
-  }, [onClearSelection]);
-
   return (
     <div className="bulk-action-footer">
       <div className="bulk-action-footer__left">
