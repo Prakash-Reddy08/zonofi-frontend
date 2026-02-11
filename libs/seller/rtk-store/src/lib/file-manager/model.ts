@@ -29,6 +29,11 @@ export interface ListZoFileResponse {
   isDefault?: boolean;
 }
 
+export interface UserSelectedZoFileResponse extends ListZoFileResponse {
+  selectedDocumentType?: string;
+  selectedDocumentNumber?: string;
+}
+
 export interface ZoFileTag {
   Key: string;
   Value: string;

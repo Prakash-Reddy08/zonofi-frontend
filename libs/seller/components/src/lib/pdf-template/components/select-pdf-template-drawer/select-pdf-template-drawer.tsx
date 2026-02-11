@@ -11,19 +11,22 @@ import { GetString, ZoAvatar } from '@zonofi/zo-components';
 import { AvatarSizeVariants } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
-import { useSelectPdfTemplate } from './useSelectPdfTemplate';
 import {
-  getWorkspaceId,
   useAppSelector,
+  getWorkspaceId,
   usePreviewDocumentMutation,
+  UserSelectedZoFileResponse,
 } from '@zonofi/seller-rtk-store';
 import { triggerToastMessage } from '@zonofi/seller-design-system';
+import moment from 'moment';
+import { useSelectPdfTemplate } from './useSelectPdfTemplate';
 
 interface SelectPdfTemplateDrawerProps {
   open: boolean;
   onClose: () => void;
-  activeTemplate: any;
+  activeTemplate: UserSelectedZoFileResponse;
   setActiveTemplate: (template: any) => void;
+  setContent: (content: string) => void;
 }
 
 const tableConfig = {
@@ -64,13 +67,13 @@ export const SelectPdfTemplateDrawer = ({
   onClose,
   activeTemplate,
   setActiveTemplate,
+  setContent,
 }: SelectPdfTemplateDrawerProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [previewDocument, { isLoading: isPreviewLoading }] =
     usePreviewDocumentMutation();
-  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(
-    null
-  );
+
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState();
 
   const {
     invoices,
@@ -88,6 +91,7 @@ export const SelectPdfTemplateDrawer = ({
 
   const columns = useReactTableCell(tableConfig as any);
 
+  // Handle invoice selection and preview
   const handleSelectInvoice = async (invoice: any) => {
     if (!workspaceId) {
       triggerToastMessage({
@@ -96,9 +100,7 @@ export const SelectPdfTemplateDrawer = ({
       });
       return;
     }
-
-    setSelectedInvoiceId(invoice.id);
-
+    setSelectedInvoiceId(invoice?.id);
     try {
       const response = await previewDocument({
         params: {
@@ -110,13 +112,11 @@ export const SelectPdfTemplateDrawer = ({
         },
       }).unwrap();
 
-      // Update active template with selected invoice details
       setActiveTemplate({
         ...activeTemplate,
-        selectedInvoiceId: invoice.id,
-        selectedInvoiceNumber: invoice.invoiceNumber,
-        previewData: response,
+        selectedDocumentNumber: invoice.invoiceNumber,
       });
+      setContent(response.data.html);
 
       triggerToastMessage({
         message: 'Invoice selected successfully',
@@ -138,6 +138,7 @@ export const SelectPdfTemplateDrawer = ({
   const tableData = useMemo(() => {
     return invoices.map((inv, index) => {
       const serialNumber = (pageNo - 1) * pageSize + index + 1;
+      const isSelecting = selectedInvoiceId === inv.id;
 
       return {
         id: inv.id,
@@ -183,13 +184,14 @@ export const SelectPdfTemplateDrawer = ({
           <button
             className="select-pdf-select-button"
             onClick={() => handleSelectInvoice(inv)}
+            disabled={isSelecting || isPreviewLoading}
           >
-            Select
+            {isSelecting ? 'Selecting...' : 'Select'}
           </button>
         ),
       };
     });
-  }, [invoices, activeTemplate, setActiveTemplate, onClose, pageNo, pageSize]);
+  }, [invoices, pageNo, pageSize, selectedInvoiceId, isPreviewLoading]);
 
   return (
     <Drawer anchor="right" open={open} onClose={onClose}>

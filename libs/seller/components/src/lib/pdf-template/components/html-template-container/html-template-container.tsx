@@ -4,7 +4,10 @@ import { ZoButton } from '@zonofi/zo-components';
 
 import { useHtmlTemplateContainer } from './use-html-template-container';
 import HtmlEditorNotepad from '../html-template-editor/html-template-view';
-import { ListZoFileResponse } from '@zonofi/seller-rtk-store';
+import {
+  ListZoFileResponse,
+  UserSelectedZoFileResponse,
+} from '@zonofi/seller-rtk-store';
 
 interface HtmlTemplateContainerProps {
   activeTemplate: ListZoFileResponse;

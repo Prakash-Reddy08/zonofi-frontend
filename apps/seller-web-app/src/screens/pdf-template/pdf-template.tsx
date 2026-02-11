@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-components';
 import { invoiceDynamicParams } from './constants';
 import { triggerToastMessage } from '@zonofi/seller-design-system';
+import { UserSelectedZoFileResponse } from '@zonofi/seller-rtk-store';
 
 export interface DynamicParamNode {
   key: string;
@@ -389,7 +390,7 @@ export const PdfTemplate: React.FC = () => {
           activeTemplate={activeTemplate}
           setIsSelectPdfDrawerOpen={setIsSelectPdfDrawerOpen}
         />
-        {activeTemplate?.url ? (
+        {activeTemplate?.url || content ? (
           <HtmlTemplateContainer
             activeTemplate={activeTemplate}
             content={content}
@@ -505,6 +506,7 @@ export const PdfTemplate: React.FC = () => {
         onClose={() => setIsSelectPdfDrawerOpen(false)}
         activeTemplate={activeTemplate}
         setActiveTemplate={setActiveTemplate}
+        setContent={setContent}
       />
     </div>
   );

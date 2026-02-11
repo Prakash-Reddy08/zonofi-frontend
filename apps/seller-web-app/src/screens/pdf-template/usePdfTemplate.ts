@@ -6,6 +6,7 @@ import {
   useAppSelector,
   useCreateZoFileObjectsMutation,
   useListZoFilePrefixesMutation,
+  UserSelectedZoFileResponse,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useOuterClick } from '@zonofi/shared';
@@ -85,7 +86,9 @@ export const usePdfTemplate = () => {
     value: TEmplateFildUpload;
     label: string;
   }>(dropdownOptions[0]);
-  const [activeTemplate, setActiveTemplate] = useState<ListZoFileResponse>();
+  const [activeTemplate, setActiveTemplate] = useState<
+    ListZoFileResponse | UserSelectedZoFileResponse
+  >();
   const [renameModal, setRenameModal] = useState<boolean>(false);
   const [openMenuId, setOpenMenuId] = useState(null);
 
