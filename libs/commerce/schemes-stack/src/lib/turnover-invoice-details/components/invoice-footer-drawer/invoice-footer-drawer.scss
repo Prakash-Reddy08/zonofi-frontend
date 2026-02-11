@@ -88,4 +88,36 @@
     }
   }
 
+  &--read-only {
+    .invoice-footer-drawer-field {
+      input:hover,
+      input:focus,
+      input:focus-visible {
+        cursor: default;
+        outline: none;
+      }
+
+      /* Prevent hover/focus border and background change when not editable */
+      input:hover,
+      input:focus,
+      input:focus-visible {
+        border-color: inherit;
+        background-color: inherit;
+        box-shadow: none;
+      }
+
+      /* Override MUI OutlinedInput hover/focus so read-only fields don't change appearance */
+      .MuiOutlinedInput-root {
+        &:hover fieldset,
+        &.Mui-focused fieldset {
+          border-color: rgba(0, 0, 0, 0.23) !important;
+          border-width: 1px !important;
+        }
+
+        &:hover {
+          background-color: transparent;
+        }
+      }
+    }
+  }
 }
