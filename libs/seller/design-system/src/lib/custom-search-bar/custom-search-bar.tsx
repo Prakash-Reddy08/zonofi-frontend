@@ -331,7 +331,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               color: theme.text.primary,
               ...theme.fontConfig.semiBold,
             }}
-            value={searchText ?? ''}
             onKeyPress={handleKeyDown}
             onChangeText={handleChange}
             ref={inputRef}
