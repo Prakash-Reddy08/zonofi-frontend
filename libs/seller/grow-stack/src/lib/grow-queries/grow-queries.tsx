@@ -19,7 +19,7 @@ export const GrowQueries: React.FC = () => {
 
   return (
     <div className="grow-queries">
-      <div className="grow-queries-metrics">
+      {/* <div className="grow-queries-metrics">
         <div className="grow-queries-metrics-header">
           <span className="grow-queries-metrics-header-left primary-font-semibold seller-font-size-medium">
             Query Metrics
@@ -47,7 +47,7 @@ export const GrowQueries: React.FC = () => {
             );
           })}
         </div>
-      </div>
+      </div> */}
       <div className="grow-queries-analysis">
         <div className="grow-queries-analysis-header">
           <span className="grow-queries-analysis-header-text primary-font-semibold seller-font-size-medium">
