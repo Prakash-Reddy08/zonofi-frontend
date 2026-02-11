@@ -74,6 +74,12 @@ export interface MessageItemProps {
     React.SetStateAction<string | number | null>
   >;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
+  /** When true, shows a checkbox for selecting the message (e.g. for forward multi-select). */
+  selectionMode?: boolean;
+  /** Whether this message is selected. Used with selectionMode. */
+  selected?: boolean;
+  /** Called when the selection checkbox is toggled. messageId and new selected state. */
+  onSelectionChange?: (messageId: string, selected: boolean) => void;
 }
 
 // MESSAGE TEMPLATE
