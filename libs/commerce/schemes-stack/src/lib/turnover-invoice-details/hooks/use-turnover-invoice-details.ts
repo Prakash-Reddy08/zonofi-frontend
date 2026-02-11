@@ -253,6 +253,7 @@ export const useTurnoverInvoiceDetails = () => {
               invoice_id: true,
               unit_price: true,
               product_name: true,
+              mapped_product_name: true,
               quantity: true,
               remark: true,
               issues: true,
@@ -730,6 +731,9 @@ export const useTurnoverInvoiceDetails = () => {
       rowId: line?.id ?? '',
       skuCode: line?.sku_code ?? '',
       productName: line?.product_name ?? '',
+      invoiceProductName:
+        (line as { mapped_product_name?: string | null })
+          ?.mapped_product_name ?? null,
       hsn: line?.hsn_code ?? '',
       appliedScheme:
         line?.turnover_scheme?.name ??
