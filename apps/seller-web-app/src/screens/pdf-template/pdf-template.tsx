@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './pdf-template.scss';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu, ZoButton, ZoInputText } from '@zonofi/zo-components';
@@ -108,8 +108,6 @@ const TreeNode: React.FC<{
 };
 
 export const PdfTemplate: React.FC = () => {
-  const [isSelectPdfDrawerOpen, setIsSelectPdfDrawerOpen] = useState(false);
-
   const {
     items,
     isDropdownOpen,
@@ -142,6 +140,8 @@ export const PdfTemplate: React.FC = () => {
     handleDocumentNumberSelected,
     documentType,
     isPreviewLoading,
+    isSelectPdfDrawerOpen,
+    setIsSelectPdfDrawerOpen,
   } = usePdfTemplate();
 
   const navigate = useNavigate();

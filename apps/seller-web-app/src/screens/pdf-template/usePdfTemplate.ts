@@ -83,6 +83,7 @@ export const usePdfTemplate = () => {
   const [search, setSearch] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [renameInput, setRenameInput] = useState<string>('');
+  const [isSelectPdfDrawerOpen, setIsSelectPdfDrawerOpen] = useState(false);
 
   const [fetchTemplateFolder, fetchTEmplateFolderRes] =
     useListZoFilePrefixesMutation();
@@ -378,5 +379,7 @@ export const usePdfTemplate = () => {
     setShowSearch,
     handleDocumentNumberSelected,
     isPreviewLoading,
+    isSelectPdfDrawerOpen,
+    setIsSelectPdfDrawerOpen,
   };
 };
