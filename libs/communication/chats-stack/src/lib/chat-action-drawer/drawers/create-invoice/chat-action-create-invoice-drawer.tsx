@@ -801,22 +801,23 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   return (
     <Drawer
       open={actionDrawer?.open}
-      onClose={(e, reason) => {
-        if (reason !== 'backdropClick') {
-          onClosePriceDrawer();
-        }
-      }}
+      // onClose={(e, reason) => {
+      //   if (reason !== 'backdropClick') {
+      //     onClosePriceDrawer();
+      //   }
+      // }}
+      onClose={onClosePriceDrawer}
       anchor="right"
       PaperProps={{
         sx: {
           width: view === 'default' ? '32%' : '65%',
           overflowX: 'hidden',
-          zIndex: 999999,
+          zIndex: 99,
         },
       }}
       ModalProps={{
-        sx: { zIndex: 999999999 },
-        onBackdropClick: () => {},
+        sx: { zIndex: 999 },
+        // onBackdropClick: () => {},
       }}
       id="chat-drawer-root"
     >
