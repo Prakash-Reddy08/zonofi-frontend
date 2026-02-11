@@ -40,7 +40,7 @@ export const useGetConversationList = () => {
     useLazyGetConversationsQuery();
   const [fetchStatuses] = useLazyGetConversationStatusesQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [appliedStatus, setAppliedStatus] = useState<string>('');
+  const [appliedStatus, setAppliedStatus] = useState<string>('assigned');
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
@@ -125,7 +125,11 @@ export const useGetConversationList = () => {
     () => [
       {
         items: [
-          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+          {
+            id: '',
+            value: getTextFromRange(appliedDateRange),
+            selected: appliedStatus === '',
+          },
         ],
         onItemPress: () => {},
       },
