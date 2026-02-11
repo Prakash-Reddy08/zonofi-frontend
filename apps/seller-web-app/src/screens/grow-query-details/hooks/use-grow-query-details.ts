@@ -223,6 +223,9 @@ export const useGrowQueryDetails = () => {
           }),
         };
       });
+      if (!queryType) {
+        setSelectedQueryType(data?.[0]?.queryType);
+      }
       setQueryPagination({
         hasMore: pagination?.hasMore,
         nextCursor: pagination?.nextCursor,
