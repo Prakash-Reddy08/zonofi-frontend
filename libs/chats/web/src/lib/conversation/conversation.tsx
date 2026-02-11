@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './conversation.scss';
 import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
@@ -83,6 +83,10 @@ export const Conversation: React.FC<ConversationWebProps> = ({
     optedOut,
     marketingMessageLimitExhausted,
   } = useGetCurrentChannelData();
+
+  useEffect(() => {
+    setSelectedMessageIds(new Set());
+  }, [location.pathname, channelId]);
 
   return isEmpty(channelId) ? (
     <div
