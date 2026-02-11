@@ -16,6 +16,7 @@ import {
   StringInputItemOptions,
   store,
   updateActionToastData,
+  updateSearchKey,
   useAppSelector,
   useGetProductsListMutation,
   useRemapCustomerProductMutation,
@@ -198,9 +199,12 @@ export const useProductRemapDrawer = ({
   useEffect(() => {
     if (drawerOpen) {
       const defaultSearch = (invoiceProductName ?? '').trim();
+      dispatch(updateSearchKey(defaultSearch));
       setLocalSearchKey(defaultSearch);
       setPageNo(1);
       setAccumulatedProducts([]);
+    } else {
+      dispatch(updateSearchKey(''));
     }
   }, [drawerOpen, invoiceProductName]);
 
@@ -213,6 +217,39 @@ export const useProductRemapDrawer = ({
       setLocalSearchKey('');
     }
   }, [drawerOpen, searchKeyFromStore, localSearchKey]);
+
+  // Debounce search: run 2 seconds after user stops typing (skip on initial open)
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const skipNextDebounceRef = useRef(false);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    if (skipNextDebounceRef.current) {
+      skipNextDebounceRef.current = false;
+      return;
+    }
+    const trimmed = (searchKeyFromStore ?? '').trim();
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+    searchDebounceRef.current = setTimeout(() => {
+      setLocalSearchKey(trimmed);
+      setPageNo(1);
+      setAccumulatedProducts([]);
+      searchDebounceRef.current = null;
+    }, 2000);
+    return () => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+      }
+    };
+  }, [drawerOpen, searchKeyFromStore]);
+
+  useEffect(() => {
+    if (drawerOpen) {
+      skipNextDebounceRef.current = true;
+    }
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (!drawerOpen) return;
