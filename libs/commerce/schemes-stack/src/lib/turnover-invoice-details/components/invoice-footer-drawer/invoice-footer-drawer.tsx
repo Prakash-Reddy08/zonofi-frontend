@@ -19,6 +19,8 @@ interface InvoiceFooterDrawerProps {
   onSave: (data: Partial<InvoiceFooterData>) => Promise<void>;
   isLoading: boolean;
   invoiceName?: string;
+  /** When false, drawer is read-only (e.g. duplicate invoice). Default true. */
+  editable?: boolean;
 }
 
 const FIELD_CONFIG: Array<{
@@ -60,6 +62,7 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
   onSave,
   isLoading,
   invoiceName = '',
+  editable = true,
 }) => {
   const [formData, setFormData] = useState<InvoiceFooterData>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -106,7 +109,7 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
   };
 
   const handleClose = async () => {
-    if (validateForm()) {
+    if (editable && validateForm()) {
       try {
         await onSave(formData);
       } catch {
@@ -132,7 +135,9 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
         },
       }}
     >
-      <div className="invoice-footer-drawer">
+      <div
+        className={`invoice-footer-drawer${!editable ? ' invoice-footer-drawer--read-only' : ''}`}
+      >
         <div className="invoice-footer-drawer-header">
           <div className="invoice-footer-drawer-header-left">
             <CustomHeader
@@ -180,11 +185,15 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
                   <ZoInputText
                     name={key}
                     value={displayValue}
-                    onBlur={(val: string) => handleInputChange(key, val)}
+                    onBlur={(val: string) =>
+                      editable ? handleInputChange(key, val) : undefined
+                    }
                     placeholder={placeholder}
                     inputFieldProps={{
                       type: 'number',
                       step: type === 'currency' ? '0.01' : '1',
+                      readOnly: !editable,
+                      disabled: !editable,
                     }}
                     startAdornment={
                       type === 'currency' ? (

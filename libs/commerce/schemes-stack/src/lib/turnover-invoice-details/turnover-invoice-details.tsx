@@ -1051,16 +1051,13 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             <span className="summary-card-header-text primary-font-bold">
               Summary
             </span>
-            {invoiceObj?.validationStatus !== 'DUPLICATE_INVOICE' &&
-              invoiceObj?.validationStatus !== 'Duplicate Invoice' && (
-                <button
-                  type="button"
-                  className="summary-view-more-details primary-font-semibold"
-                  onClick={() => setIsInvoiceFooterDrawerOpen(true)}
-                >
-                  View More Details
-                </button>
-              )}
+            <button
+              type="button"
+              className="summary-view-more-details primary-font-semibold"
+              onClick={() => setIsInvoiceFooterDrawerOpen(true)}
+            >
+              View More Details
+            </button>
           </div>
           <div className="summary-card-amount">
             <div className="amount-container">
@@ -1496,6 +1493,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         onSave={handleFooterSave}
         isLoading={isUpdating}
         invoiceName={invoiceObj?.name}
+        editable={
+          invoiceObj?.validationStatus !== 'DUPLICATE_INVOICE' &&
+          invoiceObj?.validationStatus !== 'Duplicate Invoice'
+        }
       />
     </div>
   );
