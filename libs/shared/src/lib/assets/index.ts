@@ -962,6 +962,7 @@ import CampaignImpressionIcon from './svgs/campaign-view.svg';
 import CampaignEngagementIcon from './svgs/campaign-engage.svg';
 import ConfigIcon from './svgs/config-icon.svg';
 import NoQueriesImage from './pngs/no-queries-image.png';
+import OcrScan from './svgs/ocr_scan.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1350,6 +1351,7 @@ export const SHARED_SVGS = {
   PromotionPurplePath,
   AddButton,
   TickIcon,
+  OcrScan,
   KebabMenuIcon,
   KebabMenuIconFC: KebabMenuIconFC,
   CrossIcon,

@@ -2,6 +2,8 @@ import { Api } from '../api/root-api';
 import {
   createZoFilePrefixRequest,
   createZoFilePrefixResponse,
+  DocumentPreviewRequest,
+  DocumentPreviewResponse,
   embedFilesRequest,
   embedFilesResponse,
   GetIndexingStatusRequest,
@@ -85,6 +87,18 @@ export const ListZoFilePrefixes = Api.injectEndpoints({
         };
       },
     }),
+    previewDocument: builder.mutation<
+      DocumentPreviewResponse,
+      DocumentPreviewRequest
+    >({
+      query(args) {
+        return {
+          url: `invoiceservice/documents/preview/${args.params.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -94,4 +108,5 @@ export const {
   useUpdateZoFileObjectsMutation,
   useEmbedFileMutation,
   useGetIndexingStatusMutation,
+  usePreviewDocumentMutation,
 } = ListZoFilePrefixes;

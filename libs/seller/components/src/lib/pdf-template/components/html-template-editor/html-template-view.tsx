@@ -9,6 +9,54 @@ interface HtmlEditorNotepadProps {
   isEdit: boolean;
 }
 
+const formatHtml = (html: string): string => {
+  let formatted = '';
+  let indent = 0;
+  const tab = '  '; // 2 spaces for indentation
+
+  // Remove extra whitespace and newlines
+  html = html.replace(/\s+/g, ' ').trim();
+
+  // Split by tags
+  const tokens = html.split(/(<[^>]+>)/g).filter((token) => token.trim());
+
+  tokens.forEach((token) => {
+    if (token.startsWith('</')) {
+      // Closing tag - decrease indent before adding
+      indent = Math.max(0, indent - 1);
+      formatted += '\n' + tab.repeat(indent) + token;
+    } else if (token.startsWith('<')) {
+      // Opening tag
+      const isSelfClosing =
+        token.endsWith('/>') ||
+        /^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)/.test(
+          token
+        );
+      const isInline =
+        /^<(a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|rp|rt|ruby|s|samp|small|span|strong|sub|sup|time|u|var|wbr)/.test(
+          token
+        );
+
+      if (!isInline) {
+        formatted += '\n' + tab.repeat(indent) + token;
+        if (!isSelfClosing) {
+          indent++;
+        }
+      } else {
+        formatted += token;
+      }
+    } else {
+      // Text content
+      const trimmed = token.trim();
+      if (trimmed) {
+        formatted += trimmed;
+      }
+    }
+  });
+
+  return formatted.trim();
+};
+
 export const HtmlEditorNotepad: React.FC<HtmlEditorNotepadProps> = ({
   activeTab,
   activeLink = '',
@@ -27,6 +75,21 @@ export const HtmlEditorNotepad: React.FC<HtmlEditorNotepadProps> = ({
       .then((html) => setContent(html))
       .catch((err) => console.error('Error loading HTML:', err));
   }, [activeLink]);
+
+  useEffect(() => {
+    if (activeLink) return;
+    if (content && !activeLink) {
+      try {
+        const formatted = formatHtml(content);
+        if (formatted !== content) {
+          setContent(formatted);
+        }
+      } catch (error) {
+        console.error('Error auto-formatting preview content:', error);
+      }
+      return;
+    }
+  }, [activeLink, content]);
 
   // update preview
   useEffect(() => {

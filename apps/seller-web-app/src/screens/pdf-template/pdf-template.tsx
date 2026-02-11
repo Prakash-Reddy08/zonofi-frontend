@@ -9,9 +9,11 @@ import { usePdfTemplate } from './usePdfTemplate';
 import {
   FileRenameModal,
   HtmlTemplateContainer,
+  SelectPdfTemplateDrawer,
 } from '@zonofi/seller-components';
 import { invoiceDynamicParams } from './constants';
 import { triggerToastMessage } from '@zonofi/seller-design-system';
+import { UserSelectedZoFileResponse } from '@zonofi/seller-rtk-store';
 
 export interface DynamicParamNode {
   key: string;
@@ -135,8 +137,15 @@ export const PdfTemplate: React.FC = () => {
     setSearch,
     showSearch,
     setShowSearch,
+    handleDocumentNumberSelected,
+    documentType,
+    isPreviewLoading,
+    isSelectPdfDrawerOpen,
+    setIsSelectPdfDrawerOpen,
   } = usePdfTemplate();
+
   const navigate = useNavigate();
+
   return (
     <div className="pdf-template-container">
       <div className="pdf-template-container-left">
@@ -331,12 +340,21 @@ export const PdfTemplate: React.FC = () => {
         </div>
       </div>
       <div className="template-container-body">
-        {activeTemplate?.url ? (
+        {activeTemplate?.url ||
+        (activeTemplate as UserSelectedZoFileResponse)
+          ?.selectedDocumentNumber ? (
           <HtmlTemplateContainer
             activeTemplate={activeTemplate}
             content={content}
             setContent={setContent}
             handleSave={handleSave}
+            documentType={documentType}
+            setIsSelectPdfDrawerOpen={setIsSelectPdfDrawerOpen}
+            selectedDocumentNumber={
+              (activeTemplate as UserSelectedZoFileResponse)
+                ?.selectedDocumentNumber
+            }
+            isPreviewLoading={isPreviewLoading}
           />
         ) : (
           <div
@@ -441,6 +459,16 @@ export const PdfTemplate: React.FC = () => {
         open={renameModal}
         renameInput={renameInput}
         setRenameInput={setRenameInput}
+      />
+      <SelectPdfTemplateDrawer
+        open={isSelectPdfDrawerOpen}
+        onClose={() => setIsSelectPdfDrawerOpen(false)}
+        onSelectDocumentNumber={handleDocumentNumberSelected}
+        isFetchingDocument={isPreviewLoading}
+        selectedDocumentNumber={
+          (activeTemplate as UserSelectedZoFileResponse)?.selectedDocumentNumber
+        }
+        documentType={documentType}
       />
     </div>
   );
