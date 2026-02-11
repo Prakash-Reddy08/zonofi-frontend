@@ -16,6 +16,9 @@ import {
   StringInputItemOptions,
   store,
   updateActionToastData,
+  updateSearchActive,
+  updateSearchActiveScreen,
+  updateSearchKey,
   useAppSelector,
   useGetProductsListMutation,
   useRemapCustomerProductMutation,
@@ -199,10 +202,25 @@ export const useProductRemapDrawer = ({
   useEffect(() => {
     if (drawerOpen) {
       const defaultSearch = (invoiceProductName ?? '').trim();
+      dispatch(updateSearchKey(defaultSearch));
       setLocalSearchKey(defaultSearch);
       setPageNo(1);
       setAccumulatedProducts([]);
+    } else {
+      dispatch(updateSearchKey(''));
     }
+  }, [drawerOpen, invoiceProductName]);
+
+  // After drawer opens, auto-open search UI with invoice product name as search key (after 2s)
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const defaultSearch = (invoiceProductName ?? '').trim();
+    const timer = setTimeout(() => {
+      dispatch(updateSearchKey(defaultSearch));
+      dispatch(updateSearchActive(true));
+      dispatch(updateSearchActiveScreen('product-remap-drawer'));
+    }, 2000);
+    return () => clearTimeout(timer);
   }, [drawerOpen, invoiceProductName]);
 
   useEffect(() => {

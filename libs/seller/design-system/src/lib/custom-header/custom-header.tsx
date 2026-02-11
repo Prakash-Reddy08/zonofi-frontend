@@ -169,6 +169,8 @@ export interface CustomHeaderProps {
     width?: any;
     borderColor?: string;
     setIsSearchFocused?: (val: boolean) => void;
+    /** Default value for the search input (e.g. invoice product name in Find/Replace) */
+    defaultValue?: string;
   };
   middleText?: string;
   share?: JSX.Element;
@@ -1001,6 +1003,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               containerWidth={search?.width}
               borderColor={search?.borderColor}
               setIsSearchFocused={search?.setIsSearchFocused}
+              defaultValue={search?.defaultValue}
             />
           </>
         ) : customHeading ? (
