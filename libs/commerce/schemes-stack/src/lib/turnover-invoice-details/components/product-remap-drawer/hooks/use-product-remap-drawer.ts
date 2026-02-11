@@ -69,6 +69,7 @@ export const useProductRemapDrawer = ({
     setLocalSearchKey('');
     setPageNo(1);
     setAccumulatedProducts([]);
+    // Triggers fetch effect with empty searchKey so API is called with searchKey empty
   }, []);
 
   const loadMore = useCallback(() => {
@@ -203,16 +204,6 @@ export const useProductRemapDrawer = ({
       setAccumulatedProducts([]);
     }
   }, [drawerOpen, invoiceProductName]);
-
-  useEffect(() => {
-    if (
-      drawerOpen &&
-      (searchKeyFromStore ?? '').trim() === '' &&
-      localSearchKey !== ''
-    ) {
-      setLocalSearchKey('');
-    }
-  }, [drawerOpen, searchKeyFromStore, localSearchKey]);
 
   useEffect(() => {
     if (!drawerOpen) return;
