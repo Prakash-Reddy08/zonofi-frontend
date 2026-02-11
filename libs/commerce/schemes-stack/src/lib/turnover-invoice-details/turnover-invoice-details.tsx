@@ -278,14 +278,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 <ZoTooltip
                   title={item?.productName}
                   hideIcon={true}
+                  S
                   arrowDirection={'bottom'}
                 >
                   <span className="product-name primary-font-regular">
-                    {item?.productName}
+                    {parsedInvoiceName || '-'}
                   </span>
                 </ZoTooltip>
                 <span className="product-name-parsed primary-font-regular">
-                  Parsed: {parsedInvoiceName || '-'}
+                  Parsed: {item?.productName}
                 </span>
               </>
             ) : (

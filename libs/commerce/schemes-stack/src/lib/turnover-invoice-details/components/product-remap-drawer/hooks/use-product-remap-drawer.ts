@@ -215,12 +215,9 @@ export const useProductRemapDrawer = ({
   useEffect(() => {
     if (!drawerOpen) return;
     const defaultSearch = (invoiceProductName ?? '').trim();
-    const timer = setTimeout(() => {
-      dispatch(updateSearchKey(defaultSearch));
-      dispatch(updateSearchActive(true));
-      dispatch(updateSearchActiveScreen('product-remap-drawer'));
-    }, 2000);
-    return () => clearTimeout(timer);
+    dispatch(updateSearchKey(defaultSearch));
+    dispatch(updateSearchActive(true));
+    dispatch(updateSearchActiveScreen('product-remap-drawer'));
   }, [drawerOpen, invoiceProductName]);
 
   useEffect(() => {
