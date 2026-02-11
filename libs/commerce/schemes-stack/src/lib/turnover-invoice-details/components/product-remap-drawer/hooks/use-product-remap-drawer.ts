@@ -55,6 +55,8 @@ export const useProductRemapDrawer = ({
   const [accumulatedProducts, setAccumulatedProducts] = useState<Product[]>([]);
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [filterTrigger, setFilterTrigger] = useState(0);
+  const [searchTrigger, setSearchTrigger] = useState(0);
+  const [defaultSearchCleared, setDefaultSearchCleared] = useState(false);
   const lastAppliedSigRef = useRef<string>('');
 
   const [getProductsReq, getProductsRes] = useGetProductsListMutation();
@@ -63,12 +65,17 @@ export const useProductRemapDrawer = ({
   const [updateInvoiceStatusReq] = useUpdateTurnoverInvoiceMutation();
 
   const onSearchEnter = useCallback(() => {
-    setLocalSearchKey((searchKeyFromStore ?? '').trim());
+    // Read current value from store to avoid stale closure (e.g. when defaultValue was set but callback had old searchKeyFromStore)
+    const currentSearchKey = (getSearchKey(store.getState()) ?? '').trim();
+    setLocalSearchKey(currentSearchKey);
     setPageNo(1);
     setAccumulatedProducts([]);
-  }, [searchKeyFromStore]);
+    setSearchTrigger((t) => t + 1); // Force fetch effect to run even when search key unchanged
+  }, []);
 
   const onCancelSearch = useCallback(() => {
+    dispatch(updateSearchKey(''));
+    setDefaultSearchCleared(true);
     setLocalSearchKey('');
     setPageNo(1);
     setAccumulatedProducts([]);
@@ -208,6 +215,7 @@ export const useProductRemapDrawer = ({
       setAccumulatedProducts([]);
     } else {
       dispatch(updateSearchKey(''));
+      setDefaultSearchCleared(false);
     }
   }, [drawerOpen, invoiceProductName]);
 
@@ -307,6 +315,7 @@ export const useProductRemapDrawer = ({
     appliedFiltersSig,
     appliedFilters,
     filterTrigger,
+    searchTrigger,
   ]);
 
   useEffect(() => {
@@ -325,6 +334,10 @@ export const useProductRemapDrawer = ({
   const hasMore = totalRecords > 0 && accumulatedProducts.length < totalRecords;
   const isLoadingMore = getProductsRes?.isLoading && pageNo > 1;
 
+  const effectiveSearchDefaultValue = defaultSearchCleared
+    ? ''
+    : (invoiceProductName ?? '').trim();
+
   return {
     actionToastData,
     data: accumulatedProducts,
@@ -335,5 +348,6 @@ export const useProductRemapDrawer = ({
     onSearchEnter,
     onCancelSearch,
     remapProduct,
+    effectiveSearchDefaultValue,
   };
 };
