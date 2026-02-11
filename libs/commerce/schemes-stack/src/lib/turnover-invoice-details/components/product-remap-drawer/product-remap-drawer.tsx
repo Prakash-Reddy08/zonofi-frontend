@@ -89,6 +89,48 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
                 onCancelSearch,
                 showEnterIcon: true,
                 searchActiveScreen: 'product-remap-drawer',
+                searchData: data ?? [],
+                showSearchCard: true,
+                isLoading,
+                renderSearchCard: (item: any) => (
+                  <div
+                    className="product-item product-item--search-card"
+                    key={item?.id}
+                  >
+                    <div className="product-item-left">
+                      <ProductImage
+                        productImage={
+                          item?.productVariants?.[0]?.assets?.[0]?.redirectUrl
+                        }
+                        size="600"
+                      />
+                      <div className="product-item-left-text">
+                        <span className="product-item-left-text-title primary-font-semibold">
+                          {item?.productVariants?.[0]?.name}
+                        </span>
+                        <span className="product-item-left-text-sku primary-font-regular">
+                          SKU: {item?.productVariants?.[0]?.sku}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="product-item-right">
+                      <span
+                        className="product-item-right-btn primary-font-semibold"
+                        onClick={() => remapProduct(item)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            remapProduct(item);
+                          }
+                        }}
+                      >
+                        Select
+                      </span>
+                    </div>
+                  </div>
+                ),
               }}
               filter={{
                 stringInputItemOptions: [StringInputItemOptions.skuCode],
