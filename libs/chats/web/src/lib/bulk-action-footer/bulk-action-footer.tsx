@@ -30,6 +30,8 @@ export interface BulkActionFooterProps {
   selectedCount: number;
   onClearSelection: () => void;
   firstSelectedEnvelope: MessageEnvelope | null;
+  /** Combined text from all selected messages (for create order parsing). */
+  combinedOrderText?: string;
   channelId: string;
   selectionLabel?: string;
 }
@@ -37,7 +39,14 @@ export interface BulkActionFooterProps {
 const BulkActionFooterActions: React.FC<{
   firstSelectedEnvelope: MessageEnvelope;
   channelId: string;
-}> = ({ firstSelectedEnvelope, channelId }) => {
+  onClearSelection: () => void;
+  combinedOrderText: string;
+}> = ({
+  firstSelectedEnvelope,
+  channelId,
+  onClearSelection,
+  combinedOrderText,
+}) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const pathName = useLocation().pathname;
   const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
@@ -84,7 +93,10 @@ const BulkActionFooterActions: React.FC<{
                   : messageData.customerId,
                 generateFileUrlPayload:
                   messageData.generateFileUrlPayload?.('image'),
-                orderText: messageData.text,
+                orderText:
+                  combinedOrderText.trim() !== ''
+                    ? combinedOrderText
+                    : messageData.text,
               })
             );
             if (currentChannel?.channelSubType === GroupSubTypeEnum.CUST) {
@@ -95,6 +107,7 @@ const BulkActionFooterActions: React.FC<{
                 })
               );
             }
+            onClearSelection();
           },
           createCustomer: () => {
             dispatch(
@@ -106,6 +119,7 @@ const BulkActionFooterActions: React.FC<{
                   messageData.generateFileUrlPayload?.('image'),
               })
             );
+            onClearSelection();
           },
           dispatch: () => {
             dispatch(
@@ -127,6 +141,7 @@ const BulkActionFooterActions: React.FC<{
                   : false,
               })
             );
+            onClearSelection();
           },
           uploadPayment: () => {
             dispatch(
@@ -148,6 +163,7 @@ const BulkActionFooterActions: React.FC<{
                   : false,
               })
             );
+            onClearSelection();
           },
         }
       : undefined,
@@ -191,6 +207,7 @@ export const BulkActionFooter: React.FC<BulkActionFooterProps> = ({
   selectedCount,
   onClearSelection,
   firstSelectedEnvelope,
+  combinedOrderText = '',
   channelId,
   selectionLabel = 'Messages',
 }) => {
@@ -213,6 +230,8 @@ export const BulkActionFooter: React.FC<BulkActionFooterProps> = ({
           <BulkActionFooterActions
             firstSelectedEnvelope={firstSelectedEnvelope}
             channelId={channelId}
+            onClearSelection={onClearSelection}
+            combinedOrderText={combinedOrderText}
           />
         ) : null}
       </div>
