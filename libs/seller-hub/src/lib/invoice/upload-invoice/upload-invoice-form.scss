@@ -1,0 +1,18 @@
+.invoice-amount-view {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+
+  &-text {
+    font-size: 16px;
+    color: #000;
+    white-space: nowrap;
+  }
+
+  &-divider-view {
+    width: 1.5px;
+    height: 24px;
+    background-color: #bfbfbf;
+    margin: 0 10px;
+  }
+}

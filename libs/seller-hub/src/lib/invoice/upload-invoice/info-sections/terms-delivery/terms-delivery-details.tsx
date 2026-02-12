@@ -4,7 +4,7 @@ import { InputWrapper } from '../input-wrapper';
 
 const terms_Delivery_Details = [
   {
-    key: 'termsDelivery',
+    key: 'termsOfDelivery',
     label: 'Enter terms of delivery for the customer',
     placeholder: 'Enter here...',
   },

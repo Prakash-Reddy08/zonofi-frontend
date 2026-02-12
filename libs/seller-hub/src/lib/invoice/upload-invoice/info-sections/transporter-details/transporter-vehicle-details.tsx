@@ -5,7 +5,7 @@ import { InputWrapper } from '../input-wrapper';
 
 const transporter_Vehicle_Details = [
   {
-    key: 'destination',
+    key: 'transporterName',
     label: 'Enter the delivery destination of the customer',
     placeholder: 'Enter Transporter Name',
     icon: SVGS.Truck,

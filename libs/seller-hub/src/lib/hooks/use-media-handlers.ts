@@ -18,6 +18,7 @@ interface UseMediaHandlersProps {
   setUploadedMedia: React.Dispatch<React.SetStateAction<FileUploadOutput[]>>;
   onAfterDelete?: (media: FileUploadOutput, parseId?: number) => void;
   paymentId?: string;
+  maxFiles?: number;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -27,6 +28,7 @@ export const useMediaHandlers = ({
   setUploadedMedia,
   onAfterDelete,
   paymentId = '',
+  maxFiles = 5,
 }: UseMediaHandlersProps) => {
   const appType = useAppSelector(getAppType);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -108,7 +110,28 @@ export const useMediaHandlers = ({
         size: file.size,
         data: file.data,
       };
-      setUploadedMedia((prev) => [...prev, newMedia]);
+
+      setUploadedMedia((prev) => {
+        if (maxFiles === 1) {
+          return [newMedia];
+        }
+
+        if (prev.length >= maxFiles) {
+          dispatch(
+            showToast({
+              message: `You can upload maximum ${maxFiles} file${
+                maxFiles > 1 ? 's' : ''
+              }`,
+              type: ErrorVariants.DANGER,
+              canDisplay: true,
+              responseStatus: 'Error',
+            })
+          );
+          return prev;
+        }
+
+        return [...prev, newMedia];
+      });
     }
     setActiveModal('NONE');
   };

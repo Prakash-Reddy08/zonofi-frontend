@@ -12,13 +12,13 @@ const destination_Details = [
     icon: SVGS.CityIcon,
   },
   {
-    key: 'vehicleNumber',
+    key: 'Pincode',
     label: '',
     placeholder: 'Enter Pincode',
     icon: SVGS.Pincode,
   },
   {
-    key: 'driverName',
+    key: 'address',
     label: '',
     placeholder: 'Please Provide Address',
     icon: SVGS.Location,

@@ -53,7 +53,7 @@ const commonSx = {
 
 const dispatch_Vehicle_Details = [
   {
-    key: 'docketNumber',
+    key: 'dispatchDocNo',
     label: 'AWB / LR/ Docket Number',
     placeholder: 'AWB / LR / Docket Number',
     type: 'text',

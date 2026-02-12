@@ -6,6 +6,8 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 import { getCurrencySign } from '@zonofi/common/functions/format-amount';
+import { i18nService } from '@zonofi/i18n';
+import './upload-invoice-form.scss';
 
 const commonSx = {
   '& label:not(.MuiInputLabel-shrink)': {
@@ -252,6 +254,16 @@ export const UploadInvoiceForm: React.FC<UploadInvoiceFormProps> = ({
             multiline={field.mutiline}
             rows={field.mutiline ? 4 : undefined}
             InputLabelProps={{ shrink: true }}
+            InputProps={{
+              startAdornment: field.label?.includes('Amount') ? (
+                <div className="invoice-amount-view">
+                  <span className="invoice-amount-view-text font-regular">
+                    {i18nService.getCurrencySymbol()}
+                  </span>
+                  <span className="invoice-amount-view-divider-view" />
+                </div>
+              ) : null,
+            }}
           />
         );
       })}
