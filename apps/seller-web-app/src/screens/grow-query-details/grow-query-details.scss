@@ -122,28 +122,31 @@
           &-left {
             @include flexGap(row, 0px);
             border-radius: 8px;
-            width: 38px;
-            height: 38px;
+            width: 46px;
+            height: 46px;
             align-items: center;
             justify-content: center;
           }
 
           &-right {
             @include flexGap(column, 6px);
+            flex: 1;
 
             &-text {
               @include flexGap(column, 0px);
 
               &-title {
-                font-size: 14px;
-                line-height: 20px;
                 color: #262626;
               }
 
               &-description {
-                font-size: 12px;
-                line-height: 16px;
                 color: #8c8c8c;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 3;
+                max-height: calc(1.4em * 3);
               }
             }
 

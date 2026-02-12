@@ -80,6 +80,7 @@ export interface Config {
   disableRetailingWithoutCheckIn?: boolean;
   schemeType?: 'POINTS' | 'VALUE';
   schema_type?: string;
+  selection_type?: string;
 }
 
 export interface ConfigDetailsResponse {

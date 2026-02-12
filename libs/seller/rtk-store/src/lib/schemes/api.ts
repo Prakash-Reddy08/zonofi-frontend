@@ -250,10 +250,11 @@ export const schemesApi = Api.injectEndpoints({
       RemapCustomerProductRequest
     >({
       query(args) {
-        const { invoiceId, ...body } = args;
+        const { sellerWorkspaceId, invoiceId, ...body } = args;
         return {
-          url: `hub/proxy/api/turnover-invoices/customer-product-mapping/${invoiceId}`,
+          url: `hub/proxy/api/turnover-invoices/customer-product-mapping/${sellerWorkspaceId}`,
           method: 'POST',
+          params: { sellerWorkspaceId },
           body,
         };
       },

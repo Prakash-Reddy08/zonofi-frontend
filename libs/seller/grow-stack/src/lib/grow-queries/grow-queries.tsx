@@ -5,13 +5,21 @@ import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { QueryTypeCardSkeleton } from '../query-type-card-skeleton/query-type-card-skeleton';
 import { isEmpty } from 'lodash';
 
+const SAFE_ICON_REGEX = /^[a-z0-9-]+$/;
+
+export function getSafeIcon(icon: string) {
+  if (!icon) return 'question';
+
+  return SAFE_ICON_REGEX.test(icon) ? icon : 'question';
+}
+
 export const GrowQueries: React.FC = () => {
   const { isFetching, metrics, queryAnalysisList, viewThreadsForQueryType } =
     useGrowQueries();
 
   return (
     <div className="grow-queries">
-      <div className="grow-queries-metrics">
+      {/* <div className="grow-queries-metrics">
         <div className="grow-queries-metrics-header">
           <span className="grow-queries-metrics-header-left primary-font-semibold seller-font-size-medium">
             Query Metrics
@@ -39,7 +47,7 @@ export const GrowQueries: React.FC = () => {
             );
           })}
         </div>
-      </div>
+      </div> */}
       <div className="grow-queries-analysis">
         <div className="grow-queries-analysis-header">
           <span className="grow-queries-analysis-header-text primary-font-semibold seller-font-size-medium">
@@ -67,8 +75,19 @@ export const GrowQueries: React.FC = () => {
                   <div className="grow-queries-analysis-content-item">
                     <div className="grow-queries-analysis-content-item-body">
                       <div className="grow-queries-analysis-content-item-body-header">
-                        <div className="analysis-icon">
-                          <img src="" className="analysis" />
+                        <div
+                          className="analysis-icon"
+                          style={{
+                            backgroundColor: `${item?.iconColor || '#9CA3AF'}1f`,
+                          }}
+                        >
+                          <i
+                            className={`fa-solid fa-${getSafeIcon(item?.icon)} seller-font-size-heading`}
+                            style={{
+                              color: item?.iconColor || '#9CA3AF',
+                            }}
+                            aria-hidden
+                          />
                         </div>
                         <div className="grow-queries-analysis-content-item-body-header-right">
                           <span className="analysis-chip threads-count primary-font-semibold seller-font-size-mini">{`@ ${item?.noOfThreads} THREADS`}</span>

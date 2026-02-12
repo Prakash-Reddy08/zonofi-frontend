@@ -24,6 +24,7 @@ interface ProductRemapDrawerProps {
     open: boolean;
     id: string;
     lineId: string;
+    customerId: string;
     productName: string;
   };
   onClose: () => void;
@@ -41,24 +42,37 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
     actionToastData,
     data,
     isLoading,
+    isLoadingMore,
+    hasMore,
+    loadMore,
     onSearchEnter,
     onCancelSearch,
-    pageNo,
-    pageSize,
-    pagination,
     remapProduct,
-    setPageNo,
-    setPageSize,
+    effectiveSearchDefaultValue,
   } = useProductRemapDrawer({
     invoiceId: drawerData?.id,
     invoiceLineId: drawerData?.lineId,
+    customerId: drawerData?.customerId ?? '',
     onClose: onClose,
     onSuccess: onSuccess,
     drawerOpen: drawerData?.open ?? false,
+    invoiceProductName: productName,
   });
 
   const isSearchActive =
     useAppSelector(getSearchActiveScreen) === 'product-remap-drawer';
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const threshold = 100;
+    if (
+      hasMore &&
+      !isLoadingMore &&
+      el.scrollHeight - el.scrollTop - el.clientHeight < threshold
+    ) {
+      loadMore();
+    }
+  };
 
   return (
     <Drawer
@@ -67,7 +81,7 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '620px',
+          width: '670px',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -78,59 +92,32 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
           <div className="product-remap-drawer-header-left">
             <CustomHeader
               left={['other']}
-              right={
-                isSearchActive
-                  ? ['search', 'break', 'filter']
-                  : ['search', 'filter', 'break', 'pagination']
+              right={['search', 'filter', 'break']}
+              extraJSXElements={
+                !isSearchActive
+                  ? [
+                      <div
+                        key="find-replace-title"
+                        className="product-remap-drawer-header-text"
+                      >
+                        <span className="product-remap-drawer-header-text-heading primary-font-semibold">
+                          Find/Replace Product Title
+                        </span>
+                        <span className="product-remap-drawer-header-text-description primary-font-regular">
+                          {productName || drawerData?.productName || '—'}
+                        </span>
+                      </div>,
+                    ]
+                  : undefined
               }
               search={{
-                placeholderText: 'Search by Product Name, SKU Code',
+                placeholderText: 'Search by Invoice Product Name',
                 handleKeyEnter: onSearchEnter,
                 onCancelSearch,
                 showEnterIcon: true,
                 searchActiveScreen: 'product-remap-drawer',
-                searchData: data ?? [],
-                showSearchCard: true,
-                isLoading,
-                renderSearchCard: (item: any) => (
-                  <div
-                    className="product-item product-item--search-card"
-                    key={item?.id}
-                  >
-                    <div className="product-item-left">
-                      <ProductImage
-                        productImage={
-                          item?.productVariants?.[0]?.assets?.[0]?.redirectUrl
-                        }
-                        size="600"
-                      />
-                      <div className="product-item-left-text">
-                        <span className="product-item-left-text-title primary-font-semibold">
-                          {item?.productVariants?.[0]?.name}
-                        </span>
-                        <span className="product-item-left-text-sku primary-font-regular">
-                          SKU: {item?.productVariants?.[0]?.sku}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="product-item-right">
-                      <span
-                        className="product-item-right-btn primary-font-semibold"
-                        onClick={() => remapProduct(item)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            remapProduct(item);
-                          }
-                        }}
-                      >
-                        Select
-                      </span>
-                    </div>
-                  </div>
-                ),
+                width: '100%',
+                defaultValue: effectiveSearchDefaultValue,
               }}
               filter={{
                 stringInputItemOptions: [StringInputItemOptions.skuCode],
@@ -144,26 +131,6 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
                 sales: true,
               }}
               SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
-              pagination={{
-                startRecord: pagination?.startRecord,
-                endRecord: pagination?.endRecord,
-                pageNo: pageNo,
-                setPageNo: setPageNo,
-                lastPage: Math.ceil(pagination?.totalRecords / pageSize),
-                totalRecords: pagination?.totalRecords,
-                pageSize: pageSize,
-                setPageSize: setPageSize,
-              }}
-              extraJSXElements={[
-                <div className="product-remap-drawer-header-text">
-                  <span className="product-remap-drawer-header-text-heading primary-font-semibold">
-                    Find/Replace Product Title
-                  </span>
-                  <span className="product-remap-drawer-header-text-description primary-font-regular">
-                    {productName}
-                  </span>
-                </div>,
-              ]}
             />
           </div>
           <img
@@ -180,46 +147,62 @@ export const ProductRemapDrawer: React.FC<ProductRemapDrawerProps> = ({
               <TableSkeleton columnCount={2} />
             </div>
           ) : (
-            <div className="product-remap-drawer-body-table">
-              {data?.map((product) => {
-                return (
-                  <div className="product-item">
-                    <div className="product-item-left">
-                      <ProductImage
-                        productImage={
-                          product?.productVariants?.[0]?.assets?.[0]
-                            ?.redirectUrl
-                        }
-                        size="600"
-                      />
-                      <div className="product-item-left-text">
-                        <span className="product-item-left-text-title primary-font-semibold">
-                          {product?.productVariants?.[0]?.name}
-                        </span>
-                        <span className="product-item-left-text-sku primary-font-regular">
-                          SKU: {product?.productVariants?.[0]?.sku}
-                        </span>
-                      </div>
-                      {/* <ProductTitleWithImage
+            <div
+              className="product-remap-drawer-body-table"
+              onScroll={handleScroll}
+            >
+              {!data?.length ? (
+                <div className="product-remap-drawer-body-empty primary-font-regular">
+                  No product found
+                </div>
+              ) : (
+                <>
+                  {data?.map((product) => {
+                    return (
+                      <div className="product-item">
+                        <div className="product-item-left">
+                          <ProductImage
+                            productImage={
+                              product?.productVariants?.[0]?.assets?.[0]
+                                ?.redirectUrl
+                            }
+                            size="600"
+                          />
+                          <div className="product-item-left-text">
+                            <span className="product-item-left-text-title primary-font-semibold">
+                              {product?.productVariants?.[0]?.name}
+                            </span>
+                            <span className="product-item-left-text-sku primary-font-regular">
+                              SKU: {product?.productVariants?.[0]?.sku}
+                            </span>
+                          </div>
+                          {/* <ProductTitleWithImage
                         product={product?.productVariants?.[0]}
                         onClick={() => {
                           remapProduct(product);
                         }}
                       /> */}
+                        </div>
+                        <div className="product-item-right">
+                          <span
+                            className="product-item-right-btn primary-font-semibold"
+                            onClick={() => {
+                              remapProduct(product);
+                            }}
+                          >
+                            Select
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {isLoadingMore && (
+                    <div className="product-remap-drawer-body-table-loading-more">
+                      <TableSkeleton columnCount={2} />
                     </div>
-                    <div className="product-item-right">
-                      <span
-                        className="product-item-right-btn primary-font-semibold"
-                        onClick={() => {
-                          remapProduct(product);
-                        }}
-                      >
-                        Select
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
+                  )}
+                </>
+              )}
             </div>
           )}
         </div>

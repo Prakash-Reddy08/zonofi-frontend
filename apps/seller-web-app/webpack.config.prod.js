@@ -1,9 +1,10 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const webpack = require('webpack');
-const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
 const { ModuleFederationPlugin } = require('webpack').container;
-const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+// const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
+
 const commonConfig = require('../../tools/webpack/webpack.common.v2');
 const remotes = require('./src/assets/mf-remotes.json');
 
@@ -22,32 +23,81 @@ const envObject = Object.keys(process.env)
  */
 module.exports = (options, context) => {
   const baseConfig = commonConfig(options, context);
+
   return {
     ...baseConfig,
+
     mode: 'production',
     devtool: context.configurationName === 'qa' ? 'source-map' : false,
 
+    /* MERGE rules – do NOT replace */
+    module: {
+      rules: [
+        ...(baseConfig.module?.rules || []),
+
+        // Plain CSS (NO sass-loader)
+        {
+          test: /\.css$/,
+          use: [
+            MiniCssExtractPlugin.loader,
+            {
+              loader: 'css-loader',
+              options: {
+                sourceMap: false,
+              },
+            },
+          ],
+        },
+
+        // SCSS / SASS
+        {
+          test: /\.(scss|sass)$/,
+          use: [
+            MiniCssExtractPlugin.loader,
+            {
+              loader: 'css-loader',
+              options: {
+                importLoaders: 1,
+                sourceMap: false,
+              },
+            },
+            'sass-loader',
+          ],
+        },
+      ],
+    },
+
     plugins: [
       ...(baseConfig.plugins || []),
+
+      // Host-only CSS extraction
+      new MiniCssExtractPlugin({
+        filename: '[name].[contenthash].css',
+        chunkFilename: '[name].[contenthash].css',
+      }),
+
       new webpack.DefinePlugin({
-        __DEV__: context.configurationName === 'qa' ? true : false,
+        __DEV__: context.configurationName === 'qa',
         ...Object.keys(envObject).reduce((acc, key) => {
           acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
           return acc;
         }, {}),
         __RUNTIME_CONFIG__: JSON.stringify(envObject),
       }),
+
       new HtmlWebpackPlugin({
         template: path.resolve(
           context.root,
           'apps/seller-web-app/src/index.html'
         ),
       }),
+
       new webpack.IgnorePlugin({
-        checkResource(resource) {
+        checkResource() {
           return false;
         },
       }),
+
       new webpack.ProgressPlugin({
         percentBy: 'entries',
         handler(percentage, message, ...args) {
@@ -57,9 +107,10 @@ module.exports = (options, context) => {
           );
         },
       }),
+
       new ModuleFederationPlugin({
         name: 'seller-web-app',
-        remotes: remotes,
+        remotes,
         shared: {
           react: { singleton: true, eager: false, requiredVersion: false },
           'react-dom': {
@@ -77,6 +128,7 @@ module.exports = (options, context) => {
           '@zonofi/i18n': { singleton: true, requiredVersion: false },
         },
       }),
+
       // new BundleAnalyzerPlugin({
       //   analyzerMode: 'static',
       //   openAnalyzer: false,
@@ -88,14 +140,6 @@ module.exports = (options, context) => {
       splitChunks: {
         chunks: 'all',
         maxSize: 200000,
-        cacheGroups: {
-          styles: {
-            name: 'styles',
-            type: 'css/mini-extract',
-            chunks: 'all',
-            enforce: true,
-          },
-        },
       },
     },
   };

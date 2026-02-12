@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './conversation.scss';
 import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
@@ -7,9 +7,11 @@ import {
   ConversationProps,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';
+import type { MessageEnvelope } from '@zonofi/common';
 import { ChatHeader } from '../chat-header';
 import { MessageList } from '../message-list';
 import { MessageInput } from '../message-input';
+import { BulkActionFooter } from '../bulk-action-footer';
 import { CustomerOptedOut, MessageNotSent } from '../extra-chat-info';
 import { SHARED_PNGS, globalStyles } from '@zonofi/shared';
 
@@ -35,8 +37,54 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   belowHeaderBanner,
 }) => {
   const location = useLocation();
-
   const footerRef = useRef<HTMLDivElement | null>(null);
+
+  const [selectedMessageIds, setSelectedMessageIds] = useState<Set<string>>(
+    () => new Set()
+  );
+  const [allMessages, setAllMessages] = useState<(string | MessageEnvelope)[]>(
+    []
+  );
+
+  const onSelectionChange = useCallback(
+    (messageId: string, selected: boolean) => {
+      setSelectedMessageIds((prev) => {
+        const next = new Set(prev);
+        if (selected) next.add(messageId);
+        else next.delete(messageId);
+        return next;
+      });
+    },
+    []
+  );
+
+  const onMessagesChange = useCallback(
+    (messages: (string | MessageEnvelope)[]) => {
+      setAllMessages(messages);
+    },
+    []
+  );
+
+  const selectedEnvelopes: MessageEnvelope[] = allMessages.filter(
+    (item): item is MessageEnvelope =>
+      typeof item === 'object' &&
+      item != null &&
+      'message' in item &&
+      selectedMessageIds.has((item as MessageEnvelope).message?._id ?? '')
+  ) as MessageEnvelope[];
+
+  const firstSelectedEnvelope: MessageEnvelope | null =
+    selectedEnvelopes[0] ?? null;
+
+  const combinedOrderText =
+    selectedEnvelopes.length > 0
+      ? selectedEnvelopes
+          .map((e) => e?.message?.text)
+          .filter(Boolean)
+          .join('\n')
+      : '';
+
+  const selectionLabel = 'Messages';
 
   const {
     channelId,
@@ -45,6 +93,10 @@ export const Conversation: React.FC<ConversationWebProps> = ({
     optedOut,
     marketingMessageLimitExhausted,
   } = useGetCurrentChannelData();
+
+  useEffect(() => {
+    setSelectedMessageIds(new Set());
+  }, [location.pathname, channelId]);
 
   return isEmpty(channelId) ? (
     <div
@@ -99,9 +151,22 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         showGroupMessages={false}
         listRef={listRef}
         listRefGroupMessages={listRefGroupMessages}
+        selectedMessageIds={selectedMessageIds}
+        onSelectionChange={onSelectionChange}
+        onMessagesChange={onMessagesChange}
       />
       {marketingMessageLimitExhausted && <MessageNotSent />}
       {optedOut && <CustomerOptedOut />}
+      {selectedMessageIds.size > 0 && (
+        <BulkActionFooter
+          selectedCount={selectedMessageIds.size}
+          onClearSelection={() => setSelectedMessageIds(new Set())}
+          firstSelectedEnvelope={firstSelectedEnvelope}
+          combinedOrderText={combinedOrderText}
+          channelId={channelId}
+          selectionLabel={selectionLabel}
+        />
+      )}
       <MessageInput
         hidden={hideInput}
         handleUploadMedia={handleUploadMedia}

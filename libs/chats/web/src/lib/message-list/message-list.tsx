@@ -40,6 +40,9 @@ export const MessageList: React.FC<MessageListProps> = ({
   showGroupMessages,
   listRefGroupMessages,
   listRef,
+  selectedMessageIds,
+  onSelectionChange,
+  onMessagesChange,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const channelId = subChannelId || channel?.id || '';
@@ -472,6 +475,10 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   }, [messages, showGroupMessages, fetchingMessages, loadMore, allMessages]);
 
+  useEffect(() => {
+    onMessagesChange?.(allMessages);
+  }, [allMessages, onMessagesChange]);
+
   return (
     <div className="pn-msg-list">
       <UnreadCountBubble
@@ -550,6 +557,8 @@ export const MessageList: React.FC<MessageListProps> = ({
                     focusedMessage={focusedMessage}
                     setFocusedMessage={setFocusedMessage}
                     listRefGroupMessages={listRefGroupMessages}
+                    selected={selectedMessageIds?.has(item?.message?._id ?? '')}
+                    onSelectionChange={onSelectionChange}
                   />
                 </div>
               );

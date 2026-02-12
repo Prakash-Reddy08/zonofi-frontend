@@ -2,6 +2,19 @@
   gap: 8px;
   padding: 4px;
 
+  &-bubble-wrapper {
+    position: relative;
+  }
+
+  &-checkbox-wrapper {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+  }
+
   &-reactions-container {
     display: flex;
     gap: 2px;

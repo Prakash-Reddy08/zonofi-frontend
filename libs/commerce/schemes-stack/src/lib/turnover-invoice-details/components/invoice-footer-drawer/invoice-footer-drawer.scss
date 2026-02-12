@@ -88,52 +88,35 @@
     }
   }
 
-  &-footer {
-    @include flexGap(row, 12px);
-    padding: 16px 20px 24px;
-    background-color: #f9fafb;
-    border-top: 1px solid #e5e7eb;
-    flex-shrink: 0;
-
-    .invoice-footer-drawer-cancel,
-    .invoice-footer-drawer-save {
-      flex: 1;
-      width: 100%;
-      min-width: 0;
-      padding: 10px 16px;
-      font-size: 14px;
-      line-height: 20px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background-color 0.2s, border-color 0.2s;
-
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-    }
-
-    .invoice-footer-drawer-cancel {
-      background-color: #ffffff;
-      color: #33a7e8;
-      border: 1px solid #33a7e8;
-
-      &:hover:not(:disabled) {
-        background-color: #f0f9ff;
-      }
-    }
-
-    .invoice-footer-drawer-save {
-      background-color: #33a7e8;
-      color: #ffffff;
-      border: none;
-
-      &:hover:not(:disabled) {
-        background-color: #2a8fd4;
+  &--read-only {
+    .invoice-footer-drawer-field {
+      input:hover,
+      input:focus,
+      input:focus-visible {
+        cursor: default;
+        outline: none;
       }
 
-      &:disabled {
-        background-color: #94c9e8;
+      /* Prevent hover/focus border and background change when not editable */
+      input:hover,
+      input:focus,
+      input:focus-visible {
+        border-color: inherit;
+        background-color: inherit;
+        box-shadow: none;
+      }
+
+      /* Override MUI OutlinedInput hover/focus so read-only fields don't change appearance */
+      .MuiOutlinedInput-root {
+        &:hover fieldset,
+        &.Mui-focused fieldset {
+          border-color: rgba(0, 0, 0, 0.23) !important;
+          border-width: 1px !important;
+        }
+
+        &:hover {
+          background-color: transparent;
+        }
       }
     }
   }

@@ -143,6 +143,11 @@ export const useMessageListCore = ({
   const [fetchingGroupMessages, setFetchingGroupMessages] = useState(false);
   const [internalNotesPaginationEnd, setInternalNotesPaginationEnd] =
     useState(false);
+  const [growConverstionData, setGrowConversationData] = useState<{
+    isGrow: boolean;
+    startTimeToken?: string;
+    endTimeToken?: string;
+  }>({ isGrow: false });
 
   // Track whether we need to continue fetching internal notes
   const [shouldFetchMoreNotes, setShouldFetchMoreNotes] = useState(false);
@@ -251,7 +256,12 @@ export const useMessageListCore = ({
   const fetchInternalNotes = useCallback(async (): Promise<
     InternalNotesApiResponse | undefined
   > => {
-    if (!includeInternalNotes || !customerId || internalNotesPaginationEnd) {
+    if (
+      !growQueryConversationThread?.isGrowConversation ||
+      !includeInternalNotes ||
+      !customerId ||
+      internalNotesPaginationEnd
+    ) {
       return undefined;
     }
 
@@ -292,29 +302,23 @@ export const useMessageListCore = ({
 
   const startTimeToken = useMemo(() => {
     const timetoken = oldestNonInternalMessage?.timetoken;
-    if (
-      growQueryConversationThread?.isGrowConversation &&
-      growQueryConversationThread?.startTimeToken
-    ) {
+    if (growConverstionData?.isGrow && growConverstionData?.startTimeToken) {
       if (
         !timetoken ||
-        Number(growQueryConversationThread?.startTimeToken) > Number(timetoken)
+        Number(growConverstionData?.startTimeToken) > Number(timetoken)
       ) {
-        return growQueryConversationThread?.startTimeToken;
+        return growConverstionData?.startTimeToken;
       }
     }
     return (oldestNonInternalMessage?.timetoken as string) || undefined;
-  }, [growQueryConversationThread, oldestNonInternalMessage]);
+  }, [growConverstionData, oldestNonInternalMessage]);
 
   const endTimeToken = useMemo(() => {
-    if (
-      growQueryConversationThread?.isGrowConversation &&
-      growQueryConversationThread?.endTimeToken
-    ) {
-      return growQueryConversationThread?.endTimeToken;
+    if (growConverstionData?.isGrow && growConverstionData?.endTimeToken) {
+      return growConverstionData?.endTimeToken;
     }
     return undefined;
-  }, [growQueryConversationThread]);
+  }, [growConverstionData]);
 
   // Fetch message history with intelligent note merging
   const fetchHistory = useCallback(async () => {
@@ -323,7 +327,10 @@ export const useMessageListCore = ({
     // Determine what needs to be fetched
     const shouldFetchMessages = !paginationEnd;
     const shouldFetchNotes =
-      includeInternalNotes && customerId && !internalNotesPaginationEnd;
+      !growQueryConversationThread?.isGrowConversation &&
+      includeInternalNotes &&
+      customerId &&
+      !internalNotesPaginationEnd;
 
     if (!shouldFetchMessages && !shouldFetchNotes) return;
 
@@ -394,6 +401,10 @@ export const useMessageListCore = ({
         }
       }
 
+      if (growQueryConversationThread?.isGrowConversation) {
+        setGrowConversationData({ isGrow: false });
+      }
+
       setMessages(allMessages);
     } catch (error) {
       console.error('Failed to fetch history:', error);
@@ -417,6 +428,7 @@ export const useMessageListCore = ({
     oldestNonInternalMessage,
     startTimeToken,
     endTimeToken,
+    growQueryConversationThread?.isGrowConversation,
   ]);
 
   // Auto-fetch more notes if they exist in the timeline
@@ -545,6 +557,16 @@ export const useMessageListCore = ({
       )
     );
   }, [getWaGroupMessagesResponse?.isLoading]);
+
+  useEffect(() => {
+    const start = growQueryConversationThread?.startTimeToken + 10;
+
+    setGrowConversationData({
+      isGrow: growQueryConversationThread?.isGrowConversation,
+      startTimeToken: start,
+      endTimeToken: growQueryConversationThread?.endTimeToken,
+    });
+  }, [growQueryConversationThread]);
 
   // Check if both paginations have ended
   const allPaginationEnded =

@@ -1,0 +1,160 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.add-tags-drawer {
+  @include flexGap(column, 0px);
+  background-color: #ffffff;
+  flex: 1;
+  width: 940px;
+
+  &-header {
+    @include flexGap(row, 16px);
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #d9d9d9;
+    padding: 16px 24px;
+    box-shadow: 0px 0px 6px 0px #00000040;
+
+    &-left {
+      display: flex;
+      align-items: center;
+    }
+
+    &-right {
+      @include flexGap(row, 16px);
+      align-items: center;
+    }
+
+    &-text {
+      font-size: 16px;
+      line-height: 24px;
+      color: #000000;
+      font-weight: 600;
+    }
+
+    &-pagination {
+      font-size: 14px;
+      color: #595959;
+      white-space: nowrap;
+    }
+
+    &-page-select {
+      padding: 6px 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #262626;
+      background: #ffffff;
+      cursor: pointer;
+      outline: none;
+
+      &:hover {
+        border-color: #33a7e8;
+      }
+
+      &:focus {
+        border-color: #33a7e8;
+      }
+    }
+
+    &-icon {
+      cursor: pointer;
+      width: 20px;
+      height: 20px;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 0px);
+    padding: 16px 16px 24px 16px;
+    flex: 1;
+    background-color: #ecf0f4;
+    overflow: hidden;
+
+    &-content {
+      @include flexGap(column, 0px);
+      border-radius: 12px;
+      border: 1px solid #d9d9d9;
+      padding: 0px;
+      overflow-y: auto;
+      background-color: #ffffff;
+      flex: 1;
+
+      .select-pdf-template-table {
+        width: 100%;
+
+        table {
+          border-spacing: 0;
+
+          th {
+            background-color: #fafafa;
+            font-weight: 600;
+            font-size: 14px;
+            color: #595959;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #eeeff2;
+          }
+
+          td {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #262626;
+            border-bottom: 1px solid #eeeff2;
+          }
+
+          tbody tr {
+            &:hover {
+              background-color: #fafafa;
+            }
+
+            &:last-child td {
+              border-bottom: none;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.select-pdf-customer-cell {
+  @include flexGap(row, 8px);
+  align-items: center;
+}
+
+.select-pdf-select-button {
+  background: transparent;
+  border: none;
+  color: #33a7e8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+
+  &:hover {
+    background-color: #ebf6fd;
+  }
+
+  &:active {
+    background-color: #d6eff9;
+  }
+}
+
+.select-pdf-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400px;
+  font-size: 14px;
+  color: #8c8c8c;
+}

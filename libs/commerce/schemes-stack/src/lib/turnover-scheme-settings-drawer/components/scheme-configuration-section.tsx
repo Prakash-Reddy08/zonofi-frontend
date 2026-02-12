@@ -9,7 +9,7 @@ interface SchemeConfigurationSectionProps {
   slabType: 'POINTS' | 'VALUE';
   invoicesToInclude: 'PRIMARY' | 'SECONDARY' | 'ALL';
   onSlabTypeChange?: (value: 'POINTS' | 'VALUE') => void;
-  onInvoicesToIncludeChange?: (value: 'PRIMARY' | 'SECONDARY' | 'ALL') => void;
+  onInvoicesToIncludeChange?: (value: 'PRIMARY' | 'SECONDARY' | 'BOTH') => void;
 }
 
 const SLAB_TYPE_OPTIONS = [
@@ -30,7 +30,7 @@ const SLAB_TYPE_OPTIONS = [
 const INVOICES_OPTIONS = [
   { value: 'PRIMARY', label: 'Primary Invoices' },
   { value: 'SECONDARY', label: 'Secondary Invoices' },
-  { value: 'ALL', label: 'All Invoices' },
+  { value: 'BOTH', label: 'All Invoices' },
 ];
 
 const SLAB_TYPE_TOOLTIP =
@@ -61,7 +61,7 @@ export const SchemeConfigurationSection: React.FC<
   };
 
   const handleInvoicesChange = (event: SelectChangeEvent<string>) => {
-    const value = event.target.value as 'PRIMARY' | 'SECONDARY' | 'ALL';
+    const value = event.target.value as 'PRIMARY' | 'SECONDARY' | 'BOTH';
     onInvoicesToIncludeChange?.(value);
   };
 
@@ -174,33 +174,11 @@ export const SchemeConfigurationSection: React.FC<
           ) : (
             <div className="scheme-configuration-view-field">
               <GetString text="Slab Type" fontSize="12px" fontColor="#8C8C8C" />
-              <div
-                style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
-              >
-                <GetString
-                  text={getSlabTypeLabel(slabType)}
-                  fontSize="14px"
-                  fontColor="#262626"
-                />
-                <ZoTooltip
-                  title={
-                    slabType === 'POINTS'
-                      ? 'Rewards are calculated using points per product or unit. Use this when incentives are earned based on quantity sold.'
-                      : 'Rewards are calculated based on the total purchase value of a product/SKU. Use this when slabs and incentives depend on the invoice amount.'
-                  }
-                  theme="light"
-                  arrowDirection="top"
-                  hideIcon={false}
-                >
-                  <img
-                    src={SHARED_SVGS.InfoIcon as string}
-                    alt="info"
-                    width={14}
-                    height={14}
-                    style={{ cursor: 'pointer' }}
-                  />
-                </ZoTooltip>
-              </div>
+              <GetString
+                text={getSlabTypeLabel(slabType)}
+                fontSize="14px"
+                fontColor="#262626"
+              />
             </div>
           )}
         </div>
@@ -210,13 +188,13 @@ export const SchemeConfigurationSection: React.FC<
           {isEditMode ? (
             <div className="scheme-configuration-input-wrapper">
               <div className="scheme-configuration-label-row">
-                {/* <GetString
+                <GetString
                   text="Invoices to include"
                   fontSize="12px"
                   fontColor="#32a7e8"
-                /> */}
-                {/* <span className="scheme-configuration-required">*</span> */}
-                {/* <ZoTooltip
+                />
+                <span className="scheme-configuration-required">*</span>
+                <ZoTooltip
                   title={INVOICES_TOOLTIP}
                   theme="light"
                   arrowDirection="top"
@@ -229,9 +207,9 @@ export const SchemeConfigurationSection: React.FC<
                     height={16}
                     style={{ cursor: 'pointer' }}
                   />
-                </ZoTooltip> */}
+                </ZoTooltip>
               </div>
-              {/* <Select
+              <Select
                 value={invoicesToInclude}
                 onChange={handleInvoicesChange}
                 displayEmpty
@@ -239,11 +217,17 @@ export const SchemeConfigurationSection: React.FC<
                 IconComponent={(props) => (
                   <img
                     {...props}
-                    src={SHARED_SVGS.SelectArrowDown || SHARED_SVGS.DownArrowBlue}
+                    src={
+                      SHARED_SVGS.SelectArrowDown || SHARED_SVGS.DownArrowBlue
+                    }
                     alt="dropdown"
                     width={16}
                     height={16}
-                    style={{ right: '8px', position: 'absolute', pointerEvents: 'none' }}
+                    style={{
+                      right: '8px',
+                      position: 'absolute',
+                      pointerEvents: 'none',
+                    }}
                   />
                 )}
               >
@@ -252,11 +236,11 @@ export const SchemeConfigurationSection: React.FC<
                     {option.label}
                   </MenuItem>
                 ))}
-              </Select> */}
+              </Select>
             </div>
           ) : (
             <div className="scheme-configuration-view-field">
-              {/* <GetString
+              <GetString
                 text="Invoices to include"
                 fontSize="12px"
                 fontColor="#8C8C8C"
@@ -265,7 +249,7 @@ export const SchemeConfigurationSection: React.FC<
                 text={getInvoicesLabel(invoicesToInclude)}
                 fontSize="14px"
                 fontColor="#262626"
-              /> */}
+              />
             </div>
           )}
         </div>

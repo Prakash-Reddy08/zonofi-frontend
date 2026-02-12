@@ -4,20 +4,104 @@ import { ZoButton } from '@zonofi/zo-components';
 
 import { useHtmlTemplateContainer } from './use-html-template-container';
 import HtmlEditorNotepad from '../html-template-editor/html-template-view';
-import { ListZoFileResponse } from '@zonofi/seller-rtk-store';
+import {
+  DocumentType,
+  ListZoFileResponse,
+  UserSelectedZoFileResponse,
+} from '@zonofi/seller-rtk-store';
 
 interface HtmlTemplateContainerProps {
   activeTemplate: ListZoFileResponse;
   content: string;
   setContent: (content: string) => void;
   handleSave: () => void;
+  documentType: string;
+  setIsSelectPdfDrawerOpen: (flag: boolean) => void;
+  selectedDocumentNumber: string;
+  isPreviewLoading: boolean;
 }
+
+const TemplateInfoHeader = ({
+  activeTemplate,
+  setIsSelectPdfDrawerOpen,
+  documentType,
+  selectedDocumentNumber,
+}: {
+  activeTemplate: UserSelectedZoFileResponse;
+  documentType: string;
+  setIsSelectPdfDrawerOpen: (flag: boolean) => void;
+  selectedDocumentNumber: string;
+}) => {
+  return (
+    <div className="template-preview-header">
+      {/* Left Section */}
+      <div className="template-preview-header-left">
+        <img
+          src={SHARED_SVGS.PdfIcon}
+          alt="pdf"
+          width={40}
+          height={40}
+          className="template-preview-header-left-icon"
+        />
+
+        <div className="template-preview-header-left-text">
+          <div className="primary-font-semibold">
+            {documentType?.charAt(0)?.toUpperCase() +
+              documentType?.substring(1)}{' '}
+            Preview
+          </div>
+          {selectedDocumentNumber ? (
+            <div className="subtitle primary-font-regular">
+              Selected{' '}
+              {documentType?.charAt(0)?.toUpperCase() +
+                documentType?.substring(1)}{' '}
+              {`#${selectedDocumentNumber}` ||
+                activeTemplate?.id ||
+                activeTemplate?.name}
+            </div>
+          ) : (
+            <div className="subtitle primary-font-regular">
+              Select an existing {documentType?.toLowerCase()} from the system
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Right Section */}
+      <div className="template-preview-header-right">
+        <button className="refresh-btn">
+          <img
+            src={SHARED_SVGS.RefreshIconCampaign}
+            alt="refresh"
+            width={18}
+            height={18}
+          />
+          Refresh
+        </button>
+
+        <button
+          disabled={documentType !== DocumentType.INVOICE}
+          onClick={() => setIsSelectPdfDrawerOpen(true)}
+          className="change-btn"
+        >
+          Change{' '}
+          {documentType?.charAt(0)?.toUpperCase() +
+            documentType?.substring(1)}{' '}
+        </button>
+      </div>
+    </div>
+  );
+};
 
 export const HtmlTemplateContainer: React.FC<HtmlTemplateContainerProps> = ({
   activeTemplate,
   content,
   setContent,
   handleSave,
+  documentType,
+  setIsSelectPdfDrawerOpen,
+  selectedDocumentNumber,
+  isPreviewLoading,
 }) => {
   const { activeTab, setActiveTab, isEdit, setIsEdit } =
     useHtmlTemplateContainer({ content, activeTemplate });
@@ -80,7 +164,30 @@ export const HtmlTemplateContainer: React.FC<HtmlTemplateContainerProps> = ({
           />
         </div>
       </div>
-      <div>
+      <TemplateInfoHeader
+        documentType={documentType}
+        activeTemplate={activeTemplate}
+        setIsSelectPdfDrawerOpen={setIsSelectPdfDrawerOpen}
+        selectedDocumentNumber={selectedDocumentNumber}
+      />
+      <div className="html-template-details-body">
+        {isPreviewLoading && (
+          <div className="template-preview-loading-overlay">
+            <div className="template-preview-loading-card">
+              <img
+                src={SHARED_SVGS.OcrScan}
+                alt="ocr-scan"
+                className="template-preview-loading-icon"
+                width={150}
+                height={150}
+              />
+
+              <span className="template-preview-loading-text primary-font-regular">
+                Analysing...
+              </span>
+            </div>
+          </div>
+        )}
         <HtmlEditorNotepad
           activeTab={activeTab}
           activeLink={activeTemplate?.url}

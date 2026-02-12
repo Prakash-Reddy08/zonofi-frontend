@@ -231,11 +231,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const handleFooterSave = async (footerData: any) => {
     try {
       await updateInvoiceFooterFields(footerData);
-      setToastObj({
-        displayToast: true,
-        toastMessage: 'Invoice footer updated successfully',
-        type: 'success',
-      });
     } catch (error) {
       setToastObj({
         displayToast: true,
@@ -265,8 +260,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
       const isMapped = item?.parsingStatus === 'MAPPED';
-      // Parsed = original invoice text only (mapped_product_name). Do NOT fall back to productName.
-      const parsedInvoiceName = item?.invoiceProductName ?? '';
+      // Parsed = original invoice text (mapped_product_name). Fallback to product_name when backend
+      // doesn't populate mapped_product_name (e.g. legacy data, or parser only set product_name).
+      const parsedInvoiceName =
+        item?.invoiceProductName ?? item?.productName ?? '';
       return {
         sNo: item?.sNo || '-',
         skuCode: item?.skuCode || '-',
@@ -277,14 +274,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 <ZoTooltip
                   title={item?.productName}
                   hideIcon={true}
+                  S
                   arrowDirection={'bottom'}
                 >
                   <span className="product-name primary-font-regular">
-                    {item?.productName}
+                    {parsedInvoiceName || '-'}
                   </span>
                 </ZoTooltip>
                 <span className="product-name-parsed primary-font-regular">
-                  Parsed: {parsedInvoiceName || '-'}
+                  Parsed: {item?.productName}
                 </span>
               </>
             ) : (
@@ -1059,7 +1057,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               className="summary-view-more-details primary-font-semibold"
               onClick={() => setIsInvoiceFooterDrawerOpen(true)}
             >
-              View more details
+              View More Details
             </button>
           </div>
           <div className="summary-card-amount">
@@ -1497,6 +1495,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         onSave={handleFooterSave}
         isLoading={isUpdating}
         invoiceName={invoiceObj?.name}
+        editable={
+          invoiceObj?.validationStatus !== 'DUPLICATE_INVOICE' &&
+          invoiceObj?.validationStatus !== 'Duplicate Invoice'
+        }
       />
     </div>
   );

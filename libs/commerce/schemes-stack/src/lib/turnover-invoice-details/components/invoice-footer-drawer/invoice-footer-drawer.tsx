@@ -19,6 +19,8 @@ interface InvoiceFooterDrawerProps {
   onSave: (data: Partial<InvoiceFooterData>) => Promise<void>;
   isLoading: boolean;
   invoiceName?: string;
+  /** When false, drawer is read-only (e.g. duplicate invoice). Default true. */
+  editable?: boolean;
 }
 
 const FIELD_CONFIG: Array<{
@@ -60,6 +62,7 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
   onSave,
   isLoading,
   invoiceName = '',
+  editable = true,
 }) => {
   const [formData, setFormData] = useState<InvoiceFooterData>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -105,26 +108,21 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSave = async () => {
-    if (!validateForm()) return;
-    try {
-      await onSave(formData);
-      onClose();
-    } catch {
-      // Parent handles toast
+  const handleClose = async () => {
+    if (editable && validateForm()) {
+      try {
+        await onSave(formData);
+      } catch {
+        // Parent handles toast
+      }
     }
-  };
-
-  const handleCancel = () => {
-    setFormData(toDisplayData(initialData));
-    setErrors({});
     onClose();
   };
 
   return (
     <Drawer
       open={open}
-      onClose={handleCancel}
+      onClose={isLoading ? () => {} : handleClose}
       anchor="right"
       PaperProps={{
         sx: {
@@ -137,7 +135,9 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
         },
       }}
     >
-      <div className="invoice-footer-drawer">
+      <div
+        className={`invoice-footer-drawer${!editable ? ' invoice-footer-drawer--read-only' : ''}`}
+      >
         <div className="invoice-footer-drawer-header">
           <div className="invoice-footer-drawer-header-left">
             <CustomHeader
@@ -161,10 +161,13 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
             src={SHARED_SVGS.CloseIconNew}
             alt=""
             className="close-drawer-icon"
-            onClick={handleCancel}
+            onClick={isLoading ? undefined : handleClose}
             role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && handleCancel()}
+            tabIndex={isLoading ? -1 : 0}
+            onKeyDown={(e) => !isLoading && e.key === 'Enter' && handleClose()}
+            style={
+              isLoading ? { opacity: 0.5, cursor: 'not-allowed' } : undefined
+            }
           />
         </div>
 
@@ -182,11 +185,15 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
                   <ZoInputText
                     name={key}
                     value={displayValue}
-                    onBlur={(val: string) => handleInputChange(key, val)}
+                    onBlur={(val: string) =>
+                      editable ? handleInputChange(key, val) : undefined
+                    }
                     placeholder={placeholder}
                     inputFieldProps={{
                       type: 'number',
                       step: type === 'currency' ? '0.01' : '1',
+                      readOnly: !editable,
+                      disabled: !editable,
                     }}
                     startAdornment={
                       type === 'currency' ? (
@@ -201,25 +208,6 @@ export const InvoiceFooterDrawer: React.FC<InvoiceFooterDrawerProps> = ({
               );
             })}
           </div>
-        </div>
-
-        <div className="invoice-footer-drawer-footer">
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="invoice-footer-drawer-cancel primary-font-semibold"
-            disabled={isLoading}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            className="invoice-footer-drawer-save primary-font-semibold"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Saving...' : 'Save'}
-          </button>
         </div>
       </div>
     </Drawer>
