@@ -2523,10 +2523,6 @@ export default class App {
           newSettings.syncType = oldSettings.syncType || 'Manual Sync';
           newSettings.frequency = oldSettings.frequency || '5';
           newSettings.batchSize = oldSettings.batchSize || 2000;
-          newSettings.defaultWorkspaceId =
-            existingUserData?.defaultWorkspaceId ||
-            existingUserData?.workspaceId ||
-            existingUserData?.workSpaceId;
           newSettings.isTallyConnected = oldSettings.isTallyConnected ?? true;
           newSettings.isSyncCustomerMaster =
             getLegacySetting(
