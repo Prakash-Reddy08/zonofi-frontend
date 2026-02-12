@@ -179,6 +179,12 @@ export interface TurnoverInvoiceWrapper {
 export interface TurnoverInvoicesDetailsResponse {
   turnoverinvoice: TurnoverInvoiceWrapper[];
   turnoverinvoice_details?: TurnoverInvoiceDetailsRecord[];
+  turnoverinvoice_line_by_pk?: {
+    id: string;
+    product_name: string;
+    sku_code: string;
+    product_variant_id?: string | null;
+  };
 }
 export interface TurnoverInvoicesDetailsRequest {
   sellerWorkspaceId: string;
