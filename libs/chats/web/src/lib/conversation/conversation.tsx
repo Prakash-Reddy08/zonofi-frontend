@@ -65,14 +65,24 @@ export const Conversation: React.FC<ConversationWebProps> = ({
     []
   );
 
+  const selectedEnvelopes: MessageEnvelope[] = allMessages.filter(
+    (item): item is MessageEnvelope =>
+      typeof item === 'object' &&
+      item != null &&
+      'message' in item &&
+      selectedMessageIds.has((item as MessageEnvelope).message?._id ?? '')
+  ) as MessageEnvelope[];
+
   const firstSelectedEnvelope: MessageEnvelope | null =
-    allMessages.find(
-      (item): item is MessageEnvelope =>
-        typeof item === 'object' &&
-        item != null &&
-        'message' in item &&
-        selectedMessageIds.has((item as MessageEnvelope).message?._id ?? '')
-    ) ?? null;
+    selectedEnvelopes[0] ?? null;
+
+  const combinedOrderText =
+    selectedEnvelopes.length > 0
+      ? selectedEnvelopes
+          .map((e) => e?.message?.text)
+          .filter(Boolean)
+          .join('\n')
+      : '';
 
   const selectionLabel = 'Messages';
 
@@ -152,6 +162,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
           selectedCount={selectedMessageIds.size}
           onClearSelection={() => setSelectedMessageIds(new Set())}
           firstSelectedEnvelope={firstSelectedEnvelope}
+          combinedOrderText={combinedOrderText}
           channelId={channelId}
           selectionLabel={selectionLabel}
         />
